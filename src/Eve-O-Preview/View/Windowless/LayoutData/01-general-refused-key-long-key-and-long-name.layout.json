@@ -2,7 +2,7 @@
  "format": 1,
  "page": "01-general-refused-key-long-key-and-long-name",
  "source": "01-general-refused-key-long-key-and-long-name.html",
- "sha256": "2aa6993c5ef5109286b982acdcd0020f6876746398450059be38715b1af76515",
+ "sha256": "e79f07527232ffd9d8b1ba0db340990da2ff83c8335ab6caa6276c6f485776a8",
  "edge": "Edge 159.0.0.0",
  "readings": ["D1", "D2", "D3"],
  "views": [

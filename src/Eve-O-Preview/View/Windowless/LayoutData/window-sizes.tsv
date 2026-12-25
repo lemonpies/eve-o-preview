@@ -265,125 +265,125 @@ all-pages-cut-name-tooltip-and-colour-palette-states/dialog-select-colour-cp-hma
 01-general-accounts-and-characters-window/dialog-character-selection-screen-in-profile-mi-5-many-accounts-maximum-dialog-height-ta-dark	nb-NO	538	436	01-general-accounts-and-characters-window dialog-character-selection-screen-in-profile-mi-3-no-accounts-known-yet-dark +14 px tall ("A login screen started by the EVE launcher goes as the character picked here for its account, in this profile. Each profile is a preset: switch profiles to switch presets. Without a pick it goes by the account's only known character, and stays a plain “Login Screen” when the account has several." +13.9 px)
 01-general-refused-key-long-key-and-long-name/dialog-character-selection-screen-in-profile-nu	nb-NO	538	280	01-general-accounts-and-characters-window dialog-character-selection-screen-in-profile-mi-3-no-accounts-known-yet-dark +14 px tall ("A login screen started by the EVE launcher goes as the character picked here for its account, in this profile. Each profile is a preset: switch profiles to switch presets. Without a pick it goes by the account's only known character, and stays a plain “Login Screen” when the account has several." +13.9 px)
 01-general-keys/part-keys	en-US	416	252	
-01-general-keys-dialog-message-line/dialog-keys-of-minimize-all-clients	en-US	416	270	
-01-general-keys-dialog-message-line/dialog-keys-of-minimize-all-clients-dark	en-US	416	270	
-01-general-keys-dialog-message-line/dialog-keys-of-minimize-all-clients-3-key-is-already-in-this-dialog-s-list-dark	en-US	416	270	
-01-general-keys-dialog-message-line/dialog-keys-of-minimize-all-clients-4a-another-hotkey-has-the-key-single-lin-dark	en-US	416	270	
-01-general-keys-dialog-message-line/dialog-keys-of-minimize-all-clients-4b-another-hotkey-has-the-key-long-hotke-dark	en-US	416	284	
-01-general-keys-dialog-message-line/dialog-keys-of-minimize-all-clients-5-a-profile-s-switch-key-has-the-key-dark	en-US	416	270	
-01-general-keys-dialog-message-line/dialog-keys-of-minimize-all-clients-6-left-or-right-mouse-button-captured-dark	en-US	416	270	
-01-general-refused-key-long-key-and-long-name-keys/part-keys-held	en-US	416	270	
-01-general-refused-key-long-key-and-long-name-keys/part-keys-held-selected	en-US	416	270	
+01-general-keys-dialog-message-line/dialog-keys-of-minimize-all-clients	en-US	416	274	
+01-general-keys-dialog-message-line/dialog-keys-of-minimize-all-clients-dark	en-US	416	274	
+01-general-keys-dialog-message-line/dialog-keys-of-minimize-all-clients-3-key-is-already-in-this-dialog-s-list-dark	en-US	416	274	
+01-general-keys-dialog-message-line/dialog-keys-of-minimize-all-clients-4a-another-hotkey-has-the-key-single-lin-dark	en-US	416	274	
+01-general-keys-dialog-message-line/dialog-keys-of-minimize-all-clients-4b-another-hotkey-has-the-key-long-hotke-dark	en-US	416	288	
+01-general-keys-dialog-message-line/dialog-keys-of-minimize-all-clients-5-a-profile-s-switch-key-has-the-key-dark	en-US	416	274	
+01-general-keys-dialog-message-line/dialog-keys-of-minimize-all-clients-6-left-or-right-mouse-button-captured-dark	en-US	416	274	
+01-general-refused-key-long-key-and-long-name-keys/part-keys-held	en-US	416	274	
+01-general-refused-key-long-key-and-long-name-keys/part-keys-held-selected	en-US	416	274	
 01-general-keys/part-keys	zh-CN	416	252	
-01-general-keys-dialog-message-line/dialog-keys-of-minimize-all-clients	zh-CN	416	270	
-01-general-keys-dialog-message-line/dialog-keys-of-minimize-all-clients-dark	zh-CN	416	270	
-01-general-keys-dialog-message-line/dialog-keys-of-minimize-all-clients-3-key-is-already-in-this-dialog-s-list-dark	zh-CN	416	270	
-01-general-keys-dialog-message-line/dialog-keys-of-minimize-all-clients-4a-another-hotkey-has-the-key-single-lin-dark	zh-CN	416	270	
-01-general-keys-dialog-message-line/dialog-keys-of-minimize-all-clients-4b-another-hotkey-has-the-key-long-hotke-dark	zh-CN	416	284	
-01-general-keys-dialog-message-line/dialog-keys-of-minimize-all-clients-5-a-profile-s-switch-key-has-the-key-dark	zh-CN	416	270	
-01-general-keys-dialog-message-line/dialog-keys-of-minimize-all-clients-6-left-or-right-mouse-button-captured-dark	zh-CN	416	270	
-01-general-refused-key-long-key-and-long-name-keys/part-keys-held	zh-CN	416	270	
-01-general-refused-key-long-key-and-long-name-keys/part-keys-held-selected	zh-CN	416	270	
+01-general-keys-dialog-message-line/dialog-keys-of-minimize-all-clients	zh-CN	416	274	
+01-general-keys-dialog-message-line/dialog-keys-of-minimize-all-clients-dark	zh-CN	416	274	
+01-general-keys-dialog-message-line/dialog-keys-of-minimize-all-clients-3-key-is-already-in-this-dialog-s-list-dark	zh-CN	416	274	
+01-general-keys-dialog-message-line/dialog-keys-of-minimize-all-clients-4a-another-hotkey-has-the-key-single-lin-dark	zh-CN	416	274	
+01-general-keys-dialog-message-line/dialog-keys-of-minimize-all-clients-4b-another-hotkey-has-the-key-long-hotke-dark	zh-CN	416	288	
+01-general-keys-dialog-message-line/dialog-keys-of-minimize-all-clients-5-a-profile-s-switch-key-has-the-key-dark	zh-CN	416	274	
+01-general-keys-dialog-message-line/dialog-keys-of-minimize-all-clients-6-left-or-right-mouse-button-captured-dark	zh-CN	416	274	
+01-general-refused-key-long-key-and-long-name-keys/part-keys-held	zh-CN	416	274	
+01-general-refused-key-long-key-and-long-name-keys/part-keys-held-selected	zh-CN	416	274	
 01-general-keys/part-keys	de-DE	425	252	
-01-general-keys-dialog-message-line/dialog-keys-of-minimize-all-clients	de-DE	425	270	
-01-general-keys-dialog-message-line/dialog-keys-of-minimize-all-clients-dark	de-DE	425	270	
-01-general-keys-dialog-message-line/dialog-keys-of-minimize-all-clients-3-key-is-already-in-this-dialog-s-list-dark	de-DE	425	270	
-01-general-keys-dialog-message-line/dialog-keys-of-minimize-all-clients-4a-another-hotkey-has-the-key-single-lin-dark	de-DE	425	270	
-01-general-keys-dialog-message-line/dialog-keys-of-minimize-all-clients-4b-another-hotkey-has-the-key-long-hotke-dark	de-DE	425	284	
-01-general-keys-dialog-message-line/dialog-keys-of-minimize-all-clients-5-a-profile-s-switch-key-has-the-key-dark	de-DE	425	270	
-01-general-keys-dialog-message-line/dialog-keys-of-minimize-all-clients-6-left-or-right-mouse-button-captured-dark	de-DE	425	270	
-01-general-refused-key-long-key-and-long-name-keys/part-keys-held	de-DE	425	270	
-01-general-refused-key-long-key-and-long-name-keys/part-keys-held-selected	de-DE	425	270	
+01-general-keys-dialog-message-line/dialog-keys-of-minimize-all-clients	de-DE	425	274	
+01-general-keys-dialog-message-line/dialog-keys-of-minimize-all-clients-dark	de-DE	425	274	
+01-general-keys-dialog-message-line/dialog-keys-of-minimize-all-clients-3-key-is-already-in-this-dialog-s-list-dark	de-DE	425	274	
+01-general-keys-dialog-message-line/dialog-keys-of-minimize-all-clients-4a-another-hotkey-has-the-key-single-lin-dark	de-DE	425	274	
+01-general-keys-dialog-message-line/dialog-keys-of-minimize-all-clients-4b-another-hotkey-has-the-key-long-hotke-dark	de-DE	425	288	
+01-general-keys-dialog-message-line/dialog-keys-of-minimize-all-clients-5-a-profile-s-switch-key-has-the-key-dark	de-DE	425	274	
+01-general-keys-dialog-message-line/dialog-keys-of-minimize-all-clients-6-left-or-right-mouse-button-captured-dark	de-DE	425	274	
+01-general-refused-key-long-key-and-long-name-keys/part-keys-held	de-DE	425	274	
+01-general-refused-key-long-key-and-long-name-keys/part-keys-held-selected	de-DE	425	274	
 01-general-keys/part-keys	es-ES	416	266	01-general-keys part-keys +14 px tall ("Keys of Minimize all clients" +13.4 px)
-01-general-keys-dialog-message-line/dialog-keys-of-minimize-all-clients	es-ES	416	284	01-general-keys part-keys +14 px tall ("Keys of Minimize all clients" +13.4 px)
-01-general-keys-dialog-message-line/dialog-keys-of-minimize-all-clients-dark	es-ES	416	284	01-general-keys part-keys +14 px tall ("Keys of Minimize all clients" +13.4 px)
-01-general-keys-dialog-message-line/dialog-keys-of-minimize-all-clients-3-key-is-already-in-this-dialog-s-list-dark	es-ES	416	284	01-general-keys part-keys +14 px tall ("Keys of Minimize all clients" +13.4 px)
-01-general-keys-dialog-message-line/dialog-keys-of-minimize-all-clients-4a-another-hotkey-has-the-key-single-lin-dark	es-ES	416	284	01-general-keys part-keys +14 px tall ("Keys of Minimize all clients" +13.4 px)
-01-general-keys-dialog-message-line/dialog-keys-of-minimize-all-clients-4b-another-hotkey-has-the-key-long-hotke-dark	es-ES	416	298	01-general-keys part-keys +14 px tall ("Keys of Minimize all clients" +13.4 px)
-01-general-keys-dialog-message-line/dialog-keys-of-minimize-all-clients-5-a-profile-s-switch-key-has-the-key-dark	es-ES	416	284	01-general-keys part-keys +14 px tall ("Keys of Minimize all clients" +13.4 px)
-01-general-keys-dialog-message-line/dialog-keys-of-minimize-all-clients-6-left-or-right-mouse-button-captured-dark	es-ES	416	284	01-general-keys part-keys +14 px tall ("Keys of Minimize all clients" +13.4 px)
-01-general-refused-key-long-key-and-long-name-keys/part-keys-held	es-ES	416	284	01-general-keys part-keys +14 px tall ("Keys of Minimize all clients" +13.4 px)
-01-general-refused-key-long-key-and-long-name-keys/part-keys-held-selected	es-ES	416	284	01-general-keys part-keys +14 px tall ("Keys of Minimize all clients" +13.4 px)
+01-general-keys-dialog-message-line/dialog-keys-of-minimize-all-clients	es-ES	416	288	01-general-keys part-keys +14 px tall ("Keys of Minimize all clients" +13.4 px)
+01-general-keys-dialog-message-line/dialog-keys-of-minimize-all-clients-dark	es-ES	416	288	01-general-keys part-keys +14 px tall ("Keys of Minimize all clients" +13.4 px)
+01-general-keys-dialog-message-line/dialog-keys-of-minimize-all-clients-3-key-is-already-in-this-dialog-s-list-dark	es-ES	416	288	01-general-keys part-keys +14 px tall ("Keys of Minimize all clients" +13.4 px)
+01-general-keys-dialog-message-line/dialog-keys-of-minimize-all-clients-4a-another-hotkey-has-the-key-single-lin-dark	es-ES	416	288	01-general-keys part-keys +14 px tall ("Keys of Minimize all clients" +13.4 px)
+01-general-keys-dialog-message-line/dialog-keys-of-minimize-all-clients-4b-another-hotkey-has-the-key-long-hotke-dark	es-ES	416	302	01-general-keys part-keys +14 px tall ("Keys of Minimize all clients" +13.4 px)
+01-general-keys-dialog-message-line/dialog-keys-of-minimize-all-clients-5-a-profile-s-switch-key-has-the-key-dark	es-ES	416	288	01-general-keys part-keys +14 px tall ("Keys of Minimize all clients" +13.4 px)
+01-general-keys-dialog-message-line/dialog-keys-of-minimize-all-clients-6-left-or-right-mouse-button-captured-dark	es-ES	416	288	01-general-keys part-keys +14 px tall ("Keys of Minimize all clients" +13.4 px)
+01-general-refused-key-long-key-and-long-name-keys/part-keys-held	es-ES	416	288	01-general-keys part-keys +14 px tall ("Keys of Minimize all clients" +13.4 px)
+01-general-refused-key-long-key-and-long-name-keys/part-keys-held-selected	es-ES	416	288	01-general-keys part-keys +14 px tall ("Keys of Minimize all clients" +13.4 px)
 01-general-keys/part-keys	fr-FR	417	252	
-01-general-keys-dialog-message-line/dialog-keys-of-minimize-all-clients	fr-FR	417	270	
-01-general-keys-dialog-message-line/dialog-keys-of-minimize-all-clients-dark	fr-FR	417	270	
-01-general-keys-dialog-message-line/dialog-keys-of-minimize-all-clients-3-key-is-already-in-this-dialog-s-list-dark	fr-FR	417	270	
-01-general-keys-dialog-message-line/dialog-keys-of-minimize-all-clients-4a-another-hotkey-has-the-key-single-lin-dark	fr-FR	417	270	
-01-general-keys-dialog-message-line/dialog-keys-of-minimize-all-clients-4b-another-hotkey-has-the-key-long-hotke-dark	fr-FR	417	284	
-01-general-keys-dialog-message-line/dialog-keys-of-minimize-all-clients-5-a-profile-s-switch-key-has-the-key-dark	fr-FR	417	270	
-01-general-keys-dialog-message-line/dialog-keys-of-minimize-all-clients-6-left-or-right-mouse-button-captured-dark	fr-FR	417	270	
-01-general-refused-key-long-key-and-long-name-keys/part-keys-held	fr-FR	417	270	
-01-general-refused-key-long-key-and-long-name-keys/part-keys-held-selected	fr-FR	417	270	
+01-general-keys-dialog-message-line/dialog-keys-of-minimize-all-clients	fr-FR	417	274	
+01-general-keys-dialog-message-line/dialog-keys-of-minimize-all-clients-dark	fr-FR	417	274	
+01-general-keys-dialog-message-line/dialog-keys-of-minimize-all-clients-3-key-is-already-in-this-dialog-s-list-dark	fr-FR	417	274	
+01-general-keys-dialog-message-line/dialog-keys-of-minimize-all-clients-4a-another-hotkey-has-the-key-single-lin-dark	fr-FR	417	274	
+01-general-keys-dialog-message-line/dialog-keys-of-minimize-all-clients-4b-another-hotkey-has-the-key-long-hotke-dark	fr-FR	417	288	
+01-general-keys-dialog-message-line/dialog-keys-of-minimize-all-clients-5-a-profile-s-switch-key-has-the-key-dark	fr-FR	417	274	
+01-general-keys-dialog-message-line/dialog-keys-of-minimize-all-clients-6-left-or-right-mouse-button-captured-dark	fr-FR	417	274	
+01-general-refused-key-long-key-and-long-name-keys/part-keys-held	fr-FR	417	274	
+01-general-refused-key-long-key-and-long-name-keys/part-keys-held-selected	fr-FR	417	274	
 01-general-keys/part-keys	ru-RU	416	266	01-general-keys part-keys +14 px tall ("Keys of Minimize all clients" +13.4 px)
-01-general-keys-dialog-message-line/dialog-keys-of-minimize-all-clients	ru-RU	416	284	01-general-keys part-keys +14 px tall ("Keys of Minimize all clients" +13.4 px)
-01-general-keys-dialog-message-line/dialog-keys-of-minimize-all-clients-dark	ru-RU	416	284	01-general-keys part-keys +14 px tall ("Keys of Minimize all clients" +13.4 px)
-01-general-keys-dialog-message-line/dialog-keys-of-minimize-all-clients-3-key-is-already-in-this-dialog-s-list-dark	ru-RU	416	284	01-general-keys part-keys +14 px tall ("Keys of Minimize all clients" +13.4 px)
-01-general-keys-dialog-message-line/dialog-keys-of-minimize-all-clients-4a-another-hotkey-has-the-key-single-lin-dark	ru-RU	416	284	01-general-keys part-keys +14 px tall ("Keys of Minimize all clients" +13.4 px)
-01-general-keys-dialog-message-line/dialog-keys-of-minimize-all-clients-4b-another-hotkey-has-the-key-long-hotke-dark	ru-RU	416	298	01-general-keys part-keys +14 px tall ("Keys of Minimize all clients" +13.4 px)
-01-general-keys-dialog-message-line/dialog-keys-of-minimize-all-clients-5-a-profile-s-switch-key-has-the-key-dark	ru-RU	416	284	01-general-keys part-keys +14 px tall ("Keys of Minimize all clients" +13.4 px)
-01-general-keys-dialog-message-line/dialog-keys-of-minimize-all-clients-6-left-or-right-mouse-button-captured-dark	ru-RU	416	284	01-general-keys part-keys +14 px tall ("Keys of Minimize all clients" +13.4 px)
-01-general-refused-key-long-key-and-long-name-keys/part-keys-held	ru-RU	416	284	01-general-keys part-keys +14 px tall ("Keys of Minimize all clients" +13.4 px)
-01-general-refused-key-long-key-and-long-name-keys/part-keys-held-selected	ru-RU	416	284	01-general-keys part-keys +14 px tall ("Keys of Minimize all clients" +13.4 px)
+01-general-keys-dialog-message-line/dialog-keys-of-minimize-all-clients	ru-RU	416	288	01-general-keys part-keys +14 px tall ("Keys of Minimize all clients" +13.4 px)
+01-general-keys-dialog-message-line/dialog-keys-of-minimize-all-clients-dark	ru-RU	416	288	01-general-keys part-keys +14 px tall ("Keys of Minimize all clients" +13.4 px)
+01-general-keys-dialog-message-line/dialog-keys-of-minimize-all-clients-3-key-is-already-in-this-dialog-s-list-dark	ru-RU	416	288	01-general-keys part-keys +14 px tall ("Keys of Minimize all clients" +13.4 px)
+01-general-keys-dialog-message-line/dialog-keys-of-minimize-all-clients-4a-another-hotkey-has-the-key-single-lin-dark	ru-RU	416	288	01-general-keys part-keys +14 px tall ("Keys of Minimize all clients" +13.4 px)
+01-general-keys-dialog-message-line/dialog-keys-of-minimize-all-clients-4b-another-hotkey-has-the-key-long-hotke-dark	ru-RU	416	302	01-general-keys part-keys +14 px tall ("Keys of Minimize all clients" +13.4 px)
+01-general-keys-dialog-message-line/dialog-keys-of-minimize-all-clients-5-a-profile-s-switch-key-has-the-key-dark	ru-RU	416	288	01-general-keys part-keys +14 px tall ("Keys of Minimize all clients" +13.4 px)
+01-general-keys-dialog-message-line/dialog-keys-of-minimize-all-clients-6-left-or-right-mouse-button-captured-dark	ru-RU	416	288	01-general-keys part-keys +14 px tall ("Keys of Minimize all clients" +13.4 px)
+01-general-refused-key-long-key-and-long-name-keys/part-keys-held	ru-RU	416	288	01-general-keys part-keys +14 px tall ("Keys of Minimize all clients" +13.4 px)
+01-general-refused-key-long-key-and-long-name-keys/part-keys-held-selected	ru-RU	416	288	01-general-keys part-keys +14 px tall ("Keys of Minimize all clients" +13.4 px)
 01-general-keys/part-keys	pl-PL	416	252	
-01-general-keys-dialog-message-line/dialog-keys-of-minimize-all-clients	pl-PL	416	270	
-01-general-keys-dialog-message-line/dialog-keys-of-minimize-all-clients-dark	pl-PL	416	270	
-01-general-keys-dialog-message-line/dialog-keys-of-minimize-all-clients-3-key-is-already-in-this-dialog-s-list-dark	pl-PL	416	270	
-01-general-keys-dialog-message-line/dialog-keys-of-minimize-all-clients-4a-another-hotkey-has-the-key-single-lin-dark	pl-PL	416	270	
-01-general-keys-dialog-message-line/dialog-keys-of-minimize-all-clients-4b-another-hotkey-has-the-key-long-hotke-dark	pl-PL	416	284	
-01-general-keys-dialog-message-line/dialog-keys-of-minimize-all-clients-5-a-profile-s-switch-key-has-the-key-dark	pl-PL	416	270	
-01-general-keys-dialog-message-line/dialog-keys-of-minimize-all-clients-6-left-or-right-mouse-button-captured-dark	pl-PL	416	270	
-01-general-refused-key-long-key-and-long-name-keys/part-keys-held	pl-PL	416	270	
-01-general-refused-key-long-key-and-long-name-keys/part-keys-held-selected	pl-PL	416	270	
+01-general-keys-dialog-message-line/dialog-keys-of-minimize-all-clients	pl-PL	416	274	
+01-general-keys-dialog-message-line/dialog-keys-of-minimize-all-clients-dark	pl-PL	416	274	
+01-general-keys-dialog-message-line/dialog-keys-of-minimize-all-clients-3-key-is-already-in-this-dialog-s-list-dark	pl-PL	416	274	
+01-general-keys-dialog-message-line/dialog-keys-of-minimize-all-clients-4a-another-hotkey-has-the-key-single-lin-dark	pl-PL	416	274	
+01-general-keys-dialog-message-line/dialog-keys-of-minimize-all-clients-4b-another-hotkey-has-the-key-long-hotke-dark	pl-PL	416	288	
+01-general-keys-dialog-message-line/dialog-keys-of-minimize-all-clients-5-a-profile-s-switch-key-has-the-key-dark	pl-PL	416	274	
+01-general-keys-dialog-message-line/dialog-keys-of-minimize-all-clients-6-left-or-right-mouse-button-captured-dark	pl-PL	416	274	
+01-general-refused-key-long-key-and-long-name-keys/part-keys-held	pl-PL	416	274	
+01-general-refused-key-long-key-and-long-name-keys/part-keys-held-selected	pl-PL	416	274	
 01-general-keys/part-keys	nl-NL	442	252	01-general-keys part-keys +26 px wide ("Add" +35.9 px, "Keys of Minimize all clients" +31.7 px); 01-general-keys-dialog-message-line dialog-keys-of-minimize-all-clients +26 px wide ("Add" +35.9 px, "Keys of Minimize all clients" +31.7 px); 01-general-keys-dialog-message-line dialog-keys-of-minimize-all-clients-dark +26 px wide ("Add" +35.9 px, "Keys of Minimize all clients" +31.7 px); 01-general-keys-dialog-message-line dialog-keys-of-minimize-all-clients-3-key-is-already-in-this-dialog-s-list-dark +26 px wide ("Add" +35.9 px, "Keys of Minimize all clients" +31.7 px); 01-general-keys-dialog-message-line dialog-keys-of-minimize-all-clients-4a-another-hotkey-has-the-key-single-lin-dark +26 px wide ("Add" +35.9 px, "Keys of Minimize all clients" +31.7 px); 01-general-keys-dialog-message-line dialog-keys-of-minimize-all-clients-4b-another-hotkey-has-the-key-long-hotke-dark +26 px wide ("Add" +35.9 px, "Keys of Minimize all clients" +31.7 px); 01-general-keys-dialog-message-line dialog-keys-of-minimize-all-clients-5-a-profile-s-switch-key-has-the-key-dark +26 px wide ("Add" +35.9 px, "Keys of Minimize all clients" +31.7 px); 01-general-keys-dialog-message-line dialog-keys-of-minimize-all-clients-6-left-or-right-mouse-button-captured-dark +26 px wide ("Add" +35.9 px, "Keys of Minimize all clients" +31.7 px); 01-general-refused-key-long-key-and-long-name-keys part-keys-held +26 px wide ("Add" +35.9 px, "Keys of Minimize all clients" +31.7 px); 01-general-refused-key-long-key-and-long-name-keys part-keys-held-selected +26 px wide ("Add" +35.9 px, "Keys of Minimize all clients" +31.7 px)
-01-general-keys-dialog-message-line/dialog-keys-of-minimize-all-clients	nl-NL	442	270	01-general-keys part-keys +26 px wide ("Add" +35.9 px, "Keys of Minimize all clients" +31.7 px); 01-general-keys-dialog-message-line dialog-keys-of-minimize-all-clients +26 px wide ("Add" +35.9 px, "Keys of Minimize all clients" +31.7 px); 01-general-keys-dialog-message-line dialog-keys-of-minimize-all-clients-dark +26 px wide ("Add" +35.9 px, "Keys of Minimize all clients" +31.7 px); 01-general-keys-dialog-message-line dialog-keys-of-minimize-all-clients-3-key-is-already-in-this-dialog-s-list-dark +26 px wide ("Add" +35.9 px, "Keys of Minimize all clients" +31.7 px); 01-general-keys-dialog-message-line dialog-keys-of-minimize-all-clients-4a-another-hotkey-has-the-key-single-lin-dark +26 px wide ("Add" +35.9 px, "Keys of Minimize all clients" +31.7 px); 01-general-keys-dialog-message-line dialog-keys-of-minimize-all-clients-4b-another-hotkey-has-the-key-long-hotke-dark +26 px wide ("Add" +35.9 px, "Keys of Minimize all clients" +31.7 px); 01-general-keys-dialog-message-line dialog-keys-of-minimize-all-clients-5-a-profile-s-switch-key-has-the-key-dark +26 px wide ("Add" +35.9 px, "Keys of Minimize all clients" +31.7 px); 01-general-keys-dialog-message-line dialog-keys-of-minimize-all-clients-6-left-or-right-mouse-button-captured-dark +26 px wide ("Add" +35.9 px, "Keys of Minimize all clients" +31.7 px); 01-general-refused-key-long-key-and-long-name-keys part-keys-held +26 px wide ("Add" +35.9 px, "Keys of Minimize all clients" +31.7 px); 01-general-refused-key-long-key-and-long-name-keys part-keys-held-selected +26 px wide ("Add" +35.9 px, "Keys of Minimize all clients" +31.7 px)
-01-general-keys-dialog-message-line/dialog-keys-of-minimize-all-clients-dark	nl-NL	442	270	01-general-keys part-keys +26 px wide ("Add" +35.9 px, "Keys of Minimize all clients" +31.7 px); 01-general-keys-dialog-message-line dialog-keys-of-minimize-all-clients +26 px wide ("Add" +35.9 px, "Keys of Minimize all clients" +31.7 px); 01-general-keys-dialog-message-line dialog-keys-of-minimize-all-clients-dark +26 px wide ("Add" +35.9 px, "Keys of Minimize all clients" +31.7 px); 01-general-keys-dialog-message-line dialog-keys-of-minimize-all-clients-3-key-is-already-in-this-dialog-s-list-dark +26 px wide ("Add" +35.9 px, "Keys of Minimize all clients" +31.7 px); 01-general-keys-dialog-message-line dialog-keys-of-minimize-all-clients-4a-another-hotkey-has-the-key-single-lin-dark +26 px wide ("Add" +35.9 px, "Keys of Minimize all clients" +31.7 px); 01-general-keys-dialog-message-line dialog-keys-of-minimize-all-clients-4b-another-hotkey-has-the-key-long-hotke-dark +26 px wide ("Add" +35.9 px, "Keys of Minimize all clients" +31.7 px); 01-general-keys-dialog-message-line dialog-keys-of-minimize-all-clients-5-a-profile-s-switch-key-has-the-key-dark +26 px wide ("Add" +35.9 px, "Keys of Minimize all clients" +31.7 px); 01-general-keys-dialog-message-line dialog-keys-of-minimize-all-clients-6-left-or-right-mouse-button-captured-dark +26 px wide ("Add" +35.9 px, "Keys of Minimize all clients" +31.7 px); 01-general-refused-key-long-key-and-long-name-keys part-keys-held +26 px wide ("Add" +35.9 px, "Keys of Minimize all clients" +31.7 px); 01-general-refused-key-long-key-and-long-name-keys part-keys-held-selected +26 px wide ("Add" +35.9 px, "Keys of Minimize all clients" +31.7 px)
-01-general-keys-dialog-message-line/dialog-keys-of-minimize-all-clients-3-key-is-already-in-this-dialog-s-list-dark	nl-NL	442	270	01-general-keys part-keys +26 px wide ("Add" +35.9 px, "Keys of Minimize all clients" +31.7 px); 01-general-keys-dialog-message-line dialog-keys-of-minimize-all-clients +26 px wide ("Add" +35.9 px, "Keys of Minimize all clients" +31.7 px); 01-general-keys-dialog-message-line dialog-keys-of-minimize-all-clients-dark +26 px wide ("Add" +35.9 px, "Keys of Minimize all clients" +31.7 px); 01-general-keys-dialog-message-line dialog-keys-of-minimize-all-clients-3-key-is-already-in-this-dialog-s-list-dark +26 px wide ("Add" +35.9 px, "Keys of Minimize all clients" +31.7 px); 01-general-keys-dialog-message-line dialog-keys-of-minimize-all-clients-4a-another-hotkey-has-the-key-single-lin-dark +26 px wide ("Add" +35.9 px, "Keys of Minimize all clients" +31.7 px); 01-general-keys-dialog-message-line dialog-keys-of-minimize-all-clients-4b-another-hotkey-has-the-key-long-hotke-dark +26 px wide ("Add" +35.9 px, "Keys of Minimize all clients" +31.7 px); 01-general-keys-dialog-message-line dialog-keys-of-minimize-all-clients-5-a-profile-s-switch-key-has-the-key-dark +26 px wide ("Add" +35.9 px, "Keys of Minimize all clients" +31.7 px); 01-general-keys-dialog-message-line dialog-keys-of-minimize-all-clients-6-left-or-right-mouse-button-captured-dark +26 px wide ("Add" +35.9 px, "Keys of Minimize all clients" +31.7 px); 01-general-refused-key-long-key-and-long-name-keys part-keys-held +26 px wide ("Add" +35.9 px, "Keys of Minimize all clients" +31.7 px); 01-general-refused-key-long-key-and-long-name-keys part-keys-held-selected +26 px wide ("Add" +35.9 px, "Keys of Minimize all clients" +31.7 px)
-01-general-keys-dialog-message-line/dialog-keys-of-minimize-all-clients-4a-another-hotkey-has-the-key-single-lin-dark	nl-NL	442	270	01-general-keys part-keys +26 px wide ("Add" +35.9 px, "Keys of Minimize all clients" +31.7 px); 01-general-keys-dialog-message-line dialog-keys-of-minimize-all-clients +26 px wide ("Add" +35.9 px, "Keys of Minimize all clients" +31.7 px); 01-general-keys-dialog-message-line dialog-keys-of-minimize-all-clients-dark +26 px wide ("Add" +35.9 px, "Keys of Minimize all clients" +31.7 px); 01-general-keys-dialog-message-line dialog-keys-of-minimize-all-clients-3-key-is-already-in-this-dialog-s-list-dark +26 px wide ("Add" +35.9 px, "Keys of Minimize all clients" +31.7 px); 01-general-keys-dialog-message-line dialog-keys-of-minimize-all-clients-4a-another-hotkey-has-the-key-single-lin-dark +26 px wide ("Add" +35.9 px, "Keys of Minimize all clients" +31.7 px); 01-general-keys-dialog-message-line dialog-keys-of-minimize-all-clients-4b-another-hotkey-has-the-key-long-hotke-dark +26 px wide ("Add" +35.9 px, "Keys of Minimize all clients" +31.7 px); 01-general-keys-dialog-message-line dialog-keys-of-minimize-all-clients-5-a-profile-s-switch-key-has-the-key-dark +26 px wide ("Add" +35.9 px, "Keys of Minimize all clients" +31.7 px); 01-general-keys-dialog-message-line dialog-keys-of-minimize-all-clients-6-left-or-right-mouse-button-captured-dark +26 px wide ("Add" +35.9 px, "Keys of Minimize all clients" +31.7 px); 01-general-refused-key-long-key-and-long-name-keys part-keys-held +26 px wide ("Add" +35.9 px, "Keys of Minimize all clients" +31.7 px); 01-general-refused-key-long-key-and-long-name-keys part-keys-held-selected +26 px wide ("Add" +35.9 px, "Keys of Minimize all clients" +31.7 px)
-01-general-keys-dialog-message-line/dialog-keys-of-minimize-all-clients-4b-another-hotkey-has-the-key-long-hotke-dark	nl-NL	442	284	01-general-keys part-keys +26 px wide ("Add" +35.9 px, "Keys of Minimize all clients" +31.7 px); 01-general-keys-dialog-message-line dialog-keys-of-minimize-all-clients +26 px wide ("Add" +35.9 px, "Keys of Minimize all clients" +31.7 px); 01-general-keys-dialog-message-line dialog-keys-of-minimize-all-clients-dark +26 px wide ("Add" +35.9 px, "Keys of Minimize all clients" +31.7 px); 01-general-keys-dialog-message-line dialog-keys-of-minimize-all-clients-3-key-is-already-in-this-dialog-s-list-dark +26 px wide ("Add" +35.9 px, "Keys of Minimize all clients" +31.7 px); 01-general-keys-dialog-message-line dialog-keys-of-minimize-all-clients-4a-another-hotkey-has-the-key-single-lin-dark +26 px wide ("Add" +35.9 px, "Keys of Minimize all clients" +31.7 px); 01-general-keys-dialog-message-line dialog-keys-of-minimize-all-clients-4b-another-hotkey-has-the-key-long-hotke-dark +26 px wide ("Add" +35.9 px, "Keys of Minimize all clients" +31.7 px); 01-general-keys-dialog-message-line dialog-keys-of-minimize-all-clients-5-a-profile-s-switch-key-has-the-key-dark +26 px wide ("Add" +35.9 px, "Keys of Minimize all clients" +31.7 px); 01-general-keys-dialog-message-line dialog-keys-of-minimize-all-clients-6-left-or-right-mouse-button-captured-dark +26 px wide ("Add" +35.9 px, "Keys of Minimize all clients" +31.7 px); 01-general-refused-key-long-key-and-long-name-keys part-keys-held +26 px wide ("Add" +35.9 px, "Keys of Minimize all clients" +31.7 px); 01-general-refused-key-long-key-and-long-name-keys part-keys-held-selected +26 px wide ("Add" +35.9 px, "Keys of Minimize all clients" +31.7 px)
-01-general-keys-dialog-message-line/dialog-keys-of-minimize-all-clients-5-a-profile-s-switch-key-has-the-key-dark	nl-NL	442	270	01-general-keys part-keys +26 px wide ("Add" +35.9 px, "Keys of Minimize all clients" +31.7 px); 01-general-keys-dialog-message-line dialog-keys-of-minimize-all-clients +26 px wide ("Add" +35.9 px, "Keys of Minimize all clients" +31.7 px); 01-general-keys-dialog-message-line dialog-keys-of-minimize-all-clients-dark +26 px wide ("Add" +35.9 px, "Keys of Minimize all clients" +31.7 px); 01-general-keys-dialog-message-line dialog-keys-of-minimize-all-clients-3-key-is-already-in-this-dialog-s-list-dark +26 px wide ("Add" +35.9 px, "Keys of Minimize all clients" +31.7 px); 01-general-keys-dialog-message-line dialog-keys-of-minimize-all-clients-4a-another-hotkey-has-the-key-single-lin-dark +26 px wide ("Add" +35.9 px, "Keys of Minimize all clients" +31.7 px); 01-general-keys-dialog-message-line dialog-keys-of-minimize-all-clients-4b-another-hotkey-has-the-key-long-hotke-dark +26 px wide ("Add" +35.9 px, "Keys of Minimize all clients" +31.7 px); 01-general-keys-dialog-message-line dialog-keys-of-minimize-all-clients-5-a-profile-s-switch-key-has-the-key-dark +26 px wide ("Add" +35.9 px, "Keys of Minimize all clients" +31.7 px); 01-general-keys-dialog-message-line dialog-keys-of-minimize-all-clients-6-left-or-right-mouse-button-captured-dark +26 px wide ("Add" +35.9 px, "Keys of Minimize all clients" +31.7 px); 01-general-refused-key-long-key-and-long-name-keys part-keys-held +26 px wide ("Add" +35.9 px, "Keys of Minimize all clients" +31.7 px); 01-general-refused-key-long-key-and-long-name-keys part-keys-held-selected +26 px wide ("Add" +35.9 px, "Keys of Minimize all clients" +31.7 px)
-01-general-keys-dialog-message-line/dialog-keys-of-minimize-all-clients-6-left-or-right-mouse-button-captured-dark	nl-NL	442	270	01-general-keys part-keys +26 px wide ("Add" +35.9 px, "Keys of Minimize all clients" +31.7 px); 01-general-keys-dialog-message-line dialog-keys-of-minimize-all-clients +26 px wide ("Add" +35.9 px, "Keys of Minimize all clients" +31.7 px); 01-general-keys-dialog-message-line dialog-keys-of-minimize-all-clients-dark +26 px wide ("Add" +35.9 px, "Keys of Minimize all clients" +31.7 px); 01-general-keys-dialog-message-line dialog-keys-of-minimize-all-clients-3-key-is-already-in-this-dialog-s-list-dark +26 px wide ("Add" +35.9 px, "Keys of Minimize all clients" +31.7 px); 01-general-keys-dialog-message-line dialog-keys-of-minimize-all-clients-4a-another-hotkey-has-the-key-single-lin-dark +26 px wide ("Add" +35.9 px, "Keys of Minimize all clients" +31.7 px); 01-general-keys-dialog-message-line dialog-keys-of-minimize-all-clients-4b-another-hotkey-has-the-key-long-hotke-dark +26 px wide ("Add" +35.9 px, "Keys of Minimize all clients" +31.7 px); 01-general-keys-dialog-message-line dialog-keys-of-minimize-all-clients-5-a-profile-s-switch-key-has-the-key-dark +26 px wide ("Add" +35.9 px, "Keys of Minimize all clients" +31.7 px); 01-general-keys-dialog-message-line dialog-keys-of-minimize-all-clients-6-left-or-right-mouse-button-captured-dark +26 px wide ("Add" +35.9 px, "Keys of Minimize all clients" +31.7 px); 01-general-refused-key-long-key-and-long-name-keys part-keys-held +26 px wide ("Add" +35.9 px, "Keys of Minimize all clients" +31.7 px); 01-general-refused-key-long-key-and-long-name-keys part-keys-held-selected +26 px wide ("Add" +35.9 px, "Keys of Minimize all clients" +31.7 px)
-01-general-refused-key-long-key-and-long-name-keys/part-keys-held	nl-NL	442	270	01-general-keys part-keys +26 px wide ("Add" +35.9 px, "Keys of Minimize all clients" +31.7 px); 01-general-keys-dialog-message-line dialog-keys-of-minimize-all-clients +26 px wide ("Add" +35.9 px, "Keys of Minimize all clients" +31.7 px); 01-general-keys-dialog-message-line dialog-keys-of-minimize-all-clients-dark +26 px wide ("Add" +35.9 px, "Keys of Minimize all clients" +31.7 px); 01-general-keys-dialog-message-line dialog-keys-of-minimize-all-clients-3-key-is-already-in-this-dialog-s-list-dark +26 px wide ("Add" +35.9 px, "Keys of Minimize all clients" +31.7 px); 01-general-keys-dialog-message-line dialog-keys-of-minimize-all-clients-4a-another-hotkey-has-the-key-single-lin-dark +26 px wide ("Add" +35.9 px, "Keys of Minimize all clients" +31.7 px); 01-general-keys-dialog-message-line dialog-keys-of-minimize-all-clients-4b-another-hotkey-has-the-key-long-hotke-dark +26 px wide ("Add" +35.9 px, "Keys of Minimize all clients" +31.7 px); 01-general-keys-dialog-message-line dialog-keys-of-minimize-all-clients-5-a-profile-s-switch-key-has-the-key-dark +26 px wide ("Add" +35.9 px, "Keys of Minimize all clients" +31.7 px); 01-general-keys-dialog-message-line dialog-keys-of-minimize-all-clients-6-left-or-right-mouse-button-captured-dark +26 px wide ("Add" +35.9 px, "Keys of Minimize all clients" +31.7 px); 01-general-refused-key-long-key-and-long-name-keys part-keys-held +26 px wide ("Add" +35.9 px, "Keys of Minimize all clients" +31.7 px); 01-general-refused-key-long-key-and-long-name-keys part-keys-held-selected +26 px wide ("Add" +35.9 px, "Keys of Minimize all clients" +31.7 px)
-01-general-refused-key-long-key-and-long-name-keys/part-keys-held-selected	nl-NL	442	270	01-general-keys part-keys +26 px wide ("Add" +35.9 px, "Keys of Minimize all clients" +31.7 px); 01-general-keys-dialog-message-line dialog-keys-of-minimize-all-clients +26 px wide ("Add" +35.9 px, "Keys of Minimize all clients" +31.7 px); 01-general-keys-dialog-message-line dialog-keys-of-minimize-all-clients-dark +26 px wide ("Add" +35.9 px, "Keys of Minimize all clients" +31.7 px); 01-general-keys-dialog-message-line dialog-keys-of-minimize-all-clients-3-key-is-already-in-this-dialog-s-list-dark +26 px wide ("Add" +35.9 px, "Keys of Minimize all clients" +31.7 px); 01-general-keys-dialog-message-line dialog-keys-of-minimize-all-clients-4a-another-hotkey-has-the-key-single-lin-dark +26 px wide ("Add" +35.9 px, "Keys of Minimize all clients" +31.7 px); 01-general-keys-dialog-message-line dialog-keys-of-minimize-all-clients-4b-another-hotkey-has-the-key-long-hotke-dark +26 px wide ("Add" +35.9 px, "Keys of Minimize all clients" +31.7 px); 01-general-keys-dialog-message-line dialog-keys-of-minimize-all-clients-5-a-profile-s-switch-key-has-the-key-dark +26 px wide ("Add" +35.9 px, "Keys of Minimize all clients" +31.7 px); 01-general-keys-dialog-message-line dialog-keys-of-minimize-all-clients-6-left-or-right-mouse-button-captured-dark +26 px wide ("Add" +35.9 px, "Keys of Minimize all clients" +31.7 px); 01-general-refused-key-long-key-and-long-name-keys part-keys-held +26 px wide ("Add" +35.9 px, "Keys of Minimize all clients" +31.7 px); 01-general-refused-key-long-key-and-long-name-keys part-keys-held-selected +26 px wide ("Add" +35.9 px, "Keys of Minimize all clients" +31.7 px)
+01-general-keys-dialog-message-line/dialog-keys-of-minimize-all-clients	nl-NL	442	274	01-general-keys part-keys +26 px wide ("Add" +35.9 px, "Keys of Minimize all clients" +31.7 px); 01-general-keys-dialog-message-line dialog-keys-of-minimize-all-clients +26 px wide ("Add" +35.9 px, "Keys of Minimize all clients" +31.7 px); 01-general-keys-dialog-message-line dialog-keys-of-minimize-all-clients-dark +26 px wide ("Add" +35.9 px, "Keys of Minimize all clients" +31.7 px); 01-general-keys-dialog-message-line dialog-keys-of-minimize-all-clients-3-key-is-already-in-this-dialog-s-list-dark +26 px wide ("Add" +35.9 px, "Keys of Minimize all clients" +31.7 px); 01-general-keys-dialog-message-line dialog-keys-of-minimize-all-clients-4a-another-hotkey-has-the-key-single-lin-dark +26 px wide ("Add" +35.9 px, "Keys of Minimize all clients" +31.7 px); 01-general-keys-dialog-message-line dialog-keys-of-minimize-all-clients-4b-another-hotkey-has-the-key-long-hotke-dark +26 px wide ("Add" +35.9 px, "Keys of Minimize all clients" +31.7 px); 01-general-keys-dialog-message-line dialog-keys-of-minimize-all-clients-5-a-profile-s-switch-key-has-the-key-dark +26 px wide ("Add" +35.9 px, "Keys of Minimize all clients" +31.7 px); 01-general-keys-dialog-message-line dialog-keys-of-minimize-all-clients-6-left-or-right-mouse-button-captured-dark +26 px wide ("Add" +35.9 px, "Keys of Minimize all clients" +31.7 px); 01-general-refused-key-long-key-and-long-name-keys part-keys-held +26 px wide ("Add" +35.9 px, "Keys of Minimize all clients" +31.7 px); 01-general-refused-key-long-key-and-long-name-keys part-keys-held-selected +26 px wide ("Add" +35.9 px, "Keys of Minimize all clients" +31.7 px)
+01-general-keys-dialog-message-line/dialog-keys-of-minimize-all-clients-dark	nl-NL	442	274	01-general-keys part-keys +26 px wide ("Add" +35.9 px, "Keys of Minimize all clients" +31.7 px); 01-general-keys-dialog-message-line dialog-keys-of-minimize-all-clients +26 px wide ("Add" +35.9 px, "Keys of Minimize all clients" +31.7 px); 01-general-keys-dialog-message-line dialog-keys-of-minimize-all-clients-dark +26 px wide ("Add" +35.9 px, "Keys of Minimize all clients" +31.7 px); 01-general-keys-dialog-message-line dialog-keys-of-minimize-all-clients-3-key-is-already-in-this-dialog-s-list-dark +26 px wide ("Add" +35.9 px, "Keys of Minimize all clients" +31.7 px); 01-general-keys-dialog-message-line dialog-keys-of-minimize-all-clients-4a-another-hotkey-has-the-key-single-lin-dark +26 px wide ("Add" +35.9 px, "Keys of Minimize all clients" +31.7 px); 01-general-keys-dialog-message-line dialog-keys-of-minimize-all-clients-4b-another-hotkey-has-the-key-long-hotke-dark +26 px wide ("Add" +35.9 px, "Keys of Minimize all clients" +31.7 px); 01-general-keys-dialog-message-line dialog-keys-of-minimize-all-clients-5-a-profile-s-switch-key-has-the-key-dark +26 px wide ("Add" +35.9 px, "Keys of Minimize all clients" +31.7 px); 01-general-keys-dialog-message-line dialog-keys-of-minimize-all-clients-6-left-or-right-mouse-button-captured-dark +26 px wide ("Add" +35.9 px, "Keys of Minimize all clients" +31.7 px); 01-general-refused-key-long-key-and-long-name-keys part-keys-held +26 px wide ("Add" +35.9 px, "Keys of Minimize all clients" +31.7 px); 01-general-refused-key-long-key-and-long-name-keys part-keys-held-selected +26 px wide ("Add" +35.9 px, "Keys of Minimize all clients" +31.7 px)
+01-general-keys-dialog-message-line/dialog-keys-of-minimize-all-clients-3-key-is-already-in-this-dialog-s-list-dark	nl-NL	442	274	01-general-keys part-keys +26 px wide ("Add" +35.9 px, "Keys of Minimize all clients" +31.7 px); 01-general-keys-dialog-message-line dialog-keys-of-minimize-all-clients +26 px wide ("Add" +35.9 px, "Keys of Minimize all clients" +31.7 px); 01-general-keys-dialog-message-line dialog-keys-of-minimize-all-clients-dark +26 px wide ("Add" +35.9 px, "Keys of Minimize all clients" +31.7 px); 01-general-keys-dialog-message-line dialog-keys-of-minimize-all-clients-3-key-is-already-in-this-dialog-s-list-dark +26 px wide ("Add" +35.9 px, "Keys of Minimize all clients" +31.7 px); 01-general-keys-dialog-message-line dialog-keys-of-minimize-all-clients-4a-another-hotkey-has-the-key-single-lin-dark +26 px wide ("Add" +35.9 px, "Keys of Minimize all clients" +31.7 px); 01-general-keys-dialog-message-line dialog-keys-of-minimize-all-clients-4b-another-hotkey-has-the-key-long-hotke-dark +26 px wide ("Add" +35.9 px, "Keys of Minimize all clients" +31.7 px); 01-general-keys-dialog-message-line dialog-keys-of-minimize-all-clients-5-a-profile-s-switch-key-has-the-key-dark +26 px wide ("Add" +35.9 px, "Keys of Minimize all clients" +31.7 px); 01-general-keys-dialog-message-line dialog-keys-of-minimize-all-clients-6-left-or-right-mouse-button-captured-dark +26 px wide ("Add" +35.9 px, "Keys of Minimize all clients" +31.7 px); 01-general-refused-key-long-key-and-long-name-keys part-keys-held +26 px wide ("Add" +35.9 px, "Keys of Minimize all clients" +31.7 px); 01-general-refused-key-long-key-and-long-name-keys part-keys-held-selected +26 px wide ("Add" +35.9 px, "Keys of Minimize all clients" +31.7 px)
+01-general-keys-dialog-message-line/dialog-keys-of-minimize-all-clients-4a-another-hotkey-has-the-key-single-lin-dark	nl-NL	442	274	01-general-keys part-keys +26 px wide ("Add" +35.9 px, "Keys of Minimize all clients" +31.7 px); 01-general-keys-dialog-message-line dialog-keys-of-minimize-all-clients +26 px wide ("Add" +35.9 px, "Keys of Minimize all clients" +31.7 px); 01-general-keys-dialog-message-line dialog-keys-of-minimize-all-clients-dark +26 px wide ("Add" +35.9 px, "Keys of Minimize all clients" +31.7 px); 01-general-keys-dialog-message-line dialog-keys-of-minimize-all-clients-3-key-is-already-in-this-dialog-s-list-dark +26 px wide ("Add" +35.9 px, "Keys of Minimize all clients" +31.7 px); 01-general-keys-dialog-message-line dialog-keys-of-minimize-all-clients-4a-another-hotkey-has-the-key-single-lin-dark +26 px wide ("Add" +35.9 px, "Keys of Minimize all clients" +31.7 px); 01-general-keys-dialog-message-line dialog-keys-of-minimize-all-clients-4b-another-hotkey-has-the-key-long-hotke-dark +26 px wide ("Add" +35.9 px, "Keys of Minimize all clients" +31.7 px); 01-general-keys-dialog-message-line dialog-keys-of-minimize-all-clients-5-a-profile-s-switch-key-has-the-key-dark +26 px wide ("Add" +35.9 px, "Keys of Minimize all clients" +31.7 px); 01-general-keys-dialog-message-line dialog-keys-of-minimize-all-clients-6-left-or-right-mouse-button-captured-dark +26 px wide ("Add" +35.9 px, "Keys of Minimize all clients" +31.7 px); 01-general-refused-key-long-key-and-long-name-keys part-keys-held +26 px wide ("Add" +35.9 px, "Keys of Minimize all clients" +31.7 px); 01-general-refused-key-long-key-and-long-name-keys part-keys-held-selected +26 px wide ("Add" +35.9 px, "Keys of Minimize all clients" +31.7 px)
+01-general-keys-dialog-message-line/dialog-keys-of-minimize-all-clients-4b-another-hotkey-has-the-key-long-hotke-dark	nl-NL	442	288	01-general-keys part-keys +26 px wide ("Add" +35.9 px, "Keys of Minimize all clients" +31.7 px); 01-general-keys-dialog-message-line dialog-keys-of-minimize-all-clients +26 px wide ("Add" +35.9 px, "Keys of Minimize all clients" +31.7 px); 01-general-keys-dialog-message-line dialog-keys-of-minimize-all-clients-dark +26 px wide ("Add" +35.9 px, "Keys of Minimize all clients" +31.7 px); 01-general-keys-dialog-message-line dialog-keys-of-minimize-all-clients-3-key-is-already-in-this-dialog-s-list-dark +26 px wide ("Add" +35.9 px, "Keys of Minimize all clients" +31.7 px); 01-general-keys-dialog-message-line dialog-keys-of-minimize-all-clients-4a-another-hotkey-has-the-key-single-lin-dark +26 px wide ("Add" +35.9 px, "Keys of Minimize all clients" +31.7 px); 01-general-keys-dialog-message-line dialog-keys-of-minimize-all-clients-4b-another-hotkey-has-the-key-long-hotke-dark +26 px wide ("Add" +35.9 px, "Keys of Minimize all clients" +31.7 px); 01-general-keys-dialog-message-line dialog-keys-of-minimize-all-clients-5-a-profile-s-switch-key-has-the-key-dark +26 px wide ("Add" +35.9 px, "Keys of Minimize all clients" +31.7 px); 01-general-keys-dialog-message-line dialog-keys-of-minimize-all-clients-6-left-or-right-mouse-button-captured-dark +26 px wide ("Add" +35.9 px, "Keys of Minimize all clients" +31.7 px); 01-general-refused-key-long-key-and-long-name-keys part-keys-held +26 px wide ("Add" +35.9 px, "Keys of Minimize all clients" +31.7 px); 01-general-refused-key-long-key-and-long-name-keys part-keys-held-selected +26 px wide ("Add" +35.9 px, "Keys of Minimize all clients" +31.7 px)
+01-general-keys-dialog-message-line/dialog-keys-of-minimize-all-clients-5-a-profile-s-switch-key-has-the-key-dark	nl-NL	442	274	01-general-keys part-keys +26 px wide ("Add" +35.9 px, "Keys of Minimize all clients" +31.7 px); 01-general-keys-dialog-message-line dialog-keys-of-minimize-all-clients +26 px wide ("Add" +35.9 px, "Keys of Minimize all clients" +31.7 px); 01-general-keys-dialog-message-line dialog-keys-of-minimize-all-clients-dark +26 px wide ("Add" +35.9 px, "Keys of Minimize all clients" +31.7 px); 01-general-keys-dialog-message-line dialog-keys-of-minimize-all-clients-3-key-is-already-in-this-dialog-s-list-dark +26 px wide ("Add" +35.9 px, "Keys of Minimize all clients" +31.7 px); 01-general-keys-dialog-message-line dialog-keys-of-minimize-all-clients-4a-another-hotkey-has-the-key-single-lin-dark +26 px wide ("Add" +35.9 px, "Keys of Minimize all clients" +31.7 px); 01-general-keys-dialog-message-line dialog-keys-of-minimize-all-clients-4b-another-hotkey-has-the-key-long-hotke-dark +26 px wide ("Add" +35.9 px, "Keys of Minimize all clients" +31.7 px); 01-general-keys-dialog-message-line dialog-keys-of-minimize-all-clients-5-a-profile-s-switch-key-has-the-key-dark +26 px wide ("Add" +35.9 px, "Keys of Minimize all clients" +31.7 px); 01-general-keys-dialog-message-line dialog-keys-of-minimize-all-clients-6-left-or-right-mouse-button-captured-dark +26 px wide ("Add" +35.9 px, "Keys of Minimize all clients" +31.7 px); 01-general-refused-key-long-key-and-long-name-keys part-keys-held +26 px wide ("Add" +35.9 px, "Keys of Minimize all clients" +31.7 px); 01-general-refused-key-long-key-and-long-name-keys part-keys-held-selected +26 px wide ("Add" +35.9 px, "Keys of Minimize all clients" +31.7 px)
+01-general-keys-dialog-message-line/dialog-keys-of-minimize-all-clients-6-left-or-right-mouse-button-captured-dark	nl-NL	442	274	01-general-keys part-keys +26 px wide ("Add" +35.9 px, "Keys of Minimize all clients" +31.7 px); 01-general-keys-dialog-message-line dialog-keys-of-minimize-all-clients +26 px wide ("Add" +35.9 px, "Keys of Minimize all clients" +31.7 px); 01-general-keys-dialog-message-line dialog-keys-of-minimize-all-clients-dark +26 px wide ("Add" +35.9 px, "Keys of Minimize all clients" +31.7 px); 01-general-keys-dialog-message-line dialog-keys-of-minimize-all-clients-3-key-is-already-in-this-dialog-s-list-dark +26 px wide ("Add" +35.9 px, "Keys of Minimize all clients" +31.7 px); 01-general-keys-dialog-message-line dialog-keys-of-minimize-all-clients-4a-another-hotkey-has-the-key-single-lin-dark +26 px wide ("Add" +35.9 px, "Keys of Minimize all clients" +31.7 px); 01-general-keys-dialog-message-line dialog-keys-of-minimize-all-clients-4b-another-hotkey-has-the-key-long-hotke-dark +26 px wide ("Add" +35.9 px, "Keys of Minimize all clients" +31.7 px); 01-general-keys-dialog-message-line dialog-keys-of-minimize-all-clients-5-a-profile-s-switch-key-has-the-key-dark +26 px wide ("Add" +35.9 px, "Keys of Minimize all clients" +31.7 px); 01-general-keys-dialog-message-line dialog-keys-of-minimize-all-clients-6-left-or-right-mouse-button-captured-dark +26 px wide ("Add" +35.9 px, "Keys of Minimize all clients" +31.7 px); 01-general-refused-key-long-key-and-long-name-keys part-keys-held +26 px wide ("Add" +35.9 px, "Keys of Minimize all clients" +31.7 px); 01-general-refused-key-long-key-and-long-name-keys part-keys-held-selected +26 px wide ("Add" +35.9 px, "Keys of Minimize all clients" +31.7 px)
+01-general-refused-key-long-key-and-long-name-keys/part-keys-held	nl-NL	442	274	01-general-keys part-keys +26 px wide ("Add" +35.9 px, "Keys of Minimize all clients" +31.7 px); 01-general-keys-dialog-message-line dialog-keys-of-minimize-all-clients +26 px wide ("Add" +35.9 px, "Keys of Minimize all clients" +31.7 px); 01-general-keys-dialog-message-line dialog-keys-of-minimize-all-clients-dark +26 px wide ("Add" +35.9 px, "Keys of Minimize all clients" +31.7 px); 01-general-keys-dialog-message-line dialog-keys-of-minimize-all-clients-3-key-is-already-in-this-dialog-s-list-dark +26 px wide ("Add" +35.9 px, "Keys of Minimize all clients" +31.7 px); 01-general-keys-dialog-message-line dialog-keys-of-minimize-all-clients-4a-another-hotkey-has-the-key-single-lin-dark +26 px wide ("Add" +35.9 px, "Keys of Minimize all clients" +31.7 px); 01-general-keys-dialog-message-line dialog-keys-of-minimize-all-clients-4b-another-hotkey-has-the-key-long-hotke-dark +26 px wide ("Add" +35.9 px, "Keys of Minimize all clients" +31.7 px); 01-general-keys-dialog-message-line dialog-keys-of-minimize-all-clients-5-a-profile-s-switch-key-has-the-key-dark +26 px wide ("Add" +35.9 px, "Keys of Minimize all clients" +31.7 px); 01-general-keys-dialog-message-line dialog-keys-of-minimize-all-clients-6-left-or-right-mouse-button-captured-dark +26 px wide ("Add" +35.9 px, "Keys of Minimize all clients" +31.7 px); 01-general-refused-key-long-key-and-long-name-keys part-keys-held +26 px wide ("Add" +35.9 px, "Keys of Minimize all clients" +31.7 px); 01-general-refused-key-long-key-and-long-name-keys part-keys-held-selected +26 px wide ("Add" +35.9 px, "Keys of Minimize all clients" +31.7 px)
+01-general-refused-key-long-key-and-long-name-keys/part-keys-held-selected	nl-NL	442	274	01-general-keys part-keys +26 px wide ("Add" +35.9 px, "Keys of Minimize all clients" +31.7 px); 01-general-keys-dialog-message-line dialog-keys-of-minimize-all-clients +26 px wide ("Add" +35.9 px, "Keys of Minimize all clients" +31.7 px); 01-general-keys-dialog-message-line dialog-keys-of-minimize-all-clients-dark +26 px wide ("Add" +35.9 px, "Keys of Minimize all clients" +31.7 px); 01-general-keys-dialog-message-line dialog-keys-of-minimize-all-clients-3-key-is-already-in-this-dialog-s-list-dark +26 px wide ("Add" +35.9 px, "Keys of Minimize all clients" +31.7 px); 01-general-keys-dialog-message-line dialog-keys-of-minimize-all-clients-4a-another-hotkey-has-the-key-single-lin-dark +26 px wide ("Add" +35.9 px, "Keys of Minimize all clients" +31.7 px); 01-general-keys-dialog-message-line dialog-keys-of-minimize-all-clients-4b-another-hotkey-has-the-key-long-hotke-dark +26 px wide ("Add" +35.9 px, "Keys of Minimize all clients" +31.7 px); 01-general-keys-dialog-message-line dialog-keys-of-minimize-all-clients-5-a-profile-s-switch-key-has-the-key-dark +26 px wide ("Add" +35.9 px, "Keys of Minimize all clients" +31.7 px); 01-general-keys-dialog-message-line dialog-keys-of-minimize-all-clients-6-left-or-right-mouse-button-captured-dark +26 px wide ("Add" +35.9 px, "Keys of Minimize all clients" +31.7 px); 01-general-refused-key-long-key-and-long-name-keys part-keys-held +26 px wide ("Add" +35.9 px, "Keys of Minimize all clients" +31.7 px); 01-general-refused-key-long-key-and-long-name-keys part-keys-held-selected +26 px wide ("Add" +35.9 px, "Keys of Minimize all clients" +31.7 px)
 01-general-keys/part-keys	sv-SE	416	252	
-01-general-keys-dialog-message-line/dialog-keys-of-minimize-all-clients	sv-SE	416	270	
-01-general-keys-dialog-message-line/dialog-keys-of-minimize-all-clients-dark	sv-SE	416	270	
-01-general-keys-dialog-message-line/dialog-keys-of-minimize-all-clients-3-key-is-already-in-this-dialog-s-list-dark	sv-SE	416	270	
-01-general-keys-dialog-message-line/dialog-keys-of-minimize-all-clients-4a-another-hotkey-has-the-key-single-lin-dark	sv-SE	416	270	
-01-general-keys-dialog-message-line/dialog-keys-of-minimize-all-clients-4b-another-hotkey-has-the-key-long-hotke-dark	sv-SE	416	284	
-01-general-keys-dialog-message-line/dialog-keys-of-minimize-all-clients-5-a-profile-s-switch-key-has-the-key-dark	sv-SE	416	270	
-01-general-keys-dialog-message-line/dialog-keys-of-minimize-all-clients-6-left-or-right-mouse-button-captured-dark	sv-SE	416	270	
-01-general-refused-key-long-key-and-long-name-keys/part-keys-held	sv-SE	416	270	
-01-general-refused-key-long-key-and-long-name-keys/part-keys-held-selected	sv-SE	416	270	
+01-general-keys-dialog-message-line/dialog-keys-of-minimize-all-clients	sv-SE	416	274	
+01-general-keys-dialog-message-line/dialog-keys-of-minimize-all-clients-dark	sv-SE	416	274	
+01-general-keys-dialog-message-line/dialog-keys-of-minimize-all-clients-3-key-is-already-in-this-dialog-s-list-dark	sv-SE	416	274	
+01-general-keys-dialog-message-line/dialog-keys-of-minimize-all-clients-4a-another-hotkey-has-the-key-single-lin-dark	sv-SE	416	274	
+01-general-keys-dialog-message-line/dialog-keys-of-minimize-all-clients-4b-another-hotkey-has-the-key-long-hotke-dark	sv-SE	416	288	
+01-general-keys-dialog-message-line/dialog-keys-of-minimize-all-clients-5-a-profile-s-switch-key-has-the-key-dark	sv-SE	416	274	
+01-general-keys-dialog-message-line/dialog-keys-of-minimize-all-clients-6-left-or-right-mouse-button-captured-dark	sv-SE	416	274	
+01-general-refused-key-long-key-and-long-name-keys/part-keys-held	sv-SE	416	274	
+01-general-refused-key-long-key-and-long-name-keys/part-keys-held-selected	sv-SE	416	274	
 01-general-keys/part-keys	da-DK	416	252	
-01-general-keys-dialog-message-line/dialog-keys-of-minimize-all-clients	da-DK	416	270	
-01-general-keys-dialog-message-line/dialog-keys-of-minimize-all-clients-dark	da-DK	416	270	
-01-general-keys-dialog-message-line/dialog-keys-of-minimize-all-clients-3-key-is-already-in-this-dialog-s-list-dark	da-DK	416	270	
-01-general-keys-dialog-message-line/dialog-keys-of-minimize-all-clients-4a-another-hotkey-has-the-key-single-lin-dark	da-DK	416	270	
-01-general-keys-dialog-message-line/dialog-keys-of-minimize-all-clients-4b-another-hotkey-has-the-key-long-hotke-dark	da-DK	416	284	
-01-general-keys-dialog-message-line/dialog-keys-of-minimize-all-clients-5-a-profile-s-switch-key-has-the-key-dark	da-DK	416	270	
-01-general-keys-dialog-message-line/dialog-keys-of-minimize-all-clients-6-left-or-right-mouse-button-captured-dark	da-DK	416	270	
-01-general-refused-key-long-key-and-long-name-keys/part-keys-held	da-DK	416	270	
-01-general-refused-key-long-key-and-long-name-keys/part-keys-held-selected	da-DK	416	270	
+01-general-keys-dialog-message-line/dialog-keys-of-minimize-all-clients	da-DK	416	274	
+01-general-keys-dialog-message-line/dialog-keys-of-minimize-all-clients-dark	da-DK	416	274	
+01-general-keys-dialog-message-line/dialog-keys-of-minimize-all-clients-3-key-is-already-in-this-dialog-s-list-dark	da-DK	416	274	
+01-general-keys-dialog-message-line/dialog-keys-of-minimize-all-clients-4a-another-hotkey-has-the-key-single-lin-dark	da-DK	416	274	
+01-general-keys-dialog-message-line/dialog-keys-of-minimize-all-clients-4b-another-hotkey-has-the-key-long-hotke-dark	da-DK	416	288	
+01-general-keys-dialog-message-line/dialog-keys-of-minimize-all-clients-5-a-profile-s-switch-key-has-the-key-dark	da-DK	416	274	
+01-general-keys-dialog-message-line/dialog-keys-of-minimize-all-clients-6-left-or-right-mouse-button-captured-dark	da-DK	416	274	
+01-general-refused-key-long-key-and-long-name-keys/part-keys-held	da-DK	416	274	
+01-general-refused-key-long-key-and-long-name-keys/part-keys-held-selected	da-DK	416	274	
 01-general-keys/part-keys	fi-FI	416	266	01-general-keys part-keys +14 px tall ("Keys of Minimize all clients" +13.4 px)
-01-general-keys-dialog-message-line/dialog-keys-of-minimize-all-clients	fi-FI	416	284	01-general-keys part-keys +14 px tall ("Keys of Minimize all clients" +13.4 px)
-01-general-keys-dialog-message-line/dialog-keys-of-minimize-all-clients-dark	fi-FI	416	284	01-general-keys part-keys +14 px tall ("Keys of Minimize all clients" +13.4 px)
-01-general-keys-dialog-message-line/dialog-keys-of-minimize-all-clients-3-key-is-already-in-this-dialog-s-list-dark	fi-FI	416	284	01-general-keys part-keys +14 px tall ("Keys of Minimize all clients" +13.4 px)
-01-general-keys-dialog-message-line/dialog-keys-of-minimize-all-clients-4a-another-hotkey-has-the-key-single-lin-dark	fi-FI	416	284	01-general-keys part-keys +14 px tall ("Keys of Minimize all clients" +13.4 px)
-01-general-keys-dialog-message-line/dialog-keys-of-minimize-all-clients-4b-another-hotkey-has-the-key-long-hotke-dark	fi-FI	416	298	01-general-keys part-keys +14 px tall ("Keys of Minimize all clients" +13.4 px)
-01-general-keys-dialog-message-line/dialog-keys-of-minimize-all-clients-5-a-profile-s-switch-key-has-the-key-dark	fi-FI	416	284	01-general-keys part-keys +14 px tall ("Keys of Minimize all clients" +13.4 px)
-01-general-keys-dialog-message-line/dialog-keys-of-minimize-all-clients-6-left-or-right-mouse-button-captured-dark	fi-FI	416	284	01-general-keys part-keys +14 px tall ("Keys of Minimize all clients" +13.4 px)
-01-general-refused-key-long-key-and-long-name-keys/part-keys-held	fi-FI	416	284	01-general-keys part-keys +14 px tall ("Keys of Minimize all clients" +13.4 px)
-01-general-refused-key-long-key-and-long-name-keys/part-keys-held-selected	fi-FI	416	284	01-general-keys part-keys +14 px tall ("Keys of Minimize all clients" +13.4 px)
+01-general-keys-dialog-message-line/dialog-keys-of-minimize-all-clients	fi-FI	416	288	01-general-keys part-keys +14 px tall ("Keys of Minimize all clients" +13.4 px)
+01-general-keys-dialog-message-line/dialog-keys-of-minimize-all-clients-dark	fi-FI	416	288	01-general-keys part-keys +14 px tall ("Keys of Minimize all clients" +13.4 px)
+01-general-keys-dialog-message-line/dialog-keys-of-minimize-all-clients-3-key-is-already-in-this-dialog-s-list-dark	fi-FI	416	288	01-general-keys part-keys +14 px tall ("Keys of Minimize all clients" +13.4 px)
+01-general-keys-dialog-message-line/dialog-keys-of-minimize-all-clients-4a-another-hotkey-has-the-key-single-lin-dark	fi-FI	416	288	01-general-keys part-keys +14 px tall ("Keys of Minimize all clients" +13.4 px)
+01-general-keys-dialog-message-line/dialog-keys-of-minimize-all-clients-4b-another-hotkey-has-the-key-long-hotke-dark	fi-FI	416	302	01-general-keys part-keys +14 px tall ("Keys of Minimize all clients" +13.4 px)
+01-general-keys-dialog-message-line/dialog-keys-of-minimize-all-clients-5-a-profile-s-switch-key-has-the-key-dark	fi-FI	416	288	01-general-keys part-keys +14 px tall ("Keys of Minimize all clients" +13.4 px)
+01-general-keys-dialog-message-line/dialog-keys-of-minimize-all-clients-6-left-or-right-mouse-button-captured-dark	fi-FI	416	288	01-general-keys part-keys +14 px tall ("Keys of Minimize all clients" +13.4 px)
+01-general-refused-key-long-key-and-long-name-keys/part-keys-held	fi-FI	416	288	01-general-keys part-keys +14 px tall ("Keys of Minimize all clients" +13.4 px)
+01-general-refused-key-long-key-and-long-name-keys/part-keys-held-selected	fi-FI	416	288	01-general-keys part-keys +14 px tall ("Keys of Minimize all clients" +13.4 px)
 01-general-keys/part-keys	nb-NO	416	252	
-01-general-keys-dialog-message-line/dialog-keys-of-minimize-all-clients	nb-NO	416	270	
-01-general-keys-dialog-message-line/dialog-keys-of-minimize-all-clients-dark	nb-NO	416	270	
-01-general-keys-dialog-message-line/dialog-keys-of-minimize-all-clients-3-key-is-already-in-this-dialog-s-list-dark	nb-NO	416	270	
-01-general-keys-dialog-message-line/dialog-keys-of-minimize-all-clients-4a-another-hotkey-has-the-key-single-lin-dark	nb-NO	416	270	
-01-general-keys-dialog-message-line/dialog-keys-of-minimize-all-clients-4b-another-hotkey-has-the-key-long-hotke-dark	nb-NO	416	284	
-01-general-keys-dialog-message-line/dialog-keys-of-minimize-all-clients-5-a-profile-s-switch-key-has-the-key-dark	nb-NO	416	270	
-01-general-keys-dialog-message-line/dialog-keys-of-minimize-all-clients-6-left-or-right-mouse-button-captured-dark	nb-NO	416	270	
-01-general-refused-key-long-key-and-long-name-keys/part-keys-held	nb-NO	416	270	
-01-general-refused-key-long-key-and-long-name-keys/part-keys-held-selected	nb-NO	416	270	
+01-general-keys-dialog-message-line/dialog-keys-of-minimize-all-clients	nb-NO	416	274	
+01-general-keys-dialog-message-line/dialog-keys-of-minimize-all-clients-dark	nb-NO	416	274	
+01-general-keys-dialog-message-line/dialog-keys-of-minimize-all-clients-3-key-is-already-in-this-dialog-s-list-dark	nb-NO	416	274	
+01-general-keys-dialog-message-line/dialog-keys-of-minimize-all-clients-4a-another-hotkey-has-the-key-single-lin-dark	nb-NO	416	274	
+01-general-keys-dialog-message-line/dialog-keys-of-minimize-all-clients-4b-another-hotkey-has-the-key-long-hotke-dark	nb-NO	416	288	
+01-general-keys-dialog-message-line/dialog-keys-of-minimize-all-clients-5-a-profile-s-switch-key-has-the-key-dark	nb-NO	416	274	
+01-general-keys-dialog-message-line/dialog-keys-of-minimize-all-clients-6-left-or-right-mouse-button-captured-dark	nb-NO	416	274	
+01-general-refused-key-long-key-and-long-name-keys/part-keys-held	nb-NO	416	274	
+01-general-refused-key-long-key-and-long-name-keys/part-keys-held-selected	nb-NO	416	274	
 02-previews/dialog-dummy-preview	en-US	410	452	
 02-previews-dummy-preview-and-cycle-group-indicator/dialog-dummy-preview	en-US	410	452	
 02-previews-dummy-preview-and-cycle-group-indicator/dialog-dummy-preview-darkblue-bleed-rgb-64-128-224-1-active-c	en-US	410	452	
@@ -817,29 +817,29 @@ all-pages-cut-name-tooltip-and-colour-palette-states/dialog-select-colour-cp-hma
 03-characters-import-overwrite-confirmation/dialog-overwrite-character-settings-dark-368-px-confirmation-three-character	nb-NO	368	254	
 03-characters-import-overwrite-confirmation/dialog-overwrite-character-settings-dark-368-px-confirmation-seven-character	nb-NO	368	332	
 04-cycle-groups/dialog-new-cycle-group	en-US	380	188	
-04-cycle-groups/dialog-new-cycle-group-both-lines	en-US	380	220	
+04-cycle-groups/dialog-new-cycle-group-both-lines	en-US	380	232	
 04-cycle-groups/dialog-new-cycle-group	zh-CN	380	188	
-04-cycle-groups/dialog-new-cycle-group-both-lines	zh-CN	380	220	
+04-cycle-groups/dialog-new-cycle-group-both-lines	zh-CN	380	232	
 04-cycle-groups/dialog-new-cycle-group	de-DE	380	188	
-04-cycle-groups/dialog-new-cycle-group-both-lines	de-DE	380	247	
+04-cycle-groups/dialog-new-cycle-group-both-lines	de-DE	380	259	
 04-cycle-groups/dialog-new-cycle-group	es-ES	380	188	
-04-cycle-groups/dialog-new-cycle-group-both-lines	es-ES	380	220	
+04-cycle-groups/dialog-new-cycle-group-both-lines	es-ES	380	232	
 04-cycle-groups/dialog-new-cycle-group	fr-FR	380	188	
-04-cycle-groups/dialog-new-cycle-group-both-lines	fr-FR	380	220	
+04-cycle-groups/dialog-new-cycle-group-both-lines	fr-FR	380	232	
 04-cycle-groups/dialog-new-cycle-group	ru-RU	380	188	
-04-cycle-groups/dialog-new-cycle-group-both-lines	ru-RU	380	247	
+04-cycle-groups/dialog-new-cycle-group-both-lines	ru-RU	380	259	
 04-cycle-groups/dialog-new-cycle-group	pl-PL	380	188	
-04-cycle-groups/dialog-new-cycle-group-both-lines	pl-PL	380	220	
+04-cycle-groups/dialog-new-cycle-group-both-lines	pl-PL	380	232	
 04-cycle-groups/dialog-new-cycle-group	nl-NL	380	188	
-04-cycle-groups/dialog-new-cycle-group-both-lines	nl-NL	380	220	
+04-cycle-groups/dialog-new-cycle-group-both-lines	nl-NL	380	232	
 04-cycle-groups/dialog-new-cycle-group	sv-SE	380	188	
-04-cycle-groups/dialog-new-cycle-group-both-lines	sv-SE	380	220	
+04-cycle-groups/dialog-new-cycle-group-both-lines	sv-SE	380	232	
 04-cycle-groups/dialog-new-cycle-group	da-DK	380	188	
-04-cycle-groups/dialog-new-cycle-group-both-lines	da-DK	380	220	
+04-cycle-groups/dialog-new-cycle-group-both-lines	da-DK	380	232	
 04-cycle-groups/dialog-new-cycle-group	fi-FI	380	188	
-04-cycle-groups/dialog-new-cycle-group-both-lines	fi-FI	380	220	
+04-cycle-groups/dialog-new-cycle-group-both-lines	fi-FI	380	232	
 04-cycle-groups/dialog-new-cycle-group	nb-NO	380	188	
-04-cycle-groups/dialog-new-cycle-group-both-lines	nb-NO	380	220	
+04-cycle-groups/dialog-new-cycle-group-both-lines	nb-NO	380	232	
 04-cycle-groups-groups-list-duplicate-and-move/dialog-duplicate-cycle-group	en-US	380	131	
 04-cycle-groups-groups-list-duplicate-and-move/dialog-duplicate-cycle-group	zh-CN	380	131	
 04-cycle-groups-groups-list-duplicate-and-move/dialog-duplicate-cycle-group	de-DE	380	144	04-cycle-groups-groups-list-duplicate-and-move dialog-duplicate-cycle-group +13 px tall ("Copies all 5 members in order. Hotkeys and priority status are not copied." +13.3 px)
@@ -854,64 +854,64 @@ all-pages-cut-name-tooltip-and-colour-palette-states/dialog-select-colour-cp-hma
 04-cycle-groups-groups-list-duplicate-and-move/dialog-duplicate-cycle-group	nb-NO	380	144	04-cycle-groups-groups-list-duplicate-and-move dialog-duplicate-cycle-group +13 px tall ("Copies all 5 members in order. Hotkeys and priority status are not copied." +13.3 px)
 04-cycle-groups-import/part-import-launcher	en-US	560	332	
 04-cycle-groups-import/part-import-file	en-US	560	332	
-04-cycle-groups-import/part-import-file-key-lines-5	en-US	560	413	
+04-cycle-groups-import/part-import-file-key-lines-5	en-US	560	415	
 04-cycle-groups-import-launcher-table/dialog-import-cycle-groups	en-US	560	332	
-04-cycle-groups-import-launcher-table/dialog-import-cycle-groups-key-lines-5	en-US	560	413	
+04-cycle-groups-import-launcher-table/dialog-import-cycle-groups-key-lines-5	en-US	560	415	
 04-cycle-groups-import/part-import-launcher	zh-CN	560	332	
 04-cycle-groups-import/part-import-file	zh-CN	560	332	
-04-cycle-groups-import/part-import-file-key-lines-5	zh-CN	560	413	
+04-cycle-groups-import/part-import-file-key-lines-5	zh-CN	560	415	
 04-cycle-groups-import-launcher-table/dialog-import-cycle-groups	zh-CN	560	332	
-04-cycle-groups-import-launcher-table/dialog-import-cycle-groups-key-lines-5	zh-CN	560	413	
+04-cycle-groups-import-launcher-table/dialog-import-cycle-groups-key-lines-5	zh-CN	560	415	
 04-cycle-groups-import/part-import-launcher	de-DE	590	332	04-cycle-groups-import part-import-file +30 px wide ("Browse…" +30 px, "Close" +21.1 px)
 04-cycle-groups-import/part-import-file	de-DE	590	332	04-cycle-groups-import part-import-file +30 px wide ("Browse…" +30 px, "Close" +21.1 px)
-04-cycle-groups-import/part-import-file-key-lines-5	de-DE	590	413	04-cycle-groups-import part-import-file +30 px wide ("Browse…" +30 px, "Close" +21.1 px)
+04-cycle-groups-import/part-import-file-key-lines-5	de-DE	590	415	04-cycle-groups-import part-import-file +30 px wide ("Browse…" +30 px, "Close" +21.1 px)
 04-cycle-groups-import-launcher-table/dialog-import-cycle-groups	de-DE	590	332	04-cycle-groups-import part-import-file +30 px wide ("Browse…" +30 px, "Close" +21.1 px)
-04-cycle-groups-import-launcher-table/dialog-import-cycle-groups-key-lines-5	de-DE	590	413	04-cycle-groups-import part-import-file +30 px wide ("Browse…" +30 px, "Close" +21.1 px)
+04-cycle-groups-import-launcher-table/dialog-import-cycle-groups-key-lines-5	de-DE	590	415	04-cycle-groups-import part-import-file +30 px wide ("Browse…" +30 px, "Close" +21.1 px)
 04-cycle-groups-import/part-import-launcher	es-ES	570	332	04-cycle-groups-import part-import-file +10 px wide ("Import from config file" +9.9 px, "new" +9.7 px)
 04-cycle-groups-import/part-import-file	es-ES	570	332	04-cycle-groups-import part-import-file +10 px wide ("Import from config file" +9.9 px, "new" +9.7 px)
-04-cycle-groups-import/part-import-file-key-lines-5	es-ES	570	413	04-cycle-groups-import part-import-file +10 px wide ("Import from config file" +9.9 px, "new" +9.7 px)
+04-cycle-groups-import/part-import-file-key-lines-5	es-ES	570	415	04-cycle-groups-import part-import-file +10 px wide ("Import from config file" +9.9 px, "new" +9.7 px)
 04-cycle-groups-import-launcher-table/dialog-import-cycle-groups	es-ES	570	332	04-cycle-groups-import part-import-file +10 px wide ("Import from config file" +9.9 px, "new" +9.7 px)
-04-cycle-groups-import-launcher-table/dialog-import-cycle-groups-key-lines-5	es-ES	570	413	04-cycle-groups-import part-import-file +10 px wide ("Import from config file" +9.9 px, "new" +9.7 px)
+04-cycle-groups-import-launcher-table/dialog-import-cycle-groups-key-lines-5	es-ES	570	415	04-cycle-groups-import part-import-file +10 px wide ("Import from config file" +9.9 px, "new" +9.7 px)
 04-cycle-groups-import/part-import-launcher	fr-FR	570	332	04-cycle-groups-import part-import-file +10 px wide ("new" +21.1 px, "new" +21.1 px)
 04-cycle-groups-import/part-import-file	fr-FR	570	332	04-cycle-groups-import part-import-file +10 px wide ("new" +21.1 px, "new" +21.1 px)
-04-cycle-groups-import/part-import-file-key-lines-5	fr-FR	570	413	04-cycle-groups-import part-import-file +10 px wide ("new" +21.1 px, "new" +21.1 px)
+04-cycle-groups-import/part-import-file-key-lines-5	fr-FR	570	415	04-cycle-groups-import part-import-file +10 px wide ("new" +21.1 px, "new" +21.1 px)
 04-cycle-groups-import-launcher-table/dialog-import-cycle-groups	fr-FR	570	332	04-cycle-groups-import part-import-file +10 px wide ("new" +21.1 px, "new" +21.1 px)
-04-cycle-groups-import-launcher-table/dialog-import-cycle-groups-key-lines-5	fr-FR	570	413	04-cycle-groups-import part-import-file +10 px wide ("new" +21.1 px, "new" +21.1 px)
+04-cycle-groups-import-launcher-table/dialog-import-cycle-groups-key-lines-5	fr-FR	570	415	04-cycle-groups-import part-import-file +10 px wide ("new" +21.1 px, "new" +21.1 px)
 04-cycle-groups-import/part-import-launcher	ru-RU	562	332	
 04-cycle-groups-import/part-import-file	ru-RU	562	332	
-04-cycle-groups-import/part-import-file-key-lines-5	ru-RU	562	480	
+04-cycle-groups-import/part-import-file-key-lines-5	ru-RU	562	482	
 04-cycle-groups-import-launcher-table/dialog-import-cycle-groups	ru-RU	562	332	
-04-cycle-groups-import-launcher-table/dialog-import-cycle-groups-key-lines-5	ru-RU	562	480	
+04-cycle-groups-import-launcher-table/dialog-import-cycle-groups-key-lines-5	ru-RU	562	482	
 04-cycle-groups-import/part-import-launcher	pl-PL	577	332	04-cycle-groups-import part-import-file +17 px wide ("Browse…" +16.2 px, "Close" +12.8 px)
 04-cycle-groups-import/part-import-file	pl-PL	577	332	04-cycle-groups-import part-import-file +17 px wide ("Browse…" +16.2 px, "Close" +12.8 px)
-04-cycle-groups-import/part-import-file-key-lines-5	pl-PL	577	413	04-cycle-groups-import part-import-file +17 px wide ("Browse…" +16.2 px, "Close" +12.8 px)
+04-cycle-groups-import/part-import-file-key-lines-5	pl-PL	577	415	04-cycle-groups-import part-import-file +17 px wide ("Browse…" +16.2 px, "Close" +12.8 px)
 04-cycle-groups-import-launcher-table/dialog-import-cycle-groups	pl-PL	577	332	04-cycle-groups-import part-import-file +17 px wide ("Browse…" +16.2 px, "Close" +12.8 px)
-04-cycle-groups-import-launcher-table/dialog-import-cycle-groups-key-lines-5	pl-PL	577	413	04-cycle-groups-import part-import-file +17 px wide ("Browse…" +16.2 px, "Close" +12.8 px)
+04-cycle-groups-import-launcher-table/dialog-import-cycle-groups-key-lines-5	pl-PL	577	415	04-cycle-groups-import part-import-file +17 px wide ("Browse…" +16.2 px, "Close" +12.8 px)
 04-cycle-groups-import/part-import-launcher	nl-NL	569	332	04-cycle-groups-import part-import-file +9 px wide ("new" +8.6 px, "new" +8.6 px)
 04-cycle-groups-import/part-import-file	nl-NL	569	332	04-cycle-groups-import part-import-file +9 px wide ("new" +8.6 px, "new" +8.6 px)
-04-cycle-groups-import/part-import-file-key-lines-5	nl-NL	569	413	04-cycle-groups-import part-import-file +9 px wide ("new" +8.6 px, "new" +8.6 px)
+04-cycle-groups-import/part-import-file-key-lines-5	nl-NL	569	415	04-cycle-groups-import part-import-file +9 px wide ("new" +8.6 px, "new" +8.6 px)
 04-cycle-groups-import-launcher-table/dialog-import-cycle-groups	nl-NL	569	332	04-cycle-groups-import part-import-file +9 px wide ("new" +8.6 px, "new" +8.6 px)
-04-cycle-groups-import-launcher-table/dialog-import-cycle-groups-key-lines-5	nl-NL	569	413	04-cycle-groups-import part-import-file +9 px wide ("new" +8.6 px, "new" +8.6 px)
+04-cycle-groups-import-launcher-table/dialog-import-cycle-groups-key-lines-5	nl-NL	569	415	04-cycle-groups-import part-import-file +9 px wide ("new" +8.6 px, "new" +8.6 px)
 04-cycle-groups-import/part-import-launcher	sv-SE	563	332	04-cycle-groups-import part-import-file +3 px wide ("Browse…" +2.1 px, "Close" +1.6 px)
 04-cycle-groups-import/part-import-file	sv-SE	563	332	04-cycle-groups-import part-import-file +3 px wide ("Browse…" +2.1 px, "Close" +1.6 px)
-04-cycle-groups-import/part-import-file-key-lines-5	sv-SE	563	413	04-cycle-groups-import part-import-file +3 px wide ("Browse…" +2.1 px, "Close" +1.6 px)
+04-cycle-groups-import/part-import-file-key-lines-5	sv-SE	563	415	04-cycle-groups-import part-import-file +3 px wide ("Browse…" +2.1 px, "Close" +1.6 px)
 04-cycle-groups-import-launcher-table/dialog-import-cycle-groups	sv-SE	563	332	04-cycle-groups-import part-import-file +3 px wide ("Browse…" +2.1 px, "Close" +1.6 px)
-04-cycle-groups-import-launcher-table/dialog-import-cycle-groups-key-lines-5	sv-SE	563	413	04-cycle-groups-import part-import-file +3 px wide ("Browse…" +2.1 px, "Close" +1.6 px)
+04-cycle-groups-import-launcher-table/dialog-import-cycle-groups-key-lines-5	sv-SE	563	415	04-cycle-groups-import part-import-file +3 px wide ("Browse…" +2.1 px, "Close" +1.6 px)
 04-cycle-groups-import/part-import-launcher	da-DK	578	332	04-cycle-groups-import part-import-file +18 px wide ("Browse…" +17.4 px)
 04-cycle-groups-import/part-import-file	da-DK	578	332	04-cycle-groups-import part-import-file +18 px wide ("Browse…" +17.4 px)
-04-cycle-groups-import/part-import-file-key-lines-5	da-DK	578	413	04-cycle-groups-import part-import-file +18 px wide ("Browse…" +17.4 px)
+04-cycle-groups-import/part-import-file-key-lines-5	da-DK	578	415	04-cycle-groups-import part-import-file +18 px wide ("Browse…" +17.4 px)
 04-cycle-groups-import-launcher-table/dialog-import-cycle-groups	da-DK	578	332	04-cycle-groups-import part-import-file +18 px wide ("Browse…" +17.4 px)
-04-cycle-groups-import-launcher-table/dialog-import-cycle-groups-key-lines-5	da-DK	578	413	04-cycle-groups-import part-import-file +18 px wide ("Browse…" +17.4 px)
+04-cycle-groups-import-launcher-table/dialog-import-cycle-groups-key-lines-5	da-DK	578	415	04-cycle-groups-import part-import-file +18 px wide ("Browse…" +17.4 px)
 04-cycle-groups-import/part-import-launcher	fi-FI	560	332	
 04-cycle-groups-import/part-import-file	fi-FI	560	332	
-04-cycle-groups-import/part-import-file-key-lines-5	fi-FI	560	413	
+04-cycle-groups-import/part-import-file-key-lines-5	fi-FI	560	415	
 04-cycle-groups-import-launcher-table/dialog-import-cycle-groups	fi-FI	560	332	
-04-cycle-groups-import-launcher-table/dialog-import-cycle-groups-key-lines-5	fi-FI	560	413	
+04-cycle-groups-import-launcher-table/dialog-import-cycle-groups-key-lines-5	fi-FI	560	415	
 04-cycle-groups-import/part-import-launcher	nb-NO	569	346	04-cycle-groups-import part-import-file +9 px wide ("Browse…" +8.8 px); 04-cycle-groups-import part-import-file +14 px tall ("Browse…" +13.4 px)
 04-cycle-groups-import/part-import-file	nb-NO	569	346	04-cycle-groups-import part-import-file +9 px wide ("Browse…" +8.8 px); 04-cycle-groups-import part-import-file +14 px tall ("Browse…" +13.4 px)
-04-cycle-groups-import/part-import-file-key-lines-5	nb-NO	569	427	04-cycle-groups-import part-import-file +9 px wide ("Browse…" +8.8 px); 04-cycle-groups-import part-import-file +14 px tall ("Browse…" +13.4 px)
+04-cycle-groups-import/part-import-file-key-lines-5	nb-NO	569	429	04-cycle-groups-import part-import-file +9 px wide ("Browse…" +8.8 px); 04-cycle-groups-import part-import-file +14 px tall ("Browse…" +13.4 px)
 04-cycle-groups-import-launcher-table/dialog-import-cycle-groups	nb-NO	569	346	04-cycle-groups-import part-import-file +9 px wide ("Browse…" +8.8 px); 04-cycle-groups-import part-import-file +14 px tall ("Browse…" +13.4 px)
-04-cycle-groups-import-launcher-table/dialog-import-cycle-groups-key-lines-5	nb-NO	569	427	04-cycle-groups-import part-import-file +9 px wide ("Browse…" +8.8 px); 04-cycle-groups-import part-import-file +14 px tall ("Browse…" +13.4 px)
+04-cycle-groups-import-launcher-table/dialog-import-cycle-groups-key-lines-5	nb-NO	569	429	04-cycle-groups-import part-import-file +9 px wide ("Browse…" +8.8 px); 04-cycle-groups-import part-import-file +14 px tall ("Browse…" +13.4 px)
 06-profiles/dialog-new-profile	en-US	368	110	
 06-profiles/dialog-new-profile	zh-CN	368	110	
 06-profiles/dialog-new-profile	de-DE	368	110	
@@ -1016,7 +1016,7 @@ all-pages-text-box-selected-text/dialog-rename-profile-3a-dark-theme-368-px-focu
 06-profiles-import-preview/dialog-import-configuration-18-import-automatically-file-pick-in-use-dark-660-546-px	en-US	660	546	
 06-profiles-import-preview/dialog-import-configuration-19-long-source-path-cut-with-and-hovered-dark-660-546-px	en-US	660	546	
 06-profiles-import-preview-source-line-focus/dialog-import-configuration	en-US	660	546	
-06-profiles-import-preview-tallest/dialog-import-configuration	en-US	660	661	
+06-profiles-import-preview-tallest/dialog-import-configuration	en-US	660	665	
 06-profiles-import-preview/dialog-import-configuration	zh-CN	711	546	
 06-profiles-import-preview/dialog-import-configuration-dark-660-566-px-grows-20-px-for-refusal-	zh-CN	711	566	
 06-profiles-import-preview/dialog-import-configuration-3-name-refused-profile-name-already-exis-dark-660-566-px-grows-20-px-for-refusal-	zh-CN	711	566	
@@ -1037,7 +1037,7 @@ all-pages-text-box-selected-text/dialog-rename-profile-3a-dark-theme-368-px-focu
 06-profiles-import-preview/dialog-import-configuration-18-import-automatically-file-pick-in-use-dark-660-546-px	zh-CN	711	546	
 06-profiles-import-preview/dialog-import-configuration-19-long-source-path-cut-with-and-hovered-dark-660-546-px	zh-CN	711	546	
 06-profiles-import-preview-source-line-focus/dialog-import-configuration	zh-CN	711	546	
-06-profiles-import-preview-tallest/dialog-import-configuration	zh-CN	711	661	
+06-profiles-import-preview-tallest/dialog-import-configuration	zh-CN	711	665	
 06-profiles-import-preview/dialog-import-configuration	de-DE	738	546	
 06-profiles-import-preview/dialog-import-configuration-dark-660-566-px-grows-20-px-for-refusal-	de-DE	738	566	
 06-profiles-import-preview/dialog-import-configuration-3-name-refused-profile-name-already-exis-dark-660-566-px-grows-20-px-for-refusal-	de-DE	738	566	
@@ -1058,7 +1058,7 @@ all-pages-text-box-selected-text/dialog-rename-profile-3a-dark-theme-368-px-focu
 06-profiles-import-preview/dialog-import-configuration-18-import-automatically-file-pick-in-use-dark-660-546-px	de-DE	738	546	
 06-profiles-import-preview/dialog-import-configuration-19-long-source-path-cut-with-and-hovered-dark-660-546-px	de-DE	738	546	
 06-profiles-import-preview-source-line-focus/dialog-import-configuration	de-DE	738	546	
-06-profiles-import-preview-tallest/dialog-import-configuration	de-DE	738	661	
+06-profiles-import-preview-tallest/dialog-import-configuration	de-DE	738	665	
 06-profiles-import-preview/dialog-import-configuration	es-ES	772	546	
 06-profiles-import-preview/dialog-import-configuration-dark-660-566-px-grows-20-px-for-refusal-	es-ES	772	566	
 06-profiles-import-preview/dialog-import-configuration-3-name-refused-profile-name-already-exis-dark-660-566-px-grows-20-px-for-refusal-	es-ES	772	566	
@@ -1079,7 +1079,7 @@ all-pages-text-box-selected-text/dialog-rename-profile-3a-dark-theme-368-px-focu
 06-profiles-import-preview/dialog-import-configuration-18-import-automatically-file-pick-in-use-dark-660-546-px	es-ES	772	546	
 06-profiles-import-preview/dialog-import-configuration-19-long-source-path-cut-with-and-hovered-dark-660-546-px	es-ES	772	546	
 06-profiles-import-preview-source-line-focus/dialog-import-configuration	es-ES	772	546	
-06-profiles-import-preview-tallest/dialog-import-configuration	es-ES	772	661	
+06-profiles-import-preview-tallest/dialog-import-configuration	es-ES	772	665	
 06-profiles-import-preview/dialog-import-configuration	fr-FR	787	546	
 06-profiles-import-preview/dialog-import-configuration-dark-660-566-px-grows-20-px-for-refusal-	fr-FR	787	566	
 06-profiles-import-preview/dialog-import-configuration-3-name-refused-profile-name-already-exis-dark-660-566-px-grows-20-px-for-refusal-	fr-FR	787	566	
@@ -1100,7 +1100,7 @@ all-pages-text-box-selected-text/dialog-rename-profile-3a-dark-theme-368-px-focu
 06-profiles-import-preview/dialog-import-configuration-18-import-automatically-file-pick-in-use-dark-660-546-px	fr-FR	787	546	
 06-profiles-import-preview/dialog-import-configuration-19-long-source-path-cut-with-and-hovered-dark-660-546-px	fr-FR	787	546	
 06-profiles-import-preview-source-line-focus/dialog-import-configuration	fr-FR	787	546	
-06-profiles-import-preview-tallest/dialog-import-configuration	fr-FR	787	661	
+06-profiles-import-preview-tallest/dialog-import-configuration	fr-FR	787	665	
 06-profiles-import-preview/dialog-import-configuration	ru-RU	840	546	
 06-profiles-import-preview/dialog-import-configuration-dark-660-566-px-grows-20-px-for-refusal-	ru-RU	840	566	
 06-profiles-import-preview/dialog-import-configuration-3-name-refused-profile-name-already-exis-dark-660-566-px-grows-20-px-for-refusal-	ru-RU	840	566	
@@ -1121,7 +1121,7 @@ all-pages-text-box-selected-text/dialog-rename-profile-3a-dark-theme-368-px-focu
 06-profiles-import-preview/dialog-import-configuration-18-import-automatically-file-pick-in-use-dark-660-546-px	ru-RU	840	546	
 06-profiles-import-preview/dialog-import-configuration-19-long-source-path-cut-with-and-hovered-dark-660-546-px	ru-RU	840	546	
 06-profiles-import-preview-source-line-focus/dialog-import-configuration	ru-RU	840	546	
-06-profiles-import-preview-tallest/dialog-import-configuration	ru-RU	840	661	
+06-profiles-import-preview-tallest/dialog-import-configuration	ru-RU	840	665	
 06-profiles-import-preview/dialog-import-configuration	pl-PL	709	546	
 06-profiles-import-preview/dialog-import-configuration-dark-660-566-px-grows-20-px-for-refusal-	pl-PL	709	566	
 06-profiles-import-preview/dialog-import-configuration-3-name-refused-profile-name-already-exis-dark-660-566-px-grows-20-px-for-refusal-	pl-PL	709	566	
@@ -1142,7 +1142,7 @@ all-pages-text-box-selected-text/dialog-rename-profile-3a-dark-theme-368-px-focu
 06-profiles-import-preview/dialog-import-configuration-18-import-automatically-file-pick-in-use-dark-660-546-px	pl-PL	709	546	
 06-profiles-import-preview/dialog-import-configuration-19-long-source-path-cut-with-and-hovered-dark-660-546-px	pl-PL	709	546	
 06-profiles-import-preview-source-line-focus/dialog-import-configuration	pl-PL	709	546	
-06-profiles-import-preview-tallest/dialog-import-configuration	pl-PL	709	661	
+06-profiles-import-preview-tallest/dialog-import-configuration	pl-PL	709	665	
 06-profiles-import-preview/dialog-import-configuration	nl-NL	748	546	
 06-profiles-import-preview/dialog-import-configuration-dark-660-566-px-grows-20-px-for-refusal-	nl-NL	748	566	
 06-profiles-import-preview/dialog-import-configuration-3-name-refused-profile-name-already-exis-dark-660-566-px-grows-20-px-for-refusal-	nl-NL	748	566	
@@ -1163,7 +1163,7 @@ all-pages-text-box-selected-text/dialog-rename-profile-3a-dark-theme-368-px-focu
 06-profiles-import-preview/dialog-import-configuration-18-import-automatically-file-pick-in-use-dark-660-546-px	nl-NL	748	546	
 06-profiles-import-preview/dialog-import-configuration-19-long-source-path-cut-with-and-hovered-dark-660-546-px	nl-NL	748	546	
 06-profiles-import-preview-source-line-focus/dialog-import-configuration	nl-NL	748	546	
-06-profiles-import-preview-tallest/dialog-import-configuration	nl-NL	748	661	
+06-profiles-import-preview-tallest/dialog-import-configuration	nl-NL	748	665	
 06-profiles-import-preview/dialog-import-configuration	sv-SE	826	546	
 06-profiles-import-preview/dialog-import-configuration-dark-660-566-px-grows-20-px-for-refusal-	sv-SE	826	566	
 06-profiles-import-preview/dialog-import-configuration-3-name-refused-profile-name-already-exis-dark-660-566-px-grows-20-px-for-refusal-	sv-SE	826	566	
@@ -1184,7 +1184,7 @@ all-pages-text-box-selected-text/dialog-rename-profile-3a-dark-theme-368-px-focu
 06-profiles-import-preview/dialog-import-configuration-18-import-automatically-file-pick-in-use-dark-660-546-px	sv-SE	826	546	
 06-profiles-import-preview/dialog-import-configuration-19-long-source-path-cut-with-and-hovered-dark-660-546-px	sv-SE	826	546	
 06-profiles-import-preview-source-line-focus/dialog-import-configuration	sv-SE	826	546	
-06-profiles-import-preview-tallest/dialog-import-configuration	sv-SE	826	661	
+06-profiles-import-preview-tallest/dialog-import-configuration	sv-SE	826	665	
 06-profiles-import-preview/dialog-import-configuration	da-DK	775	546	
 06-profiles-import-preview/dialog-import-configuration-dark-660-566-px-grows-20-px-for-refusal-	da-DK	775	566	
 06-profiles-import-preview/dialog-import-configuration-3-name-refused-profile-name-already-exis-dark-660-566-px-grows-20-px-for-refusal-	da-DK	775	566	
@@ -1205,7 +1205,7 @@ all-pages-text-box-selected-text/dialog-rename-profile-3a-dark-theme-368-px-focu
 06-profiles-import-preview/dialog-import-configuration-18-import-automatically-file-pick-in-use-dark-660-546-px	da-DK	775	546	
 06-profiles-import-preview/dialog-import-configuration-19-long-source-path-cut-with-and-hovered-dark-660-546-px	da-DK	775	546	
 06-profiles-import-preview-source-line-focus/dialog-import-configuration	da-DK	775	546	
-06-profiles-import-preview-tallest/dialog-import-configuration	da-DK	775	661	
+06-profiles-import-preview-tallest/dialog-import-configuration	da-DK	775	665	
 06-profiles-import-preview/dialog-import-configuration	fi-FI	734	546	
 06-profiles-import-preview/dialog-import-configuration-dark-660-566-px-grows-20-px-for-refusal-	fi-FI	734	566	
 06-profiles-import-preview/dialog-import-configuration-3-name-refused-profile-name-already-exis-dark-660-566-px-grows-20-px-for-refusal-	fi-FI	734	566	
@@ -1226,7 +1226,7 @@ all-pages-text-box-selected-text/dialog-rename-profile-3a-dark-theme-368-px-focu
 06-profiles-import-preview/dialog-import-configuration-18-import-automatically-file-pick-in-use-dark-660-546-px	fi-FI	734	546	
 06-profiles-import-preview/dialog-import-configuration-19-long-source-path-cut-with-and-hovered-dark-660-546-px	fi-FI	734	546	
 06-profiles-import-preview-source-line-focus/dialog-import-configuration	fi-FI	734	546	
-06-profiles-import-preview-tallest/dialog-import-configuration	fi-FI	734	661	
+06-profiles-import-preview-tallest/dialog-import-configuration	fi-FI	734	665	
 06-profiles-import-preview/dialog-import-configuration	nb-NO	754	546	
 06-profiles-import-preview/dialog-import-configuration-dark-660-566-px-grows-20-px-for-refusal-	nb-NO	754	566	
 06-profiles-import-preview/dialog-import-configuration-3-name-refused-profile-name-already-exis-dark-660-566-px-grows-20-px-for-refusal-	nb-NO	754	566	
@@ -1247,7 +1247,7 @@ all-pages-text-box-selected-text/dialog-rename-profile-3a-dark-theme-368-px-focu
 06-profiles-import-preview/dialog-import-configuration-18-import-automatically-file-pick-in-use-dark-660-546-px	nb-NO	754	546	
 06-profiles-import-preview/dialog-import-configuration-19-long-source-path-cut-with-and-hovered-dark-660-546-px	nb-NO	754	546	
 06-profiles-import-preview-source-line-focus/dialog-import-configuration	nb-NO	754	546	
-06-profiles-import-preview-tallest/dialog-import-configuration	nb-NO	754	661	
+06-profiles-import-preview-tallest/dialog-import-configuration	nb-NO	754	665	
 06-profiles-import-preview/dialog-no-configuration-found	en-US	368	136	
 06-profiles-import-preview/dialog-no-configuration-found	zh-CN	368	136	
 06-profiles-import-preview/dialog-no-configuration-found	de-DE	374	136	

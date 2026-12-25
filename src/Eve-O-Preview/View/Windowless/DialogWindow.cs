@@ -456,7 +456,7 @@ namespace EveOPreview.View.Windowless
 			{
 				this.LayoutResult = this._canvas.LayoutResult;
 				// A canvas laid out at its window's size (the setup wizard's: one size per language, SetupWizardWindow.SizeTo, also at a new
-				// scale) keeps the window's size: a step whose rows run past it scrolls them, it never grows the window
+				// scale) keeps the window's size: a step whose rows run past it scrolls them; the wizard alone grows it, for a message line (SetupWizardWindow.FitHeight)
 				if (this._canvas.LaysOutAtOwnSize)
 				{
 					this.ClientSize = this._canvas.WindowToDevice(this._canvas.LayoutResult?.Size ?? this._canvas.LayoutView.Size);

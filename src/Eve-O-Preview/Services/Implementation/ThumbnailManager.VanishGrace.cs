@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Windows.Forms;
 using EveOPreview.UI.Hotkeys;
 using EveOPreview.View;
 
@@ -81,9 +82,9 @@ namespace EveOPreview.Services
 			this.InvalidatePredictionsCache();
 			ThumbnailManager.DetachViewEvents(view);
 			view.UnregisterHotkey();
-			if (this._registeredClientHotkeys.Remove(view.Id))
+			if (this._registeredClientHotkeys.Remove(view.Id, out Keys freed))
 			{
-				this.HandOnClientHotkey(view.Title);
+				this.HandOnClientHotkey(freed);
 			}
 			this.DisableViewEvents();
 			view.Hide();

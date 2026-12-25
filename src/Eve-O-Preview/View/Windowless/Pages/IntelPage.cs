@@ -274,10 +274,18 @@ namespace EveOPreview.View.Windowless.Pages
 		// draw them
 		private void AttachStateLines()
 		{
-			ElementData line = IntelPage.RefusalLine;
-			this._intel.Keys.Add(this.NewKeyRow(IntelHotkeyBox.Paste, this._intelHotkeyKeyBox, PageFromData.Attach(this.Canvas, this.Built, line, "ctrl-col#0", "frow#0")));
-			this._dotlan.Keys.Add(this.NewKeyRow(IntelHotkeyBox.CurrentSystem, this._dotlanSystemHotkeyKeyBox, PageFromData.Attach(this.Canvas, this.Built, line, "ctrl-col#1", "frow#3")));
-			this._dotlan.Keys.Add(this.NewKeyRow(IntelHotkeyBox.CopiedName, this._dotlanClipboardHotkeyKeyBox, PageFromData.Attach(this.Canvas, this.Built, line, "ctrl-col#1", "frow#4")));
+			this._intel.Keys.Add(this.NewKeyRow(IntelHotkeyBox.Paste, this._intelHotkeyKeyBox, this.AttachLine("ctrl-col#0", "frow#0")));
+			this._dotlan.Keys.Add(this.NewKeyRow(IntelHotkeyBox.CurrentSystem, this._dotlanSystemHotkeyKeyBox, this.AttachLine("ctrl-col#1", "frow#3")));
+			this._dotlan.Keys.Add(this.NewKeyRow(IntelHotkeyBox.CopiedName, this._dotlanClipboardHotkeyKeyBox, this.AttachLine("ctrl-col#1", "frow#4")));
+		}
+
+		// The line after a row of a card's column, in the room every page gives one (the wizard's column has a smaller gap than the page's)
+		private Element AttachLine(string column, string row)
+		{
+			ElementData field = this.View.Elements.First(e => e.Key == row);
+			ElementData line = ViewStates.Copy(IntelPage.RefusalLine);
+			line.Margin = GlobalKeyLines.MarginsAfter(field, field.Parent);
+			return PageFromData.Attach(this.Canvas, this.Built, line, column, row);
 		}
 
 		// A key box with its line: a capture started on it clears its card's capture refusal (D44), and a refused left or right mouse

@@ -292,8 +292,9 @@ namespace EveOPreview.Services
 			Dictionary<Keys, ApplicationHotkeySpec> wantedApp,
 			Dictionary<IntPtr, Keys> wantedClientHotkeys)
 		{
+			// Of the clients that want one key, a logged-in character comes before a login screen that still goes by its last one
 			Dictionary<Keys, IntPtr> clientKeyFirstOwner = new Dictionary<Keys, IntPtr>();
-			foreach (var kvp in wantedClientHotkeys)
+			foreach (var kvp in wantedClientHotkeys.OrderByDescending(wanted => this.IsLoggedInCharacter(this._thumbnailViews[wanted.Key])))
 			{
 				if (kvp.Value != Keys.None && !clientKeyFirstOwner.ContainsKey(kvp.Value))
 				{
@@ -505,7 +506,7 @@ namespace EveOPreview.Services
 				this.ForgetClientHotkeyFailure(previousKey);
 			}
 
-			bool heldOwnKey = isRenamed && this._registeredClientHotkeys.ContainsKey(view.Id);
+			this._registeredClientHotkeys.TryGetValue(view.Id, out Keys freed);
 
 			if ((previousKey != null) && this._sharedHotkeyHolders.TryGetValue(previousKey, out IntPtr previousHolder) && (previousHolder == view.Id))
 			{
@@ -522,6 +523,12 @@ namespace EveOPreview.Services
 				{
 					view.UnregisterHotkey();
 					this._registeredClientHotkeys.Remove(view.Id);
+					if (isRenamed)
+					{
+						// The character's own key it had goes on all the same: another character may share it
+						this.HandOnClientHotkey(freed);
+					}
+
 					return;
 				}
 
@@ -529,29 +536,79 @@ namespace EveOPreview.Services
 			}
 
 			Keys hotkey = this._configuration.GetClientHotkey(view.Title);
-			this.NoteClientHotkey(view, hotkey, view.RegisterHotkey(hotkey));
-			if (heldOwnKey)
+			IThumbnailView loginScreen = this.IsLoggedInCharacter(view) ? this.LoginScreenWithHotkey(hotkey) : null;
+			if (loginScreen != null)
 			{
-				this.HandOnClientHotkey(previousKey);
+				loginScreen.UnregisterHotkey();
+				this._registeredClientHotkeys.Remove(loginScreen.Id);
+			}
+
+			this.NoteClientHotkey(view, hotkey, view.RegisterHotkey(hotkey));
+			if (isRenamed && (freed != hotkey))
+			{
+				this.HandOnClientHotkey(freed);
 			}
 		}
 
-		// The window that held a character's own key let it go: another preview of that character, which Windows refused the
-		// key while it was held (two windows under one title), takes it
-		private void HandOnClientHotkey(string title)
+		// The window that held a character's own key let it go: another preview with that key, which was refused it while it was
+		// held, takes it, a logged-in character first. Two windows under one title, or two characters that share a key (the
+		// characters of one account may)
+		private void HandOnClientHotkey(Keys freed)
 		{
-			Keys hotkey = this._configuration.GetClientHotkey(title);
-			if (hotkey == Keys.None)
+			if (freed == Keys.None)
 			{
 				return;
 			}
 
-			IThumbnailView next = this._thumbnailViews.Values.FirstOrDefault(view => (view.Title == title)
-				&& !this.IsSharedHotkeyView(view) && !this._registeredClientHotkeys.ContainsKey(view.Id));
+			IThumbnailView next = this.WaitingForHotkey(freed).OrderByDescending(this.IsLoggedInCharacter).FirstOrDefault();
 			if (next != null)
 			{
-				this.NoteClientHotkey(next, hotkey, next.RegisterHotkey(hotkey));
+				this.NoteClientHotkey(next, freed, next.RegisterHotkey(freed));
 			}
+		}
+
+		// A window logged off, or its character logged in again, and it goes by the same name as before ("Clients keep their character
+		// after logging off"). Of the characters that share a key the logged-in one has it, not the login screen of another: the login
+		// screen hands it on, and the character that is back takes it from one
+		private void FollowLogInWithHotkey(IThumbnailView view)
+		{
+			Keys hotkey = this._configuration.GetClientHotkey(view.Title);
+			if (this.IsLoggedInCharacter(view))
+			{
+				if (this.LoginScreenWithHotkey(hotkey) != null)
+				{
+					this.RegisterClientHotkey(view);
+				}
+
+				return;
+			}
+
+			if (this._registeredClientHotkeys.TryGetValue(view.Id, out Keys held) && this.WaitingForHotkey(held).Any(this.IsLoggedInCharacter))
+			{
+				view.UnregisterHotkey();
+				this._registeredClientHotkeys.Remove(view.Id);
+				this.HandOnClientHotkey(held);
+			}
+		}
+
+		// The previews whose own key this is and that don't hold it, as another preview does
+		private IEnumerable<IThumbnailView> WaitingForHotkey(Keys hotkey)
+		{
+			return this._thumbnailViews.Values.Where(view => !this.IsSharedHotkeyView(view)
+				&& !this._registeredClientHotkeys.ContainsKey(view.Id) && (this._configuration.GetClientHotkey(view.Title) == hotkey));
+		}
+
+		// The login screen that still goes by a character and holds this key, or null
+		private IThumbnailView LoginScreenWithHotkey(Keys hotkey)
+		{
+			return this._thumbnailViews.Values.FirstOrDefault(view => view.IsLoggedOff
+				&& this._registeredClientHotkeys.TryGetValue(view.Id, out Keys held) && (held == hotkey));
+		}
+
+		// An EVE client with its character logged in: not a login screen, whether it goes by "EVE" or by a character, nor another program
+		private bool IsLoggedInCharacter(IThumbnailView view)
+		{
+			return !view.IsLoggedOff && (view.Title != ThumbnailManager.DEFAULT_CLIENT_TITLE) && !this.IsOtherProgramWindow(view);
 		}
 
 		// The window leaving held its shared name's hotkey: another window of that name takes it

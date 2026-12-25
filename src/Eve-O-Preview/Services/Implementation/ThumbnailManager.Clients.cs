@@ -424,11 +424,17 @@ namespace EveOPreview.Services
 				this.InvalidatePredictionsCache();
 			}
 
+			bool logInChanged = view.IsLoggedOff != loggedOff;
 			view.WindowTitle = liveTitle;
 			view.IsAccountStandIn = standIn;
 			view.IsLoggedOff = loggedOff;
 			if (name.Key == view.Title)
 			{
+				if (logInChanged)
+				{
+					this.FollowLogInWithHotkey(view);
+				}
+
 				return;
 			}
 

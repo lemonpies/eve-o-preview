@@ -101,6 +101,8 @@ namespace EveOPreview.View
 		void SetClientHotkey(string title, Keys hotkey);
 		// A Hotkey cell's key refused (the cell keeps its old key): the reason line under the Characters page's table; null takes it away
 		void ShowClientHotkeyRefusal(HotkeyRefusal refusal);
+		// A key other characters have (their names), given to a character not known to be on their account: whether they share it
+		SharedHotkeyAnswer PromptSharedHotkey(IReadOnlyList<string> characters);
 		// The titles whose key another program holds: their Hotkey cells' refused look and the line under the table
 		void SetClientHotkeysHeld(IReadOnlyCollection<string> titles);
 
