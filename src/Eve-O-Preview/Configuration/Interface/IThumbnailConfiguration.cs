@@ -48,7 +48,12 @@ namespace EveOPreview.Configuration
 		// The profile's custom character row order (titles of known characters in display order)
 		List<string> CharacterOrder { get; set; }
 
+		// Where a minimized settings window goes: the system tray, or the taskbar
 		bool MinimizeToTray { get; set; }
+		// The settings window starts minimized
+		bool StartMinimized { get; set; }
+		// The settings window's close button minimizes it; EVE-O goes on running
+		bool MinimizeInsteadOfClosing { get; set; }
 		Point MainWindowLocation { get; set; }
 		Size MainWindowSize { get; set; }
 		bool MainWindowMinimized { get; set; }

@@ -20,7 +20,11 @@ namespace EveOPreview.Configuration
 				labelLocaleKey: "Windowless.t.a797e30923"));
 			Register(new SettingControlEntry("MinimizeToTray", "ck#0", SettingControls.SetupPageName, SettingLevel.Normal, defaults.MinimizeToTray, c => c.MinimizeToTray, (c, v) => c.MinimizeToTray = (bool)v,
 				labelLocaleKey: "Windowless.t.a4bde3cfa1", searchWordsKey: "GeneralTabPage.MinimizeToTrayCheckBox"));
-			Register(new SettingControlEntry("CheckForUpdates", "ck#1", SettingControls.SetupPageName, SettingLevel.Normal, true, c => true, (c, v) => { },
+			Register(new SettingControlEntry("StartMinimized", "ck#1", SettingControls.SetupPageName, SettingLevel.Normal, defaults.StartMinimized, c => c.StartMinimized, (c, v) => c.StartMinimized = (bool)v,
+				labelLocaleKey: "Windowless.t.493e606f45", searchWordsKey: "GeneralTabPage.StartMinimizedCheckBox"));
+			Register(new SettingControlEntry("MinimizeInsteadOfClosing", "ck#2", SettingControls.SetupPageName, SettingLevel.Normal, defaults.MinimizeInsteadOfClosing, c => c.MinimizeInsteadOfClosing,
+				(c, v) => c.MinimizeInsteadOfClosing = (bool)v, labelLocaleKey: "Windowless.t.49b6038de5", searchWordsKey: "GeneralTabPage.MinimizeInsteadOfClosingCheckBox"));
+			Register(new SettingControlEntry("CheckForUpdates", "ck#3", SettingControls.SetupPageName, SettingLevel.Normal, true, c => true, (c, v) => { },
 				labelLocaleKey: "Windowless.t.1925c039b8", searchWordsKey: "GeneralTabPage.CheckForUpdatesCheckBox"));
 			Register(new SettingControlEntry("CaptionOnClientsStyle", "seg@2a4f1f70eb", SettingControls.SetupPageName, SettingLevel.Normal, defaults.CaptionOnClientsStyle, c => c.CaptionOnClientsStyle,
 				(c, v) => c.CaptionOnClientsStyle = (CaptionBarStyle)v, labelLocaleKey: "Windowless.t.2a4f1f70eb", searchWordsKey: "ProfileGeneralTabPage.CaptionBarStylePanel"));

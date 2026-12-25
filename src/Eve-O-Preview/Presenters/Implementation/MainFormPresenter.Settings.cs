@@ -55,6 +55,8 @@ namespace EveOPreview.Presenters
 
 			this.View.Language = this._configuration.Language;
 			this.View.MinimizeToTray = this._configuration.MinimizeToTray;
+			this.View.StartMinimized = this._configuration.StartMinimized;
+			this.View.MinimizeInsteadOfClosing = this._configuration.MinimizeInsteadOfClosing;
 			// The Setup page's two lists: the profile's caption bar style, and the animation style in effect
 			this.View.CaptionOnClientsStyle = ViewCaptionBarStyleConverter.Convert(this._configuration.CaptionOnClientsStyle);
 			this.ShowWindowsAnimationStyle();
@@ -142,6 +144,8 @@ namespace EveOPreview.Presenters
 
 			// --- Setup page settings and the General page's Designer controls (always read) ---
 			this._configuration.MinimizeToTray = this.View.MinimizeToTray;
+			this._configuration.StartMinimized = this.View.StartMinimized;
+			this._configuration.MinimizeInsteadOfClosing = this.View.MinimizeInsteadOfClosing;
 
 			// Nothing is selected when the locale file has no such language (it is missing or can't be read): the saved language stays
 			if (!string.IsNullOrEmpty(this.View.Language) && this._configuration.Language != this.View.Language) {

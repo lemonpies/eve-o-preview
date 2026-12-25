@@ -50,6 +50,9 @@ namespace EveOPreview.Presenters
 			this.View.WizardSummaryRequested = this.WizardSummaryNow;
 		}
 
+		// The first run's wizard has not run yet: this start opens it once the window shows
+		private bool FirstRunWizardDue => this._configurationStorage.ProfileCreatedFromDefaultsAtStart && !this._configurationStorage.AppSettings.SetupWizardShown;
+
 		// The first run only: the storage created the active profile from the defaults (an upgrade has profiles, and the absence of the app
 		// settings file says nothing, upgraders lack it too), the wizard has not run, and the window is on screen and not minimized to the
 		// tray. Called from OnViewShown, so the service is running and the window is up
@@ -132,7 +135,7 @@ namespace EveOPreview.Presenters
 		// that close runs inside its loop). Called by the exit, before it saves the window's place
 		private void KeepOpenFoundOfferForNextStart()
 		{
-			// Close calls this, every time, on the branch where the exit goes on (the tray menu's Exit, a close with no tray to minimize to,
+			// Close calls this, every time, on the branch where the exit goes on (the tray menu's Exit, a close that does not minimize instead,
 			// Windows shutting down), so it is also where the exit is known: the closed handler that follows sends no update check
 			this._exitInProgress = true;
 			if (this._wizardOpen && this._wizardFound != null && !this._wizardFoundChoiceMade)

@@ -43,6 +43,10 @@ namespace EveOPreview.View.Windowless.Pages
 			internal const string Ck0 = "ck#0";
 			/// <summary>CheckBox in page</summary>
 			internal const string Ck1 = "ck#1";
+			/// <summary>CheckBox in page</summary>
+			internal const string Ck2 = "ck#2";
+			/// <summary>CheckBox in page</summary>
+			internal const string Ck3 = "ck#3";
 			/// <summary>Segmented in page</summary>
 			internal const string Seg2a4f1f70eb = "seg@2a4f1f70eb";
 			/// <summary>Segmented in page</summary>
@@ -296,11 +300,7 @@ namespace EveOPreview.View.Windowless.Pages
 			/// <summary>Radio in wizard-4</summary>
 			internal const string RadD4dc6b9641 = "rad@d4dc6b9641";
 			/// <summary>CheckBox in wizard-4</summary>
-			internal const string Ck2 = "ck#2";
-			/// <summary>CheckBox in wizard-4</summary>
 			internal const string CkInd161 = "ck.ind16#1";
-			/// <summary>CheckBox in wizard-4</summary>
-			internal const string Ck3 = "ck#3";
 			/// <summary>ListRow in wizard-4</summary>
 			internal const string HkRow0 = "hk-row#0";
 			/// <summary>KeyBox in wizard-4</summary>

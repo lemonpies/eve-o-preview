@@ -83,8 +83,7 @@ namespace EveOPreview.Presenters
 		// with no wizard asks now; with one, OnSetupWizardClosed asks when it has closed
 		private void OnStartUpdateCheckDue()
 		{
-			bool wizardDue = this._wizardOpen
-				|| (this._configurationStorage.ProfileCreatedFromDefaultsAtStart && !this._configurationStorage.AppSettings.SetupWizardShown);
+			bool wizardDue = this._wizardOpen || this.FirstRunWizardDue;
 			if (!wizardDue)
 			{
 				this.RunStartUpdateCheck();
