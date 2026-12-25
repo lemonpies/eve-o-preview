@@ -164,6 +164,7 @@ namespace EveOPreview.View.Windowless.Pages
 			this.Page = SetupWizardWindow.BuildStep(canvas, step);
 			this.Built = SetupWizardWindow.BuiltOf(this.Page);
 			this.BindChrome();
+			this.ShowTab();
 			this.StepShown?.Invoke(step);
 			canvas.LayOut();
 			if (focused != null)
@@ -404,9 +405,16 @@ namespace EveOPreview.View.Windowless.Pages
 			}
 
 			// a refused tab: the strip shows the tab shown again
+			this.ShowTab();
+		}
+
+		// Step 5's tab strip on the tab of the step shown (as PreviewsTabs.ShowTab puts each canvas's strip on its own tab): a strip starts on its
+		// first tab, whichever its drawing shows, and a click on the tab it is on says nothing
+		private void ShowTab()
+		{
 			if (this.Built.Elements.TryGetValue("tabstrip", out Element strip) && strip is TabStripElement tabs)
 			{
-				tabs.SelectedIndex = step == Step.StatusMarkers ? 1 : 0;
+				tabs.SelectedIndex = this.Shown == Step.StatusMarkers ? 1 : 0;
 			}
 		}
 	}
