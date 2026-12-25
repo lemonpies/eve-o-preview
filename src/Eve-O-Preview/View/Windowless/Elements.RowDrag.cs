@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Drawing;
 using System.Linq;
 
@@ -27,6 +28,9 @@ namespace EveOPreview.View.Windowless
 
 		/// <summary>Whether its place is painted as a dashed ghost while it is dragged.</summary>
 		bool DashedGhost { get; }
+
+		/// <summary>The rows its drag moves, in their order: itself, or every selected one where it is one of several.</summary>
+		IReadOnlyList<Element> DraggedRows { get; }
 
 		/// <summary>The drop line's place where the row would land over a target at a point (logical px; empty: none).</summary>
 		RectangleF DropLine(Element target, PointF point);
@@ -71,6 +75,8 @@ namespace EveOPreview.View.Windowless
 		bool IDraggableRow.Lifted => this.Lifted;
 
 		bool IDraggableRow.DashedGhost => this.LeftBehind && this.Ghost == RowGhost.Dashed;
+
+		IReadOnlyList<Element> IDraggableRow.DraggedRows => this.List?.RowsDraggedWith(this) ?? new[] { this };
 
 		// Moved inside its own list: the line below the row it lands on when it moves down, above it when it moves up; none over another target
 		// or where it lands in its own place

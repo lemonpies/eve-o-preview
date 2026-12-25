@@ -91,6 +91,7 @@ namespace EveOPreview.Presenters
 			this.View.CycleGroupDuplicateRequested = this.UserEdit<int, string>(this.DuplicateCycleGroup);
 			this.View.CycleGroupHotkeyChanged = this.UserEdit<int, bool, Keys>(this.SaveCycleGroupHotkey);
 			this.View.CycleGroupMembershipChanged = this.UserEdit<int, string, bool>(this.SaveCycleGroupMembership);
+			this.View.CycleGroupMembersAddRequested = this.UserEdit<int, List<string>>(this.AddCycleGroupMembers);
 			this.View.CycleGroupMembershipRenumberRequested = this.UserEdit<int, List<string>>(this.RenumberCycleGroupMembership);
 			this.View.CycleGroupKeepPlaceChanged = this.UserEdit<int, bool>(this.SaveCycleGroupKeepPlace);
 			this.View.MinimizeAllHotkeyChanged = this.UserEdit<Keys>(this.SaveMinimizeAllHotkey);

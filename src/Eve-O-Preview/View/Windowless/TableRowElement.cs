@@ -4,6 +4,7 @@ using System.Drawing;
 using System.Globalization;
 using System.IO;
 using System.Linq;
+using System.Windows.Forms;
 using EveOPreview.View.Windowless.Layout;
 
 namespace EveOPreview.View.Windowless
@@ -43,6 +44,8 @@ namespace EveOPreview.View.Windowless
 
 		bool IDraggableRow.DashedGhost => this.LeftBehind;
 
+		IReadOnlyList<Element> IDraggableRow.DraggedRows => this._table.KeysDraggedWith(this.Key).Select(this._table.RowOf).ToList();
+
 		RectangleF IDraggableRow.DropLine(Element target, PointF point) => this._table.DropLine(this, target, point);
 
 		bool IDraggableRow.InOwn(Element target) => this._table.IsFrame(target);
@@ -72,7 +75,7 @@ namespace EveOPreview.View.Windowless
 
 		public override void Click(PointF point)
 		{
-			this._table.RowClicked(this.Key);
+			this._table.RowClicked(this.Key, this.Canvas?.PressModifiers ?? Keys.None);
 		}
 
 		/// <summary>

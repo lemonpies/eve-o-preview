@@ -329,8 +329,9 @@ namespace EveOPreview.Presenters
 			await this.RefreshAllHotkeys();
 		}
 
-		// A group or a member in another place: the groups' names, first keys and members in one push, so the page is laid out once (each part
-		// pushed by itself laid it out again). Nothing the Characters page shows changes with the order, so it isn't built again
+		// A group or members in another place, or clients dropped into a group: the groups' names, first keys and members in one push, so the
+		// page is laid out once (each part pushed by itself laid it out again). The Characters page is built again only where a row can be
+		// forgotten now (SetCycleGroupOrder)
 		private void PushCycleGroupOrderToView()
 		{
 			using IDisposable push = this.PushingToView();
@@ -415,6 +416,41 @@ namespace EveOPreview.Presenters
 			await this.RefreshAllHotkeys();
 			this.PushSelectedCycleGroupDetail();
 			this.PushCharactersToView();
+		}
+
+		// Clients dropped into a group on page 04, one or several at once: each joins last, in the order given, all in one edit. Shown first and
+		// saved after a short quiet time, as a member's move (RenumberCycleGroupMembership); the keys are gone through as after a tick
+		private async void AddCycleGroupMembers(int index, List<string> titles)
+		{
+			List<CycleGroupConfiguration> groups = this.CycleGroups;
+			if ((index < 0) || (index >= groups.Count) || (titles == null))
+			{
+				return;
+			}
+
+			CycleGroupConfiguration group = groups[index];
+			if (group.ClientsOrder == null)
+			{
+				group.ClientsOrder = new Dictionary<string, int>();
+			}
+
+			this.NoteCycleGroups(MainFormPresenter.CycleGroupsChangedElsewhere);
+			bool added = false;
+			foreach (string title in titles)
+			{
+				added |= MainFormPresenter.AddCycleGroupMember(group, title);
+			}
+
+			if (!added)
+			{
+				return;
+			}
+
+			this.NoteCycleGroups("members dropped in");
+			this.PushCycleGroupOrderToView();
+			this.ScheduleCoalescedConfigurationSave();
+			await this.RefreshAllHotkeys();
+			this.PushCycleGroupHotkeysHeld();
 		}
 
 		// A new member goes last (CycleGroupPositions.NextFree: the lowest free position when the last is at 999); a member

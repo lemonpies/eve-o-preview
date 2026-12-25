@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Drawing;
+using System.Linq;
 using System.Windows.Forms;
 using EveOPreview.Configuration.Implementation;
 
@@ -20,11 +21,22 @@ namespace EveOPreview.View
 
 		public void SetCycleGroupOrder(IReadOnlyList<CharacterRow> rows, IReadOnlyList<string> groupNames, IReadOnlyList<(Keys Forward, Keys Backward, bool KeepPlace)> headers, int selectedIndex)
 		{
+			HashSet<string> forgettable = MainForm.Forgettable(this._characterRows);
 			this._characterRows = rows ?? Array.Empty<CharacterRow>();
 			this._cycleGroupNames = groupNames ?? Array.Empty<string>();
 			this._cycleGroupHeaders = headers ?? Array.Empty<(Keys, Keys, bool)>();
 			this._selectedCycleGroupIndex = selectedIndex;
 			this.ShowCycleGroupsPage();
+			// The Characters page shows no groups, only whether a row can be forgotten, which a client's first place in a group turns on
+			if (!forgettable.SetEquals(MainForm.Forgettable(this._characterRows)))
+			{
+				this.ShowCharactersPage();
+			}
+		}
+
+		private static HashSet<string> Forgettable(IReadOnlyList<CharacterRow> rows)
+		{
+			return new HashSet<string>((rows ?? Array.Empty<CharacterRow>()).Where(r => r.Details.CanForget).Select(r => r.Title), StringComparer.Ordinal);
 		}
 
 		public void SetCycleGroupDetail(Keys forward, Keys backward, IReadOnlyList<string> memberClients, bool keepPlace)
@@ -43,6 +55,7 @@ namespace EveOPreview.View
 		public Action<int, string> CycleGroupRenameRequested { get; set; }
 		public Action<int, bool, Keys> CycleGroupHotkeyChanged { get; set; }
 		public Action<int, string, bool> CycleGroupMembershipChanged { get; set; }
+		public Action<int, List<string>> CycleGroupMembersAddRequested { get; set; }
 		public Action<int, List<string>> CycleGroupMembershipRenumberRequested { get; set; }
 		public Action<int, bool> CycleGroupKeepPlaceChanged { get; set; }
 		public Action<Keys> MinimizeAllHotkeyChanged { get; set; }
