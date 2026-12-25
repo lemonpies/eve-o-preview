@@ -60,11 +60,11 @@ namespace EveOPreview
 		internal const string KeyCloseButton = "MainForm.DialogCloseButton";
 
 		// The English texts: what shows when the locale file has none
-		internal const string EnglishAlreadyRunning = "EVE-O Preview is already running";
-		internal const string EnglishAnotherCopyRunning = "Another copy of EVE-O Preview is already running";
+		internal const string EnglishAlreadyRunning = "EVE-O-Preview is already running";
+		internal const string EnglishAnotherCopyRunning = "Another copy of EVE-O-Preview is already running";
 		internal const string EnglishRunningIn = "{0} in {1}";
 		internal const string EnglishShowButton = "Show it";
-		internal const string EnglishNotShown = "EVE-O Preview did not come to the front. It may be running as administrator: open it from its icon in the system tray.";
+		internal const string EnglishNotShown = "EVE-O-Preview did not come to the front. It may be running as administrator: open it from its icon in the system tray.";
 		internal const string EnglishCloseButton = "Close";
 
 		// Whether the command line has the --show switch (any case, like --userappdata)
