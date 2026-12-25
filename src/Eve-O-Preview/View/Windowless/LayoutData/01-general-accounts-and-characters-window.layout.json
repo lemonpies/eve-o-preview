@@ -2,7 +2,7 @@
  "format": 1,
  "page": "01-general-accounts-and-characters-window",
  "source": "01-general-accounts-and-characters-window.html",
- "sha256": "0209e9673b9506563f5d6c3ae88e6087f33b993ecb5a1b130e22117868846795",
+ "sha256": "df2823c1615bddc7f12591cd58e269d039fc09755e0a3117fcbbb66bdfd741de",
  "edge": "Edge 159.0.0.0",
  "readings": ["D1", "D2", "D3"],
  "views": [

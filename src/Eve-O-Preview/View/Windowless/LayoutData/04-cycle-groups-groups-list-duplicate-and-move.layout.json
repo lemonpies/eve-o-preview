@@ -2,7 +2,7 @@
  "format": 1,
  "page": "04-cycle-groups-groups-list-duplicate-and-move",
  "source": "04-cycle-groups-groups-list-duplicate-and-move.html",
- "sha256": "078c50bbf67ac2c70562127050d2011feeafb6543461a00a4071e084850f8aa9",
+ "sha256": "25e513b546d37d7d2f01116950e84416ed3d2b6ed0b13694b04d944b69fdeea7",
  "edge": "Edge 159.0.0.0",
  "readings": ["D1", "D2", "D3"],
  "views": [

@@ -73,13 +73,15 @@ namespace EveOPreview.Configuration
 		public Color BleedColorShown(IThumbnailConfiguration configuration) => this.BleedColorOf(configuration) ?? StatusMarkerRows.OwnBleedOf(this.Name);
 	}
 
-	// The 19 statuses in their drawn order (the default priority), each with its boxes' keys. Red, yellow and white are the drawn colours
-	// of the urgent, the warning and the information statuses' symbols
+	// The 19 statuses in their drawn order (the default priority), each with its boxes' keys. Red and yellow are the drawn colours of the
+	// urgent and the warning statuses' symbols; of the information statuses', green is the autopilot's, the invites' and the fleet moves', and
+	// white the bounty ticks', the ISK counter's and the ratting's
 	public static class StatusMarkerRows
 	{
 		public static readonly Color Red = Color.FromArgb(0xEF, 0x44, 0x44);
 		public static readonly Color Yellow = Color.FromArgb(0xFA, 0xCC, 0x15);
 		public static readonly Color White = Color.FromArgb(0xF0, 0xF0, 0xF0);
+		public static readonly Color Green = Color.FromArgb(0x22, 0xC5, 0x5E);
 
 		public static readonly IReadOnlyList<StatusMarkerRow> All = Array.AsReadOnly(new[]
 		{
@@ -105,9 +107,9 @@ namespace EveOPreview.Configuration
 				c => c.GameLogAggressionSymbolColor, (c, v) => c.GameLogAggressionSymbolColor = v, c => c.GameLogAggressionBleedColorChoice, (c, v) => c.GameLogAggressionBleedColorChoice = v),
 			new StatusMarkerRow("OutOfAmmo", StatusMarkerRows.Yellow, c => c.GameLogOutOfAmmo, (c, v) => c.GameLogOutOfAmmo = v, c => c.GameLogOutOfAmmoBleed, (c, v) => c.GameLogOutOfAmmoBleed = v,
 				c => c.GameLogOutOfAmmoSymbolColor, (c, v) => c.GameLogOutOfAmmoSymbolColor = v, c => c.GameLogOutOfAmmoBleedColorChoice, (c, v) => c.GameLogOutOfAmmoBleedColorChoice = v),
-			new StatusMarkerRow("AutopilotArrived", StatusMarkerRows.White, c => c.GameLogAutopilotArrived, (c, v) => c.GameLogAutopilotArrived = v, c => c.GameLogAutopilotArrivedBleed, (c, v) => c.GameLogAutopilotArrivedBleed = v,
+			new StatusMarkerRow("AutopilotArrived", StatusMarkerRows.Green, c => c.GameLogAutopilotArrived, (c, v) => c.GameLogAutopilotArrived = v, c => c.GameLogAutopilotArrivedBleed, (c, v) => c.GameLogAutopilotArrivedBleed = v,
 				c => c.GameLogAutopilotArrivedSymbolColor, (c, v) => c.GameLogAutopilotArrivedSymbolColor = v, c => c.GameLogAutopilotArrivedBleedColorChoice, (c, v) => c.GameLogAutopilotArrivedBleedColorChoice = v),
-			new StatusMarkerRow("Invites", StatusMarkerRows.White, c => c.GameLogInvites, (c, v) => c.GameLogInvites = v, c => c.GameLogInvitesBleed, (c, v) => c.GameLogInvitesBleed = v,
+			new StatusMarkerRow("Invites", StatusMarkerRows.Green, c => c.GameLogInvites, (c, v) => c.GameLogInvites = v, c => c.GameLogInvitesBleed, (c, v) => c.GameLogInvitesBleed = v,
 				c => c.GameLogInvitesSymbolColor, (c, v) => c.GameLogInvitesSymbolColor = v, c => c.GameLogInvitesBleedColorChoice, (c, v) => c.GameLogInvitesBleedColorChoice = v),
 			new StatusMarkerRow("BountyTicks", StatusMarkerRows.White, c => c.GameLogBountyTicks, (c, v) => c.GameLogBountyTicks = v, c => c.GameLogBountyTicksBleed, (c, v) => c.GameLogBountyTicksBleed = v,
 				c => c.GameLogBountyTicksSymbolColor, (c, v) => c.GameLogBountyTicksSymbolColor = v, c => c.GameLogBountyTicksBleedColorChoice, (c, v) => c.GameLogBountyTicksBleedColorChoice = v),
@@ -115,9 +117,9 @@ namespace EveOPreview.Configuration
 				null, null, c => c.GameLogIskCounterBleedColorChoice, (c, v) => c.GameLogIskCounterBleedColorChoice = v),
 			new StatusMarkerRow("RattingIdle", StatusMarkerRows.White, c => c.GameLogRattingIdle, (c, v) => c.GameLogRattingIdle = v, c => c.GameLogRattingIdleBleed, (c, v) => c.GameLogRattingIdleBleed = v,
 				c => c.GameLogRattingIdleSymbolColor, (c, v) => c.GameLogRattingIdleSymbolColor = v, c => c.GameLogRattingIdleBleedColorChoice, (c, v) => c.GameLogRattingIdleBleedColorChoice = v),
-			new StatusMarkerRow("FleetWarp", StatusMarkerRows.White, c => c.GameLogFleetWarp, (c, v) => c.GameLogFleetWarp = v, c => c.GameLogFleetWarpBleed, (c, v) => c.GameLogFleetWarpBleed = v,
+			new StatusMarkerRow("FleetWarp", StatusMarkerRows.Green, c => c.GameLogFleetWarp, (c, v) => c.GameLogFleetWarp = v, c => c.GameLogFleetWarpBleed, (c, v) => c.GameLogFleetWarpBleed = v,
 				c => c.GameLogFleetWarpSymbolColor, (c, v) => c.GameLogFleetWarpSymbolColor = v, c => c.GameLogFleetWarpBleedColorChoice, (c, v) => c.GameLogFleetWarpBleedColorChoice = v),
-			new StatusMarkerRow("FleetRegroup", StatusMarkerRows.White, c => c.GameLogFleetRegroup, (c, v) => c.GameLogFleetRegroup = v, c => c.GameLogFleetRegroupBleed, (c, v) => c.GameLogFleetRegroupBleed = v,
+			new StatusMarkerRow("FleetRegroup", StatusMarkerRows.Green, c => c.GameLogFleetRegroup, (c, v) => c.GameLogFleetRegroup = v, c => c.GameLogFleetRegroupBleed, (c, v) => c.GameLogFleetRegroupBleed = v,
 				c => c.GameLogFleetRegroupSymbolColor, (c, v) => c.GameLogFleetRegroupSymbolColor = v, c => c.GameLogFleetRegroupBleedColorChoice, (c, v) => c.GameLogFleetRegroupBleedColorChoice = v),
 			// The cycle group indicator: a symbol only (its X, always red), so no Bleed box or colour and no symbol colour of its own to keep
 			new StatusMarkerRow("CycleGroup", StatusMarkerRows.Red, c => c.CycleGroupIndicatorEnabled, (c, v) => c.CycleGroupIndicatorEnabled = v, c => false, (c, v) => { },

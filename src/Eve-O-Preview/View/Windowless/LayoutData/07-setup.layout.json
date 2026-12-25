@@ -2,7 +2,7 @@
  "format": 1,
  "page": "07-setup",
  "source": "07-setup-redesign.html",
- "sha256": "eac8a49d20e235e39433bafa3441ab7d0bd6d07acaba153604323b2fb0a1833a",
+ "sha256": "e26c2822d263e39901808c65ac728100e433206f778d4d7864c8d698f9ebba50",
  "edge": "Edge 159.0.0.0",
  "readings": ["D1", "D2", "D3"],
  "views": [

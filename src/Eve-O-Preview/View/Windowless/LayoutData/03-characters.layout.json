@@ -2,7 +2,7 @@
  "format": 1,
  "page": "03-characters",
  "source": "03-characters-redesign.html",
- "sha256": "294a59cd352f56384531e335e227bdee81ed9043b6a44b9412b88754bfb1bb87",
+ "sha256": "4b0ec1f72d439a30b5384932a5ef695ca1978cef65d448853f03aef172e08c07",
  "edge": "Edge 159.0.0.0",
  "readings": ["D1", "D2", "D3"],
  "views": [
