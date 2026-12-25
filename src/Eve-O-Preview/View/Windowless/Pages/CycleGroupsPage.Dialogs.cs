@@ -92,8 +92,8 @@ namespace EveOPreview.View.Windowless.Pages
 		}
 
 		/// <summary>
-		/// The New dialog's drawn view with 01's reason line under the forward box, the backward box or both (B9, L61): 4 px under its box, its
-		/// text where the box starts, the rows below it moved down, the dialog taller by the line and its 4 px. Its line holds a sample text
+		/// The New dialog's drawn view with 01's reason line under the forward box, the backward box or both (B9, L61): 8 px under its box, its
+		/// text where the box starts, the rows below it moved down, the dialog taller by the line and its room. Its line holds a sample text
 		/// (row 82ef3c2ead with "F13" and a sample holder); the dialog sets its text. Sized by the drawn view's row (SizedBy)
 		/// </summary>
 		internal static ViewData WithReasonLines(ViewData drawn, bool forward, bool backward)
@@ -104,7 +104,6 @@ namespace EveOPreview.View.Windowless.Pages
 			ElementData root = view.Root;
 			ElementData body = root.Children.First(c => ViewStates.Stem(c) == "ms-body");
 			ElementData donor = GeneralPage.Data.View("page-dark-930-560-px").Elements.First(e => e.Key == "hk-err-row");
-			float gap = body.Gap?[0] ?? 0f;
 			foreach ((bool shown, string row, bool isForward) in new[] { (backward, "fpair#2", false), (forward, "fpair#1", true) })
 			{
 				if (!shown)
@@ -116,8 +115,7 @@ namespace EveOPreview.View.Windowless.Pages
 				ElementData line = CycleGroupsPage.LineIn(donor, field, field.Children.Last());
 				line.Name = CycleGroupsPage.LineName(isForward);
 				line.Id = null;
-				// 4 px under the box, as 01 draws it (01-general-redesign.html:233), whatever this column's gap
-				line.Margin = new[] { 4f - gap - field.MarginAt(2), 0f, 0f, 0f };
+				line.Margin = GlobalKeyLines.MarginsAfter(field, body);
 				ElementData text = line.Children[0];
 				text.Name = CycleGroupsPage.LineTextName(isForward);
 				text.Id = null;

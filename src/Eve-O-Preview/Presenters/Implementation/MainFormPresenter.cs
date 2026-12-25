@@ -375,27 +375,6 @@ namespace EveOPreview.Presenters
 			this.PushCharactersToView();
 		}
 
-		// Apply a per-client hotkey change from the GUI live, without a restart (issue #13). The Characters page's Hotkey
-		// column reports here, as the Hotkeys tab's per-client rows did
-		private async void SaveClientHotkey(string title, Keys hotkey)
-		{
-			// A key something else holds is refused as 01, 04 and 05 refuse it: the reason in the approved rows, the line under the table, and
-			// the cell keeps its old key (the row's own key does not refuse itself)
-			HotkeyRefusal refusal = this.DrawnRefusalOfKey(hotkey, null, title);
-			this.View.ShowClientHotkeyRefusal(refusal);
-			if (refusal != null)
-			{
-				this.View.SetClientHotkey(title, this._configuration.GetClientHotkey(title));
-				return;
-			}
-
-			this._configuration.SetClientHotkey(title, hotkey);
-			this._configurationStorage.Save();
-			await this.RefreshAllHotkeys();
-			this.PushCharactersToView();
-			this.PushClientHotkeysHeld();
-		}
-
 		// The characters whose key another program holds (the Hotkey cells' refused look), as 04's boxes are told theirs
 		private void PushClientHotkeysHeld()
 		{

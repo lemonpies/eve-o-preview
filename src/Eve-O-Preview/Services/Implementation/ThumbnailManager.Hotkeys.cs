@@ -505,7 +505,7 @@ namespace EveOPreview.Services
 				this.ForgetClientHotkeyFailure(previousKey);
 			}
 
-			bool heldOwnKey = isRenamed && this._registeredClientHotkeys.ContainsKey(view.Id);
+			this._registeredClientHotkeys.TryGetValue(view.Id, out Keys freed);
 
 			if ((previousKey != null) && this._sharedHotkeyHolders.TryGetValue(previousKey, out IntPtr previousHolder) && (previousHolder == view.Id))
 			{
@@ -530,27 +530,26 @@ namespace EveOPreview.Services
 
 			Keys hotkey = this._configuration.GetClientHotkey(view.Title);
 			this.NoteClientHotkey(view, hotkey, view.RegisterHotkey(hotkey));
-			if (heldOwnKey)
+			if (isRenamed && (freed != hotkey))
 			{
-				this.HandOnClientHotkey(previousKey);
+				this.HandOnClientHotkey(freed);
 			}
 		}
 
-		// The window that held a character's own key let it go: another preview of that character, which Windows refused the
-		// key while it was held (two windows under one title), takes it
-		private void HandOnClientHotkey(string title)
+		// The window that held a character's own key let it go: another preview with that key, which was refused it while it was
+		// held, takes it. Two windows under one title, or two characters that share a key (the characters of one account may)
+		private void HandOnClientHotkey(Keys freed)
 		{
-			Keys hotkey = this._configuration.GetClientHotkey(title);
-			if (hotkey == Keys.None)
+			if (freed == Keys.None)
 			{
 				return;
 			}
 
-			IThumbnailView next = this._thumbnailViews.Values.FirstOrDefault(view => (view.Title == title)
-				&& !this.IsSharedHotkeyView(view) && !this._registeredClientHotkeys.ContainsKey(view.Id));
+			IThumbnailView next = this._thumbnailViews.Values.FirstOrDefault(view => !this.IsSharedHotkeyView(view)
+				&& !this._registeredClientHotkeys.ContainsKey(view.Id) && (this._configuration.GetClientHotkey(view.Title) == freed));
 			if (next != null)
 			{
-				this.NoteClientHotkey(next, hotkey, next.RegisterHotkey(hotkey));
+				this.NoteClientHotkey(next, freed, next.RegisterHotkey(freed));
 			}
 		}
 

@@ -6,6 +6,7 @@ using EveOPreview.Configuration;
 using EveOPreview.Configuration.Implementation;
 using EveOPreview.UI.Hotkeys;
 using EveOPreview.View.Windowless;
+using EveOPreview.View.Windowless.Layout;
 using EveOPreview.View.Windowless.Pages;
 
 namespace EveOPreview.View
@@ -29,6 +30,9 @@ namespace EveOPreview.View
 		private const string RemovePlainRow = "c9318bc7a3";
 		private const string RemoveLastRow = "0e51cb8a5a";
 		private const string CycleGroupNameRow = "d8da6cb829";
+		private const string SharedHotkeyRow = "f0c40ff41c";
+		private const string SameAccountRow = "2c30ad5273";
+		private const string StealHotkeyRow = "ad78802546";
 
 		private CharactersAddCharacterDialog _addCharacter;
 		private CharactersAddApplicationDialog _addApplication;
@@ -280,6 +284,25 @@ namespace EveOPreview.View
 			lines.Add(ProfilesPage.Row(ForgetOtherProfilesRow, language));
 			return this.AskQuestion(ProfilesPage.ResetToDefaultsDialog(language, ProfilesPage.Row(ForgetTitleRow, language), string.Join(" ", lines),
 				ProfilesPage.Row(ForgetRow, language), ProfilesPage.Row(CancelRow, language)));
+		}
+
+		/// <summary>The question about a key other characters have, over the Characters page or the setup wizard's Step 2, titled as the Hotkey column.</summary>
+		public SharedHotkeyAnswer PromptSharedHotkey(IReadOnlyList<string> characters)
+		{
+			string language = LocalizationExtensions.CurrentLanguage;
+			DialogWindow question = EngineMessages.BuildChoice(ProfilesPage.Row(HotkeyColumnRow, language),
+				ProfilesPage.Row(SharedHotkeyRow, language, ListText.JoinIn(characters, language)),
+				ProfilesPage.Row(SameAccountRow, language), ProfilesPage.Row(StealHotkeyRow, language), ProfilesPage.Row(CancelRow, language),
+				Windowless.IconName.MenuCharacters);
+			switch (EngineMessages.Show(question, this.ModalWindowToOpenOver(null) ?? this))
+			{
+				case DialogResult.Yes:
+					return SharedHotkeyAnswer.SameAccount;
+				case DialogResult.No:
+					return SharedHotkeyAnswer.Steal;
+				default:
+					return SharedHotkeyAnswer.Cancel;
+			}
 		}
 
 		public bool PromptUntickOpenWindow(string entryName, IReadOnlyList<string> groupNames, string lastOfProgram)

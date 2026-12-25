@@ -10,7 +10,7 @@ namespace EveOPreview.View.Windowless.Pages
 	/// The lines under the table for the keys Bring in left off (B28; nd C11; no record draws them): on both tabs, under the table and above
 	/// the footer, in the 06 import preview's footer hint-line look (its .footer-hints column and .hint line, 06-profiles-import-preview),
 	/// one line per holder, at most five, then one muted "+ {0} more" line in the look of this window's own muted hint (lt's .hint.mut). The
-	/// table keeps its height and the body its 8 px bottom padding (.3): the first line grows the window by the body's gap above it and its
+	/// table keeps its height and the body its 8 px bottom padding (.3): the first line grows the window by the 8 px above it and its
 	/// own height, each further line by 06's 2 px between lines and its own height; a line wraps inside the window's width and grows it by
 	/// its wrapped height. Each count of lines is a state of the window: its view is the tab's drawn view with the lines put in
 	/// (WithKeyLines), sized by the drawn view's row of window-sizes.tsv (ViewData.SizedBy); the size solver counts the five-line state as a
@@ -63,7 +63,7 @@ namespace EveOPreview.View.Windowless.Pages
 
 		/// <summary>
 		/// A drawn view with lines under its table (1 to 6; the sixth the muted "+ {0} more"): the body's last child a column of the lines in the
-		/// 06 import preview's footer hint look, the gap the body draws above it; the window taller by that gap and the column (its lines and
+		/// 06 import preview's footer hint look, 8 px above it (GlobalKeyLines.LineGap); the window taller by that room and the column (its lines and
 		/// 06's 2 px between them), the body with it, its 8 px bottom padding whole, the table as tall as drawn (.3). Its lines hold a sample
 		/// text (keys "F13, F14" of the cycle group "Mining fleet", SampleText); the window sets their texts. Sized by the drawn view's row
 		/// (SizedBy)
@@ -86,7 +86,7 @@ namespace EveOPreview.View.Windowless.Pages
 			float gap = body.Gap?[0] ?? 0f;
 			float lineGap = look.Gap?[0] ?? 0f;
 			float tall = (lines * lineLook.Box.Height) + ((lines - 1) * lineGap);
-			float growth = gap + tall;
+			float growth = GlobalKeyLines.LineGap + tall;
 			float left = body.Box.X + body.PadAt(3) + body.BorderAt(3);
 			float width = body.Box.Width - body.PadAt(1) - body.PadAt(3) - body.BorderAt(1) - body.BorderAt(3);
 
@@ -94,7 +94,8 @@ namespace EveOPreview.View.Windowless.Pages
 			column.Children = new List<ElementData>();
 			column.Name = CycleGroupsImportWindow.KeyLinesName;
 			column.Id = null;
-			column.BoxValues = new[] { left, last.Box.Bottom + last.MarginAt(2) + gap, width, tall };
+			column.Margin = new[] { GlobalKeyLines.LineGap - gap - last.MarginAt(2), 0f, 0f, 0f };
+			column.BoxValues = new[] { left, last.Box.Bottom + GlobalKeyLines.LineGap, width, tall };
 			column.SpecH = CycleGroupsImportWindow.Px(tall);
 			for (int i = 0; i < lines; i++)
 			{

@@ -111,6 +111,36 @@ namespace EveOPreview.Services.Implementation
 			return this._tenants.TryGetValue(tenant ?? "", out Tenant data) && data.Accounts.TryGetValue(userId, out AccountRecord account) ? account.Characters.Count : 0;
 		}
 
+		// Whether the two characters are known to be on one account: some tenant lists both on the same account, and none lists them on
+		// two. false says no more than that: they may be on two accounts, or it is not known
+		public bool AreOnOneAccount(string name, string other)
+		{
+			bool together = false;
+			foreach (Tenant tenant in this._tenants.Values)
+			{
+				AccountRecord account = LauncherIdentityStore.AccountOf(tenant, name);
+				AccountRecord otherAccount = LauncherIdentityStore.AccountOf(tenant, other);
+				if ((account == null) || (otherAccount == null))
+				{
+					continue;
+				}
+
+				if (!ReferenceEquals(account, otherAccount))
+				{
+					return false;
+				}
+
+				together = true;
+			}
+
+			return together;
+		}
+
+		private static AccountRecord AccountOf(Tenant tenant, string name)
+		{
+			return tenant.Accounts.Values.FirstOrDefault(account => account.Characters.Any(character => LauncherIdentityStore.SameName(character.Name, name)));
+		}
+
 		// The names of the characters known on the account (a view for the settings window: accounts are shown by their
 		// characters, never by number)
 		public IReadOnlyList<string> AccountCharacters(string tenant, long userId)

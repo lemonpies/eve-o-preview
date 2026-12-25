@@ -18,8 +18,9 @@ namespace EveOPreview.Presenters
 
 		// Why a 05 key box refuses a key, as the approved rows say it, or null: a profile's switch key first (d8f2b70aac), then the profile's
 		// own hotkeys in HotkeySlotsOf's order, as RefusalOfKey finds them: a character's or an app's key (734a499935,
-		// dda8b2f1ba), a cycle group's (3cfc45fa57, 8af90a4179), and every other by its drawn name (c220764313)
-		private HotkeyRefusal DrawnRefusalOfKey(Keys key, List<string> ownList = null, string ownClient = null)
+		// dda8b2f1ba), a cycle group's (3cfc45fa57, 8af90a4179), and every other by its drawn name (c220764313). charactersShare: another
+		// character's key is no refusal, for a character's own key (SaveClientHotkey)
+		private HotkeyRefusal DrawnRefusalOfKey(Keys key, List<string> ownList = null, string ownClient = null, bool charactersShare = false)
 		{
 			if (key == Keys.None)
 			{
@@ -43,6 +44,8 @@ namespace EveOPreview.Presenters
 
 				switch (slot.Row)
 				{
+					case "0325ca450d" when charactersShare:
+						continue;
 					case "0325ca450d":
 						return new HotkeyRefusal("734a499935", keyText, slot.Arg);
 					case "04700c975a":

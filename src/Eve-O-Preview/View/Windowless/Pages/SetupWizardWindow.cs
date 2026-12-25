@@ -10,7 +10,7 @@ namespace EveOPreview.View.Windowless.Pages
 	/// <summary>
 	/// The setup wizard (07-setup wizard-1 to wizard-8, W1-W5; the Existing settings found screen, 07-setup-wizard-states wizard-1, W6): one
 	/// window of the wizard's size in its language (window-sizes.tsv's "wizard" row, from 860 x 624 in English), never resized between its
-	/// steps, showing one step at a time on its canvas. Steps 2, 3, 5 and 6 are the built pages themselves on the wizard's drawing of them
+	/// steps (it is taller only while a message line needs the room: FitHeight), showing one step at a time on its canvas. Steps 2, 3, 5 and 6 are the built pages themselves on the wizard's drawing of them
 	/// (CharactersPage, CycleGroupsPage, PreviewsPage and PreviewsMarkersPage, IntelPage: BuildAlso), Steps 1, 4 and 7 and the found screen
 	/// classes of their own; the settings window binds each as it shows (StepShown) with the page's own handlers. The footer is the window's:
 	/// Back and Next walk the steps (Step 5's two tabs are two of them: W23), Skip setup, Esc and the title bar's close ask Skip setup? first
@@ -57,6 +57,9 @@ namespace EveOPreview.View.Windowless.Pages
 		}
 
 		private readonly bool _found;
+
+		// The window is taller than its size in the language, for a message line under a key box (FitHeight)
+		private bool _grown;
 
 		private SetupWizardWindow(DialogWindow dialog, bool found)
 		{
@@ -118,6 +121,7 @@ namespace EveOPreview.View.Windowless.Pages
 				// Moved to a screen of another scale, the window takes the wizard's size there (after the dialog's own resize, which keeps the
 				// device px of the screen it came from: the canvas lays out at its window's size)
 				dialog.DialogCanvas.ScaleChanged += (sender, e) => wizard.SizeAtNewScale();
+				dialog.DialogCanvas.LayoutDone += (sender, e) => wizard.FitHeight();
 				// Esc asks as the close does; Enter acts on the focused element only (a step's text box or button), never ends the wizard
 				dialog.DialogCanvas.CancelAction = wizard.CloseAsked;
 				// Alt+F4 and the system menu's Close ask as Esc does, never ending the wizard unasked
@@ -160,6 +164,7 @@ namespace EveOPreview.View.Windowless.Pages
 
 			// the step shown last lets its states go (Steps 2 and 3 run on states; the next step is built from its own view)
 			ViewStates.Release(canvas);
+			this.RestHeight();
 			this.Shown = step;
 			this.Page = SetupWizardWindow.BuildStep(canvas, step);
 			this.Built = SetupWizardWindow.BuiltOf(this.Page);
@@ -279,11 +284,40 @@ namespace EveOPreview.View.Windowless.Pages
 			}
 		}
 
-		// The window at the wizard's size in a language, never laid out at a size of its own (no resize between steps: W1)
+		// The window at the wizard's size in a language, never laid out at a size of its own (no resize between steps: W1; FitHeight for a message line)
 		private void SizeTo(string language)
 		{
 			SizeF size = WindowSizes.Of(WindowName, language) ?? SetupPage.Data.View("wizard-1").Size;
+			this._grown = false;
 			this.Dialog.ClientSize = this.Canvas.WindowToDevice(size);
+		}
+
+		/// <summary>A message line under one of the step's key boxes came, went or took another text: the step is laid out again, at the wizard's own size where that holds it.</summary>
+		internal void LinesChanged()
+		{
+			this.RestHeight();
+			this.Canvas.LayOut();
+		}
+
+		// The step's lines need more room than the window has: the window grows down to hold the step and its footer, at most to the ceiling, as
+		// the settings window does for the Intel item's lines (MainForm.FitIntelHeight)
+		private void FitHeight()
+		{
+			SizeF laid = this.Canvas.LayoutResult?.Size ?? SizeF.Empty;
+			int height = this.Canvas.WindowToDevice(new SizeF(laid.Width, Math.Min(laid.Height, LayoutPass.CeilingHeight))).Height;
+			if (height > this.Dialog.ClientSize.Height)
+			{
+				this._grown = true;
+				this.Dialog.ClientSize = new Size(this.Dialog.ClientSize.Width, height);
+			}
+		}
+
+		private void RestHeight()
+		{
+			if (this._grown)
+			{
+				this.SizeTo(this.Canvas.Language);
+			}
 		}
 
 		// The canvas's scale changed (the window dragged to a screen of another DPI): the window at the wizard's size at the new scale, its

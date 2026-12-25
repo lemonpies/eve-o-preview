@@ -249,6 +249,8 @@ namespace EveOPreview.View.Windowless.Pages
 			ElementData table = this.View.Elements.First(e => e.Key == this.Key("tbox@60b5f13c1d"));
 			TableRows.Move(donor, table.Box.X - donor.Box.X, 0f);
 			donor.BoxValues[2] = table.Box.Width;
+			// under the line stands the table's hint, with its own drawn room above it
+			donor.Margin = new[] { GlobalKeyLines.MarginsAfter(table, table.Parent)[0], 0f, 0f, 0f };
 			donor.Link(null);
 			this._line = PageFromData.Attach(this.Canvas, this.Built, donor, table.Parent.Key, table.Key);
 			this._line.Visible = false;

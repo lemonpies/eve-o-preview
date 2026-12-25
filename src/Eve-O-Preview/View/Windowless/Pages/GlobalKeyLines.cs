@@ -13,12 +13,18 @@ namespace EveOPreview.View.Windowless.Pages
 	/// </summary>
 	internal sealed class GlobalKeyLines
 	{
+		/// <summary>
+		/// The room between a message line and the box above it, on every page and in every dialog; as much under the line where another box
+		/// follows, so the line stands with its own box
+		/// </summary>
+		internal const float LineGap = 8f;
+
 		private readonly Canvas _canvas;
 		private readonly List<KeyRow> _keys = new List<KeyRow>();
 
 		/// <summary>
 		/// The rows' boxes and Keys… buttons in the order of ViewHotkeyList, each row's line (lineOf, by the row's key) put hidden after the row
-		/// (G30: 4 px under the box, in the row's own column)
+		/// (G30: LineGap under the box, in the row's own column)
 		/// </summary>
 		internal GlobalKeyLines(Canvas canvas, PageFromData.Built built, KeyBoxElement[] boxes, ButtonElement[] keysButtons, Func<string, ElementData> lineOf)
 		{
@@ -51,6 +57,13 @@ namespace EveOPreview.View.Windowless.Pages
 
 		/// <summary>The line as 01 draws it under a refused key box (hk-err-row).</summary>
 		internal static ElementData Drawn => GeneralPage.Data.View("page-dark-930-560-px").Elements.First(e => e.Key == "hk-err-row");
+
+		/// <summary>The margins of a line put in a column after one of its boxes, whatever the column's own gap and the box's margin: LineGap above and under it.</summary>
+		internal static float[] MarginsAfter(ElementData box, ElementData column)
+		{
+			float gap = column.Gap?[0] ?? 0f;
+			return new[] { GlobalKeyLines.LineGap - gap - box.MarginAt(2), 0f, GlobalKeyLines.LineGap - gap, 0f };
+		}
 
 		/// <summary>A line came, went or took another text.</summary>
 		internal Action Changed { get; set; }

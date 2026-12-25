@@ -222,9 +222,9 @@ namespace EveOPreview.Services
 
 			view.UnregisterHotkey();
 			this.HandOnSharedHotkey(view);
-			if (this._registeredClientHotkeys.Remove(view.Id))
+			if (this._registeredClientHotkeys.Remove(view.Id, out Keys freed))
 			{
-				this.HandOnClientHotkey(view.Title);
+				this.HandOnClientHotkey(freed);
 			}
 
 			ThumbnailManager.DetachViewEvents(view);

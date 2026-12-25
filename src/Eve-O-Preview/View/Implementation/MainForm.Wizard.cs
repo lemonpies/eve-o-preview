@@ -187,14 +187,14 @@ namespace EveOPreview.View
 					this._wizardGroups = groups;
 					this.BindCycleGroupsPage(groups);
 					// a refusal or held line under a key box came or went: the step lays its rows out again, as the Cycle groups item does
-					groups.LinesChanged = () => this._wizard?.Canvas.LayOut();
+					groups.LinesChanged = () => this._wizard?.LinesChanged();
 					this.ShowCycleGroupsPage();
 					break;
 				case SetupWizardSwitchingPage switching:
 					this._wizardSwitching = switching;
 					this.BindWizardSwitching(switching);
 					// a line under a key box came or went: the step lays its rows out again, as the General item does
-					switching.LinesChanged = () => this._wizard?.Canvas.LayOut();
+					switching.LinesChanged = () => this._wizard?.LinesChanged();
 					this.ShowSwitchingValues();
 					switching.SetHeld(this._generalHeld);
 					break;
@@ -217,7 +217,7 @@ namespace EveOPreview.View
 				case Windowless.Pages.IntelPage intel:
 					this._wizardIntel = intel;
 					this.BindIntelPage(intel);
-					intel.LinesChanged = () => this._wizard?.Canvas.LayOut();
+					intel.LinesChanged = () => this._wizard?.LinesChanged();
 					intel.DrawSlotsEmpty();
 					this.ShowIntelCard();
 					this.ShowDotlanCard();

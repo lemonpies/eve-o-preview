@@ -410,7 +410,7 @@ namespace EveOPreview.View.Windowless.Pages
 				}
 			}
 
-			// The key boxes' lines, put hidden under each box's row as 01 puts them (G30; 01's hk-err-row, 4 px under the box, in the field column)
+			// The key boxes' lines, put hidden under each box's row as 01 puts them (G30; 01's hk-err-row, 8 px under the box, in the field column)
 			this.AttachKeyLine(this._forwardKeyKeyBox, "fpair#1");
 			this.AttachKeyLine(this._backwardKeyKeyBox, "fpair#2");
 			this.NameFixedControls();
@@ -889,6 +889,7 @@ namespace EveOPreview.View.Windowless.Pages
 			ElementData field = this.View.Elements.First(e => e.Key == row);
 			ElementData value = field.Children.Last();
 			ElementData line = CycleGroupsPage.LineIn(donor, field, value);
+			line.Margin = GlobalKeyLines.MarginsAfter(field, field.Parent);
 			Element attached = PageFromData.Attach(this.Canvas, this.Built, line, field.Parent.Key, row);
 			attached.Visible = false;
 			KeyLine keyLine = new KeyLine(box, attached);
@@ -908,7 +909,8 @@ namespace EveOPreview.View.Windowless.Pages
 
 		/// <summary>
 		/// 01's refusal line (hk-err-row and its kmsg.err text) for a row of field and value: as wide as the row, its text starting where the
-		/// value does (01: 164 px in, its label column and gap; 04: the card's 58 px label and 6 px gap), its look, height and 4 px above as 01's
+		/// value does (01: 164 px in, its label column and gap; 04: the card's 58 px label and 6 px gap), its look and height as 01's; its margins
+		/// are the caller's (GlobalKeyLines.MarginsAfter)
 		/// </summary>
 		internal static ElementData LineIn(ElementData donor, ElementData field, ElementData value)
 		{

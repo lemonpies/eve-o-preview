@@ -2,14 +2,14 @@
  "format": 1,
  "page": "01-general-keys-dialog-message-line",
  "source": "01-general-keys-dialog-message-line.html",
- "sha256": "f9e493b4497e8c37f0e7321eb8af26cba41be850aa2b44815538834549817dfe",
+ "sha256": "859f55531ec3f33d3f92d5694c15c808027fc9e8172c87b57e8cc81cffcb7a89",
  "edge": "Edge 159.0.0.0",
  "readings": ["D1", "D2", "D3"],
  "views": [
   {
    "name": "dialog-keys-of-minimize-all-clients",
    "kind": "dialog",
-   "size": [416, 269.72],
+   "size": [416, 273.72],
    "probe": [94, 112],
    "lightTwin": true,
    "caption": "Dark",
@@ -18,7 +18,7 @@
     "id": "mswin",
     "kind": "Box",
     "layout": "column",
-    "box": [0, 0, 416, 269.72],
+    "box": [0, 0, 416, 273.72],
     "pw": [0, 0, 94, 0.0],
     "ph": [0, 0, 0, 112.28],
     "row": ".mswin",
@@ -192,7 +192,7 @@
       "id": "ms-body",
       "kind": "Box",
       "layout": "column",
-      "box": [1, 33, 414, 201.72],
+      "box": [1, 33, 414, 205.72],
       "pw": [0, 0, 94, 0.0],
       "ph": [0, 0, 0, 0.0],
       "row": ".ms-body",
@@ -663,12 +663,11 @@
         "id": "kmsg.info:f4ba53a8b0",
         "kind": "Label",
         "layout": "text",
-        "box": [11, 191, 394, 13.86],
+        "box": [11, 193, 394, 13.86],
         "pw": [0, 0, 94, 0.0],
         "ph": [0, 0, 0, 0.0],
         "row": ".ms-body .kmsg.info",
         "cls": "kmsg info",
-        "margin": [-2, 0, -2, 0],
         "tokens": {
          "text": "DialogIconGlyph"
         },
@@ -680,7 +679,7 @@
          "role": "Small",
          "lineHeight": 13.87,
          "lines": [
-          [11, 190, 142.84, 205]
+          [11, 192, 142.84, 207]
          ],
          "maxContent": 131.84,
          "ellipsis": false,
@@ -704,7 +703,7 @@
         "id": "hint:e2c6556594",
         "kind": "Label",
         "layout": "text",
-        "box": [11, 210.86, 394, 13.86],
+        "box": [11, 214.86, 394, 13.86],
         "pw": [0, 0.0, 94, 0.0],
         "ph": [0, 0.0, 0, 0.0],
         "cls": "hint",
@@ -719,7 +718,7 @@
          "role": "Small",
          "lineHeight": 13.87,
          "lines": [
-          [11, 209.86, 200.53, 224.86]
+          [11, 213.86, 200.53, 228.86]
          ],
          "maxContent": 189.53,
          "ellipsis": false,
@@ -745,7 +744,7 @@
       "id": "ms-foot",
       "kind": "Box",
       "layout": "row",
-      "box": [1, 234.72, 414, 34],
+      "box": [1, 238.72, 414, 34],
       "pw": [0, 0.0, 94, 0],
       "ph": [0, 0.0, 0, 0],
       "row": ".ms-foot",
@@ -766,7 +765,7 @@
         "id": "btn.pri:9ce3bd4224",
         "kind": "Button",
         "layout": "text",
-        "box": [331, 241.22, 76, 22],
+        "box": [331, 245.22, 76, 22],
         "pw": [94, 0.0, 0, 0],
         "ph": [0, 0.0, 0, 0],
         "row": ".btn.pri",
@@ -793,7 +792,7 @@
          "role": "Body",
          "lineHeight": 13.42,
          "lines": [
-          [361.2, 243.5, 376.78, 259.5]
+          [361.2, 247.5, 376.78, 263.5]
          ],
          "maxContent": 35.58,
          "ellipsis": false,
@@ -820,7 +819,7 @@
   {
    "name": "dialog-keys-of-minimize-all-clients-dark",
    "kind": "dialog",
-   "size": [416, 269.72],
+   "size": [416, 273.72],
    "probe": [94, 112],
    "lightTwin": true,
    "caption": "Dark",
@@ -829,7 +828,7 @@
     "id": "mswin",
     "kind": "Box",
     "layout": "column",
-    "box": [0, 0, 416, 269.72],
+    "box": [0, 0, 416, 273.72],
     "pw": [0, 0, 94, 0.0],
     "ph": [0, 0, 0, 112.28],
     "row": ".mswin",
@@ -1003,7 +1002,7 @@
       "id": "ms-body",
       "kind": "Box",
       "layout": "column",
-      "box": [1, 33, 414, 201.72],
+      "box": [1, 33, 414, 205.72],
       "pw": [0, 0, 94, 0.0],
       "ph": [0, 0, 0, 0.0],
       "row": ".ms-body",
@@ -1476,11 +1475,10 @@
         "id": "kmsg.err:fbac0a8a8b",
         "kind": "Label",
         "layout": "text",
-        "box": [11, 191, 394, 13.86],
+        "box": [11, 193, 394, 13.86],
         "pw": [0, 0, 94, 0.0],
         "ph": [0, 0, 0, 0.0],
         "cls": "kmsg err",
-        "margin": [-2, 0, -2, 0],
         "tokens": {
          "text": "DangerText"
         },
@@ -1492,7 +1490,7 @@
          "role": "Small",
          "lineHeight": 13.87,
          "lines": [
-          [11, 190, 129.56, 205]
+          [11, 192, 129.56, 207]
          ],
          "maxContent": 118.56,
          "ellipsis": false,
@@ -1516,7 +1514,7 @@
         "id": "hint:e2c6556594",
         "kind": "Label",
         "layout": "text",
-        "box": [11, 210.86, 394, 13.86],
+        "box": [11, 214.86, 394, 13.86],
         "pw": [0, 0.0, 94, 0.0],
         "ph": [0, 0.0, 0, 0.0],
         "cls": "hint",
@@ -1531,7 +1529,7 @@
          "role": "Small",
          "lineHeight": 13.87,
          "lines": [
-          [11, 209.86, 200.53, 224.86]
+          [11, 213.86, 200.53, 228.86]
          ],
          "maxContent": 189.53,
          "ellipsis": false,
@@ -1557,7 +1555,7 @@
       "id": "ms-foot",
       "kind": "Box",
       "layout": "row",
-      "box": [1, 234.72, 414, 34],
+      "box": [1, 238.72, 414, 34],
       "pw": [0, 0.0, 94, 0],
       "ph": [0, 0.0, 0, 0],
       "row": ".ms-foot",
@@ -1578,7 +1576,7 @@
         "id": "btn.pri:9ce3bd4224",
         "kind": "Button",
         "layout": "text",
-        "box": [331, 241.22, 76, 22],
+        "box": [331, 245.22, 76, 22],
         "pw": [94, 0.0, 0, 0],
         "ph": [0, 0.0, 0, 0],
         "row": ".btn.pri",
@@ -1605,7 +1603,7 @@
          "role": "Body",
          "lineHeight": 13.42,
          "lines": [
-          [361.2, 243.5, 376.78, 259.5]
+          [361.2, 247.5, 376.78, 263.5]
          ],
          "maxContent": 35.58,
          "ellipsis": false,
@@ -1632,7 +1630,7 @@
   {
    "name": "dialog-keys-of-minimize-all-clients-3-key-is-already-in-this-dialog-s-list-dark",
    "kind": "dialog",
-   "size": [416, 269.72],
+   "size": [416, 273.72],
    "probe": [94, 112],
    "lightTwin": true,
    "caption": "Dark",
@@ -1641,7 +1639,7 @@
     "id": "mswin",
     "kind": "Box",
     "layout": "column",
-    "box": [0, 0, 416, 269.72],
+    "box": [0, 0, 416, 273.72],
     "pw": [0, 0, 94, 0.0],
     "ph": [0, 0, 0, 112.28],
     "row": ".mswin",
@@ -1815,7 +1813,7 @@
       "id": "ms-body",
       "kind": "Box",
       "layout": "column",
-      "box": [1, 33, 414, 201.72],
+      "box": [1, 33, 414, 205.72],
       "pw": [0, 0, 94, 0.0],
       "ph": [0, 0, 0, 0.0],
       "row": ".ms-body",
@@ -2286,11 +2284,10 @@
         "id": "kmsg.err:ce32081cdd",
         "kind": "Label",
         "layout": "text",
-        "box": [11, 191, 394, 13.86],
+        "box": [11, 193, 394, 13.86],
         "pw": [0, 0, 94, 0.0],
         "ph": [0, 0, 0, 0.0],
         "cls": "kmsg err",
-        "margin": [-2, 0, -2, 0],
         "tokens": {
          "text": "DangerText"
         },
@@ -2302,7 +2299,7 @@
          "role": "Small",
          "lineHeight": 13.87,
          "lines": [
-          [11, 190, 145.64, 205]
+          [11, 192, 145.64, 207]
          ],
          "maxContent": 134.64,
          "ellipsis": false,
@@ -2326,7 +2323,7 @@
         "id": "hint:e2c6556594",
         "kind": "Label",
         "layout": "text",
-        "box": [11, 210.86, 394, 13.86],
+        "box": [11, 214.86, 394, 13.86],
         "pw": [0, 0.0, 94, 0.0],
         "ph": [0, 0.0, 0, 0.0],
         "cls": "hint",
@@ -2341,7 +2338,7 @@
          "role": "Small",
          "lineHeight": 13.87,
          "lines": [
-          [11, 209.86, 200.53, 224.86]
+          [11, 213.86, 200.53, 228.86]
          ],
          "maxContent": 189.53,
          "ellipsis": false,
@@ -2367,7 +2364,7 @@
       "id": "ms-foot",
       "kind": "Box",
       "layout": "row",
-      "box": [1, 234.72, 414, 34],
+      "box": [1, 238.72, 414, 34],
       "pw": [0, 0.0, 94, 0],
       "ph": [0, 0.0, 0, 0],
       "row": ".ms-foot",
@@ -2388,7 +2385,7 @@
         "id": "btn.pri:9ce3bd4224",
         "kind": "Button",
         "layout": "text",
-        "box": [331, 241.22, 76, 22],
+        "box": [331, 245.22, 76, 22],
         "pw": [94, 0.0, 0, 0],
         "ph": [0, 0.0, 0, 0],
         "row": ".btn.pri",
@@ -2415,7 +2412,7 @@
          "role": "Body",
          "lineHeight": 13.42,
          "lines": [
-          [361.2, 243.5, 376.78, 259.5]
+          [361.2, 247.5, 376.78, 263.5]
          ],
          "maxContent": 35.58,
          "ellipsis": false,
@@ -2442,7 +2439,7 @@
   {
    "name": "dialog-keys-of-minimize-all-clients-4a-another-hotkey-has-the-key-single-lin-dark",
    "kind": "dialog",
-   "size": [416, 269.72],
+   "size": [416, 273.72],
    "probe": [94, 112],
    "lightTwin": true,
    "caption": "Dark",
@@ -2451,7 +2448,7 @@
     "id": "mswin",
     "kind": "Box",
     "layout": "column",
-    "box": [0, 0, 416, 269.72],
+    "box": [0, 0, 416, 273.72],
     "pw": [0, 0, 94, 0.0],
     "ph": [0, 0, 0, 112.28],
     "row": ".mswin",
@@ -2625,7 +2622,7 @@
       "id": "ms-body",
       "kind": "Box",
       "layout": "column",
-      "box": [1, 33, 414, 201.72],
+      "box": [1, 33, 414, 205.72],
       "pw": [0, 0, 94, 0.0],
       "ph": [0, 0, 0, 0.0],
       "row": ".ms-body",
@@ -3096,11 +3093,10 @@
         "id": "kmsg.err:c220764313",
         "kind": "Label",
         "layout": "text",
-        "box": [11, 191, 394, 13.86],
+        "box": [11, 193, 394, 13.86],
         "pw": [0, 0, 94, 0.0],
         "ph": [0, 0, 0, 0.0],
         "cls": "kmsg err",
-        "margin": [-2, 0, -2, 0],
         "tokens": {
          "text": "DangerText"
         },
@@ -3112,7 +3108,7 @@
          "role": "Small",
          "lineHeight": 13.87,
          "lines": [
-          [11, 190, 272.45, 205]
+          [11, 192, 272.45, 207]
          ],
          "maxContent": 261.45,
          "ellipsis": false,
@@ -3148,7 +3144,7 @@
         "id": "hint:e2c6556594",
         "kind": "Label",
         "layout": "text",
-        "box": [11, 210.86, 394, 13.86],
+        "box": [11, 214.86, 394, 13.86],
         "pw": [0, 0.0, 94, 0.0],
         "ph": [0, 0.0, 0, 0.0],
         "cls": "hint",
@@ -3163,7 +3159,7 @@
          "role": "Small",
          "lineHeight": 13.87,
          "lines": [
-          [11, 209.86, 200.53, 224.86]
+          [11, 213.86, 200.53, 228.86]
          ],
          "maxContent": 189.53,
          "ellipsis": false,
@@ -3189,7 +3185,7 @@
       "id": "ms-foot",
       "kind": "Box",
       "layout": "row",
-      "box": [1, 234.72, 414, 34],
+      "box": [1, 238.72, 414, 34],
       "pw": [0, 0.0, 94, 0],
       "ph": [0, 0.0, 0, 0],
       "row": ".ms-foot",
@@ -3210,7 +3206,7 @@
         "id": "btn.pri:9ce3bd4224",
         "kind": "Button",
         "layout": "text",
-        "box": [331, 241.22, 76, 22],
+        "box": [331, 245.22, 76, 22],
         "pw": [94, 0.0, 0, 0],
         "ph": [0, 0.0, 0, 0],
         "row": ".btn.pri",
@@ -3237,7 +3233,7 @@
          "role": "Body",
          "lineHeight": 13.42,
          "lines": [
-          [361.2, 243.5, 376.78, 259.5]
+          [361.2, 247.5, 376.78, 263.5]
          ],
          "maxContent": 35.58,
          "ellipsis": false,
@@ -3264,7 +3260,7 @@
   {
    "name": "dialog-keys-of-minimize-all-clients-4b-another-hotkey-has-the-key-long-hotke-dark",
    "kind": "dialog",
-   "size": [416, 283.58],
+   "size": [416, 287.58],
    "probe": [94, 112],
    "lightTwin": true,
    "caption": "Dark",
@@ -3273,7 +3269,7 @@
     "id": "mswin",
     "kind": "Box",
     "layout": "column",
-    "box": [0, 0, 416, 283.58],
+    "box": [0, 0, 416, 287.58],
     "pw": [0, 0, 94, -13.86],
     "ph": [0, 0, 0, 112.42],
     "row": ".mswin",
@@ -3447,7 +3443,7 @@
       "id": "ms-body",
       "kind": "Box",
       "layout": "column",
-      "box": [1, 33, 414, 215.58],
+      "box": [1, 33, 414, 219.58],
       "pw": [0, 0, 94, -13.86],
       "ph": [0, 0, 0, 0.0],
       "row": ".ms-body",
@@ -3918,11 +3914,10 @@
         "id": "kmsg.err:3cfc45fa57",
         "kind": "Label",
         "layout": "text",
-        "box": [11, 191, 394, 27.72],
+        "box": [11, 193, 394, 27.72],
         "pw": [0, 0, 94, -13.86],
         "ph": [0, 0, 0, 0.0],
         "cls": "kmsg err",
-        "margin": [-2, 0, -2, 0],
         "tokens": {
          "text": "DangerText"
         },
@@ -3934,8 +3929,8 @@
          "role": "Small",
          "lineHeight": 13.87,
          "lines": [
-          [11, 190, 383, 205],
-          [11, 203.86, 56.19, 218.86]
+          [11, 192, 383, 207],
+          [11, 205.86, 56.19, 220.86]
          ],
          "maxContent": 420.11,
          "ellipsis": false,
@@ -3971,7 +3966,7 @@
         "id": "hint:e2c6556594",
         "kind": "Label",
         "layout": "text",
-        "box": [11, 224.72, 394, 13.86],
+        "box": [11, 228.72, 394, 13.86],
         "pw": [0, -13.86, 94, 0.0],
         "ph": [0, 0.0, 0, 0.0],
         "cls": "hint",
@@ -3986,7 +3981,7 @@
          "role": "Small",
          "lineHeight": 13.87,
          "lines": [
-          [11, 223.72, 200.53, 238.72]
+          [11, 227.72, 200.53, 242.72]
          ],
          "maxContent": 189.53,
          "ellipsis": false,
@@ -4012,7 +4007,7 @@
       "id": "ms-foot",
       "kind": "Box",
       "layout": "row",
-      "box": [1, 248.58, 414, 34],
+      "box": [1, 252.58, 414, 34],
       "pw": [0, -13.86, 94, 0],
       "ph": [0, 0.0, 0, 0],
       "row": ".ms-foot",
@@ -4033,7 +4028,7 @@
         "id": "btn.pri:9ce3bd4224",
         "kind": "Button",
         "layout": "text",
-        "box": [331, 255.08, 76, 22],
+        "box": [331, 259.08, 76, 22],
         "pw": [94, -13.86, 0, 0],
         "ph": [0, 0.0, 0, 0],
         "row": ".btn.pri",
@@ -4060,7 +4055,7 @@
          "role": "Body",
          "lineHeight": 13.42,
          "lines": [
-          [361.2, 257.36, 376.78, 273.36]
+          [361.2, 261.36, 376.78, 277.36]
          ],
          "maxContent": 35.58,
          "ellipsis": false,
@@ -4087,7 +4082,7 @@
   {
    "name": "dialog-keys-of-minimize-all-clients-5-a-profile-s-switch-key-has-the-key-dark",
    "kind": "dialog",
-   "size": [416, 269.72],
+   "size": [416, 273.72],
    "probe": [94, 112],
    "lightTwin": true,
    "caption": "Dark",
@@ -4096,7 +4091,7 @@
     "id": "mswin",
     "kind": "Box",
     "layout": "column",
-    "box": [0, 0, 416, 269.72],
+    "box": [0, 0, 416, 273.72],
     "pw": [0, 0, 94, 0.0],
     "ph": [0, 0, 0, 112.28],
     "row": ".mswin",
@@ -4270,7 +4265,7 @@
       "id": "ms-body",
       "kind": "Box",
       "layout": "column",
-      "box": [1, 33, 414, 201.72],
+      "box": [1, 33, 414, 205.72],
       "pw": [0, 0, 94, 0.0],
       "ph": [0, 0, 0, 0.0],
       "row": ".ms-body",
@@ -4741,11 +4736,10 @@
         "id": "kmsg.err:d8f2b70aac",
         "kind": "Label",
         "layout": "text",
-        "box": [11, 191, 394, 13.86],
+        "box": [11, 193, 394, 13.86],
         "pw": [0, 0, 94, 0.0],
         "ph": [0, 0, 0, 0.0],
         "cls": "kmsg err",
-        "margin": [-2, 0, -2, 0],
         "tokens": {
          "text": "DangerText"
         },
@@ -4757,7 +4751,7 @@
          "role": "Small",
          "lineHeight": 13.87,
          "lines": [
-          [11, 190, 253.11, 205]
+          [11, 192, 253.11, 207]
          ],
          "maxContent": 242.11,
          "ellipsis": false,
@@ -4793,7 +4787,7 @@
         "id": "hint:e2c6556594",
         "kind": "Label",
         "layout": "text",
-        "box": [11, 210.86, 394, 13.86],
+        "box": [11, 214.86, 394, 13.86],
         "pw": [0, 0.0, 94, 0.0],
         "ph": [0, 0.0, 0, 0.0],
         "cls": "hint",
@@ -4808,7 +4802,7 @@
          "role": "Small",
          "lineHeight": 13.87,
          "lines": [
-          [11, 209.86, 200.53, 224.86]
+          [11, 213.86, 200.53, 228.86]
          ],
          "maxContent": 189.53,
          "ellipsis": false,
@@ -4834,7 +4828,7 @@
       "id": "ms-foot",
       "kind": "Box",
       "layout": "row",
-      "box": [1, 234.72, 414, 34],
+      "box": [1, 238.72, 414, 34],
       "pw": [0, 0.0, 94, 0],
       "ph": [0, 0.0, 0, 0],
       "row": ".ms-foot",
@@ -4855,7 +4849,7 @@
         "id": "btn.pri:9ce3bd4224",
         "kind": "Button",
         "layout": "text",
-        "box": [331, 241.22, 76, 22],
+        "box": [331, 245.22, 76, 22],
         "pw": [94, 0.0, 0, 0],
         "ph": [0, 0.0, 0, 0],
         "row": ".btn.pri",
@@ -4882,7 +4876,7 @@
          "role": "Body",
          "lineHeight": 13.42,
          "lines": [
-          [361.2, 243.5, 376.78, 259.5]
+          [361.2, 247.5, 376.78, 263.5]
          ],
          "maxContent": 35.58,
          "ellipsis": false,
@@ -4909,7 +4903,7 @@
   {
    "name": "dialog-keys-of-minimize-all-clients-6-left-or-right-mouse-button-captured-dark",
    "kind": "dialog",
-   "size": [416, 269.72],
+   "size": [416, 273.72],
    "probe": [94, 112],
    "lightTwin": true,
    "caption": "Dark",
@@ -4918,7 +4912,7 @@
     "id": "mswin",
     "kind": "Box",
     "layout": "column",
-    "box": [0, 0, 416, 269.72],
+    "box": [0, 0, 416, 273.72],
     "pw": [0, 0, 94, 0.0],
     "ph": [0, 0, 0, 112.28],
     "row": ".mswin",
@@ -5092,7 +5086,7 @@
       "id": "ms-body",
       "kind": "Box",
       "layout": "column",
-      "box": [1, 33, 414, 201.72],
+      "box": [1, 33, 414, 205.72],
       "pw": [0, 0, 94, 0.0],
       "ph": [0, 0, 0, 0.0],
       "row": ".ms-body",
@@ -5565,11 +5559,10 @@
         "id": "kmsg.err:fedf310e14",
         "kind": "Label",
         "layout": "text",
-        "box": [11, 191, 394, 13.86],
+        "box": [11, 193, 394, 13.86],
         "pw": [0, 0, 94, 0.0],
         "ph": [0, 0, 0, 0.0],
         "cls": "kmsg err",
-        "margin": [-2, 0, -2, 0],
         "tokens": {
          "text": "DangerText"
         },
@@ -5581,7 +5574,7 @@
          "role": "Small",
          "lineHeight": 13.87,
          "lines": [
-          [11, 190, 247.77, 205]
+          [11, 192, 247.77, 207]
          ],
          "maxContent": 236.77,
          "ellipsis": false,
@@ -5605,7 +5598,7 @@
         "id": "hint:e2c6556594",
         "kind": "Label",
         "layout": "text",
-        "box": [11, 210.86, 394, 13.86],
+        "box": [11, 214.86, 394, 13.86],
         "pw": [0, 0.0, 94, 0.0],
         "ph": [0, 0.0, 0, 0.0],
         "cls": "hint",
@@ -5620,7 +5613,7 @@
          "role": "Small",
          "lineHeight": 13.87,
          "lines": [
-          [11, 209.86, 200.53, 224.86]
+          [11, 213.86, 200.53, 228.86]
          ],
          "maxContent": 189.53,
          "ellipsis": false,
@@ -5646,7 +5639,7 @@
       "id": "ms-foot",
       "kind": "Box",
       "layout": "row",
-      "box": [1, 234.72, 414, 34],
+      "box": [1, 238.72, 414, 34],
       "pw": [0, 0.0, 94, 0],
       "ph": [0, 0.0, 0, 0],
       "row": ".ms-foot",
@@ -5667,7 +5660,7 @@
         "id": "btn.pri:9ce3bd4224",
         "kind": "Button",
         "layout": "text",
-        "box": [331, 241.22, 76, 22],
+        "box": [331, 245.22, 76, 22],
         "pw": [94, 0.0, 0, 0],
         "ph": [0, 0.0, 0, 0],
         "row": ".btn.pri",
@@ -5694,7 +5687,7 @@
          "role": "Body",
          "lineHeight": 13.42,
          "lines": [
-          [361.2, 243.5, 376.78, 259.5]
+          [361.2, 247.5, 376.78, 263.5]
          ],
          "maxContent": 35.58,
          "ellipsis": false,
