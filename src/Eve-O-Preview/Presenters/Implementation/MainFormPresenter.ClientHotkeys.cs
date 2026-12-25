@@ -34,14 +34,24 @@ namespace EveOPreview.Presenters
 
 			// Asked once the key box's own event is over; until the answer the cell shows its old key
 			this.View.SetClientHotkey(title, this._configuration.GetClientHotkey(title));
-			this._uiThread.Post(() => this.AskSharedHotkey(title, hotkey));
+			int loads = this._profileLoads;
+			this._uiThread.Post(() => this.AskSharedHotkey(title, hotkey, loads));
 		}
 
-		private void AskSharedHotkey(string title, Keys hotkey)
+		// loads: the profile loads counted when the key was set (_profileLoads)
+		private void AskSharedHotkey(string title, Keys hotkey, int loads)
 		{
+			if (loads != this._profileLoads)
+			{
+				// Another profile was loaded before the question came up: the key was set in the one that was left
+				return;
+			}
+
 			List<string> others = this.OtherCharactersWithHotkey(title, hotkey);
 			SharedHotkeyAnswer answer = this.View.PromptSharedHotkey(others.Select(KnownCharacters.NameOfTitle).ToList());
-			if (answer == SharedHotkeyAnswer.Cancel)
+			// Cancelled, or a profile was loaded while the question was open (a profile hotkey, the file read again): the answer was for
+			// the characters of the profile that was left, so nothing is written in this one. The load pushed its rows
+			if ((answer == SharedHotkeyAnswer.Cancel) || (loads != this._profileLoads))
 			{
 				return;
 			}
