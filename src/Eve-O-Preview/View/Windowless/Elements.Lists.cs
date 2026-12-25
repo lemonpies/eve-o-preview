@@ -533,8 +533,9 @@ namespace EveOPreview.View.Windowless
 
 		public override void DoubleClick(PointF point)
 		{
-			// Two clicks with Shift or Ctrl held where several rows can be selected: each selects, neither acts
-			if (this.List?.AllowMultiSelect == true && this.PressModifiers != Keys.None)
+			// Where several rows can be selected: two clicks with Shift or Ctrl held each select, neither acts; and the second press on one of
+			// several selected rows (the first click had Shift or Ctrl held) keeps them selected, so a drag of it takes them all along
+			if (this.List?.AllowMultiSelect == true && (this.PressModifiers != Keys.None || (this.Selected && this.List.SelectedIndices.Count > 1)))
 			{
 				return;
 			}

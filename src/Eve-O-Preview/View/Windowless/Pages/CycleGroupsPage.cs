@@ -213,18 +213,10 @@ namespace EveOPreview.View.Windowless.Pages
 		/// </summary>
 		internal void SetGroups(IReadOnlyList<CycleGroupEntry> entries, IReadOnlyList<CycleGroupClient> clients, int selectedIndex)
 		{
-			// the Members row selected stays selected while its group stays selected and it stays a member (B72: Alt+Up / Alt+Down go on moving
-			// it; the groups list made again passes through no selection, which empties the table; review F4)
-			string group = this.Selected?.Name;
-			string member = this.Members.SelectedKey;
 			this.Entries = entries.ToList();
 			this._clients = clients.GroupBy(c => c.Title, StringComparer.Ordinal).ToDictionary(g => g.Key, g => g.First(), StringComparer.Ordinal);
 			this.ShowGroups(selectedIndex);
 			this.ShowSelection();
-			if (member != null && this.Members.SelectedKey == null && this.Selected?.Name == group && this.Members.Keys.Contains(member))
-			{
-				this.Quietly(() => this.Members.SelectedKey = member);
-			}
 		}
 
 		/// <summary>Selects a group's row (-1: none) without raising the page's Actions; the rest of the page follows.</summary>
@@ -725,7 +717,8 @@ namespace EveOPreview.View.Windowless.Pages
 		}
 
 		// The Members table (B42-B48, B60): one row per member in cycle order, an offline client's in the table's offline look; the title and
-		// meta count the members and the online EVE characters (ma:803). The selected rows stay so while their group does (keepSelection)
+		// meta count the members and the online EVE characters (ma:803). The selected rows stay so while their group does (keepSelection),
+		// so Alt+Up / Alt+Down go on moving a member (B72)
 		private void ShowMembers(bool keepSelection)
 		{
 			CycleGroupEntry selected = this.Selected;
