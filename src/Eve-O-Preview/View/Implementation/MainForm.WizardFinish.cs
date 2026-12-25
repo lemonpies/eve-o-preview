@@ -19,16 +19,16 @@ namespace EveOPreview.View
 		private const string WizardOkRow = "9ce3bd4224";
 
 		// Finish: the settings moved next to Eve-O-Preview.exe ({0}: the folder); a file not copied
-		private const string PortableDoneRow = "fba0fc46ef";
-		private const string CopyFailedRow = "e148bdf788";
+		private const string PortableDoneRow = "72065deff7";
+		private const string CopyFailedRow = "f216b3e7d3";
 
 		// The exe folder holds profiles already: the question's title, its message for one profile ({0}: its name, Default as its row) or
 		// several ({0}: how many, the names listed, then the line after the list), and its Overwrite (its Cancel is CancelRow, the dialogs'
 		// own: MainForm.CharactersDialogs.cs)
 		private const string OverwriteTitleRow = "392ad55c74";
-		private const string OneProfileRow = "f532f6e2d1";
+		private const string OneProfileRow = "64e33232e0";
 		private const string DefaultProfileRow = "808d7dca8a";
-		private const string SeveralProfilesRow = "ec48ff6d5e";
+		private const string SeveralProfilesRow = "79e4fcf6a2";
 		private const string AfterListRow = "1a34282b25";
 		private const string OverwriteRow = "0625c54e03";
 
@@ -41,7 +41,7 @@ namespace EveOPreview.View
 		private const string NotLoadedTitleRow = "09f909400c";
 		private const string NotLoadedRow = "499b0d71f2";
 		private const string NotDeletedTitleRow = "82a70ce7d3";
-		private const string NotDeletedRow = "37ae4973f8";
+		private const string NotDeletedRow = "be883f0d72";
 
 		private const string DefaultProfileName = "Default";
 

@@ -2,7 +2,7 @@
  "format": 1,
  "page": "04-cycle-groups",
  "source": "04-cycle-groups-redesign.html",
- "sha256": "344ef7fa7e5b9412d950602ffd29e2870c7c4a55c4328270f1c15c058705d093",
+ "sha256": "3236a1f328381e606ca3111813505323fbd3301929f9876eee318c3e51469fd0",
  "edge": "Edge 159.0.0.0",
  "readings": ["D1", "D2", "D3"],
  "views": [
@@ -92,7 +92,7 @@
         "id": "title",
         "kind": "Label",
         "layout": "text",
-        "box": [33, 11.78, 77.7, 13.42],
+        "box": [33, 11.78, 79.11, 13.42],
         "pw": [0, 0.0, 0.0, 0.0],
         "ph": [0, 0.0, 0.0, 0.0],
         "row": ".top .title",
@@ -103,15 +103,15 @@
         },
         "text": {
          "key": null,
-         "src": "Eve-O-Preview",
-         "en": "Eve-O-Preview",
+         "src": "EVE-O-Preview",
+         "en": "EVE-O-Preview",
          "sample": false,
          "role": "BodyBold",
          "lineHeight": 13.42,
          "lines": [
-          [33, 9.78, 110.7, 25.78]
+          [33, 9.78, 112.11, 25.78]
          ],
-         "maxContent": 77.7,
+         "maxContent": 79.11,
          "ellipsis": false,
          "whiteSpace": "normal",
          "align": "start",
@@ -133,7 +133,7 @@
         "id": "sp",
         "kind": "Box",
         "layout": "leaf",
-        "box": [110.7, 18.5, 718.3, 0],
+        "box": [112.11, 18.5, 716.89, 0],
         "pw": [0.0, 0.0, 94.0, 0],
         "ph": [0.0, 0.0, 0.0, 0],
         "row": ".top .sp",
@@ -7799,7 +7799,7 @@
         "id": "title",
         "kind": "Label",
         "layout": "text",
-        "box": [33, 11.78, 77.7, 13.42],
+        "box": [33, 11.78, 79.11, 13.42],
         "pw": [0, 0.0, 0.0, 0.0],
         "ph": [0, 0.0, 0.0, 0.0],
         "row": ".top .title",
@@ -7810,15 +7810,15 @@
         },
         "text": {
          "key": null,
-         "src": "Eve-O-Preview",
-         "en": "Eve-O-Preview",
+         "src": "EVE-O-Preview",
+         "en": "EVE-O-Preview",
          "sample": false,
          "role": "BodyBold",
          "lineHeight": 13.42,
          "lines": [
-          [33, 9.78, 110.7, 25.78]
+          [33, 9.78, 112.11, 25.78]
          ],
-         "maxContent": 77.7,
+         "maxContent": 79.11,
          "ellipsis": false,
          "whiteSpace": "normal",
          "align": "start",
@@ -7840,7 +7840,7 @@
         "id": "sp",
         "kind": "Box",
         "layout": "leaf",
-        "box": [110.7, 18.5, 1068.3, 0],
+        "box": [112.11, 18.5, 1066.89, 0],
         "pw": [0.0, 0.0, 94.0, 0],
         "ph": [0.0, 0.0, 0.0, 0],
         "row": ".top .sp",
@@ -18285,16 +18285,16 @@
    "locale": "Windowless.t.bec4609e14"
   },
   {
-   "key": "51dadbee7b",
-   "locale": "Windowless.t.51dadbee7b"
+   "key": "568444235c",
+   "locale": "Windowless.t.568444235c"
   },
   {
    "key": "f66a59e971",
    "locale": "Windowless.t.f66a59e971"
   },
   {
-   "key": "e2632e5ce3",
-   "locale": "Windowless.t.e2632e5ce3"
+   "key": "52703cd226",
+   "locale": "Windowless.t.52703cd226"
   },
   {
    "key": "4135697a4b",
@@ -18305,8 +18305,8 @@
    "locale": "Windowless.t.1b73455e9f"
   },
   {
-   "key": "fe908eb332",
-   "locale": "Windowless.t.fe908eb332"
+   "key": "a672dc0595",
+   "locale": "Windowless.t.a672dc0595"
   },
   {
    "key": "6c1dad18e6",

@@ -2,7 +2,7 @@
  "format": 1,
  "page": "06-profiles-import-preview",
  "source": "06-profiles-import-preview.html",
- "sha256": "ccac35f9758342ee2cff8edc060dc604d6188dedcef0c11a4ac087471bbdba64",
+ "sha256": "6f4efd50ec37c81e101adec55952ec10e7bc416a502f6100f44407d96cbfea64",
  "edge": "Edge 159.0.0.0",
  "readings": ["D1", "D2", "D3"],
  "views": [
@@ -19695,8 +19695,8 @@
                 "ph": [0, 0.0, 0, 0],
                 "children": [
                  {
-                  "name": "td:e63ff81526",
-                  "id": "td:e63ff81526",
+                  "name": "td:1925c039b8",
+                  "id": "td:1925c039b8",
                   "kind": "Label",
                   "layout": "text",
                   "box": [10, 449.5, 274, 26],
@@ -19712,16 +19712,16 @@
                    "text": "Text"
                   },
                   "text": {
-                   "key": "e63ff81526",
-                   "src": "Check for updates when I start Eve-O-Preview",
-                   "en": "Check for updates when I start Eve-O-Preview",
+                   "key": "1925c039b8",
+                   "src": "Check for updates when I start EVE-O-Preview",
+                   "en": "Check for updates when I start EVE-O-Preview",
                    "sample": false,
                    "role": "Body",
                    "lineHeight": 13.42,
                    "lines": [
-                    [16, 453.78, 251.22, 469.78]
+                    [16, 453.78, 252.69, 469.78]
                    ],
-                   "maxContent": 243.22,
+                   "maxContent": 244.69,
                    "ellipsis": true,
                    "whiteSpace": "nowrap",
                    "align": "start",
@@ -19733,7 +19733,7 @@
                     "weight": 400,
                     "family": "Segoe UI"
                    },
-                   "locale": "Windowless.t.e63ff81526",
+                   "locale": "Windowless.t.1925c039b8",
                    "anchor": "left"
                   },
                   "growth": "D3",
@@ -27593,8 +27593,8 @@
                   "group": "grid"
                  },
                  {
-                  "name": "td:67f0f6a7dd#0",
-                  "id": "td:67f0f6a7dd#0",
+                  "name": "td:20048fddfa#0",
+                  "id": "td:20048fddfa#0",
                   "kind": "Label",
                   "layout": "text",
                   "box": [370, 185.5, 268, 26],
@@ -27610,16 +27610,16 @@
                    "text": "Text"
                   },
                   "text": {
-                   "key": "67f0f6a7dd",
-                   "src": "key is retired in Eve-O-Preview",
-                   "en": "key is retired in Eve-O-Preview",
+                   "key": "20048fddfa",
+                   "src": "key is retired in EVE-O-Preview",
+                   "en": "key is retired in EVE-O-Preview",
                    "sample": false,
                    "role": "Body",
                    "lineHeight": 13.42,
                    "lines": [
-                    [374, 189.78, 530.91, 205.78]
+                    [374, 189.78, 532.36, 205.78]
                    ],
-                   "maxContent": 164.91,
+                   "maxContent": 166.36,
                    "ellipsis": true,
                    "whiteSpace": "nowrap",
                    "align": "start",
@@ -27631,7 +27631,7 @@
                     "weight": 400,
                     "family": "Segoe UI"
                    },
-                   "locale": "Windowless.t.67f0f6a7dd",
+                   "locale": "Windowless.t.20048fddfa",
                    "anchor": "left"
                   },
                   "growth": "D3",
@@ -27786,8 +27786,8 @@
                   "group": "grid"
                  },
                  {
-                  "name": "td:67f0f6a7dd#1",
-                  "id": "td:67f0f6a7dd#1",
+                  "name": "td:20048fddfa#1",
+                  "id": "td:20048fddfa#1",
                   "kind": "Label",
                   "layout": "text",
                   "box": [370, 211.5, 268, 26],
@@ -27803,16 +27803,16 @@
                    "text": "Text"
                   },
                   "text": {
-                   "key": "67f0f6a7dd",
-                   "src": "key is retired in Eve-O-Preview",
-                   "en": "key is retired in Eve-O-Preview",
+                   "key": "20048fddfa",
+                   "src": "key is retired in EVE-O-Preview",
+                   "en": "key is retired in EVE-O-Preview",
                    "sample": false,
                    "role": "Body",
                    "lineHeight": 13.42,
                    "lines": [
-                    [374, 215.78, 530.91, 231.78]
+                    [374, 215.78, 532.36, 231.78]
                    ],
-                   "maxContent": 164.91,
+                   "maxContent": 166.36,
                    "ellipsis": true,
                    "whiteSpace": "nowrap",
                    "align": "start",
@@ -27824,7 +27824,7 @@
                     "weight": 400,
                     "family": "Segoe UI"
                    },
-                   "locale": "Windowless.t.67f0f6a7dd",
+                   "locale": "Windowless.t.20048fddfa",
                    "anchor": "left"
                   },
                   "growth": "D3",
@@ -55049,8 +55049,8 @@
       "align": "normal",
       "children": [
        {
-        "name": "dlg-msg:5f51778849",
-        "id": "dlg-msg:5f51778849",
+        "name": "dlg-msg:3ecf60ea74",
+        "id": "dlg-msg:3ecf60ea74",
         "kind": "Label",
         "layout": "text",
         "box": [11, 43, 346, 47.25],
@@ -55062,18 +55062,18 @@
          "text": "DialogMessage"
         },
         "text": {
-         "key": "5f51778849",
-         "src": "No Eve-O-Preview configuration was found where Eve-O-Preview keeps its files. Use “Import from config file” to open a file of your choice.",
-         "en": "No Eve-O-Preview configuration was found where Eve-O-Preview keeps its files. Use “Import from config file” to open a file of your choice.",
+         "key": "3ecf60ea74",
+         "src": "No EVE-O-Preview configuration was found where EVE-O-Preview keeps its files. Use “Import from config file” to open a file of your choice.",
+         "en": "No EVE-O-Preview configuration was found where EVE-O-Preview keeps its files. Use “Import from config file” to open a file of your choice.",
          "sample": false,
          "role": "Body",
          "lineHeight": 15.75,
          "lines": [
-          [11, 42, 346.7, 58],
+          [11, 42, 349.63, 58],
           [11, 57.75, 344.11, 73.75],
           [11, 73.5, 46.69, 89.5]
          ],
-         "maxContent": 710.89,
+         "maxContent": 713.81,
          "ellipsis": false,
          "whiteSpace": "normal",
          "align": "start",
@@ -55085,7 +55085,7 @@
           "weight": 400,
           "family": "Segoe UI"
          },
-         "locale": "Windowless.t.5f51778849",
+         "locale": "Windowless.t.3ecf60ea74",
          "anchor": "left"
         },
         "growth": "down"

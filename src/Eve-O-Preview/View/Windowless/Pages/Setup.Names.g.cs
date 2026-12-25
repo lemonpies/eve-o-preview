@@ -50,7 +50,7 @@ namespace EveOPreview.View.Windowless.Pages
 			/// <summary>Button in page</summary>
 			internal const string Btn = "btn";
 			/// <summary>Button in dialog-eve-o-preview-files-and-logs</summary>
-			internal const string MsX96a7be0421 = "ms-x@96a7be0421";
+			internal const string MsX6ac0bfdca4 = "ms-x@6ac0bfdca4";
 			/// <summary>CheckBox in dialog-eve-o-preview-files-and-logs</summary>
 			internal const string Ck = "ck";
 			/// <summary>Button in dialog-eve-o-preview-files-and-logs</summary>
@@ -518,7 +518,7 @@ namespace EveOPreview.View.Windowless.Pages
 			/// <summary>CheckBox in wizard-7</summary>
 			internal const string CkD2ed652578 = "ck@d2ed652578";
 			/// <summary>Button in wizard-7</summary>
-			internal const string BtnA6722add0c = "btn@a6722add0c";
+			internal const string Btn73a7966223 = "btn@73a7966223";
 			/// <summary>Button in wizard-8</summary>
 			internal const string BtnPriFinish = "btn.pri:b74bdee9c3";
 			/// <summary>Button in specimen</summary>

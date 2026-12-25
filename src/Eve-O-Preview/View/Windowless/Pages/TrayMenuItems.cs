@@ -37,7 +37,7 @@ namespace EveOPreview.View.Windowless.Pages
 				new TrayMenuItem(HotkeysOnId, TrayMenuItems.Text("2443aac8d5", "Hotkeys on")) { Ticked = hotkeysOn },
 				new TrayMenuItem(OpenSettingsId, TrayMenuItems.Text("5edc629067", "Open settings window")),
 				TrayMenuItem.Separator(),
-				new TrayMenuItem(CloseId, TrayMenuItems.Text("a2b5bc13a9", "Close Eve-O-Preview"))
+				new TrayMenuItem(CloseId, TrayMenuItems.Text("6e50b4b80b", "Close EVE-O-Preview"))
 			};
 		}
 

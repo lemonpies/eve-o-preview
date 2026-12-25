@@ -39,7 +39,7 @@ namespace EveOPreview.View.Windowless.Pages
 		internal const string LeaveNamesOutBox = "ck.nw";
 		internal const string ZipLine = "hint:05466caaed";
 		internal const string CloseButton = "btn:bbfa773e5a";
-		internal const string CloseXButton = "ms-x@96a7be0421";
+		internal const string CloseXButton = "ms-x@6ac0bfdca4";
 
 		// "Location chosen by: {0}" (S30) and the logs' header and line (S32, S34), each with its one-log twin and its two empty states: off
 		// with no log ("No logs", "No log files in the log folder."), on with none written yet ("No logs yet", "Not made yet: …")
@@ -139,7 +139,7 @@ namespace EveOPreview.View.Windowless.Pages
 			{
 				dialog.DialogCanvas.Language = language;
 				SetupFilesAndLogsWindow window = new SetupFilesAndLogsWindow(dialog, language);
-				dialog.Text = window.Find<LabelElement>("ms-title:96a7be0421").Text;
+				dialog.Text = window.Find<LabelElement>("ms-title:6ac0bfdca4").Text;
 				handedOver = true;
 				return window;
 			}

@@ -34,8 +34,8 @@ namespace EveOPreview.View.Windowless.Pages
 			this.View = view;
 			this._texts = texts ?? LayoutPass.LocaleText;
 			this.Built = PageFromData.Build(canvas, view, this._texts);
-			this._versionLabel = this.Find<Element>("chdr-meta:5cd312a281");
-			this._introVersionLabel = this.Find<Element>("body-copy:d52b39a374");
+			this._versionLabel = this.Find<Element>("chdr-meta:8251351719");
+			this._introVersionLabel = this.Find<Element>("body-copy:1cc7f32beb");
 			this._useButton = this.Find<ButtonElement>("btn.pri:9a5f921ecc");
 			this._keepButton = this.Find<ButtonElement>("btn:55570f2928");
 			this._deleteButton = this.Find<ButtonElement>("btn.danger:6c8798aad7");
@@ -56,13 +56,13 @@ namespace EveOPreview.View.Windowless.Pages
 
 		internal PageFromData.Built Built { get; }
 
-		/// <summary>Sets slot 0 of chdr-meta:5cd312a281 (name).</summary>
+		/// <summary>Sets slot 0 of chdr-meta:8251351719 (name).</summary>
 		internal void SetVersion(string value)
 		{
 			this.Canvas.SetSlot(this._versionLabel, 0, value);
 		}
 
-		/// <summary>Sets slot 0 of body-copy:d52b39a374 (name).</summary>
+		/// <summary>Sets slot 0 of body-copy:1cc7f32beb (name).</summary>
 		internal void SetIntroVersion(string value)
 		{
 			this.Canvas.SetSlot(this._introVersionLabel, 0, value);

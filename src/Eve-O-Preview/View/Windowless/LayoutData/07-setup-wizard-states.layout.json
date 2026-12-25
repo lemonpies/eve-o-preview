@@ -2,7 +2,7 @@
  "format": 1,
  "page": "07-setup-wizard-states",
  "source": "07-setup-wizard-states.html",
- "sha256": "63b52421b22f1df36b31d7f1ad026b7453feb403164f44247b51111b47a6e1fc",
+ "sha256": "b2f60e084e8c8fb4b80fc6b79c875e4f46a4a01b4319c3cd8827cec52267b776",
  "edge": "Edge 159.0.0.0",
  "readings": ["D1", "D2", "D3"],
  "views": [
@@ -307,11 +307,11 @@
             "growth": "right"
            },
            {
-            "name": "chdr-meta:5cd312a281",
-            "id": "chdr-meta:5cd312a281",
+            "name": "chdr-meta:8251351719",
+            "id": "chdr-meta:8251351719",
             "kind": "Label",
             "layout": "text",
-            "box": [744.27, 55.86, 93.73, 12.27],
+            "box": [742.94, 55.86, 95.06, 12.27],
             "pw": [94.0, 0.0, 0.0, 0.0],
             "ph": [0.0, 0.0, 0.0, 0.0],
             "row": ".chdr-meta",
@@ -320,16 +320,16 @@
              "text": "HeaderMeta"
             },
             "text": {
-             "key": "5cd312a281",
-             "src": "Eve-O-Preview 9.0.1",
-             "en": "Eve-O-Preview 9.0.1",
+             "key": "8251351719",
+             "src": "EVE-O-Preview 9.0.1",
+             "en": "EVE-O-Preview 9.0.1",
              "sample": false,
              "role": "Small",
              "lineHeight": 12.27,
              "lines": [
-              [744.27, 53.86, 838, 68.86]
+              [742.94, 53.86, 838, 68.86]
              ],
-             "maxContent": 93.73,
+             "maxContent": 95.06,
              "ellipsis": false,
              "whiteSpace": "nowrap",
              "align": "start",
@@ -348,7 +348,7 @@
               "weight": 400,
               "family": "Segoe UI"
              },
-             "locale": "Windowless.t.5cd312a281",
+             "locale": "Windowless.t.8251351719",
              "anchor": "right"
             },
             "growth": "right"
@@ -356,8 +356,8 @@
           ]
          },
          {
-          "name": "body-copy:d52b39a374",
-          "id": "body-copy:d52b39a374",
+          "name": "body-copy:1cc7f32beb",
+          "id": "body-copy:1cc7f32beb",
           "kind": "Label",
           "layout": "text",
           "box": [22, 78, 816, 15.17],
@@ -369,16 +369,16 @@
            "text": "SetupWizardStatesCardBodyCopyText"
           },
           "text": {
-           "key": "d52b39a374",
-           "src": "Settings saved by Eve-O-Preview 9.0.1 were found on this PC:",
-           "en": "Settings saved by Eve-O-Preview 9.0.1 were found on this PC:",
+           "key": "1cc7f32beb",
+           "src": "Settings saved by EVE-O-Preview 9.0.1 were found on this PC:",
+           "en": "Settings saved by EVE-O-Preview 9.0.1 were found on this PC:",
            "sample": false,
            "role": "Body",
            "lineHeight": 15.17,
            "lines": [
-            [22, 77, 336.86, 93]
+            [22, 77, 338.31, 93]
            ],
-           "maxContent": 314.86,
+           "maxContent": 316.31,
            "ellipsis": false,
            "whiteSpace": "normal",
            "align": "start",
@@ -397,7 +397,7 @@
             "weight": 400,
             "family": "Segoe UI"
            },
-           "locale": "Windowless.t.d52b39a374",
+           "locale": "Windowless.t.1cc7f32beb",
            "anchor": "left"
           },
           "growth": "down"
@@ -1576,8 +1576,8 @@
         ]
        },
        {
-        "name": "body-copy:ef404df3b2",
-        "id": "body-copy:ef404df3b2",
+        "name": "body-copy:d462c50ec9",
+        "id": "body-copy:d462c50ec9",
         "kind": "Label",
         "layout": "text",
         "box": [22, 46, 760, 15.17],
@@ -1590,16 +1590,16 @@
          "text": "SetupWizardStatesCardBodyCopyText"
         },
         "text": {
-         "key": "ef404df3b2",
-         "src": "Your settings are already stored in the same folder as Eve-O-Preview.exe: {1}C:\\Games\\EVE-O-Preview{/1}.",
-         "en": "Your settings are already stored in the same folder as Eve-O-Preview.exe: C:\\Games\\EVE-O-Preview.",
+         "key": "d462c50ec9",
+         "src": "Your settings are already stored in the same folder as EVE-O-Preview.exe: {1}C:\\Games\\EVE-O-Preview{/1}.",
+         "en": "Your settings are already stored in the same folder as EVE-O-Preview.exe: C:\\Games\\EVE-O-Preview.",
          "sample": false,
          "role": "Body",
          "lineHeight": 15.17,
          "lines": [
-          [22, 45, 536.92, 61]
+          [22, 45, 538.38, 61]
          ],
-         "maxContent": 514.92,
+         "maxContent": 516.38,
          "ellipsis": false,
          "whiteSpace": "normal",
          "align": "start",
@@ -1618,7 +1618,7 @@
           "weight": 400,
           "family": "Segoe UI"
          },
-         "locale": "Windowless.t.ef404df3b2",
+         "locale": "Windowless.t.d462c50ec9",
          "anchor": "left"
         },
         "growth": "down",
@@ -1628,7 +1628,7 @@
           "id": "b",
           "kind": "Box",
           "layout": "leaf",
-          "box": [399.97, 45, 134.42, 16],
+          "box": [401.42, 45, 134.42, 16],
           "pw": [0, 0, 0, 0],
           "ph": [0, 0, 0, 0],
           "inline": true,
@@ -1640,8 +1640,8 @@
         ]
        },
        {
-        "name": "body-copy:ac493942d9",
-        "id": "body-copy:ac493942d9",
+        "name": "body-copy:39a1012cc4",
+        "id": "body-copy:39a1012cc4",
         "kind": "Label",
         "layout": "text",
         "box": [22, 69.17, 816, 15.17],
@@ -1654,16 +1654,16 @@
          "text": "SetupWizardStatesCardBodyCopyText"
         },
         "text": {
-         "key": "ac493942d9",
-         "src": "Eve-O-Preview will keep reading and saving them there. To return to AppData later, move or delete the settings files in that folder.",
-         "en": "Eve-O-Preview will keep reading and saving them there. To return to AppData later, move or delete the settings files in that folder.",
+         "key": "39a1012cc4",
+         "src": "EVE-O-Preview will keep reading and saving them there. To return to AppData later, move or delete the settings files in that folder.",
+         "en": "EVE-O-Preview will keep reading and saving them there. To return to AppData later, move or delete the settings files in that folder.",
          "sample": false,
          "role": "Body",
          "lineHeight": 15.17,
          "lines": [
-          [22, 68.17, 691.06, 84.17]
+          [22, 68.17, 692.52, 84.17]
          ],
-         "maxContent": 669.06,
+         "maxContent": 670.52,
          "ellipsis": false,
          "whiteSpace": "normal",
          "align": "start",
@@ -1675,7 +1675,7 @@
           "weight": 400,
           "family": "Segoe UI"
          },
-         "locale": "Windowless.t.ac493942d9",
+         "locale": "Windowless.t.39a1012cc4",
          "anchor": "left"
         },
         "growth": "down"
@@ -1721,27 +1721,27 @@
           "drawnBy": "ck.lock"
          },
          {
-          "name": "span:f0d9ce3504",
-          "id": "span:f0d9ce3504",
+          "name": "span:069c594351",
+          "id": "span:069c594351",
           "kind": "Label",
           "layout": "text",
-          "box": [41, 90.34, 297.17, 14.58],
+          "box": [41, 90.34, 298.64, 14.58],
           "pw": [0, 0, 0, 0],
           "ph": [0, 0, 0, 0],
           "tokens": {
            "text": "SetupWizardStatesCkText"
           },
           "text": {
-           "key": "f0d9ce3504",
-           "src": "Keep my settings in the same folder as Eve-O-Preview.exe",
-           "en": "Keep my settings in the same folder as Eve-O-Preview.exe",
+           "key": "069c594351",
+           "src": "Keep my settings in the same folder as EVE-O-Preview.exe",
+           "en": "Keep my settings in the same folder as EVE-O-Preview.exe",
            "sample": false,
            "role": "Body",
            "lineHeight": 14.59,
            "lines": [
-            [41, 89.34, 338.17, 105.34]
+            [41, 89.34, 339.64, 105.34]
            ],
-           "maxContent": 297.17,
+           "maxContent": 298.64,
            "ellipsis": false,
            "whiteSpace": "normal",
            "align": "start",
@@ -1753,7 +1753,7 @@
             "weight": 400,
             "family": "Segoe UI"
            },
-           "locale": "Windowless.t.f0d9ce3504",
+           "locale": "Windowless.t.069c594351",
            "anchor": "left"
           },
           "growth": "right"
@@ -1761,8 +1761,8 @@
         ]
        },
        {
-        "name": "hint.ind16:56133543bc",
-        "id": "hint.ind16:56133543bc",
+        "name": "hint.ind16:dcc3cb48c2",
+        "id": "hint.ind16:dcc3cb48c2",
         "kind": "Label",
         "layout": "text",
         "box": [22, 106.92, 816, 13.66],
@@ -1775,16 +1775,16 @@
          "text": "Hint"
         },
         "text": {
-         "key": "56133543bc",
-         "src": "Already stored next to Eve-O-Preview.exe (folder is writable).",
-         "en": "Already stored next to Eve-O-Preview.exe (folder is writable).",
+         "key": "dcc3cb48c2",
+         "src": "Already stored next to EVE-O-Preview.exe (folder is writable).",
+         "en": "Already stored next to EVE-O-Preview.exe (folder is writable).",
          "sample": false,
          "role": "Small",
          "lineHeight": 13.66,
          "lines": [
-          [41, 105.92, 325.45, 120.92]
+          [41, 105.92, 326.78, 120.92]
          ],
-         "maxContent": 303.45,
+         "maxContent": 304.78,
          "ellipsis": false,
          "whiteSpace": "normal",
          "align": "start",
@@ -1796,7 +1796,7 @@
           "weight": 400,
           "family": "Segoe UI"
          },
-         "locale": "Windowless.t.56133543bc",
+         "locale": "Windowless.t.dcc3cb48c2",
          "anchor": "left"
         },
         "growth": "down"
@@ -1956,8 +1956,8 @@
         ]
        },
        {
-        "name": "body-copy:519c36fa97",
-        "id": "body-copy:519c36fa97",
+        "name": "body-copy:05d527256e",
+        "id": "body-copy:05d527256e",
         "kind": "Label",
         "layout": "text",
         "box": [22, 46, 760, 15.17],
@@ -1970,16 +1970,16 @@
          "text": "SetupWizardStatesCardBodyCopyText"
         },
         "text": {
-         "key": "519c36fa97",
-         "src": "Your settings are stored in AppData because Eve-O-Preview was started with the {1}--userappdata{/1} command-line argument.",
-         "en": "Your settings are stored in AppData because Eve-O-Preview was started with the --userappdata command-line argument.",
+         "key": "05d527256e",
+         "src": "Your settings are stored in AppData because EVE-O-Preview was started with the {1}--userappdata{/1} command-line argument.",
+         "en": "Your settings are stored in AppData because EVE-O-Preview was started with the --userappdata command-line argument.",
          "sample": false,
          "role": "Body",
          "lineHeight": 15.17,
          "lines": [
-          [22, 45, 648.28, 61]
+          [22, 45, 649.73, 61]
          ],
-         "maxContent": 626.28,
+         "maxContent": 627.73,
          "ellipsis": false,
          "whiteSpace": "normal",
          "align": "start",
@@ -1991,7 +1991,7 @@
           "weight": 400,
           "family": "Segoe UI"
          },
-         "locale": "Windowless.t.519c36fa97",
+         "locale": "Windowless.t.05d527256e",
          "anchor": "left"
         },
         "growth": "down",
@@ -2001,7 +2001,7 @@
           "id": "b#0",
           "kind": "Box",
           "layout": "leaf",
-          "box": [439.06, 45, 75.33, 16],
+          "box": [440.52, 45, 75.33, 16],
           "pw": [0, 0, 0, 0],
           "ph": [0, 0, 0, 0],
           "inline": true,
@@ -2013,8 +2013,8 @@
         ]
        },
        {
-        "name": "body-copy:d068989e47",
-        "id": "body-copy:d068989e47",
+        "name": "body-copy:7000ec1c10",
+        "id": "body-copy:7000ec1c10",
         "kind": "Label",
         "layout": "text",
         "box": [22, 69.17, 816, 15.17],
@@ -2027,16 +2027,16 @@
          "text": "SetupWizardStatesCardBodyCopyText"
         },
         "text": {
-         "key": "d068989e47",
-         "src": "Remove {1}--userappdata{/1} from your shortcut or launch command if you want to store settings next to Eve-O-Preview.exe.",
-         "en": "Remove --userappdata from your shortcut or launch command if you want to store settings next to Eve-O-Preview.exe.",
+         "key": "7000ec1c10",
+         "src": "Remove {1}--userappdata{/1} from your shortcut or launch command if you want to store settings next to EVE-O-Preview.exe.",
+         "en": "Remove --userappdata from your shortcut or launch command if you want to store settings next to EVE-O-Preview.exe.",
          "sample": false,
          "role": "Body",
          "lineHeight": 15.17,
          "lines": [
-          [22, 68.17, 635.09, 84.17]
+          [22, 68.17, 636.55, 84.17]
          ],
-         "maxContent": 613.09,
+         "maxContent": 614.55,
          "ellipsis": false,
          "whiteSpace": "normal",
          "align": "start",
@@ -2048,7 +2048,7 @@
           "weight": 400,
           "family": "Segoe UI"
          },
-         "locale": "Windowless.t.d068989e47",
+         "locale": "Windowless.t.7000ec1c10",
          "anchor": "left"
         },
         "growth": "down",
@@ -2110,27 +2110,27 @@
           "drawnBy": "ck.dis"
          },
          {
-          "name": "span:f0d9ce3504",
-          "id": "span:f0d9ce3504",
+          "name": "span:069c594351",
+          "id": "span:069c594351",
           "kind": "Label",
           "layout": "text",
-          "box": [41, 90.34, 297.17, 14.58],
+          "box": [41, 90.34, 298.64, 14.58],
           "pw": [0, 0, 0, 0],
           "ph": [0, 0, 0, 0],
           "tokens": {
            "text": "CheckDisabledText"
           },
           "text": {
-           "key": "f0d9ce3504",
-           "src": "Keep my settings in the same folder as Eve-O-Preview.exe",
-           "en": "Keep my settings in the same folder as Eve-O-Preview.exe",
+           "key": "069c594351",
+           "src": "Keep my settings in the same folder as EVE-O-Preview.exe",
+           "en": "Keep my settings in the same folder as EVE-O-Preview.exe",
            "sample": false,
            "role": "Body",
            "lineHeight": 14.59,
            "lines": [
-            [41, 89.34, 338.17, 105.34]
+            [41, 89.34, 339.64, 105.34]
            ],
-           "maxContent": 297.17,
+           "maxContent": 298.64,
            "ellipsis": false,
            "whiteSpace": "normal",
            "align": "start",
@@ -2142,7 +2142,7 @@
             "weight": 400,
             "family": "Segoe UI"
            },
-           "locale": "Windowless.t.f0d9ce3504",
+           "locale": "Windowless.t.069c594351",
            "anchor": "left"
           },
           "growth": "right"
@@ -2345,8 +2345,8 @@
         ]
        },
        {
-        "name": "body-copy:9a1b0c5921",
-        "id": "body-copy:9a1b0c5921",
+        "name": "body-copy:e8761acdb3",
+        "id": "body-copy:e8761acdb3",
         "kind": "Label",
         "layout": "text",
         "box": [22, 46, 760, 15.17],
@@ -2359,16 +2359,16 @@
          "text": "SetupWizardStatesCardBodyCopyText"
         },
         "text": {
-         "key": "9a1b0c5921",
-         "src": "Your settings are stored in AppData because the Eve-O-Preview.exe folder is not writable.",
-         "en": "Your settings are stored in AppData because the Eve-O-Preview.exe folder is not writable.",
+         "key": "e8761acdb3",
+         "src": "Your settings are stored in AppData because the EVE-O-Preview.exe folder is not writable.",
+         "en": "Your settings are stored in AppData because the EVE-O-Preview.exe folder is not writable.",
          "sample": false,
          "role": "Body",
          "lineHeight": 15.17,
          "lines": [
-          [22, 45, 481.23, 61]
+          [22, 45, 482.69, 61]
          ],
-         "maxContent": 459.23,
+         "maxContent": 460.69,
          "ellipsis": false,
          "whiteSpace": "normal",
          "align": "start",
@@ -2380,14 +2380,14 @@
           "weight": 400,
           "family": "Segoe UI"
          },
-         "locale": "Windowless.t.9a1b0c5921",
+         "locale": "Windowless.t.e8761acdb3",
          "anchor": "left"
         },
         "growth": "down"
        },
        {
-        "name": "body-copy:dded2cbd96",
-        "id": "body-copy:dded2cbd96",
+        "name": "body-copy:c8bfdc27de",
+        "id": "body-copy:c8bfdc27de",
         "kind": "Label",
         "layout": "text",
         "box": [22, 69.17, 816, 15.17],
@@ -2400,16 +2400,16 @@
          "text": "SetupWizardStatesCardBodyCopyText"
         },
         "text": {
-         "key": "dded2cbd96",
-         "src": "Move Eve-O-Preview.exe to a writable folder if you want to store settings next to it.",
-         "en": "Move Eve-O-Preview.exe to a writable folder if you want to store settings next to it.",
+         "key": "c8bfdc27de",
+         "src": "Move EVE-O-Preview.exe to a writable folder if you want to store settings next to it.",
+         "en": "Move EVE-O-Preview.exe to a writable folder if you want to store settings next to it.",
          "sample": false,
          "role": "Body",
          "lineHeight": 15.17,
          "lines": [
-          [22, 68.17, 448.84, 84.17]
+          [22, 68.17, 450.31, 84.17]
          ],
-         "maxContent": 426.84,
+         "maxContent": 428.31,
          "ellipsis": false,
          "whiteSpace": "normal",
          "align": "start",
@@ -2421,7 +2421,7 @@
           "weight": 400,
           "family": "Segoe UI"
          },
-         "locale": "Windowless.t.dded2cbd96",
+         "locale": "Windowless.t.c8bfdc27de",
          "anchor": "left"
         },
         "growth": "down"
@@ -2467,27 +2467,27 @@
           "drawnBy": "ck.dis"
          },
          {
-          "name": "span:f0d9ce3504",
-          "id": "span:f0d9ce3504",
+          "name": "span:069c594351",
+          "id": "span:069c594351",
           "kind": "Label",
           "layout": "text",
-          "box": [41, 90.34, 297.17, 14.58],
+          "box": [41, 90.34, 298.64, 14.58],
           "pw": [0, 0, 0, 0],
           "ph": [0, 0, 0, 0],
           "tokens": {
            "text": "CheckDisabledText"
           },
           "text": {
-           "key": "f0d9ce3504",
-           "src": "Keep my settings in the same folder as Eve-O-Preview.exe",
-           "en": "Keep my settings in the same folder as Eve-O-Preview.exe",
+           "key": "069c594351",
+           "src": "Keep my settings in the same folder as EVE-O-Preview.exe",
+           "en": "Keep my settings in the same folder as EVE-O-Preview.exe",
            "sample": false,
            "role": "Body",
            "lineHeight": 14.59,
            "lines": [
-            [41, 89.34, 338.17, 105.34]
+            [41, 89.34, 339.64, 105.34]
            ],
-           "maxContent": 297.17,
+           "maxContent": 298.64,
            "ellipsis": false,
            "whiteSpace": "normal",
            "align": "start",
@@ -2499,7 +2499,7 @@
             "weight": 400,
             "family": "Segoe UI"
            },
-           "locale": "Windowless.t.f0d9ce3504",
+           "locale": "Windowless.t.069c594351",
            "anchor": "left"
           },
           "growth": "right"
@@ -2507,8 +2507,8 @@
         ]
        },
        {
-        "name": "hint.mut.ind16:049af0c153",
-        "id": "hint.mut.ind16:049af0c153",
+        "name": "hint.mut.ind16:f9a9bf5de0",
+        "id": "hint.mut.ind16:f9a9bf5de0",
         "kind": "Label",
         "layout": "text",
         "box": [22, 106.92, 816, 13.66],
@@ -2521,16 +2521,16 @@
          "text": "MutedHint"
         },
         "text": {
-         "key": "049af0c153",
-         "src": "Disabled because the Eve-O-Preview.exe folder cannot be written to.",
-         "en": "Disabled because the Eve-O-Preview.exe folder cannot be written to.",
+         "key": "f9a9bf5de0",
+         "src": "Disabled because the EVE-O-Preview.exe folder cannot be written to.",
+         "en": "Disabled because the EVE-O-Preview.exe folder cannot be written to.",
          "sample": false,
          "role": "Small",
          "lineHeight": 13.66,
          "lines": [
-          [41, 105.92, 362.95, 120.92]
+          [41, 105.92, 364.28, 120.92]
          ],
-         "maxContent": 340.95,
+         "maxContent": 342.28,
          "ellipsis": false,
          "whiteSpace": "normal",
          "align": "start",
@@ -2542,7 +2542,7 @@
           "weight": 400,
           "family": "Segoe UI"
          },
-         "locale": "Windowless.t.049af0c153",
+         "locale": "Windowless.t.f9a9bf5de0",
          "anchor": "left"
         },
         "growth": "down"
@@ -5294,8 +5294,8 @@
           }
          },
          {
-          "name": "hint.body-copy:132642e168",
-          "id": "hint.body-copy:132642e168",
+          "name": "hint.body-copy:f9f32f5367",
+          "id": "hint.body-copy:f9f32f5367",
           "kind": "Label",
           "layout": "text",
           "box": [22, 335.56, 816, 13.86],
@@ -5306,16 +5306,16 @@
            "text": "SetupWizardStatesCardHintBodyCopyText"
           },
           "text": {
-           "key": "132642e168",
-           "src": "Start your EVE clients in {1}window mode{/1}, not fullscreen, and keep Eve-O running. Closing the main settings window ends Eve-O (unless Minimize to system tray is enabled).",
-           "en": "Start your EVE clients in window mode, not fullscreen, and keep Eve-O running. Closing the main settings window ends Eve-O (unless Minimize to system tray is enabled).",
+           "key": "f9f32f5367",
+           "src": "Start your EVE clients in {1}window mode{/1}, not fullscreen, and keep EVE-O running. Closing the main settings window ends EVE-O (unless Minimize to system tray is enabled).",
+           "en": "Start your EVE clients in window mode, not fullscreen, and keep EVE-O running. Closing the main settings window ends EVE-O (unless Minimize to system tray is enabled).",
            "sample": false,
            "role": "Small",
            "lineHeight": 13.87,
            "lines": [
-            [22, 334.56, 820.17, 349.56]
+            [22, 334.56, 822.84, 349.56]
            ],
-           "maxContent": 798.17,
+           "maxContent": 800.84,
            "ellipsis": false,
            "whiteSpace": "normal",
            "align": "start",
@@ -5327,7 +5327,7 @@
             "weight": 400,
             "family": "Segoe UI"
            },
-           "locale": "Windowless.t.132642e168",
+           "locale": "Windowless.t.f9f32f5367",
            "anchor": "left"
           },
           "growth": "down",
@@ -5430,8 +5430,8 @@
           ]
          },
          {
-          "name": "body-copy:fb394f624e",
-          "id": "body-copy:fb394f624e",
+          "name": "body-copy:72efccef9d",
+          "id": "body-copy:72efccef9d",
           "kind": "Label",
           "layout": "text",
           "box": [22, 402.42, 760, 15.17],
@@ -5444,16 +5444,16 @@
            "text": "SetupWizardStatesCardBodyCopyText"
           },
           "text": {
-           "key": "fb394f624e",
-           "src": "By default your settings will be stored in AppData so future updates to Eve-O-Preview can easily help you restore your profiles and settings.",
-           "en": "By default your settings will be stored in AppData so future updates to Eve-O-Preview can easily help you restore your profiles and settings.",
+           "key": "72efccef9d",
+           "src": "By default your settings will be stored in AppData so future updates to EVE-O-Preview can easily help you restore your profiles and settings.",
+           "en": "By default your settings will be stored in AppData so future updates to EVE-O-Preview can easily help you restore your profiles and settings.",
            "sample": false,
            "role": "Body",
            "lineHeight": 15.17,
            "lines": [
-            [22, 401.42, 738.75, 417.42]
+            [22, 401.42, 740.2, 417.42]
            ],
-           "maxContent": 716.75,
+           "maxContent": 718.2,
            "ellipsis": false,
            "whiteSpace": "normal",
            "align": "start",
@@ -5465,7 +5465,7 @@
             "weight": 400,
             "family": "Segoe UI"
            },
-           "locale": "Windowless.t.fb394f624e",
+           "locale": "Windowless.t.72efccef9d",
            "anchor": "left"
           },
           "growth": "down"
@@ -5551,27 +5551,27 @@
             "drawnBy": "ck"
            },
            {
-            "name": "span:f0d9ce3504",
-            "id": "span:f0d9ce3504",
+            "name": "span:069c594351",
+            "id": "span:069c594351",
             "kind": "Label",
             "layout": "text",
-            "box": [41, 446.77, 297.17, 14.58],
+            "box": [41, 446.77, 298.64, 14.58],
             "pw": [0, 0.0, 0.0, 0.0],
             "ph": [0, 0.0, 0.0, 0.0],
             "tokens": {
              "text": "Text"
             },
             "text": {
-             "key": "f0d9ce3504",
-             "src": "Keep my settings in the same folder as Eve-O-Preview.exe",
-             "en": "Keep my settings in the same folder as Eve-O-Preview.exe",
+             "key": "069c594351",
+             "src": "Keep my settings in the same folder as EVE-O-Preview.exe",
+             "en": "Keep my settings in the same folder as EVE-O-Preview.exe",
              "sample": false,
              "role": "Body",
              "lineHeight": 14.59,
              "lines": [
-              [41, 445.77, 338.17, 461.77]
+              [41, 445.77, 339.64, 461.77]
              ],
-             "maxContent": 297.17,
+             "maxContent": 298.64,
              "ellipsis": false,
              "whiteSpace": "normal",
              "align": "start",
@@ -5583,7 +5583,7 @@
               "weight": 400,
               "family": "Segoe UI"
              },
-             "locale": "Windowless.t.f0d9ce3504",
+             "locale": "Windowless.t.069c594351",
              "anchor": "left"
             },
             "growth": "right"

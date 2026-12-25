@@ -16,7 +16,7 @@ wizard	en-US	860	624
 wizard	zh-CN	860	624	
 wizard	de-DE	896	637	07-setup wizard-2 +36 px wide ("Setup wizard" +42.6 px, "Login Screen" +27.8 px); 07-setup wizard-2 +13 px tall ("Click to set…" +13.4 px, "Other Settings" +12.3 px)
 wizard	es-ES	869	643	07-setup wizard-2 +9 px wide ("Skip setup" +17.1 px, "Offline" +9.8 px); 07-setup-wizard-empty-characters-and-collect-diagnostics wizard-1 +9 px wide ("Skip setup" +17.1 px, "Login Screen" +8.2 px); 07-setup-wizard-empty-characters-and-collect-diagnostics wizard-2 +9 px wide ("Skip setup" +17.1 px, "Login Screen" +8.2 px); 07-setup wizard-5 +19 px tall ("Wormhole class" +14.6 px, "Like my main monitor (2560 × 1440)" +13.4 px)
-wizard	fr-FR	880	639	07-setup wizard-4 +20 px wide ("Keys…" +19.1 px, "Keys…" +19.1 px); 07-setup-wizard-states excerpt-1 +15 px tall ("Eve-O-Preview will keep reading and saving them there. To return to AppData later, move or delete the settings files in that folder." +15.2 px)
+wizard	fr-FR	880	639	07-setup wizard-4 +20 px wide ("Keys…" +19.1 px, "Keys…" +19.1 px); 07-setup-wizard-states excerpt-1 +15 px tall ("EVE-O-Preview will keep reading and saving them there. To return to AppData later, move or delete the settings files in that folder." +15.2 px)
 wizard	ru-RU	905	639	07-setup wizard-3 +15 px tall ("Create cycle groups with their own Forward and Backward hotkeys. Select a group on the left, order its members in the middle, and add characters from the right." +15.2 px, "Cycle groups" +14.2 px)
 wizard	pl-PL	880	631	07-setup wizard-4 +20 px wide ("Keys…" +19.6 px, "Keys…" +19.6 px); 07-setup wizard-5 +7 px tall ("Wormhole class" +14.6 px)
 wizard	nl-NL	878	624	07-setup wizard-4 +18 px wide ("Use lazy minimize" +35.1 px, "Previews" +20 px)
@@ -1252,7 +1252,7 @@ all-pages-text-box-selected-text/dialog-rename-profile-3a-dark-theme-368-px-focu
 06-profiles-import-preview/dialog-no-configuration-found	zh-CN	368	136	
 06-profiles-import-preview/dialog-no-configuration-found	de-DE	374	136	
 06-profiles-import-preview/dialog-no-configuration-found	es-ES	368	136	
-06-profiles-import-preview/dialog-no-configuration-found	fr-FR	368	151	06-profiles-import-preview dialog-no-configuration-found +15 px tall ("No Eve-O-Preview configuration was found where Eve-O-Preview keeps its files. Use “Import from config file” to open a file of your choice." +15.8 px)
+06-profiles-import-preview/dialog-no-configuration-found	fr-FR	368	151	06-profiles-import-preview dialog-no-configuration-found +15 px tall ("No EVE-O-Preview configuration was found where EVE-O-Preview keeps its files. Use “Import from config file” to open a file of your choice." +15.8 px)
 06-profiles-import-preview/dialog-no-configuration-found	ru-RU	368	136	
 06-profiles-import-preview/dialog-no-configuration-found	pl-PL	368	136	
 06-profiles-import-preview/dialog-no-configuration-found	nl-NL	368	136	

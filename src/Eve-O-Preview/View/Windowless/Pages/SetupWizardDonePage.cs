@@ -54,7 +54,7 @@ namespace EveOPreview.View.Windowless.Pages
 		// The storage card's drawn lines and hint (the default, AppData) and each state's (excerpt-1 to 3)
 		private const string CardHeader = "chdr#2";
 		private const string CardTitle = "ct:5777a433a7";
-		private const string FirstLine = "wiz-hint-txt:fb394f624e";
+		private const string FirstLine = "wiz-hint-txt:72efccef9d";
 		private const string SecondLine = "wiz-hint-txt:c966578c5b";
 		private const string Hint = "hint.ind16:4d97d6e6c6";
 		private const string Card = "card.grow";
@@ -108,7 +108,7 @@ namespace EveOPreview.View.Windowless.Pages
 			this.Built.Elements[Hint].Visible = excerpt == null;
 			if (excerpt == null)
 			{
-				this.Canvas.SetNodeRunText(FirstLine, SetupPage.Filled("fb394f624e", this.Canvas.Language));
+				this.Canvas.SetNodeRunText(FirstLine, SetupPage.Filled("72efccef9d", this.Canvas.Language));
 				this.Canvas.SetNodeRunText(SecondLine, SetupPage.Filled("c966578c5b", this.Canvas.Language));
 				this.Quietly(() => this._portableCheckBox.Enabled = true);
 				this._portableCheckBox.DrawnLook = this._drawnLook;

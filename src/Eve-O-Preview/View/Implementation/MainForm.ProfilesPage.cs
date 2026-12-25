@@ -231,7 +231,7 @@ namespace EveOPreview.View
 		{
 			using (SaveFileDialog dialog = new SaveFileDialog())
 			{
-				dialog.Filter = ProfilesPage.Row("b194ad5f18", LocalizationExtensions.CurrentLanguage);
+				dialog.Filter = ProfilesPage.Row("b9bc99567b", LocalizationExtensions.CurrentLanguage);
 				return (this.ShowCommonDialog(dialog) == DialogResult.OK) ? dialog.FileName : null;
 			}
 		}
@@ -241,7 +241,7 @@ namespace EveOPreview.View
 		{
 			using (OpenFileDialog dialog = new OpenFileDialog())
 			{
-				dialog.Filter = ProfilesPage.Row("f7d2eb5103", LocalizationExtensions.CurrentLanguage);
+				dialog.Filter = ProfilesPage.Row("cd54dc1125", LocalizationExtensions.CurrentLanguage);
 				dialog.CheckFileExists = true;
 				return (this.ShowCommonDialog(dialog) == DialogResult.OK) ? dialog.FileName : null;
 			}

@@ -27,8 +27,8 @@ namespace EveOPreview.View.Windowless.Pages
 
 		// start-2: the debug mode reminder
 		private const string DebugTitleRow = "523b3a133f";
-		private const string DebugTextRow = "3e86e20774";
-		private const string DebugHintRow = "1bdf249bc4";
+		private const string DebugTextRow = "697d1fab1f";
+		private const string DebugHintRow = "baa212f7f5";
 		private const string TurnOffRow = "6ede292ade";
 		private const string NeverRow = "f66139f01e";
 
