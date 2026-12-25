@@ -2,7 +2,7 @@
  "format": 1,
  "page": "04-cycle-groups-groups-list-duplicate-and-move",
  "source": "04-cycle-groups-groups-list-duplicate-and-move.html",
- "sha256": "fa957e267174ce576cb953d7812e8962a31f60bab620908e5454d905f865b319",
+ "sha256": "d7da6642c20302613d4a86053a7ec1aa5b2ee9f6c67f2724ff8d2d6f772bce43",
  "edge": "Edge 159.0.0.0",
  "readings": ["D1", "D2", "D3"],
  "views": [
@@ -1791,14 +1791,14 @@
                     "text": "sample"
                    },
                    {
-                    "part": "gbody/gt/gn-wrap/gstar"
-                   },
-                   {
-                    "part": "gbody/gt/gn-wrap/gstar/svg"
-                   },
-                   {
                     "part": "gbody/gt/cbadge",
                     "text": "sample"
+                   },
+                   {
+                    "part": "gbody/gstar"
+                   },
+                   {
+                    "part": "gbody/gstar/svg"
                    },
                    {
                     "part": "gbody/gd",
@@ -1965,16 +1965,16 @@
                   "in": [0, 1, 2, 3, 4]
                  },
                  {
-                  "part": "gbody/gt/gn-wrap/gstar",
-                  "in": [0]
-                 },
-                 {
-                  "part": "gbody/gt/gn-wrap/gstar/svg",
-                  "in": [0]
-                 },
-                 {
                   "part": "gbody/gt/cbadge",
                   "in": [0, 1, 2, 3, 4]
+                 },
+                 {
+                  "part": "gbody/gstar",
+                  "in": [0]
+                 },
+                 {
+                  "part": "gbody/gstar/svg",
+                  "in": [0]
                  },
                  {
                   "part": "gbody/gd",
@@ -2116,39 +2116,6 @@
                              "anchor": "left"
                             },
                             "growth": "right"
-                           },
-                           {
-                            "name": "gstar",
-                            "id": "gstar",
-                            "kind": "Box",
-                            "layout": "row",
-                            "box": [235.66, 89.98, 12, 12],
-                            "pw": [0.0, 0.0, 0, 0],
-                            "ph": [0.0, 0.0, 0, 0],
-                            "row": ".glist-rows .gstar",
-                            "cls": "gstar",
-                            "justify": "center",
-                            "align": "center",
-                            "specW": "12px",
-                            "specH": "12px",
-                            "children": [
-                             {
-                              "name": "svg#10",
-                              "id": "svg#10",
-                              "kind": "Icon",
-                              "layout": "icon",
-                              "box": [236.16, 90.48, 11, 11],
-                              "pw": [0.0, 0.0, 0, 0],
-                              "ph": [0.0, 0.0, 0, 0],
-                              "specW": "11px",
-                              "specH": "11px",
-                              "clip": true,
-                              "icon": "Star",
-                              "tokens": {
-                               "text": "SetupGrowItText"
-                              }
-                             }
-                            ]
                            }
                           ]
                          },
@@ -2200,14 +2167,49 @@
                         ]
                        },
                        {
+                        "name": "gstar",
+                        "id": "gstar",
+                        "kind": "Box",
+                        "layout": "row",
+                        "box": [351, 106.27, 12, 12],
+                        "pw": [0, 0.0, 0, 0],
+                        "ph": [0, 0.0, 0, 0],
+                        "row": ".glist-rows .gstar",
+                        "cls": "gstar",
+                        "justify": "center",
+                        "align": "center",
+                        "specW": "12px",
+                        "specH": "12px",
+                        "abs": ["auto", "11px", "5px", "auto"],
+                        "children": [
+                         {
+                          "name": "svg#10",
+                          "id": "svg#10",
+                          "kind": "Icon",
+                          "layout": "icon",
+                          "box": [351.5, 106.77, 11, 11],
+                          "pw": [0.0, 0.0, 0, 0],
+                          "ph": [0.0, 0.0, 0, 0],
+                          "specW": "11px",
+                          "specH": "11px",
+                          "clip": true,
+                          "icon": "Star",
+                          "tokens": {
+                           "text": "SetupGrowItText"
+                          }
+                         }
+                        ]
+                       },
+                       {
                         "name": "gd#0",
                         "id": "gd#0",
                         "kind": "Label",
                         "layout": "text",
-                        "box": [166.22, 106, 199.78, 12.27],
+                        "box": [166.22, 106, 178.78, 12.27],
                         "pw": [0.0, 0, 0.0, 0.0],
                         "ph": [0.0, 0, 0.0, 0.0],
                         "cls": "gd",
+                        "margin": [0, 21, 0, 0],
                         "clip": true,
                         "tokens": {
                          "text": "Hint"
@@ -2436,10 +2438,11 @@
                         "id": "gd:050de86c15#0",
                         "kind": "Label",
                         "layout": "text",
-                        "box": [166.22, 147.27, 199.78, 12.27],
+                        "box": [166.22, 147.27, 178.78, 12.27],
                         "pw": [0.0, 0.0, 0.0, 0.0],
                         "ph": [0.0, 0.0, 0.0, 0.0],
                         "cls": "gd",
+                        "margin": [0, 21, 0, 0],
                         "clip": true,
                         "tokens": {
                          "text": "CycleGroupsGlistRowsGdText"
@@ -2651,10 +2654,11 @@
                         "id": "gd#1",
                         "kind": "Label",
                         "layout": "text",
-                        "box": [166.22, 188.53, 199.78, 12.27],
+                        "box": [166.22, 188.53, 178.78, 12.27],
                         "pw": [0.0, 0.0, 0.0, 0.0],
                         "ph": [0.0, 0.0, 0.0, 0.0],
                         "cls": "gd",
+                        "margin": [0, 21, 0, 0],
                         "clip": true,
                         "tokens": {
                          "text": "Hint"
@@ -2866,10 +2870,11 @@
                         "id": "gd#2",
                         "kind": "Label",
                         "layout": "text",
-                        "box": [166.22, 229.8, 199.78, 12.27],
+                        "box": [166.22, 229.8, 178.78, 12.27],
                         "pw": [0.0, 0.0, 0.0, 0.0],
                         "ph": [0.0, 0.0, 0.0, 0.0],
                         "cls": "gd",
+                        "margin": [0, 21, 0, 0],
                         "clip": true,
                         "tokens": {
                          "text": "Hint"
@@ -3081,10 +3086,11 @@
                         "id": "gd:050de86c15#1",
                         "kind": "Label",
                         "layout": "text",
-                        "box": [166.22, 271.06, 199.78, 12.27],
+                        "box": [166.22, 271.06, 178.78, 12.27],
                         "pw": [0.0, 0.0, 0.0, 0.0],
                         "ph": [0.0, 0.0, 0.0, 0.0],
                         "cls": "gd",
+                        "margin": [0, 21, 0, 0],
                         "clip": true,
                         "tokens": {
                          "text": "Hint"
@@ -8239,14 +8245,14 @@
             "text": "sample"
            },
            {
-            "part": "gbody/gt/gn-wrap/gstar"
-           },
-           {
-            "part": "gbody/gt/gn-wrap/gstar/svg"
-           },
-           {
             "part": "gbody/gt/cbadge",
             "text": "sample"
+           },
+           {
+            "part": "gbody/gstar"
+           },
+           {
+            "part": "gbody/gstar/svg"
            },
            {
             "part": "gbody/gd",
@@ -8377,16 +8383,16 @@
           "in": [0, 1, 2, 3]
          },
          {
-          "part": "gbody/gt/gn-wrap/gstar",
-          "in": [0]
-         },
-         {
-          "part": "gbody/gt/gn-wrap/gstar/svg",
-          "in": [0]
-         },
-         {
           "part": "gbody/gt/cbadge",
           "in": [0, 1, 2, 3]
+         },
+         {
+          "part": "gbody/gstar",
+          "in": [0]
+         },
+         {
+          "part": "gbody/gstar/svg",
+          "in": [0]
          },
          {
           "part": "gbody/gd",
@@ -8545,39 +8551,6 @@
                      "anchor": "left"
                     },
                     "growth": "right"
-                   },
-                   {
-                    "name": "gstar",
-                    "id": "gstar",
-                    "kind": "Box",
-                    "layout": "row",
-                    "box": [100.66, 44.98, 12, 12],
-                    "pw": [0, 0, 0, 0],
-                    "ph": [0, 0, 0, 0],
-                    "row": ".glist-rows .gstar",
-                    "cls": "gstar",
-                    "justify": "center",
-                    "align": "center",
-                    "specW": "12px",
-                    "specH": "12px",
-                    "children": [
-                     {
-                      "name": "svg#0",
-                      "id": "svg#0",
-                      "kind": "Icon",
-                      "layout": "icon",
-                      "box": [101.16, 45.48, 11, 11],
-                      "pw": [0, 0, 0, 0],
-                      "ph": [0, 0, 0, 0],
-                      "specW": "11px",
-                      "specH": "11px",
-                      "clip": true,
-                      "icon": "Star",
-                      "tokens": {
-                       "text": "SetupGrowItText"
-                      }
-                     }
-                    ]
                    }
                   ]
                  },
@@ -8629,14 +8602,49 @@
                 ]
                },
                {
+                "name": "gstar",
+                "id": "gstar",
+                "kind": "Box",
+                "layout": "row",
+                "box": [216, 61.27, 12, 12],
+                "pw": [0, 0, 0, 0],
+                "ph": [0, 0, 0, 0],
+                "row": ".glist-rows .gstar",
+                "cls": "gstar",
+                "justify": "center",
+                "align": "center",
+                "specW": "12px",
+                "specH": "12px",
+                "abs": ["auto", "11px", "5px", "auto"],
+                "children": [
+                 {
+                  "name": "svg#0",
+                  "id": "svg#0",
+                  "kind": "Icon",
+                  "layout": "icon",
+                  "box": [216.5, 61.77, 11, 11],
+                  "pw": [0, 0, 0, 0],
+                  "ph": [0, 0, 0, 0],
+                  "specW": "11px",
+                  "specH": "11px",
+                  "clip": true,
+                  "icon": "Star",
+                  "tokens": {
+                   "text": "SetupGrowItText"
+                  }
+                 }
+                ]
+               },
+               {
                 "name": "gd#0",
                 "id": "gd#0",
                 "kind": "Label",
                 "layout": "text",
-                "box": [31.22, 61, 199.78, 12.27],
+                "box": [31.22, 61, 178.78, 12.27],
                 "pw": [0, 0, 0, 0],
                 "ph": [0, 0, 0, 0],
                 "cls": "gd",
+                "margin": [0, 21, 0, 0],
                 "clip": true,
                 "tokens": {
                  "text": "CycleGroupsGlistRowsGdText"
@@ -8848,10 +8856,11 @@
                 "id": "gd#1",
                 "kind": "Label",
                 "layout": "text",
-                "box": [31.22, 102.27, 199.78, 12.27],
+                "box": [31.22, 102.27, 178.78, 12.27],
                 "pw": [0, 0, 0, 0],
                 "ph": [0, 0, 0, 0],
                 "cls": "gd",
+                "margin": [0, 21, 0, 0],
                 "clip": true,
                 "tokens": {
                  "text": "Hint"
@@ -9063,10 +9072,11 @@
                 "id": "gd#2",
                 "kind": "Label",
                 "layout": "text",
-                "box": [31.22, 143.53, 199.78, 12.27],
+                "box": [31.22, 143.53, 178.78, 12.27],
                 "pw": [0, 0, 0, 0],
                 "ph": [0, 0, 0, 0],
                 "cls": "gd",
+                "margin": [0, 21, 0, 0],
                 "clip": true,
                 "tokens": {
                  "text": "Hint"
@@ -9278,10 +9288,11 @@
                 "id": "gd:050de86c15",
                 "kind": "Label",
                 "layout": "text",
-                "box": [31.22, 184.8, 199.78, 12.27],
+                "box": [31.22, 184.8, 178.78, 12.27],
                 "pw": [0, 0, 0, 0],
                 "ph": [0, 0, 0, 0],
                 "cls": "gd",
+                "margin": [0, 21, 0, 0],
                 "clip": true,
                 "tokens": {
                  "text": "Hint"
@@ -10625,14 +10636,14 @@
             "text": "sample"
            },
            {
-            "part": "gbody/gt/gn-wrap/gstar"
-           },
-           {
-            "part": "gbody/gt/gn-wrap/gstar/svg"
-           },
-           {
             "part": "gbody/gt/cbadge",
             "text": "sample"
+           },
+           {
+            "part": "gbody/gstar"
+           },
+           {
+            "part": "gbody/gstar/svg"
            },
            {
             "part": "gbody/gd",
@@ -10767,16 +10778,16 @@
           "in": [0, 1, 2, 3]
          },
          {
-          "part": "gbody/gt/gn-wrap/gstar",
-          "in": [0]
-         },
-         {
-          "part": "gbody/gt/gn-wrap/gstar/svg",
-          "in": [0]
-         },
-         {
           "part": "gbody/gt/cbadge",
           "in": [0, 1, 2, 3]
+         },
+         {
+          "part": "gbody/gstar",
+          "in": [0]
+         },
+         {
+          "part": "gbody/gstar/svg",
+          "in": [0]
          },
          {
           "part": "gbody/gd",
@@ -10918,39 +10929,6 @@
                      "anchor": "left"
                     },
                     "growth": "right"
-                   },
-                   {
-                    "name": "gstar",
-                    "id": "gstar",
-                    "kind": "Box",
-                    "layout": "row",
-                    "box": [100.66, 44.98, 12, 12],
-                    "pw": [0, 0, 0, 0],
-                    "ph": [0, 0, 0, 0],
-                    "row": ".glist-rows .gstar",
-                    "cls": "gstar",
-                    "justify": "center",
-                    "align": "center",
-                    "specW": "12px",
-                    "specH": "12px",
-                    "children": [
-                     {
-                      "name": "svg#0",
-                      "id": "svg#0",
-                      "kind": "Icon",
-                      "layout": "icon",
-                      "box": [101.16, 45.48, 11, 11],
-                      "pw": [0, 0, 0, 0],
-                      "ph": [0, 0, 0, 0],
-                      "specW": "11px",
-                      "specH": "11px",
-                      "clip": true,
-                      "icon": "Star",
-                      "tokens": {
-                       "text": "SetupGrowItText"
-                      }
-                     }
-                    ]
                    }
                   ]
                  },
@@ -11002,14 +10980,49 @@
                 ]
                },
                {
+                "name": "gstar",
+                "id": "gstar",
+                "kind": "Box",
+                "layout": "row",
+                "box": [216, 61.27, 12, 12],
+                "pw": [0, 0, 0, 0],
+                "ph": [0, 0, 0, 0],
+                "row": ".glist-rows .gstar",
+                "cls": "gstar",
+                "justify": "center",
+                "align": "center",
+                "specW": "12px",
+                "specH": "12px",
+                "abs": ["auto", "11px", "5px", "auto"],
+                "children": [
+                 {
+                  "name": "svg#0",
+                  "id": "svg#0",
+                  "kind": "Icon",
+                  "layout": "icon",
+                  "box": [216.5, 61.77, 11, 11],
+                  "pw": [0, 0, 0, 0],
+                  "ph": [0, 0, 0, 0],
+                  "specW": "11px",
+                  "specH": "11px",
+                  "clip": true,
+                  "icon": "Star",
+                  "tokens": {
+                   "text": "SetupGrowItText"
+                  }
+                 }
+                ]
+               },
+               {
                 "name": "gd#0",
                 "id": "gd#0",
                 "kind": "Label",
                 "layout": "text",
-                "box": [31.22, 61, 199.78, 12.27],
+                "box": [31.22, 61, 178.78, 12.27],
                 "pw": [0, 0, 0, 0],
                 "ph": [0, 0, 0, 0],
                 "cls": "gd",
+                "margin": [0, 21, 0, 0],
                 "clip": true,
                 "tokens": {
                  "text": "Hint"
@@ -11238,10 +11251,11 @@
                 "id": "gd#1",
                 "kind": "Label",
                 "layout": "text",
-                "box": [31.22, 102.27, 199.78, 12.27],
+                "box": [31.22, 102.27, 178.78, 12.27],
                 "pw": [0, 0, 0, 0],
                 "ph": [0, 0, 0, 0],
                 "cls": "gd",
+                "margin": [0, 21, 0, 0],
                 "clip": true,
                 "tokens": {
                  "text": "CycleGroupsGlistRowsGdText"
@@ -11453,10 +11467,11 @@
                 "id": "gd#2",
                 "kind": "Label",
                 "layout": "text",
-                "box": [31.22, 143.53, 199.78, 12.27],
+                "box": [31.22, 143.53, 178.78, 12.27],
                 "pw": [0, 0, 0, 0],
                 "ph": [0, 0, 0, 0],
                 "cls": "gd",
+                "margin": [0, 21, 0, 0],
                 "clip": true,
                 "tokens": {
                  "text": "Hint"
@@ -11668,10 +11683,11 @@
                 "id": "gd:050de86c15",
                 "kind": "Label",
                 "layout": "text",
-                "box": [31.22, 184.8, 199.78, 12.27],
+                "box": [31.22, 184.8, 178.78, 12.27],
                 "pw": [0, 0, 0, 0],
                 "ph": [0, 0, 0, 0],
                 "cls": "gd",
+                "margin": [0, 21, 0, 0],
                 "clip": true,
                 "tokens": {
                  "text": "Hint"
@@ -13014,14 +13030,14 @@
             "text": "sample"
            },
            {
-            "part": "gbody/gt/gn-wrap/gstar"
-           },
-           {
-            "part": "gbody/gt/gn-wrap/gstar/svg"
-           },
-           {
             "part": "gbody/gt/cbadge",
             "text": "sample"
+           },
+           {
+            "part": "gbody/gstar"
+           },
+           {
+            "part": "gbody/gstar/svg"
            },
            {
             "part": "gbody/gd",
@@ -13156,16 +13172,16 @@
           "in": [0, 1, 2, 3]
          },
          {
-          "part": "gbody/gt/gn-wrap/gstar",
-          "in": [0]
-         },
-         {
-          "part": "gbody/gt/gn-wrap/gstar/svg",
-          "in": [0]
-         },
-         {
           "part": "gbody/gt/cbadge",
           "in": [0, 1, 2, 3]
+         },
+         {
+          "part": "gbody/gstar",
+          "in": [0]
+         },
+         {
+          "part": "gbody/gstar/svg",
+          "in": [0]
          },
          {
           "part": "gbody/gd",
@@ -13307,39 +13323,6 @@
                      "anchor": "left"
                     },
                     "growth": "right"
-                   },
-                   {
-                    "name": "gstar",
-                    "id": "gstar",
-                    "kind": "Box",
-                    "layout": "row",
-                    "box": [100.66, 44.98, 12, 12],
-                    "pw": [0, 0, 0, 0],
-                    "ph": [0, 0, 0, 0],
-                    "row": ".glist-rows .gstar",
-                    "cls": "gstar",
-                    "justify": "center",
-                    "align": "center",
-                    "specW": "12px",
-                    "specH": "12px",
-                    "children": [
-                     {
-                      "name": "svg#0",
-                      "id": "svg#0",
-                      "kind": "Icon",
-                      "layout": "icon",
-                      "box": [101.16, 45.48, 11, 11],
-                      "pw": [0, 0, 0, 0],
-                      "ph": [0, 0, 0, 0],
-                      "specW": "11px",
-                      "specH": "11px",
-                      "clip": true,
-                      "icon": "Star",
-                      "tokens": {
-                       "text": "SetupGrowItText"
-                      }
-                     }
-                    ]
                    }
                   ]
                  },
@@ -13391,14 +13374,49 @@
                 ]
                },
                {
+                "name": "gstar",
+                "id": "gstar",
+                "kind": "Box",
+                "layout": "row",
+                "box": [216, 61.27, 12, 12],
+                "pw": [0, 0, 0, 0],
+                "ph": [0, 0, 0, 0],
+                "row": ".glist-rows .gstar",
+                "cls": "gstar",
+                "justify": "center",
+                "align": "center",
+                "specW": "12px",
+                "specH": "12px",
+                "abs": ["auto", "11px", "5px", "auto"],
+                "children": [
+                 {
+                  "name": "svg#0",
+                  "id": "svg#0",
+                  "kind": "Icon",
+                  "layout": "icon",
+                  "box": [216.5, 61.77, 11, 11],
+                  "pw": [0, 0, 0, 0],
+                  "ph": [0, 0, 0, 0],
+                  "specW": "11px",
+                  "specH": "11px",
+                  "clip": true,
+                  "icon": "Star",
+                  "tokens": {
+                   "text": "SetupGrowItText"
+                  }
+                 }
+                ]
+               },
+               {
                 "name": "gd#0",
                 "id": "gd#0",
                 "kind": "Label",
                 "layout": "text",
-                "box": [31.22, 61, 199.78, 12.27],
+                "box": [31.22, 61, 178.78, 12.27],
                 "pw": [0, 0, 0, 0],
                 "ph": [0, 0, 0, 0],
                 "cls": "gd",
+                "margin": [0, 21, 0, 0],
                 "clip": true,
                 "tokens": {
                  "text": "Hint"
@@ -13610,10 +13628,11 @@
                 "id": "gd#1",
                 "kind": "Label",
                 "layout": "text",
-                "box": [31.22, 102.27, 199.78, 12.27],
+                "box": [31.22, 102.27, 178.78, 12.27],
                 "pw": [0, 0, 0, 0],
                 "ph": [0, 0, 0, 0],
                 "cls": "gd",
+                "margin": [0, 21, 0, 0],
                 "clip": true,
                 "tokens": {
                  "text": "Hint"
@@ -13825,10 +13844,11 @@
                 "id": "gd#2",
                 "kind": "Label",
                 "layout": "text",
-                "box": [31.22, 143.53, 199.78, 12.27],
+                "box": [31.22, 143.53, 178.78, 12.27],
                 "pw": [0, 0, 0, 0],
                 "ph": [0, 0, 0, 0],
                 "cls": "gd",
+                "margin": [0, 21, 0, 0],
                 "clip": true,
                 "tokens": {
                  "text": "Hint"
@@ -14057,10 +14077,11 @@
                 "id": "gd:050de86c15",
                 "kind": "Label",
                 "layout": "text",
-                "box": [31.22, 184.8, 199.78, 12.27],
+                "box": [31.22, 184.8, 178.78, 12.27],
                 "pw": [0, 0, 0, 0],
                 "ph": [0, 0, 0, 0],
                 "cls": "gd",
+                "margin": [0, 21, 0, 0],
                 "clip": true,
                 "tokens": {
                  "text": "CycleGroupsGlistRowsGdText"
@@ -15409,14 +15430,14 @@
             "text": "sample"
            },
            {
-            "part": "gbody/gt/gn-wrap/gstar"
-           },
-           {
-            "part": "gbody/gt/gn-wrap/gstar/svg"
-           },
-           {
             "part": "gbody/gt/cbadge",
             "text": "sample"
+           },
+           {
+            "part": "gbody/gstar"
+           },
+           {
+            "part": "gbody/gstar/svg"
            },
            {
             "part": "gbody/gd",
@@ -15451,15 +15472,15 @@
           "in": [0]
          },
          {
-          "part": "gbody/gt/gn-wrap/gstar",
-          "in": [0]
-         },
-         {
-          "part": "gbody/gt/gn-wrap/gstar/svg",
-          "in": [0]
-         },
-         {
           "part": "gbody/gt/cbadge",
+          "in": [0]
+         },
+         {
+          "part": "gbody/gstar",
+          "in": [0]
+         },
+         {
+          "part": "gbody/gstar/svg",
           "in": [0]
          },
          {
@@ -15619,39 +15640,6 @@
                      "anchor": "left"
                     },
                     "growth": "right"
-                   },
-                   {
-                    "name": "gstar",
-                    "id": "gstar",
-                    "kind": "Box",
-                    "layout": "row",
-                    "box": [100.66, 44.98, 12, 12],
-                    "pw": [0, 0, 0, 0],
-                    "ph": [0, 0, 0, 0],
-                    "row": ".glist-rows .gstar",
-                    "cls": "gstar",
-                    "justify": "center",
-                    "align": "center",
-                    "specW": "12px",
-                    "specH": "12px",
-                    "children": [
-                     {
-                      "name": "svg#0",
-                      "id": "svg#0",
-                      "kind": "Icon",
-                      "layout": "icon",
-                      "box": [101.16, 45.48, 11, 11],
-                      "pw": [0, 0, 0, 0],
-                      "ph": [0, 0, 0, 0],
-                      "specW": "11px",
-                      "specH": "11px",
-                      "clip": true,
-                      "icon": "Star",
-                      "tokens": {
-                       "text": "SetupGrowItText"
-                      }
-                     }
-                    ]
                    }
                   ]
                  },
@@ -15703,14 +15691,49 @@
                 ]
                },
                {
+                "name": "gstar",
+                "id": "gstar",
+                "kind": "Box",
+                "layout": "row",
+                "box": [216, 61.27, 12, 12],
+                "pw": [0, 0, 0, 0],
+                "ph": [0, 0, 0, 0],
+                "row": ".glist-rows .gstar",
+                "cls": "gstar",
+                "justify": "center",
+                "align": "center",
+                "specW": "12px",
+                "specH": "12px",
+                "abs": ["auto", "11px", "5px", "auto"],
+                "children": [
+                 {
+                  "name": "svg#0",
+                  "id": "svg#0",
+                  "kind": "Icon",
+                  "layout": "icon",
+                  "box": [216.5, 61.77, 11, 11],
+                  "pw": [0, 0, 0, 0],
+                  "ph": [0, 0, 0, 0],
+                  "specW": "11px",
+                  "specH": "11px",
+                  "clip": true,
+                  "icon": "Star",
+                  "tokens": {
+                   "text": "SetupGrowItText"
+                  }
+                 }
+                ]
+               },
+               {
                 "name": "gd",
                 "id": "gd",
                 "kind": "Label",
                 "layout": "text",
-                "box": [31.22, 61, 199.78, 12.27],
+                "box": [31.22, 61, 178.78, 12.27],
                 "pw": [0, 0, 0, 0],
                 "ph": [0, 0, 0, 0],
                 "cls": "gd",
+                "margin": [0, 21, 0, 0],
                 "clip": true,
                 "tokens": {
                  "text": "CycleGroupsGlistRowsGdText"
@@ -17054,14 +17077,14 @@
             "text": "sample"
            },
            {
-            "part": "gbody/gt/gn-wrap/gstar"
-           },
-           {
-            "part": "gbody/gt/gn-wrap/gstar/svg"
-           },
-           {
             "part": "gbody/gt/cbadge",
             "text": "sample"
+           },
+           {
+            "part": "gbody/gstar"
+           },
+           {
+            "part": "gbody/gstar/svg"
            },
            {
             "part": "gbody/gd",
@@ -17220,16 +17243,16 @@
           "in": [0, 1, 2, 3, 4]
          },
          {
-          "part": "gbody/gt/gn-wrap/gstar",
-          "in": [0]
-         },
-         {
-          "part": "gbody/gt/gn-wrap/gstar/svg",
-          "in": [0]
-         },
-         {
           "part": "gbody/gt/cbadge",
           "in": [0, 1, 2, 3, 4]
+         },
+         {
+          "part": "gbody/gstar",
+          "in": [0]
+         },
+         {
+          "part": "gbody/gstar/svg",
+          "in": [0]
          },
          {
           "part": "gbody/gd",
@@ -17371,39 +17394,6 @@
                      "anchor": "left"
                     },
                     "growth": "right"
-                   },
-                   {
-                    "name": "gstar",
-                    "id": "gstar",
-                    "kind": "Box",
-                    "layout": "row",
-                    "box": [100.66, 44.98, 12, 12],
-                    "pw": [0, 0, 0, 0],
-                    "ph": [0, 0, 0, 0],
-                    "row": ".glist-rows .gstar",
-                    "cls": "gstar",
-                    "justify": "center",
-                    "align": "center",
-                    "specW": "12px",
-                    "specH": "12px",
-                    "children": [
-                     {
-                      "name": "svg#0",
-                      "id": "svg#0",
-                      "kind": "Icon",
-                      "layout": "icon",
-                      "box": [101.16, 45.48, 11, 11],
-                      "pw": [0, 0, 0, 0],
-                      "ph": [0, 0, 0, 0],
-                      "specW": "11px",
-                      "specH": "11px",
-                      "clip": true,
-                      "icon": "Star",
-                      "tokens": {
-                       "text": "SetupGrowItText"
-                      }
-                     }
-                    ]
                    }
                   ]
                  },
@@ -17455,14 +17445,49 @@
                 ]
                },
                {
+                "name": "gstar",
+                "id": "gstar",
+                "kind": "Box",
+                "layout": "row",
+                "box": [216, 61.27, 12, 12],
+                "pw": [0, 0, 0, 0],
+                "ph": [0, 0, 0, 0],
+                "row": ".glist-rows .gstar",
+                "cls": "gstar",
+                "justify": "center",
+                "align": "center",
+                "specW": "12px",
+                "specH": "12px",
+                "abs": ["auto", "11px", "5px", "auto"],
+                "children": [
+                 {
+                  "name": "svg#0",
+                  "id": "svg#0",
+                  "kind": "Icon",
+                  "layout": "icon",
+                  "box": [216.5, 61.77, 11, 11],
+                  "pw": [0, 0, 0, 0],
+                  "ph": [0, 0, 0, 0],
+                  "specW": "11px",
+                  "specH": "11px",
+                  "clip": true,
+                  "icon": "Star",
+                  "tokens": {
+                   "text": "SetupGrowItText"
+                  }
+                 }
+                ]
+               },
+               {
                 "name": "gd#0",
                 "id": "gd#0",
                 "kind": "Label",
                 "layout": "text",
-                "box": [31.22, 61, 199.78, 12.27],
+                "box": [31.22, 61, 178.78, 12.27],
                 "pw": [0, 0, 0, 0],
                 "ph": [0, 0, 0, 0],
                 "cls": "gd",
+                "margin": [0, 21, 0, 0],
                 "clip": true,
                 "tokens": {
                  "text": "Hint"
@@ -17713,10 +17738,11 @@
                 "id": "gd#1",
                 "kind": "Label",
                 "layout": "text",
-                "box": [31.22, 102.27, 199.78, 12.27],
+                "box": [31.22, 102.27, 178.78, 12.27],
                 "pw": [0, 0, 0, 0],
                 "ph": [0, 0, 0, 0],
                 "cls": "gd",
+                "margin": [0, 21, 0, 0],
                 "clip": true,
                 "tokens": {
                  "text": "Hint"
@@ -17929,10 +17955,11 @@
                 "id": "gd#2",
                 "kind": "Label",
                 "layout": "text",
-                "box": [31.22, 144.53, 199.78, 12.27],
+                "box": [31.22, 144.53, 178.78, 12.27],
                 "pw": [0, 0, 0, 0],
                 "ph": [0, 0, 0, 0],
                 "cls": "gd",
+                "margin": [0, 21, 0, 0],
                 "clip": true,
                 "tokens": {
                  "text": "CycleGroupsGroupsListDuplicateAndMoveGlistRowsGripText"
@@ -18144,10 +18171,11 @@
                 "id": "gd:050de86c15",
                 "kind": "Label",
                 "layout": "text",
-                "box": [31.22, 185.8, 199.78, 12.27],
+                "box": [31.22, 185.8, 178.78, 12.27],
                 "pw": [0, 0, 0, 0],
                 "ph": [0, 0, 0, 0],
                 "cls": "gd",
+                "margin": [0, 21, 0, 0],
                 "clip": true,
                 "tokens": {
                  "text": "Hint"
@@ -18368,10 +18396,11 @@
                 "id": "gd#3",
                 "kind": "Label",
                 "layout": "text",
-                "box": [44.22, 108, 177.78, 12.27],
+                "box": [44.22, 108, 156.78, 12.27],
                 "pw": [0, 0, 0, 0],
                 "ph": [0, 0, 0, 0],
                 "cls": "gd",
+                "margin": [0, 21, 0, 0],
                 "clip": true,
                 "tokens": {
                  "text": "CycleGroupsGlistRowsGdText"
@@ -20705,14 +20734,14 @@
                     "text": "sample"
                    },
                    {
-                    "part": "gbody/gt/gn-wrap/gstar"
-                   },
-                   {
-                    "part": "gbody/gt/gn-wrap/gstar/svg"
-                   },
-                   {
                     "part": "gbody/gt/cbadge",
                     "text": "sample"
+                   },
+                   {
+                    "part": "gbody/gstar"
+                   },
+                   {
+                    "part": "gbody/gstar/svg"
                    },
                    {
                     "part": "gbody/gd",
@@ -20879,16 +20908,16 @@
                   "in": [0, 1, 2, 3, 4]
                  },
                  {
-                  "part": "gbody/gt/gn-wrap/gstar",
-                  "in": [0]
-                 },
-                 {
-                  "part": "gbody/gt/gn-wrap/gstar/svg",
-                  "in": [0]
-                 },
-                 {
                   "part": "gbody/gt/cbadge",
                   "in": [0, 1, 2, 3, 4]
+                 },
+                 {
+                  "part": "gbody/gstar",
+                  "in": [0]
+                 },
+                 {
+                  "part": "gbody/gstar/svg",
+                  "in": [0]
                  },
                  {
                   "part": "gbody/gd",
@@ -21030,39 +21059,6 @@
                              "anchor": "left"
                             },
                             "growth": "right"
-                           },
-                           {
-                            "name": "gstar",
-                            "id": "gstar",
-                            "kind": "Box",
-                            "layout": "row",
-                            "box": [235.66, 89.98, 12, 12],
-                            "pw": [0.0, 0.0, 0, 0],
-                            "ph": [0.0, 0.0, 0, 0],
-                            "row": ".glist-rows .gstar",
-                            "cls": "gstar",
-                            "justify": "center",
-                            "align": "center",
-                            "specW": "12px",
-                            "specH": "12px",
-                            "children": [
-                             {
-                              "name": "svg#10",
-                              "id": "svg#10",
-                              "kind": "Icon",
-                              "layout": "icon",
-                              "box": [236.16, 90.48, 11, 11],
-                              "pw": [0.0, 0.0, 0, 0],
-                              "ph": [0.0, 0.0, 0, 0],
-                              "specW": "11px",
-                              "specH": "11px",
-                              "clip": true,
-                              "icon": "Star",
-                              "tokens": {
-                               "text": "SetupGrowItText"
-                              }
-                             }
-                            ]
                            }
                           ]
                          },
@@ -21114,14 +21110,49 @@
                         ]
                        },
                        {
+                        "name": "gstar",
+                        "id": "gstar",
+                        "kind": "Box",
+                        "layout": "row",
+                        "box": [370, 106.27, 12, 12],
+                        "pw": [0, 0.0, 0, 0],
+                        "ph": [0, 0.0, 0, 0],
+                        "row": ".glist-rows .gstar",
+                        "cls": "gstar",
+                        "justify": "center",
+                        "align": "center",
+                        "specW": "12px",
+                        "specH": "12px",
+                        "abs": ["auto", "11px", "5px", "auto"],
+                        "children": [
+                         {
+                          "name": "svg#10",
+                          "id": "svg#10",
+                          "kind": "Icon",
+                          "layout": "icon",
+                          "box": [370.5, 106.77, 11, 11],
+                          "pw": [0.0, 0.0, 0, 0],
+                          "ph": [0.0, 0.0, 0, 0],
+                          "specW": "11px",
+                          "specH": "11px",
+                          "clip": true,
+                          "icon": "Star",
+                          "tokens": {
+                           "text": "SetupGrowItText"
+                          }
+                         }
+                        ]
+                       },
+                       {
                         "name": "gd#0",
                         "id": "gd#0",
                         "kind": "Label",
                         "layout": "text",
-                        "box": [166.22, 106, 218.78, 12.27],
+                        "box": [166.22, 106, 197.78, 12.27],
                         "pw": [0.0, 0, 0.0, 0.0],
                         "ph": [0.0, 0, 0.0, 0.0],
                         "cls": "gd",
+                        "margin": [0, 21, 0, 0],
                         "clip": true,
                         "tokens": {
                          "text": "Hint"
@@ -21350,10 +21381,11 @@
                         "id": "gd:050de86c15#0",
                         "kind": "Label",
                         "layout": "text",
-                        "box": [166.22, 147.27, 218.78, 12.27],
+                        "box": [166.22, 147.27, 197.78, 12.27],
                         "pw": [0.0, 0.0, 0.0, 0.0],
                         "ph": [0.0, 0.0, 0.0, 0.0],
                         "cls": "gd",
+                        "margin": [0, 21, 0, 0],
                         "clip": true,
                         "tokens": {
                          "text": "CycleGroupsGlistRowsGdText"
@@ -21565,10 +21597,11 @@
                         "id": "gd#1",
                         "kind": "Label",
                         "layout": "text",
-                        "box": [166.22, 188.53, 218.78, 12.27],
+                        "box": [166.22, 188.53, 197.78, 12.27],
                         "pw": [0.0, 0.0, 0.0, 0.0],
                         "ph": [0.0, 0.0, 0.0, 0.0],
                         "cls": "gd",
+                        "margin": [0, 21, 0, 0],
                         "clip": true,
                         "tokens": {
                          "text": "Hint"
@@ -21780,10 +21813,11 @@
                         "id": "gd#2",
                         "kind": "Label",
                         "layout": "text",
-                        "box": [166.22, 229.8, 218.78, 12.27],
+                        "box": [166.22, 229.8, 197.78, 12.27],
                         "pw": [0.0, 0.0, 0.0, 0.0],
                         "ph": [0.0, 0.0, 0.0, 0.0],
                         "cls": "gd",
+                        "margin": [0, 21, 0, 0],
                         "clip": true,
                         "tokens": {
                          "text": "Hint"
@@ -21995,10 +22029,11 @@
                         "id": "gd:050de86c15#1",
                         "kind": "Label",
                         "layout": "text",
-                        "box": [166.22, 271.06, 218.78, 12.27],
+                        "box": [166.22, 271.06, 197.78, 12.27],
                         "pw": [0.0, 0.0, 0.0, 0.0],
                         "ph": [0.0, 0.0, 0.0, 0.0],
                         "cls": "gd",
+                        "margin": [0, 21, 0, 0],
                         "clip": true,
                         "tokens": {
                          "text": "Hint"

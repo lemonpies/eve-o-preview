@@ -105,7 +105,7 @@ namespace EveOPreview.View.Windowless.Pages
 		// The groups list's drawn variants (glist's rowVariants): a plain row (it draws the priority star) and the alternate row
 		private const string PlainGroupRow = "grow@050de86c15#0";
 		private const string AlternateGroupRow = "grow.alt@050de86c15";
-		private const string StarPart = "gbody/gt/gn-wrap/gstar";
+		private const string StarPart = "gbody/gstar";
 		private const string GroupBody = "gbody/";
 
 		// Add to group's drawn variants (src-box's rowVariants): the section header (one label, its title and count), and a client's row by its
@@ -539,9 +539,9 @@ namespace EveOPreview.View.Windowless.Pages
 			row.SetText(CycleGroupsPage.GroupPart(row, "gbody/gt/gn-wrap/gn"), entry.Name);
 			row.SetText(CycleGroupsPage.GroupPart(row, "gbody/gt/cbadge"), entry.Members.Count.ToString(System.Globalization.CultureInfo.InvariantCulture));
 			row.SetText(CycleGroupsPage.GroupPart(row, "gbody/gd"), this.GroupKeyText(entry.Forward, entry.Backward));
-			// The star of the priority group (L9; rd:622 draws it on the selected row too): shown on that group's row whatever its variant, on no
-			// other. The drawn star box (gstar) draws nothing, so it is no element and hands its icon to the row: the icon is the star (round 3,:
-			// the star box looked up alone was never found, and a row drawn from the selected row showed its icon)
+			// The star of the priority group, under the member count (L9; rd:622 draws it on the selected row too): shown on that group's row
+			// whatever its variant, on no other. The drawn star box (gstar) draws nothing, so it is no element and hands its icon to the row:
+			// the icon is the star (round 3: the star box looked up alone was never found, and a row drawn from the selected row showed its icon)
 			Element star = CycleGroupsPage.StarOf(row);
 			if (star != null)
 			{
