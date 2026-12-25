@@ -28,12 +28,12 @@ namespace EveOPreview.View.Windowless
 
 	/// <summary>
 	/// The top bar's search box (shell-top-bar-search.html section 1, CSS 244-262, drawn at 409, light 539-542): a click on the magnifier
-	/// (.tb-btn) puts the 356 x 22 box in its place, its right edge where the magnifier's was, with the prompt and the caret after it. The box
-	/// is 03's .searchbox: the text box's colours, its 12 px magnifier icon 7 px inside the border, the text 6 px after the icon. Typing opens
-	/// the results (section 2, SearchResultsPopup) once there is a word, the first one selected as drawn (state 2); Enter opens the selected
-	/// result, as a click on it does; Esc closes the results and the box. The focus leaving the box, a press elsewhere on the canvas included,
-	/// closes the results and clears the box back to its resting look, the magnifier. What the search finds is the page's: QueryChanged asks
-	/// it, Results answers
+	/// (.tb-btn) puts the 356 x 22 box in its place, its right edge where the magnifier's was, with the prompt and the caret after it. The box is
+	/// 03's .searchbox: the text box's colours, its 12 px magnifier icon 7 px inside the border, the prompt 6 px after the icon; both show only
+	/// while the box is empty, a word typed stands where the icon was. Typing opens the results (section 2, SearchResultsPopup) once there is a
+	/// word, the first one selected as drawn (state 2); Enter opens the selected result, as a click on it does; Esc closes the results and the
+	/// box. The focus leaving the box, a press elsewhere on the canvas included, closes the results and clears the box back to its resting look,
+	/// the magnifier. What the search finds is the page's: QueryChanged asks it, Results answers
 	/// </summary>
 	public class SearchBoxElement : TextFieldElement
 	{
@@ -44,13 +44,25 @@ namespace EveOPreview.View.Windowless
 
 		private IReadOnlyList<SearchResult> _results = Array.Empty<SearchResult>();
 		private ButtonElement _magnifier;
+		private bool _typed;
 
 		public SearchBoxElement(string name, string placeholder, string noResultsText)
 			: base(name, string.Empty, placeholder)
 		{
 			this.NoResultsText = noResultsText ?? string.Empty;
 			this.Visible = false;
-			this.ValueChanged += (sender, e) => this.QueryChanged?.Invoke(this, EventArgs.Empty);
+			this.ValueChanged += (sender, e) =>
+			{
+				// The text's place moves with the first letter and when the box is cleared: its hidden box follows
+				bool typed = this.Value.Length > 0;
+				if (typed != this._typed)
+				{
+					this._typed = typed;
+					this.Canvas?.LayoutHiddenControls();
+				}
+
+				this.QueryChanged?.Invoke(this, EventArgs.Empty);
+			};
 			this.Box.KeyDown += this.BoxKeyDown;
 		}
 
@@ -93,7 +105,11 @@ namespace EveOPreview.View.Windowless
 			}
 		}
 
-		protected override (float Left, float Right) TextRoom => (this.Bounds.Left + IconLeft + IconSize + IconGap, this.Bounds.Right - TextInset);
+		// The prompt after the icon; a word typed at the box's own inset, the icon gone
+		protected override (float Left, float Right) TextRoom =>
+			(this.Bounds.Left + (this.Value.Length > 0 ? TextInset : IconLeft + IconSize + IconGap), this.Bounds.Right - TextInset);
+
+		protected override bool PlaceholderWhileFocused => true;
 
 		/// <summary>The magnifier this box takes the place of: its click opens the box.</summary>
 		public void Attach(ButtonElement magnifier)
@@ -187,8 +203,12 @@ namespace EveOPreview.View.Windowless
 		protected override Ink PaintFrame(PaintContext context, ElementStates states, bool disabled)
 		{
 			Ink text = base.PaintFrame(context, states, disabled);
-			RectangleF b = this.Bounds;
-			context.Icon(IconName.Search, new RectangleF(b.Left + IconLeft, b.Top + ((b.Height - IconSize) / 2f), IconSize, IconSize), disabled ? Token.DisabledText : Token.SearchIcon);
+			if (this.Value.Length == 0)
+			{
+				RectangleF b = this.Bounds;
+				context.Icon(IconName.Search, new RectangleF(b.Left + IconLeft, b.Top + ((b.Height - IconSize) / 2f), IconSize, IconSize), disabled ? Token.DisabledText : Token.SearchIcon);
+			}
+
 			return text;
 		}
 

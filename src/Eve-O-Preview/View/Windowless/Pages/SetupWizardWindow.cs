@@ -30,8 +30,8 @@ namespace EveOPreview.View.Windowless.Pages
 		internal const string CloseX = "ms-x";
 		private const string TitleBar = "ms-top";
 
-		/// <summary>Step 6's login screen support box (07-setup wizard-7), the step's own beside the Intel page's cards.</summary>
-		internal const string LoginBox = "ck";
+		/// <summary>Step 6's Character Selection Screen support box (07-setup wizard-7), the step's own beside the Intel page's cards.</summary>
+		internal const string LoginBox = "ck@a29b2ee2b1";
 
 		// Skip setup? (C7): its title, message, Skip setup and Cancel
 		private const string SkipTitleRow = "f82803265b";

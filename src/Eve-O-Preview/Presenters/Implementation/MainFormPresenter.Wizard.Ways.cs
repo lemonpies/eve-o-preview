@@ -8,7 +8,7 @@ namespace EveOPreview.Presenters
 	// through what the pages write through
 	public partial class MainFormPresenter
 	{
-		// Step 6's "Login screen support": the Login screens window's two settings, written as the Characters page writes them. The name lookup
+		// Step 6's "Character Selection Screen support": the Login screens window's two settings, written as the Characters page writes them. The name lookup
 		// is not touched here
 		private void WizardChooseLogin(bool keepCharacter, bool tellLoginScreensApart)
 		{

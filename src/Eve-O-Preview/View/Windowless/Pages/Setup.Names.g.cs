@@ -376,9 +376,9 @@ namespace EveOPreview.View.Windowless.Pages
 			/// <summary>DropDown in wizard-5</summary>
 			internal const string Cmb1 = "cmb#1";
 			/// <summary>Button in wizard-5</summary>
-			internal const string BtnSmOtherSettings = "btn.sm:2196381f16";
-			/// <summary>Button in wizard-5</summary>
 			internal const string BtnSmMouseActionsOnPreviews = "btn.sm:d20dd6b6da";
+			/// <summary>Button in wizard-5</summary>
+			internal const string BtnSmOtherSettings = "btn.sm:2196381f16";
 			/// <summary>CheckBox in wizard-5</summary>
 			internal const string CkNw10 = "ck.nw#10";
 			/// <summary>Slider in wizard-5</summary>
@@ -507,6 +507,8 @@ namespace EveOPreview.View.Windowless.Pages
 			internal const string CkNw19 = "ck.nw#19";
 			/// <summary>ColorTile in wizard-6</summary>
 			internal const string Sw9 = "sw#9";
+			/// <summary>CheckBox in wizard-7</summary>
+			internal const string CkA29b2ee2b1 = "ck@a29b2ee2b1";
 			/// <summary>KeyBox in wizard-7</summary>
 			internal const string KeyboxE659cdd9f00 = "keybox@e659cdd9f0#0";
 			/// <summary>Slider in wizard-7</summary>
@@ -574,8 +576,8 @@ namespace EveOPreview.View.Windowless.Pages
 		/// <summary>The slot rows' text keys</summary>
 		internal static class Slots
 		{
-			/// <summary>the row "Storage: Default (AppData)"</summary>
-			internal const string StorageDefaultAppData = "a72e15aafe";
+			/// <summary>the row "Storage: Default"</summary>
+			internal const string StorageDefault = "a72e15aafe";
 			/// <summary>the row "Debug mode: On (13 logs, 2.4 MB)"</summary>
 			internal const string DebugModeOn13Logs24MB = "adf038a9bb";
 			/// <summary>the row "Saved 20:18:28"</summary>

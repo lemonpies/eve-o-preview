@@ -2,7 +2,7 @@
  "format": 1,
  "page": "05-intel",
  "source": "05-intel-redesign.html",
- "sha256": "0bf58cb7f3037626bb7ef850e58cedf5669e4d7ee2078b4e0cef56eae2d46821",
+ "sha256": "62ef7468066b8f7be827a43d2e527bb536f266fb8f0263a072a080438408a067",
  "edge": "Edge 159.0.0.0",
  "readings": ["D1", "D2", "D3"],
  "views": [
@@ -3217,12 +3217,12 @@
                     ]
                    },
                    {
-                    "name": "ib-item:c5dad8e6f7",
-                    "id": "ib-item:c5dad8e6f7",
+                    "name": "ib-item:101c15a69c",
+                    "id": "ib-item:101c15a69c",
                     "kind": "Label",
                     "layout": "text",
-                    "box": [514, 328.05, 385, 28.81],
-                    "pw": [0, -14.41, 94, -14.4],
+                    "box": [514, 328.05, 385, 14.41],
+                    "pw": [0, -14.41, 94, 0.0],
                     "ph": [0, 0.0, 0, 0.0],
                     "row": ".infobox .ib-item",
                     "cls": "ib-item",
@@ -3230,17 +3230,16 @@
                      "text": "GeneralInfoboxIbLeadText"
                     },
                     "text": {
-                     "key": "c5dad8e6f7",
-                     "src": "{1}Paste:{/1} Copy a system name to clipboard, then activate to paste and open your preferred Dotlan page.",
-                     "en": "Paste: Copy a system name to clipboard, then activate to paste and open your preferred Dotlan page.",
+                     "key": "101c15a69c",
+                     "src": "{1}Paste:{/1} sends clipboard contents on activation to open Dotlan for that system.",
+                     "en": "Paste: sends clipboard contents on activation to open Dotlan for that system.",
                      "sample": false,
                      "role": "Small",
                      "lineHeight": 14.4,
                      "lines": [
-                      [514, 327.05, 881.5, 342.05],
-                      [514, 341.45, 620.89, 356.45]
+                      [514, 327.05, 876.75, 342.05]
                      ],
-                     "maxContent": 477.3,
+                     "maxContent": 362.75,
                      "ellipsis": false,
                      "whiteSpace": "normal",
                      "align": "start",
@@ -3252,7 +3251,7 @@
                       "weight": 400,
                       "family": "Segoe UI"
                      },
-                     "locale": "Windowless.t.c5dad8e6f7",
+                     "locale": "Windowless.t.101c15a69c",
                      "anchor": "left"
                     },
                     "growth": "down",
@@ -3285,7 +3284,7 @@
                     "cls": "ib-click-bar",
                     "pad": [6, 0, 0, 0],
                     "border": [1, 0, 0, 0],
-                    "margin": [43.23, 0, 0, 0],
+                    "margin": [57.64, 0, 0, 0],
                     "marginAuto": [true, false, false, false],
                     "gap": [12, 12],
                     "justify": "normal",
@@ -9322,8 +9321,8 @@
                     ]
                    },
                    {
-                    "name": "ib-item:c5dad8e6f7",
-                    "id": "ib-item:c5dad8e6f7",
+                    "name": "ib-item:101c15a69c",
+                    "id": "ib-item:101c15a69c",
                     "kind": "Label",
                     "layout": "text",
                     "box": [514, 299.56, 519, 14.41],
@@ -9335,16 +9334,16 @@
                      "text": "GeneralInfoboxIbLeadText"
                     },
                     "text": {
-                     "key": "c5dad8e6f7",
-                     "src": "{1}Paste:{/1} Copy a system name to clipboard, then activate to paste and open your preferred Dotlan page.",
-                     "en": "Paste: Copy a system name to clipboard, then activate to paste and open your preferred Dotlan page.",
+                     "key": "101c15a69c",
+                     "src": "{1}Paste:{/1} sends clipboard contents on activation to open Dotlan for that system.",
+                     "en": "Paste: sends clipboard contents on activation to open Dotlan for that system.",
                      "sample": false,
                      "role": "Small",
                      "lineHeight": 14.4,
                      "lines": [
-                      [514, 298.56, 991.3, 313.56]
+                      [514, 298.56, 876.75, 313.56]
                      ],
-                     "maxContent": 477.3,
+                     "maxContent": 362.75,
                      "ellipsis": false,
                      "whiteSpace": "normal",
                      "align": "start",
@@ -9356,7 +9355,7 @@
                       "weight": 400,
                       "family": "Segoe UI"
                      },
-                     "locale": "Windowless.t.c5dad8e6f7",
+                     "locale": "Windowless.t.101c15a69c",
                      "anchor": "left"
                     },
                     "growth": "down",

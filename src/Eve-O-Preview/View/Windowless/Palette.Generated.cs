@@ -15,10 +15,6 @@ namespace EveOPreview.View.Windowless
 			[Token.AboutElistBack] = (Color.FromArgb(255, 148, 148, 156), Color.FromArgb(255, 108, 108, 114)),
 			// 08-about-redesign.html
 			[Token.AboutElistText] = (Color.FromArgb(255, 224, 224, 228), Color.FromArgb(255, 36, 36, 40)),
-			// 08-about-redesign.html
-			[Token.AboutHeroLeftHeroEmblemBack] = (Color.FromArgb(255, 26, 44, 58), Color.FromArgb(255, 224, 242, 254)),
-			// 08-about-redesign.html
-			[Token.AboutHeroLeftHeroEmblemBorder] = (Color.FromArgb(255, 46, 108, 146), Color.FromArgb(255, 125, 211, 252)),
 			// 03-characters-redesign.html
 			[Token.CharactersAccBodyMkSubBorder] = (Color.FromArgb(255, 48, 48, 52), Color.FromArgb(255, 214, 214, 220)),
 			// 03-characters-redesign.html

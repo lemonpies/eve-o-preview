@@ -17,7 +17,7 @@ namespace EveOPreview.View.Windowless.Pages
 			LayoutTexts text = texts ?? LayoutPass.LocaleText;
 			string language = page.Canvas.Language;
 			slotSample ??= drawn => drawn;
-			page.SetStorage(slotSample("Default (AppData)"));
+			page.SetStorage(slotSample("Default"));
 		}
 
 		private static ElementData Drawn(SetupPage page, string key)

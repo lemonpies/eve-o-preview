@@ -170,9 +170,9 @@ all-pages-cut-name-tooltip-and-colour-palette-states/dialog-select-colour-cp-hma
 03-characters/dialog-add-character-4c-add-character-enter-manually-560-166-	nb-NO	569	174	00-shared-states-and-pickers part-add-character-2-light +9 px wide ("Browse…" +8.8 px); 03-characters dialog-add-character-4b-add-character-import-from-config-file +9 px wide ("Browse…" +8.8 px); 00-shared-states-and-pickers part-add-character-2-light +14 px tall ("Browse…" +13.4 px, "Label, Hotkey (F5), Custom Preview" +12.3 px)
 00-shared-states-and-pickers-game-log/part-game-log	en-US	368	136	
 00-shared-states-and-pickers-game-log/part-game-log	zh-CN	368	136	
-00-shared-states-and-pickers-game-log/part-game-log	de-DE	368	136	
-00-shared-states-and-pickers-game-log/part-game-log	es-ES	370	149	00-shared-states-and-pickers-game-log part-game-log +13 px tall ("Turn on access to all game log related features (Import Characters, Status Markers, Open Dotlan for current system and Login Screen Support) again." +15.8 px, "Game log features are currently disabled" +13.4 px)
-00-shared-states-and-pickers-game-log/part-game-log	fr-FR	368	149	00-shared-states-and-pickers-game-log part-game-log +13 px tall ("Game log features are currently disabled" +13.4 px)
+00-shared-states-and-pickers-game-log/part-game-log	de-DE	369	136	
+00-shared-states-and-pickers-game-log/part-game-log	es-ES	379	149	00-shared-states-and-pickers-game-log part-game-log +13 px tall ("Turn on access to all game log related features (Import Characters, Status Markers, Open Dotlan for current system and Character Selection Screen support) again." +15.8 px, "Game log features are currently disabled" +13.4 px)
+00-shared-states-and-pickers-game-log/part-game-log	fr-FR	379	149	00-shared-states-and-pickers-game-log part-game-log +13 px tall ("Turn on access to all game log related features (Import Characters, Status Markers, Open Dotlan for current system and Character Selection Screen support) again." +15.8 px, "Game log features are currently disabled" +13.4 px)
 00-shared-states-and-pickers-game-log/part-game-log	ru-RU	368	136	
 00-shared-states-and-pickers-game-log/part-game-log	pl-PL	368	136	
 00-shared-states-and-pickers-game-log/part-game-log	nl-NL	368	136	
@@ -1280,11 +1280,11 @@ all-pages-text-box-selected-text/dialog-rename-profile-3a-dark-theme-368-px-focu
 07-setup/dialog-eve-o-preview-files-and-logs-snapshot-failed	es-ES	592	471	07-setup dialog-eve-o-preview-files-and-logs +13 px tall ("App settings folder:" +13.4 px, "Diagnostic logs:" +13.4 px)
 07-setup/dialog-eve-o-preview-files-and-logs-zip-made	es-ES	592	485	07-setup dialog-eve-o-preview-files-and-logs +13 px tall ("App settings folder:" +13.4 px, "Diagnostic logs:" +13.4 px)
 07-setup/dialog-eve-o-preview-files-and-logs-zip-failed	es-ES	592	471	07-setup dialog-eve-o-preview-files-and-logs +13 px tall ("App settings folder:" +13.4 px, "Diagnostic logs:" +13.4 px)
-07-setup/dialog-eve-o-preview-files-and-logs	fr-FR	587	498	07-setup dialog-eve-o-preview-files-and-logs +40 px tall ("The logs hold character names, window titles, labels and process ids. Look at them before you send them." +13.7 px, "App settings folder:" +13.4 px)
-07-setup/dialog-eve-o-preview-files-and-logs-snapshot-written	fr-FR	587	512	07-setup dialog-eve-o-preview-files-and-logs +40 px tall ("The logs hold character names, window titles, labels and process ids. Look at them before you send them." +13.7 px, "App settings folder:" +13.4 px)
-07-setup/dialog-eve-o-preview-files-and-logs-snapshot-failed	fr-FR	587	498	07-setup dialog-eve-o-preview-files-and-logs +40 px tall ("The logs hold character names, window titles, labels and process ids. Look at them before you send them." +13.7 px, "App settings folder:" +13.4 px)
-07-setup/dialog-eve-o-preview-files-and-logs-zip-made	fr-FR	587	498	07-setup dialog-eve-o-preview-files-and-logs +40 px tall ("The logs hold character names, window titles, labels and process ids. Look at them before you send them." +13.7 px, "App settings folder:" +13.4 px)
-07-setup/dialog-eve-o-preview-files-and-logs-zip-failed	fr-FR	587	498	07-setup dialog-eve-o-preview-files-and-logs +40 px tall ("The logs hold character names, window titles, labels and process ids. Look at them before you send them." +13.7 px, "App settings folder:" +13.4 px)
+07-setup/dialog-eve-o-preview-files-and-logs	fr-FR	599	471	07-setup dialog-eve-o-preview-files-and-logs +13 px tall ("App settings folder:" +13.4 px, "Open folder" +13.4 px)
+07-setup/dialog-eve-o-preview-files-and-logs-snapshot-written	fr-FR	599	485	07-setup dialog-eve-o-preview-files-and-logs +13 px tall ("App settings folder:" +13.4 px, "Open folder" +13.4 px)
+07-setup/dialog-eve-o-preview-files-and-logs-snapshot-failed	fr-FR	599	471	07-setup dialog-eve-o-preview-files-and-logs +13 px tall ("App settings folder:" +13.4 px, "Open folder" +13.4 px)
+07-setup/dialog-eve-o-preview-files-and-logs-zip-made	fr-FR	599	471	07-setup dialog-eve-o-preview-files-and-logs +13 px tall ("App settings folder:" +13.4 px, "Open folder" +13.4 px)
+07-setup/dialog-eve-o-preview-files-and-logs-zip-failed	fr-FR	599	471	07-setup dialog-eve-o-preview-files-and-logs +13 px tall ("App settings folder:" +13.4 px, "Open folder" +13.4 px)
 07-setup/dialog-eve-o-preview-files-and-logs	ru-RU	585	471	07-setup dialog-eve-o-preview-files-and-logs +13 px tall ("App settings folder:" +13.4 px, "Diagnostic logs:" +13.4 px)
 07-setup/dialog-eve-o-preview-files-and-logs-snapshot-written	ru-RU	585	485	07-setup dialog-eve-o-preview-files-and-logs +13 px tall ("App settings folder:" +13.4 px, "Diagnostic logs:" +13.4 px)
 07-setup/dialog-eve-o-preview-files-and-logs-snapshot-failed	ru-RU	585	471	07-setup dialog-eve-o-preview-files-and-logs +13 px tall ("App settings folder:" +13.4 px, "Diagnostic logs:" +13.4 px)

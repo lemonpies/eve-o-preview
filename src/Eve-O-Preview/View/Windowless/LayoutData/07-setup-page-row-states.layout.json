@@ -2,7 +2,7 @@
  "format": 1,
  "page": "07-setup-page-row-states",
  "source": "07-setup-page-row-states.html",
- "sha256": "688d1aa5acdca5107719a68608ebff8514b8972141c4f2615875d3d4bbaac347",
+ "sha256": "00c5f0b43f0984f8fbcb4b34f850012b68cde5ea35938496dd6e136152eb8574",
  "edge": "Edge 159.0.0.0",
  "readings": ["D1", "D2", "D3"],
  "views": [
@@ -74,7 +74,7 @@
           "id": "span:a72e15aafe",
           "kind": "Label",
           "layout": "text",
-          "box": [22, 36.27, 129.92, 12.27],
+          "box": [22, 36.27, 77.23, 12.27],
           "pw": [0, 0, 0, 0],
           "ph": [0, 0, 0, 0],
           "tokens": {
@@ -82,15 +82,15 @@
           },
           "text": {
            "key": "a72e15aafe",
-           "src": "Storage: {1}Default (AppData){/1}",
-           "en": "Storage: Default (AppData)",
+           "src": "Storage: {1}Default{/1}",
+           "en": "Storage: Default",
            "sample": false,
            "role": "Small",
            "lineHeight": 12.27,
            "lines": [
-            [22, 34.27, 151.92, 49.27]
+            [22, 34.27, 99.23, 49.27]
            ],
-           "maxContent": 129.92,
+           "maxContent": 77.23,
            "ellipsis": false,
            "whiteSpace": "normal",
            "align": "start",
@@ -99,8 +99,8 @@
            "slots": [
             {
              "slot": 0,
-             "src": "Default (AppData)",
-             "key": "e22bb5c6da"
+             "src": "Default",
+             "key": "808d7dca8a"
             }
            ],
            "mode": "line",
@@ -119,12 +119,12 @@
             "id": "b#0",
             "kind": "Box",
             "layout": "leaf",
-            "box": [63.78, 34.27, 88.14, 15],
+            "box": [63.78, 34.27, 35.45, 15],
             "pw": [0, 0, 0, 0],
             "ph": [0, 0, 0, 0],
             "inline": true,
             "tokens": {
-             "text": "InputText"
+             "text": "SetupDiagMetaText"
             },
             "runRole": "SmallBold"
            }
@@ -135,7 +135,7 @@
           "id": "diag-div",
           "kind": "Box",
           "layout": "leaf",
-          "box": [165.92, 36.39, 1, 12],
+          "box": [113.23, 36.39, 1, 12],
           "pw": [0, 0, 0, 0],
           "ph": [0, 0, 0, 0],
           "row": ".diag-meta .diag-div",
@@ -151,7 +151,7 @@
           "id": "span:f643f46abd",
           "kind": "Label",
           "layout": "text",
-          "box": [180.92, 36.27, 165.3, 12.27],
+          "box": [128.23, 36.27, 165.3, 12.27],
           "pw": [0, 0, 0, 0],
           "ph": [0, 0, 0, 0],
           "tokens": {
@@ -165,7 +165,7 @@
            "role": "Small",
            "lineHeight": 12.27,
            "lines": [
-            [180.92, 34.27, 346.22, 49.27]
+            [128.23, 34.27, 293.53, 49.27]
            ],
            "maxContent": 165.3,
            "ellipsis": false,
@@ -211,12 +211,12 @@
             "id": "b#1",
             "kind": "Box",
             "layout": "leaf",
-            "box": [248.05, 34.27, 98.17, 15],
+            "box": [195.36, 34.27, 98.17, 15],
             "pw": [0, 0, 0, 0],
             "ph": [0, 0, 0, 0],
             "inline": true,
             "tokens": {
-             "text": "InputText"
+             "text": "SetupDiagMetaText"
             },
             "runRole": "SmallBold"
            }
@@ -442,8 +442,8 @@
         ]
        },
        {
-        "name": "hint.ind16:b0f5bdb8da",
-        "id": "hint.ind16:b0f5bdb8da",
+        "name": "hint.ind16:3262c82049",
+        "id": "hint.ind16:3262c82049",
         "kind": "Label",
         "layout": "text",
         "box": [22, 118.11, 536, 13.66],
@@ -456,16 +456,16 @@
          "text": "Hint"
         },
         "text": {
-         "key": "b0f5bdb8da",
-         "src": "The logs hold character names, window titles, labels and process ids. Look at them before you send them.",
-         "en": "The logs hold character names, window titles, labels and process ids. Look at them before you send them.",
+         "key": "3262c82049",
+         "src": "The logs hold character names, window titles, labels and process ids.",
+         "en": "The logs hold character names, window titles, labels and process ids.",
          "sample": false,
          "role": "Small",
          "lineHeight": 13.66,
          "lines": [
-          [41, 117.11, 536.44, 132.11]
+          [41, 117.11, 362.33, 132.11]
          ],
-         "maxContent": 514.44,
+         "maxContent": 340.33,
          "ellipsis": false,
          "whiteSpace": "normal",
          "align": "start",
@@ -477,7 +477,7 @@
           "weight": 400,
           "family": "Segoe UI"
          },
-         "locale": "Windowless.t.b0f5bdb8da",
+         "locale": "Windowless.t.3262c82049",
          "anchor": "left"
         },
         "growth": "down"
@@ -905,8 +905,8 @@
         ]
        },
        {
-        "name": "hint:5c50791f87",
-        "id": "hint:5c50791f87",
+        "name": "hint:176931f6ac",
+        "id": "hint:176931f6ac",
         "kind": "Label",
         "layout": "text",
         "box": [22, 214.42, 536, 13.66],
@@ -918,16 +918,16 @@
          "text": "Hint"
         },
         "text": {
-         "key": "5c50791f87",
-         "src": "A snapshot holds character names, window titles and labels. Look at it before you send it.",
-         "en": "A snapshot holds character names, window titles and labels. Look at it before you send it.",
+         "key": "176931f6ac",
+         "src": "A snapshot holds character names, window titles and labels.",
+         "en": "A snapshot holds character names, window titles and labels.",
          "sample": false,
          "role": "Small",
          "lineHeight": 13.66,
          "lines": [
-          [22, 213.42, 440.89, 228.42]
+          [22, 213.42, 303.23, 228.42]
          ],
-         "maxContent": 418.89,
+         "maxContent": 281.23,
          "ellipsis": false,
          "whiteSpace": "normal",
          "align": "start",
@@ -939,7 +939,7 @@
           "weight": 400,
           "family": "Segoe UI"
          },
-         "locale": "Windowless.t.5c50791f87",
+         "locale": "Windowless.t.176931f6ac",
          "anchor": "left"
         },
         "growth": "down"
@@ -1017,7 +1017,7 @@
           "id": "span:a72e15aafe",
           "kind": "Label",
           "layout": "text",
-          "box": [22, 36.27, 129.92, 12.27],
+          "box": [22, 36.27, 77.23, 12.27],
           "pw": [0, 0, 0, 0],
           "ph": [0, 0, 0, 0],
           "tokens": {
@@ -1025,15 +1025,15 @@
           },
           "text": {
            "key": "a72e15aafe",
-           "src": "Storage: {1}Default (AppData){/1}",
-           "en": "Storage: Default (AppData)",
+           "src": "Storage: {1}Default{/1}",
+           "en": "Storage: Default",
            "sample": false,
            "role": "Small",
            "lineHeight": 12.27,
            "lines": [
-            [22, 34.27, 151.92, 49.27]
+            [22, 34.27, 99.23, 49.27]
            ],
-           "maxContent": 129.92,
+           "maxContent": 77.23,
            "ellipsis": false,
            "whiteSpace": "normal",
            "align": "start",
@@ -1042,8 +1042,8 @@
            "slots": [
             {
              "slot": 0,
-             "src": "Default (AppData)",
-             "key": "e22bb5c6da"
+             "src": "Default",
+             "key": "808d7dca8a"
             }
            ],
            "mode": "line",
@@ -1062,12 +1062,12 @@
             "id": "b#0",
             "kind": "Box",
             "layout": "leaf",
-            "box": [63.78, 34.27, 88.14, 15],
+            "box": [63.78, 34.27, 35.45, 15],
             "pw": [0, 0, 0, 0],
             "ph": [0, 0, 0, 0],
             "inline": true,
             "tokens": {
-             "text": "InputText"
+             "text": "SetupDiagMetaText"
             },
             "runRole": "SmallBold"
            }
@@ -1078,7 +1078,7 @@
           "id": "diag-div",
           "kind": "Box",
           "layout": "leaf",
-          "box": [165.92, 36.39, 1, 12],
+          "box": [113.23, 36.39, 1, 12],
           "pw": [0, 0, 0, 0],
           "ph": [0, 0, 0, 0],
           "row": ".diag-meta .diag-div",
@@ -1094,7 +1094,7 @@
           "id": "span:74b4b669fd",
           "kind": "Label",
           "layout": "text",
-          "box": [180.92, 36.27, 82.55, 12.27],
+          "box": [128.23, 36.27, 82.55, 12.27],
           "pw": [0, 0, 0, 0],
           "ph": [0, 0, 0, 0],
           "tokens": {
@@ -1108,7 +1108,7 @@
            "role": "Small",
            "lineHeight": 12.27,
            "lines": [
-            [180.92, 34.27, 263.47, 49.27]
+            [128.23, 34.27, 210.78, 49.27]
            ],
            "maxContent": 82.55,
            "ellipsis": false,
@@ -1132,12 +1132,12 @@
             "id": "b#1",
             "kind": "Box",
             "layout": "leaf",
-            "box": [248.05, 34.27, 15.42, 15],
+            "box": [195.36, 34.27, 15.42, 15],
             "pw": [0, 0, 0, 0],
             "ph": [0, 0, 0, 0],
             "inline": true,
             "tokens": {
-             "text": "InputText"
+             "text": "SetupDiagMetaText"
             },
             "runRole": "SmallBold"
            }
@@ -1344,8 +1344,8 @@
         ]
        },
        {
-        "name": "hint.ind16:b0f5bdb8da",
-        "id": "hint.ind16:b0f5bdb8da",
+        "name": "hint.ind16:3262c82049",
+        "id": "hint.ind16:3262c82049",
         "kind": "Label",
         "layout": "text",
         "box": [22, 118.11, 536, 13.66],
@@ -1358,16 +1358,16 @@
          "text": "Hint"
         },
         "text": {
-         "key": "b0f5bdb8da",
-         "src": "The logs hold character names, window titles, labels and process ids. Look at them before you send them.",
-         "en": "The logs hold character names, window titles, labels and process ids. Look at them before you send them.",
+         "key": "3262c82049",
+         "src": "The logs hold character names, window titles, labels and process ids.",
+         "en": "The logs hold character names, window titles, labels and process ids.",
          "sample": false,
          "role": "Small",
          "lineHeight": 13.66,
          "lines": [
-          [41, 117.11, 536.44, 132.11]
+          [41, 117.11, 362.33, 132.11]
          ],
-         "maxContent": 514.44,
+         "maxContent": 340.33,
          "ellipsis": false,
          "whiteSpace": "normal",
          "align": "start",
@@ -1379,7 +1379,7 @@
           "weight": 400,
           "family": "Segoe UI"
          },
-         "locale": "Windowless.t.b0f5bdb8da",
+         "locale": "Windowless.t.3262c82049",
          "anchor": "left"
         },
         "growth": "down"
@@ -1789,8 +1789,8 @@
         ]
        },
        {
-        "name": "hint:5c50791f87",
-        "id": "hint:5c50791f87",
+        "name": "hint:176931f6ac",
+        "id": "hint:176931f6ac",
         "kind": "Label",
         "layout": "text",
         "box": [22, 214.42, 536, 13.66],
@@ -1802,16 +1802,16 @@
          "text": "Hint"
         },
         "text": {
-         "key": "5c50791f87",
-         "src": "A snapshot holds character names, window titles and labels. Look at it before you send it.",
-         "en": "A snapshot holds character names, window titles and labels. Look at it before you send it.",
+         "key": "176931f6ac",
+         "src": "A snapshot holds character names, window titles and labels.",
+         "en": "A snapshot holds character names, window titles and labels.",
          "sample": false,
          "role": "Small",
          "lineHeight": 13.66,
          "lines": [
-          [22, 213.42, 440.89, 228.42]
+          [22, 213.42, 303.23, 228.42]
          ],
-         "maxContent": 418.89,
+         "maxContent": 281.23,
          "ellipsis": false,
          "whiteSpace": "normal",
          "align": "start",
@@ -1823,7 +1823,7 @@
           "weight": 400,
           "family": "Segoe UI"
          },
-         "locale": "Windowless.t.5c50791f87",
+         "locale": "Windowless.t.176931f6ac",
          "anchor": "left"
         },
         "growth": "down"
@@ -1901,7 +1901,7 @@
           "id": "span:a72e15aafe",
           "kind": "Label",
           "layout": "text",
-          "box": [22, 36.27, 129.92, 12.27],
+          "box": [22, 36.27, 77.23, 12.27],
           "pw": [0, 0, 0, 0],
           "ph": [0, 0, 0, 0],
           "tokens": {
@@ -1909,15 +1909,15 @@
           },
           "text": {
            "key": "a72e15aafe",
-           "src": "Storage: {1}Default (AppData){/1}",
-           "en": "Storage: Default (AppData)",
+           "src": "Storage: {1}Default{/1}",
+           "en": "Storage: Default",
            "sample": false,
            "role": "Small",
            "lineHeight": 12.27,
            "lines": [
-            [22, 34.27, 151.92, 49.27]
+            [22, 34.27, 99.23, 49.27]
            ],
-           "maxContent": 129.92,
+           "maxContent": 77.23,
            "ellipsis": false,
            "whiteSpace": "normal",
            "align": "start",
@@ -1926,8 +1926,8 @@
            "slots": [
             {
              "slot": 0,
-             "src": "Default (AppData)",
-             "key": "e22bb5c6da"
+             "src": "Default",
+             "key": "808d7dca8a"
             }
            ],
            "mode": "line",
@@ -1946,12 +1946,12 @@
             "id": "b",
             "kind": "Box",
             "layout": "leaf",
-            "box": [63.78, 34.27, 88.14, 15],
+            "box": [63.78, 34.27, 35.45, 15],
             "pw": [0, 0, 0, 0],
             "ph": [0, 0, 0, 0],
             "inline": true,
             "tokens": {
-             "text": "InputText"
+             "text": "SetupDiagMetaText"
             },
             "runRole": "SmallBold"
            }
@@ -1962,7 +1962,7 @@
           "id": "diag-div",
           "kind": "Box",
           "layout": "leaf",
-          "box": [165.92, 36.39, 1, 12],
+          "box": [113.23, 36.39, 1, 12],
           "pw": [0, 0, 0, 0],
           "ph": [0, 0, 0, 0],
           "row": ".diag-meta .diag-div",
@@ -1978,7 +1978,7 @@
           "id": "span:21b71eb850",
           "kind": "Label",
           "layout": "text",
-          "box": [180.92, 36.27, 145.05, 12.27],
+          "box": [128.23, 36.27, 145.05, 12.27],
           "pw": [0, 0, 0, 0],
           "ph": [0, 0, 0, 0],
           "tokens": {
@@ -1992,7 +1992,7 @@
            "role": "Small",
            "lineHeight": 12.27,
            "lines": [
-            [180.92, 34.27, 325.97, 49.27]
+            [128.23, 34.27, 273.28, 49.27]
            ],
            "maxContent": 145.05,
            "ellipsis": false,
@@ -2016,7 +2016,7 @@
             "id": "dbg-on",
             "kind": "Box",
             "layout": "leaf",
-            "box": [248.05, 34.27, 77.92, 15],
+            "box": [195.36, 34.27, 77.92, 15],
             "pw": [0, 0, 0, 0],
             "ph": [0, 0, 0, 0],
             "row": ".diag-meta .dbg-on",
@@ -2232,8 +2232,8 @@
         ]
        },
        {
-        "name": "hint.ind16:b0f5bdb8da",
-        "id": "hint.ind16:b0f5bdb8da",
+        "name": "hint.ind16:3262c82049",
+        "id": "hint.ind16:3262c82049",
         "kind": "Label",
         "layout": "text",
         "box": [22, 118.11, 536, 13.66],
@@ -2246,16 +2246,16 @@
          "text": "Hint"
         },
         "text": {
-         "key": "b0f5bdb8da",
-         "src": "The logs hold character names, window titles, labels and process ids. Look at them before you send them.",
-         "en": "The logs hold character names, window titles, labels and process ids. Look at them before you send them.",
+         "key": "3262c82049",
+         "src": "The logs hold character names, window titles, labels and process ids.",
+         "en": "The logs hold character names, window titles, labels and process ids.",
          "sample": false,
          "role": "Small",
          "lineHeight": 13.66,
          "lines": [
-          [41, 117.11, 536.44, 132.11]
+          [41, 117.11, 362.33, 132.11]
          ],
-         "maxContent": 514.44,
+         "maxContent": 340.33,
          "ellipsis": false,
          "whiteSpace": "normal",
          "align": "start",
@@ -2267,7 +2267,7 @@
           "weight": 400,
           "family": "Segoe UI"
          },
-         "locale": "Windowless.t.b0f5bdb8da",
+         "locale": "Windowless.t.3262c82049",
          "anchor": "left"
         },
         "growth": "down"
@@ -2677,8 +2677,8 @@
         ]
        },
        {
-        "name": "hint:5c50791f87",
-        "id": "hint:5c50791f87",
+        "name": "hint:176931f6ac",
+        "id": "hint:176931f6ac",
         "kind": "Label",
         "layout": "text",
         "box": [22, 214.42, 536, 13.66],
@@ -2690,16 +2690,16 @@
          "text": "Hint"
         },
         "text": {
-         "key": "5c50791f87",
-         "src": "A snapshot holds character names, window titles and labels. Look at it before you send it.",
-         "en": "A snapshot holds character names, window titles and labels. Look at it before you send it.",
+         "key": "176931f6ac",
+         "src": "A snapshot holds character names, window titles and labels.",
+         "en": "A snapshot holds character names, window titles and labels.",
          "sample": false,
          "role": "Small",
          "lineHeight": 13.66,
          "lines": [
-          [22, 213.42, 440.89, 228.42]
+          [22, 213.42, 303.23, 228.42]
          ],
-         "maxContent": 418.89,
+         "maxContent": 281.23,
          "ellipsis": false,
          "whiteSpace": "normal",
          "align": "start",
@@ -2711,7 +2711,7 @@
           "weight": 400,
           "family": "Segoe UI"
          },
-         "locale": "Windowless.t.5c50791f87",
+         "locale": "Windowless.t.176931f6ac",
          "anchor": "left"
         },
         "growth": "down"
@@ -3775,8 +3775,8 @@
               "growth": "down"
              },
              {
-              "name": "page-intro:2404483a9e",
-              "id": "page-intro:2404483a9e",
+              "name": "page-intro:bf2662c9ac",
+              "id": "page-intro:bf2662c9ac",
               "kind": "Label",
               "layout": "text",
               "box": [137, 61.17, 782, 13.33],
@@ -3787,16 +3787,16 @@
                "text": "Hint"
               },
               "text": {
-               "key": "2404483a9e",
-               "src": "Launch guided wizards to bring in characters and configure your setup. Day-to-day settings can be adjusted on the General and Previews pages.",
-               "en": "Launch guided wizards to bring in characters and configure your setup. Day-to-day settings can be adjusted on the General and Previews pages.",
+               "key": "bf2662c9ac",
+               "src": "Launch guided wizards to bring in characters and configure your setup.",
+               "en": "Launch guided wizards to bring in characters and configure your setup.",
                "sample": false,
                "role": "Small",
                "lineHeight": 13.34,
                "lines": [
-                [137, 60.17, 814.7, 75.17]
+                [137, 60.17, 471.14, 75.17]
                ],
-               "maxContent": 677.7,
+               "maxContent": 334.14,
                "ellipsis": false,
                "whiteSpace": "normal",
                "align": "start",
@@ -3808,7 +3808,7 @@
                 "weight": 400,
                 "family": "Segoe UI"
                },
-               "locale": "Windowless.t.2404483a9e",
+               "locale": "Windowless.t.bf2662c9ac",
                "anchor": "left"
               },
               "growth": "down"
@@ -5966,7 +5966,7 @@
                     "id": "span:a72e15aafe",
                     "kind": "Label",
                     "layout": "text",
-                    "box": [146, 439.55, 129.92, 12.27],
+                    "box": [146, 439.55, 77.23, 12.27],
                     "pw": [0, 0.0, 0.0, 0.0],
                     "ph": [0, 0.0, 0.0, 0.0],
                     "tokens": {
@@ -5974,15 +5974,15 @@
                     },
                     "text": {
                      "key": "a72e15aafe",
-                     "src": "Storage: {1}Default (AppData){/1}",
-                     "en": "Storage: Default (AppData)",
+                     "src": "Storage: {1}Default{/1}",
+                     "en": "Storage: Default",
                      "sample": false,
                      "role": "Small",
                      "lineHeight": 12.27,
                      "lines": [
-                      [146, 437.55, 275.92, 452.55]
+                      [146, 437.55, 223.23, 452.55]
                      ],
-                     "maxContent": 129.92,
+                     "maxContent": 77.23,
                      "ellipsis": false,
                      "whiteSpace": "normal",
                      "align": "start",
@@ -5991,8 +5991,8 @@
                      "slots": [
                       {
                        "slot": 0,
-                       "src": "Default (AppData)",
-                       "key": "e22bb5c6da"
+                       "src": "Default",
+                       "key": "808d7dca8a"
                       }
                      ],
                      "mode": "line",
@@ -6011,12 +6011,12 @@
                       "id": "b",
                       "kind": "Box",
                       "layout": "leaf",
-                      "box": [187.78, 437.55, 88.14, 15],
+                      "box": [187.78, 437.55, 35.45, 15],
                       "pw": [0.0, 0.0, 0.0, 0],
                       "ph": [0.0, 0.0, 0.0, 0],
                       "inline": true,
                       "tokens": {
-                       "text": "InputText"
+                       "text": "SetupDiagMetaText"
                       },
                       "runRole": "SmallBold"
                      }
@@ -6027,7 +6027,7 @@
                     "id": "diag-div",
                     "kind": "Box",
                     "layout": "leaf",
-                    "box": [289.92, 439.67, 1, 12],
+                    "box": [237.23, 439.67, 1, 12],
                     "pw": [0.0, 0.0, 0, 0],
                     "ph": [0.0, 0.0, 0, 0],
                     "row": ".diag-meta .diag-div",
@@ -6043,7 +6043,7 @@
                     "id": "span:adf038a9bb",
                     "kind": "Label",
                     "layout": "text",
-                    "box": [304.92, 439.55, 164.17, 12.27],
+                    "box": [252.23, 439.55, 164.17, 12.27],
                     "pw": [0.0, 0.0, 0.0, 0.0],
                     "ph": [0.0, 0.0, 0.0, 0.0],
                     "tokens": {
@@ -6057,7 +6057,7 @@
                      "role": "Small",
                      "lineHeight": 12.27,
                      "lines": [
-                      [304.92, 437.55, 469.09, 452.55]
+                      [252.23, 437.55, 416.41, 452.55]
                      ],
                      "maxContent": 164.17,
                      "ellipsis": false,
@@ -6103,7 +6103,7 @@
                       "id": "dbg-on",
                       "kind": "Box",
                       "layout": "leaf",
-                      "box": [372.05, 437.55, 97.05, 15],
+                      "box": [319.36, 437.55, 97.05, 15],
                       "pw": [0.0, 0.0, 0.0, 0],
                       "ph": [0.0, 0.0, 0.0, 0],
                       "row": ".diag-meta .dbg-on",
@@ -7336,8 +7336,8 @@
               "growth": "down"
              },
              {
-              "name": "page-intro:2404483a9e",
-              "id": "page-intro:2404483a9e",
+              "name": "page-intro:bf2662c9ac",
+              "id": "page-intro:bf2662c9ac",
               "kind": "Label",
               "layout": "text",
               "box": [137, 61.17, 782, 13.33],
@@ -7348,16 +7348,16 @@
                "text": "Hint"
               },
               "text": {
-               "key": "2404483a9e",
-               "src": "Launch guided wizards to bring in characters and configure your setup. Day-to-day settings can be adjusted on the General and Previews pages.",
-               "en": "Launch guided wizards to bring in characters and configure your setup. Day-to-day settings can be adjusted on the General and Previews pages.",
+               "key": "bf2662c9ac",
+               "src": "Launch guided wizards to bring in characters and configure your setup.",
+               "en": "Launch guided wizards to bring in characters and configure your setup.",
                "sample": false,
                "role": "Small",
                "lineHeight": 13.34,
                "lines": [
-                [137, 60.17, 814.7, 75.17]
+                [137, 60.17, 471.14, 75.17]
                ],
-               "maxContent": 677.7,
+               "maxContent": 334.14,
                "ellipsis": false,
                "whiteSpace": "normal",
                "align": "start",
@@ -7369,7 +7369,7 @@
                 "weight": 400,
                 "family": "Segoe UI"
                },
-               "locale": "Windowless.t.2404483a9e",
+               "locale": "Windowless.t.bf2662c9ac",
                "anchor": "left"
               },
               "growth": "down"
@@ -9527,7 +9527,7 @@
                     "id": "span:a72e15aafe",
                     "kind": "Label",
                     "layout": "text",
-                    "box": [146, 439.55, 129.92, 12.27],
+                    "box": [146, 439.55, 77.23, 12.27],
                     "pw": [0, 0.0, 0.0, 0.0],
                     "ph": [0, 0.0, 0.0, 0.0],
                     "tokens": {
@@ -9535,15 +9535,15 @@
                     },
                     "text": {
                      "key": "a72e15aafe",
-                     "src": "Storage: {1}Default (AppData){/1}",
-                     "en": "Storage: Default (AppData)",
+                     "src": "Storage: {1}Default{/1}",
+                     "en": "Storage: Default",
                      "sample": false,
                      "role": "Small",
                      "lineHeight": 12.27,
                      "lines": [
-                      [146, 437.55, 275.92, 452.55]
+                      [146, 437.55, 223.23, 452.55]
                      ],
-                     "maxContent": 129.92,
+                     "maxContent": 77.23,
                      "ellipsis": false,
                      "whiteSpace": "normal",
                      "align": "start",
@@ -9552,8 +9552,8 @@
                      "slots": [
                       {
                        "slot": 0,
-                       "src": "Default (AppData)",
-                       "key": "e22bb5c6da"
+                       "src": "Default",
+                       "key": "808d7dca8a"
                       }
                      ],
                      "mode": "line",
@@ -9572,12 +9572,12 @@
                       "id": "b",
                       "kind": "Box",
                       "layout": "leaf",
-                      "box": [187.78, 437.55, 88.14, 15],
+                      "box": [187.78, 437.55, 35.45, 15],
                       "pw": [0.0, 0.0, 0.0, 0],
                       "ph": [0.0, 0.0, 0.0, 0],
                       "inline": true,
                       "tokens": {
-                       "text": "InputText"
+                       "text": "SetupDiagMetaText"
                       },
                       "runRole": "SmallBold"
                      }
@@ -9588,7 +9588,7 @@
                     "id": "diag-div",
                     "kind": "Box",
                     "layout": "leaf",
-                    "box": [289.92, 439.67, 1, 12],
+                    "box": [237.23, 439.67, 1, 12],
                     "pw": [0.0, 0.0, 0, 0],
                     "ph": [0.0, 0.0, 0, 0],
                     "row": ".diag-meta .diag-div",
@@ -9604,7 +9604,7 @@
                     "id": "span:adf038a9bb",
                     "kind": "Label",
                     "layout": "text",
-                    "box": [304.92, 439.55, 164.17, 12.27],
+                    "box": [252.23, 439.55, 164.17, 12.27],
                     "pw": [0.0, 0.0, 0.0, 0.0],
                     "ph": [0.0, 0.0, 0.0, 0.0],
                     "tokens": {
@@ -9618,7 +9618,7 @@
                      "role": "Small",
                      "lineHeight": 12.27,
                      "lines": [
-                      [304.92, 437.55, 469.09, 452.55]
+                      [252.23, 437.55, 416.41, 452.55]
                      ],
                      "maxContent": 164.17,
                      "ellipsis": false,
@@ -9664,7 +9664,7 @@
                       "id": "dbg-on",
                       "kind": "Box",
                       "layout": "leaf",
-                      "box": [372.05, 437.55, 97.05, 15],
+                      "box": [319.36, 437.55, 97.05, 15],
                       "pw": [0.0, 0.0, 0.0, 0],
                       "ph": [0.0, 0.0, 0.0, 0],
                       "row": ".diag-meta .dbg-on",
@@ -10896,8 +10896,8 @@
               "growth": "down"
              },
              {
-              "name": "page-intro:2404483a9e",
-              "id": "page-intro:2404483a9e",
+              "name": "page-intro:bf2662c9ac",
+              "id": "page-intro:bf2662c9ac",
               "kind": "Label",
               "layout": "text",
               "box": [137, 61.17, 896, 13.33],
@@ -10908,16 +10908,16 @@
                "text": "Hint"
               },
               "text": {
-               "key": "2404483a9e",
-               "src": "Launch guided wizards to bring in characters and configure your setup. Day-to-day settings can be adjusted on the General and Previews pages.",
-               "en": "Launch guided wizards to bring in characters and configure your setup. Day-to-day settings can be adjusted on the General and Previews pages.",
+               "key": "bf2662c9ac",
+               "src": "Launch guided wizards to bring in characters and configure your setup.",
+               "en": "Launch guided wizards to bring in characters and configure your setup.",
                "sample": false,
                "role": "Small",
                "lineHeight": 13.34,
                "lines": [
-                [137, 60.17, 814.7, 75.17]
+                [137, 60.17, 471.14, 75.17]
                ],
-               "maxContent": 677.7,
+               "maxContent": 334.14,
                "ellipsis": false,
                "whiteSpace": "normal",
                "align": "start",
@@ -10929,7 +10929,7 @@
                 "weight": 400,
                 "family": "Segoe UI"
                },
-               "locale": "Windowless.t.2404483a9e",
+               "locale": "Windowless.t.bf2662c9ac",
                "anchor": "left"
               },
               "growth": "down"
@@ -13086,7 +13086,7 @@
                     "id": "span:a72e15aafe",
                     "kind": "Label",
                     "layout": "text",
-                    "box": [146, 439.55, 129.92, 12.27],
+                    "box": [146, 439.55, 77.23, 12.27],
                     "pw": [0, 0.0, 0.0, 0.0],
                     "ph": [0, 0.0, 0.0, 0.0],
                     "tokens": {
@@ -13094,15 +13094,15 @@
                     },
                     "text": {
                      "key": "a72e15aafe",
-                     "src": "Storage: {1}Default (AppData){/1}",
-                     "en": "Storage: Default (AppData)",
+                     "src": "Storage: {1}Default{/1}",
+                     "en": "Storage: Default",
                      "sample": false,
                      "role": "Small",
                      "lineHeight": 12.27,
                      "lines": [
-                      [146, 437.55, 275.92, 452.55]
+                      [146, 437.55, 223.23, 452.55]
                      ],
-                     "maxContent": 129.92,
+                     "maxContent": 77.23,
                      "ellipsis": false,
                      "whiteSpace": "normal",
                      "align": "start",
@@ -13111,8 +13111,8 @@
                      "slots": [
                       {
                        "slot": 0,
-                       "src": "Default (AppData)",
-                       "key": "e22bb5c6da"
+                       "src": "Default",
+                       "key": "808d7dca8a"
                       }
                      ],
                      "mode": "line",
@@ -13131,12 +13131,12 @@
                       "id": "b",
                       "kind": "Box",
                       "layout": "leaf",
-                      "box": [187.78, 437.55, 88.14, 15],
+                      "box": [187.78, 437.55, 35.45, 15],
                       "pw": [0.0, 0.0, 0.0, 0],
                       "ph": [0.0, 0.0, 0.0, 0],
                       "inline": true,
                       "tokens": {
-                       "text": "InputText"
+                       "text": "SetupDiagMetaText"
                       },
                       "runRole": "SmallBold"
                      }
@@ -13147,7 +13147,7 @@
                     "id": "diag-div",
                     "kind": "Box",
                     "layout": "leaf",
-                    "box": [289.92, 439.67, 1, 12],
+                    "box": [237.23, 439.67, 1, 12],
                     "pw": [0.0, 0.0, 0, 0],
                     "ph": [0.0, 0.0, 0, 0],
                     "row": ".diag-meta .diag-div",
@@ -13163,7 +13163,7 @@
                     "id": "span:adf038a9bb",
                     "kind": "Label",
                     "layout": "text",
-                    "box": [304.92, 439.55, 164.17, 12.27],
+                    "box": [252.23, 439.55, 164.17, 12.27],
                     "pw": [0.0, 0.0, 0.0, 0.0],
                     "ph": [0.0, 0.0, 0.0, 0.0],
                     "tokens": {
@@ -13177,7 +13177,7 @@
                      "role": "Small",
                      "lineHeight": 12.27,
                      "lines": [
-                      [304.92, 437.55, 469.09, 452.55]
+                      [252.23, 437.55, 416.41, 452.55]
                      ],
                      "maxContent": 164.17,
                      "ellipsis": false,
@@ -13223,7 +13223,7 @@
                       "id": "dbg-on",
                       "kind": "Box",
                       "layout": "leaf",
-                      "box": [372.05, 437.55, 97.05, 15],
+                      "box": [319.36, 437.55, 97.05, 15],
                       "pw": [0.0, 0.0, 0.0, 0],
                       "ph": [0.0, 0.0, 0.0, 0],
                       "row": ".diag-meta .dbg-on",
@@ -14455,8 +14455,8 @@
               "growth": "down"
              },
              {
-              "name": "page-intro:2404483a9e",
-              "id": "page-intro:2404483a9e",
+              "name": "page-intro:bf2662c9ac",
+              "id": "page-intro:bf2662c9ac",
               "kind": "Label",
               "layout": "text",
               "box": [137, 61.17, 896, 13.33],
@@ -14467,16 +14467,16 @@
                "text": "Hint"
               },
               "text": {
-               "key": "2404483a9e",
-               "src": "Launch guided wizards to bring in characters and configure your setup. Day-to-day settings can be adjusted on the General and Previews pages.",
-               "en": "Launch guided wizards to bring in characters and configure your setup. Day-to-day settings can be adjusted on the General and Previews pages.",
+               "key": "bf2662c9ac",
+               "src": "Launch guided wizards to bring in characters and configure your setup.",
+               "en": "Launch guided wizards to bring in characters and configure your setup.",
                "sample": false,
                "role": "Small",
                "lineHeight": 13.34,
                "lines": [
-                [137, 60.17, 814.7, 75.17]
+                [137, 60.17, 471.14, 75.17]
                ],
-               "maxContent": 677.7,
+               "maxContent": 334.14,
                "ellipsis": false,
                "whiteSpace": "normal",
                "align": "start",
@@ -14488,7 +14488,7 @@
                 "weight": 400,
                 "family": "Segoe UI"
                },
-               "locale": "Windowless.t.2404483a9e",
+               "locale": "Windowless.t.bf2662c9ac",
                "anchor": "left"
               },
               "growth": "down"
@@ -16645,7 +16645,7 @@
                     "id": "span:a72e15aafe",
                     "kind": "Label",
                     "layout": "text",
-                    "box": [146, 439.55, 129.92, 12.27],
+                    "box": [146, 439.55, 77.23, 12.27],
                     "pw": [0, 0.0, 0.0, 0.0],
                     "ph": [0, 0.0, 0.0, 0.0],
                     "tokens": {
@@ -16653,15 +16653,15 @@
                     },
                     "text": {
                      "key": "a72e15aafe",
-                     "src": "Storage: {1}Default (AppData){/1}",
-                     "en": "Storage: Default (AppData)",
+                     "src": "Storage: {1}Default{/1}",
+                     "en": "Storage: Default",
                      "sample": false,
                      "role": "Small",
                      "lineHeight": 12.27,
                      "lines": [
-                      [146, 437.55, 275.92, 452.55]
+                      [146, 437.55, 223.23, 452.55]
                      ],
-                     "maxContent": 129.92,
+                     "maxContent": 77.23,
                      "ellipsis": false,
                      "whiteSpace": "normal",
                      "align": "start",
@@ -16670,8 +16670,8 @@
                      "slots": [
                       {
                        "slot": 0,
-                       "src": "Default (AppData)",
-                       "key": "e22bb5c6da"
+                       "src": "Default",
+                       "key": "808d7dca8a"
                       }
                      ],
                      "mode": "line",
@@ -16690,12 +16690,12 @@
                       "id": "b",
                       "kind": "Box",
                       "layout": "leaf",
-                      "box": [187.78, 437.55, 88.14, 15],
+                      "box": [187.78, 437.55, 35.45, 15],
                       "pw": [0.0, 0.0, 0.0, 0],
                       "ph": [0.0, 0.0, 0.0, 0],
                       "inline": true,
                       "tokens": {
-                       "text": "InputText"
+                       "text": "SetupDiagMetaText"
                       },
                       "runRole": "SmallBold"
                      }
@@ -16706,7 +16706,7 @@
                     "id": "diag-div",
                     "kind": "Box",
                     "layout": "leaf",
-                    "box": [289.92, 439.67, 1, 12],
+                    "box": [237.23, 439.67, 1, 12],
                     "pw": [0.0, 0.0, 0, 0],
                     "ph": [0.0, 0.0, 0, 0],
                     "row": ".diag-meta .diag-div",
@@ -16722,7 +16722,7 @@
                     "id": "span:adf038a9bb",
                     "kind": "Label",
                     "layout": "text",
-                    "box": [304.92, 439.55, 164.17, 12.27],
+                    "box": [252.23, 439.55, 164.17, 12.27],
                     "pw": [0.0, 0.0, 0.0, 0.0],
                     "ph": [0.0, 0.0, 0.0, 0.0],
                     "tokens": {
@@ -16736,7 +16736,7 @@
                      "role": "Small",
                      "lineHeight": 12.27,
                      "lines": [
-                      [304.92, 437.55, 469.09, 452.55]
+                      [252.23, 437.55, 416.41, 452.55]
                      ],
                      "maxContent": 164.17,
                      "ellipsis": false,
@@ -16782,7 +16782,7 @@
                       "id": "dbg-on",
                       "kind": "Box",
                       "layout": "leaf",
-                      "box": [372.05, 437.55, 97.05, 15],
+                      "box": [319.36, 437.55, 97.05, 15],
                       "pw": [0.0, 0.0, 0.0, 0],
                       "ph": [0.0, 0.0, 0.0, 0],
                       "row": ".diag-meta .dbg-on",

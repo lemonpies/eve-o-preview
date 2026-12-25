@@ -26,9 +26,12 @@ namespace EveOPreview.View.Windowless.Pages
 		private const string OffNoLogsRow = "74b4b669fd";
 		private const string OnNoLogsRow = "21b71eb850";
 
-		// The summary's value run, the record's inline element of the On drawings: red while debug mode is on, the page's text ink while off, as
+		// The summary's value run, the record's inline element of the On drawings: red while debug mode is on, the line's own ink while off, as
 		// 07-setup and 07-setup-page-row-states draw it (excerpt-1 and excerpt-2 Off, excerpt-3 On)
 		private const string DebugValueRun = "dbg-on";
+
+		// "Default" (S25)
+		private const string DefaultStorageRow = "808d7dca8a";
 
 		// The size texts (S26): "{0} KB" below a megabyte, whole numbers; "{0} MB" from there, one decimal
 		internal const string KilobytesRow = "49102c787f";
@@ -87,7 +90,7 @@ namespace EveOPreview.View.Windowless.Pages
 			return SetupPage.Plain(MegabytesRow, language, (bytes / (1024.0 * 1024.0)).ToString("N1", culture));
 		}
 
-		/// <summary>The storage place's name, a Step 7 header row: the value of "Storage: {0}" and "Location chosen by: {0}".</summary>
+		/// <summary>The storage place's name, a Step 7 header row: the value of "Location chosen by: {0}", and of "Storage: {0}" (ShowStorage).</summary>
 		internal static string StorageText(Configuration.StorageLocationSource source, string language)
 		{
 			switch (source)
@@ -111,7 +114,7 @@ namespace EveOPreview.View.Windowless.Pages
 
 		/// <summary>
 		/// The Debug mode summary (S26, S27): On or Off with the logs' count and size (the count's singular twin for one log), Off with no logs, or
-		/// On with none written yet; the value is drawn red when debug mode is on and in the text ink when it is off
+		/// On with none written yet; the value is drawn red when debug mode is on and in the line's own ink when it is off
 		/// </summary>
 		internal void ShowDebugMode(bool on, int logs, long bytes)
 		{
@@ -121,7 +124,7 @@ namespace EveOPreview.View.Windowless.Pages
 				: this.Row(on ? (logs == 1 ? OnOneRow : OnRow) : (logs == 1 ? OffOneRow : OffRow), count, size);
 			if (this.Built.Elements.TryGetValue(DebugSummary, out Element summary) && summary is LabelElement label)
 			{
-				label.RunInks = new Dictionary<string, Token> { [DebugValueRun] = on ? Token.SetupDiagMetaDbgOnText : Token.InputText };
+				label.RunInks = new Dictionary<string, Token> { [DebugValueRun] = on ? Token.SetupDiagMetaDbgOnText : Token.SetupDiagMetaText };
 			}
 
 			this.Canvas.SetNodeRunText(DebugSummary, SetupPage.DrawnRuns(text));
@@ -140,10 +143,12 @@ namespace EveOPreview.View.Windowless.Pages
 			return text;
 		}
 
-		/// <summary>The storage place in "Storage: {0}" (S25).</summary>
+		/// <summary>The storage place in "Storage: {0}" (S25): the default place is just "Default" here, the Files and logs window names its folder.</summary>
 		internal void ShowStorage(Configuration.StorageLocationSource source)
 		{
-			this.SetStorage(SetupPage.StorageText(source, this.Canvas.Language));
+			this.SetStorage(source == Configuration.StorageLocationSource.DefaultAppData
+				? SetupPage.Plain(DefaultStorageRow, this.Canvas.Language)
+				: SetupPage.StorageText(source, this.Canvas.Language));
 		}
 
 		/// <summary>A settings-search hit (S11, C11): the setting's element takes the keyboard focus.</summary>

@@ -343,8 +343,6 @@ namespace EveOPreview.View.Windowless
 		AboutCardSupportLineText,
 		AboutElistBack,
 		AboutElistText,
-		AboutHeroLeftHeroEmblemBack,
-		AboutHeroLeftHeroEmblemBorder,
 		CharactersAccBodyMkSubBorder,
 		CharactersAccBodyMkSubText,
 		CharactersAccBodyMkTblWrapBack,

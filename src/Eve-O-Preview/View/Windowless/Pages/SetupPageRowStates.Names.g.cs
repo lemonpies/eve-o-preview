@@ -70,8 +70,8 @@ namespace EveOPreview.View.Windowless.Pages
 		/// <summary>The slot rows' text keys</summary>
 		internal static class Slots
 		{
-			/// <summary>the row "Storage: Default (AppData)"</summary>
-			internal const string StorageDefaultAppData = "a72e15aafe";
+			/// <summary>the row "Storage: Default"</summary>
+			internal const string StorageDefault = "a72e15aafe";
 			/// <summary>the row "Debug mode: Off (13 logs, 2.4 MB)"</summary>
 			internal const string DebugModeOff13Logs24MB = "f643f46abd";
 			/// <summary>the row "13 logs · 2.4 MB"</summary>

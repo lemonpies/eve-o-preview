@@ -2,7 +2,7 @@
  "format": 1,
  "page": "02-previews",
  "source": "02-previews-redesign.html",
- "sha256": "b4d82f53f5e7da38e6824bef5b971dfb5ae228d00920025f8a603ff6f9969746",
+ "sha256": "6025b6723c3f7adfd80443a6f1427b230ca33da8a9769d9c04efd69d34d7af44",
  "edge": "Edge 159.0.0.0",
  "readings": ["D1", "D2", "D3"],
  "views": [
@@ -3663,70 +3663,19 @@
                   "border": [1, 0, 0, 0],
                   "marginAuto": [true, false, false, false],
                   "gap": [6, 6],
-                  "justify": "flow-start",
+                  "justify": "flow-end",
                   "align": "center",
                   "tokens": {
                    "border": "PreviewsCardSepBorder"
                   },
                   "children": [
                    {
-                    "name": "btn.sm:2196381f16",
-                    "id": "btn.sm:2196381f16",
-                    "kind": "Button",
-                    "layout": "text",
-                    "box": [602, 292.8, 90.52, 20],
-                    "pw": [0, 0.0, 0.0, 0],
-                    "ph": [0, 0.0, 0.0, 0],
-                    "row": ".btn",
-                    "style": "Normal",
-                    "cls": "btn sm",
-                    "pad": [0, 7, 0, 7],
-                    "border": [1, 1, 1, 1],
-                    "gap": [4, 4],
-                    "radius": [5, 5, 5, 5],
-                    "justify": "center",
-                    "align": "center",
-                    "specH": "20px",
-                    "tokens": {
-                     "fill": "ButtonBack",
-                     "border": "ButtonBorder",
-                     "text": "ButtonText"
-                    },
-                    "interactive": true,
-                    "text": {
-                     "key": "2196381f16",
-                     "src": "Other settings…",
-                     "en": "Other settings…",
-                     "sample": false,
-                     "role": "Small",
-                     "lineHeight": 12.27,
-                     "lines": [
-                      [610, 294.66, 684.52, 309.66]
-                     ],
-                     "maxContent": 90.52,
-                     "ellipsis": false,
-                     "whiteSpace": "nowrap",
-                     "align": "start",
-                     "flex": true,
-                     "runs": [],
-                     "mode": "line",
-                     "font": {
-                      "px": 10.67,
-                      "weight": 400,
-                      "family": "Segoe UI"
-                     },
-                     "locale": "Windowless.t.2196381f16",
-                     "anchor": "left"
-                    },
-                    "growth": "right"
-                   },
-                   {
                     "name": "btn.sm:d20dd6b6da",
                     "id": "btn.sm:d20dd6b6da",
                     "kind": "Button",
                     "layout": "text",
-                    "box": [698.52, 292.8, 151.31, 20],
-                    "pw": [0.0, 0.0, 0.0, 0],
+                    "box": [662.17, 292.8, 151.31, 20],
+                    "pw": [94.0, 0.0, 0.0, 0],
                     "ph": [0.0, 0.0, 0.0, 0],
                     "row": ".btn",
                     "style": "Normal",
@@ -3752,7 +3701,7 @@
                      "role": "Small",
                      "lineHeight": 12.27,
                      "lines": [
-                      [706.52, 294.66, 841.83, 309.66]
+                      [670.17, 294.66, 805.48, 309.66]
                      ],
                      "maxContent": 151.31,
                      "ellipsis": false,
@@ -3767,6 +3716,57 @@
                       "family": "Segoe UI"
                      },
                      "locale": "Windowless.t.d20dd6b6da",
+                     "anchor": "left"
+                    },
+                    "growth": "right"
+                   },
+                   {
+                    "name": "btn.sm:2196381f16",
+                    "id": "btn.sm:2196381f16",
+                    "kind": "Button",
+                    "layout": "text",
+                    "box": [819.48, 292.8, 90.52, 20],
+                    "pw": [94.0, 0.0, 0.0, 0],
+                    "ph": [0.0, 0.0, 0.0, 0],
+                    "row": ".btn",
+                    "style": "Normal",
+                    "cls": "btn sm",
+                    "pad": [0, 7, 0, 7],
+                    "border": [1, 1, 1, 1],
+                    "gap": [4, 4],
+                    "radius": [5, 5, 5, 5],
+                    "justify": "center",
+                    "align": "center",
+                    "specH": "20px",
+                    "tokens": {
+                     "fill": "ButtonBack",
+                     "border": "ButtonBorder",
+                     "text": "ButtonText"
+                    },
+                    "interactive": true,
+                    "text": {
+                     "key": "2196381f16",
+                     "src": "Other settings…",
+                     "en": "Other settings…",
+                     "sample": false,
+                     "role": "Small",
+                     "lineHeight": 12.27,
+                     "lines": [
+                      [827.48, 294.66, 902, 309.66]
+                     ],
+                     "maxContent": 90.52,
+                     "ellipsis": false,
+                     "whiteSpace": "nowrap",
+                     "align": "start",
+                     "flex": true,
+                     "runs": [],
+                     "mode": "line",
+                     "font": {
+                      "px": 10.67,
+                      "weight": 400,
+                      "family": "Segoe UI"
+                     },
+                     "locale": "Windowless.t.2196381f16",
                      "anchor": "left"
                     },
                     "growth": "right"
@@ -31381,69 +31381,18 @@
                   "border": [1, 0, 0, 0],
                   "marginAuto": [true, false, false, false],
                   "gap": [6, 6],
-                  "justify": "flow-start",
+                  "justify": "flow-end",
                   "align": "center",
                   "tokens": {
                    "border": "PreviewsCardSepBorder"
                   },
                   "children": [
                    {
-                    "name": "btn.sm:2196381f16",
-                    "id": "btn.sm:2196381f16",
-                    "kind": "Button",
-                    "layout": "text",
-                    "box": [674, 292.8, 90.52, 20],
-                    "pw": [0, 0.0, 0.0, 0],
-                    "ph": [0, 0.0, 0.0, 0],
-                    "row": ".btn",
-                    "style": "Normal",
-                    "cls": "btn sm",
-                    "pad": [0, 7, 0, 7],
-                    "border": [1, 1, 1, 1],
-                    "gap": [4, 4],
-                    "radius": [5, 5, 5, 5],
-                    "justify": "center",
-                    "align": "center",
-                    "specH": "20px",
-                    "tokens": {
-                     "fill": "ButtonBack",
-                     "border": "ButtonBorder",
-                     "text": "ButtonText"
-                    },
-                    "interactive": true,
-                    "text": {
-                     "key": "2196381f16",
-                     "src": "Other settings…",
-                     "en": "Other settings…",
-                     "sample": false,
-                     "role": "Small",
-                     "lineHeight": 12.27,
-                     "lines": [
-                      [682, 294.66, 756.52, 309.66]
-                     ],
-                     "maxContent": 90.52,
-                     "ellipsis": false,
-                     "whiteSpace": "nowrap",
-                     "align": "start",
-                     "flex": true,
-                     "runs": [],
-                     "mode": "line",
-                     "font": {
-                      "px": 10.67,
-                      "weight": 400,
-                      "family": "Segoe UI"
-                     },
-                     "locale": "Windowless.t.2196381f16",
-                     "anchor": "left"
-                    },
-                    "growth": "right"
-                   },
-                   {
                     "name": "btn.sm:d20dd6b6da",
                     "id": "btn.sm:d20dd6b6da",
                     "kind": "Button",
                     "layout": "text",
-                    "box": [770.52, 292.8, 151.31, 20],
+                    "box": [796.17, 292.8, 151.31, 20],
                     "pw": [0.0, 0.0, 0.0, 0],
                     "ph": [0.0, 0.0, 0.0, 0],
                     "row": ".btn",
@@ -31470,7 +31419,7 @@
                      "role": "Small",
                      "lineHeight": 12.27,
                      "lines": [
-                      [778.52, 294.66, 913.83, 309.66]
+                      [804.17, 294.66, 939.48, 309.66]
                      ],
                      "maxContent": 151.31,
                      "ellipsis": false,
@@ -31485,6 +31434,57 @@
                       "family": "Segoe UI"
                      },
                      "locale": "Windowless.t.d20dd6b6da",
+                     "anchor": "left"
+                    },
+                    "growth": "right"
+                   },
+                   {
+                    "name": "btn.sm:2196381f16",
+                    "id": "btn.sm:2196381f16",
+                    "kind": "Button",
+                    "layout": "text",
+                    "box": [953.48, 292.8, 90.52, 20],
+                    "pw": [0.0, 0.0, 0.0, 0],
+                    "ph": [0.0, 0.0, 0.0, 0],
+                    "row": ".btn",
+                    "style": "Normal",
+                    "cls": "btn sm",
+                    "pad": [0, 7, 0, 7],
+                    "border": [1, 1, 1, 1],
+                    "gap": [4, 4],
+                    "radius": [5, 5, 5, 5],
+                    "justify": "center",
+                    "align": "center",
+                    "specH": "20px",
+                    "tokens": {
+                     "fill": "ButtonBack",
+                     "border": "ButtonBorder",
+                     "text": "ButtonText"
+                    },
+                    "interactive": true,
+                    "text": {
+                     "key": "2196381f16",
+                     "src": "Other settings…",
+                     "en": "Other settings…",
+                     "sample": false,
+                     "role": "Small",
+                     "lineHeight": 12.27,
+                     "lines": [
+                      [961.48, 294.66, 1036, 309.66]
+                     ],
+                     "maxContent": 90.52,
+                     "ellipsis": false,
+                     "whiteSpace": "nowrap",
+                     "align": "start",
+                     "flex": true,
+                     "runs": [],
+                     "mode": "line",
+                     "font": {
+                      "px": 10.67,
+                      "weight": 400,
+                      "family": "Segoe UI"
+                     },
+                     "locale": "Windowless.t.2196381f16",
                      "anchor": "left"
                     },
                     "growth": "right"

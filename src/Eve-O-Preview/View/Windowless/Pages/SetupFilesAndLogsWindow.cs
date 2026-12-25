@@ -34,7 +34,7 @@ namespace EveOPreview.View.Windowless.Pages
 		internal const string OpenLogFolderButton = "btn:c849de5677";
 		internal const string DeleteLogsButton = "btn.danger:ee43d9c6d0";
 		internal const string WriteSnapshotButton = "btn:ee5423649d";
-		internal const string SnapshotLine = "hint:5c50791f87";
+		internal const string SnapshotLine = "hint:176931f6ac";
 		internal const string CollectButton = "btn.pri:abc58d8205";
 		internal const string LeaveNamesOutBox = "ck.nw";
 		internal const string ZipLine = "hint:05466caaed";

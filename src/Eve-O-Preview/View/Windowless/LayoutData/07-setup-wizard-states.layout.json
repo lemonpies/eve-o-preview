@@ -2,7 +2,7 @@
  "format": 1,
  "page": "07-setup-wizard-states",
  "source": "07-setup-wizard-states.html",
- "sha256": "877a5a86334d0c46862868f4fb73e7e75025ed77ba998c3dfcf4ed5259bcc566",
+ "sha256": "3102fbcacb5e001da13a84fa753af445eefccc81883344a7cc2788d0a125446e",
  "edge": "Edge 159.0.0.0",
  "readings": ["D1", "D2", "D3"],
  "views": [
@@ -2658,46 +2658,6 @@
            "anchor": "left"
           },
           "growth": "right"
-         },
-         {
-          "name": "chdr-meta:a2ead71ceb",
-          "id": "chdr-meta:a2ead71ceb",
-          "kind": "Label",
-          "layout": "text",
-          "box": [728.45, 23.86, 109.55, 12.27],
-          "pw": [0, 0, 0, 0],
-          "ph": [0, 0, 0, 0],
-          "row": ".chdr-meta",
-          "cls": "chdr-meta",
-          "tokens": {
-           "text": "HeaderMeta"
-          },
-          "text": {
-           "key": "a2ead71ceb",
-           "src": "Review before finishing",
-           "en": "Review before finishing",
-           "sample": false,
-           "role": "Small",
-           "lineHeight": 12.27,
-           "lines": [
-            [728.45, 21.86, 838, 36.86]
-           ],
-           "maxContent": 109.55,
-           "ellipsis": false,
-           "whiteSpace": "nowrap",
-           "align": "start",
-           "flex": false,
-           "runs": [],
-           "mode": "line",
-           "font": {
-            "px": 10.67,
-            "weight": 400,
-            "family": "Segoe UI"
-           },
-           "locale": "Windowless.t.a2ead71ceb",
-           "anchor": "right"
-          },
-          "growth": "right"
          }
         ]
        },
@@ -3530,8 +3490,8 @@
         "id": "wstep.done#0",
         "kind": "Box",
         "layout": "row",
-        "box": [9, 33, 115.81, 31],
-        "pw": [0, 0, 13.42, 0],
+        "box": [9, 33, 114.88, 31],
+        "pw": [0, 0, 13.43, 0],
         "ph": [0, 0, 0.0, 0],
         "row": ".wiz-steps .wstep.done",
         "cls": "wstep done",
@@ -3546,8 +3506,8 @@
           "id": "wn#0",
           "kind": "Label",
           "layout": "icon",
-          "box": [35.36, 41, 15, 15],
-          "pw": [6.7, 0, 0, 0],
+          "box": [34.89, 41, 15, 15],
+          "pw": [6.72, 0, 0, 0],
           "ph": [0.0, 0, 0, 0],
           "row": ".wstep.done .wn",
           "cls": "wn",
@@ -3569,8 +3529,8 @@
           "id": "span:ca4f9dcf20",
           "kind": "Label",
           "layout": "text",
-          "box": [54.36, 42.36, 44.09, 12.27],
-          "pw": [6.7, 0.0, 0.0, 0.0],
+          "box": [53.89, 42.36, 44.09, 12.27],
+          "pw": [6.72, 0.0, 0.0, 0.0],
           "ph": [0.0, 0.0, 0.0, 0.0],
           "tokens": {
            "text": "SetupWstep2Text"
@@ -3583,7 +3543,7 @@
            "role": "Small",
            "lineHeight": 12.27,
            "lines": [
-            [54.36, 40.36, 98.45, 55.36]
+            [53.89, 40.36, 97.98, 55.36]
            ],
            "maxContent": 44.09,
            "ellipsis": false,
@@ -3609,8 +3569,8 @@
         "id": "wstep.done#1",
         "kind": "Box",
         "layout": "row",
-        "box": [126.81, 33, 121.31, 31],
-        "pw": [13.42, 0, 13.42, 0],
+        "box": [125.88, 33, 120.38, 31],
+        "pw": [13.43, 0, 13.43, 0],
         "ph": [0.0, 0, 0.0, 0],
         "row": ".wiz-steps .wstep.done",
         "cls": "wstep done",
@@ -3625,8 +3585,8 @@
           "id": "wn#1",
           "kind": "Label",
           "layout": "icon",
-          "box": [153.17, 41, 15, 15],
-          "pw": [20.14, 0, 0, 0],
+          "box": [151.77, 41, 15, 15],
+          "pw": [20.15, 0, 0, 0],
           "ph": [0.0, 0, 0, 0],
           "row": ".wstep.done .wn",
           "cls": "wn",
@@ -3648,8 +3608,8 @@
           "id": "span:b6f59f08fd",
           "kind": "Label",
           "layout": "text",
-          "box": [172.17, 42.36, 49.58, 12.27],
-          "pw": [20.14, 0.0, 0.0, 0.0],
+          "box": [170.77, 42.36, 49.58, 12.27],
+          "pw": [20.15, 0.0, 0.0, 0.0],
           "ph": [0.0, 0.0, 0.0, 0.0],
           "tokens": {
            "text": "SetupWstep2Text"
@@ -3662,7 +3622,7 @@
            "role": "Small",
            "lineHeight": 12.27,
            "lines": [
-            [172.17, 40.36, 221.75, 55.36]
+            [170.77, 40.36, 220.34, 55.36]
            ],
            "maxContent": 49.58,
            "ellipsis": false,
@@ -3688,8 +3648,8 @@
         "id": "wstep.done#2",
         "kind": "Box",
         "layout": "row",
-        "box": [250.13, 33, 132.59, 31],
-        "pw": [26.84, 0, 13.43, 0],
+        "box": [248.25, 33, 131.67, 31],
+        "pw": [26.88, 0, 13.42, 0],
         "ph": [0.0, 0, 0.0, 0],
         "row": ".wiz-steps .wstep.done",
         "cls": "wstep done",
@@ -3704,8 +3664,8 @@
           "id": "wn#2",
           "kind": "Label",
           "layout": "icon",
-          "box": [276.48, 41, 15, 15],
-          "pw": [33.55, 0, 0, 0],
+          "box": [274.14, 41, 15, 15],
+          "pw": [33.59, 0, 0, 0],
           "ph": [0.0, 0, 0, 0],
           "row": ".wstep.done .wn",
           "cls": "wn",
@@ -3727,8 +3687,8 @@
           "id": "span:2c43b746d2",
           "kind": "Label",
           "layout": "text",
-          "box": [295.48, 42.36, 60.88, 12.27],
-          "pw": [33.55, 0.0, 0.0, 0.0],
+          "box": [293.14, 42.36, 60.88, 12.27],
+          "pw": [33.59, 0.0, 0.0, 0.0],
           "ph": [0.0, 0.0, 0.0, 0.0],
           "tokens": {
            "text": "SetupWstep2Text"
@@ -3741,7 +3701,7 @@
            "role": "Small",
            "lineHeight": 12.27,
            "lines": [
-            [295.48, 40.36, 356.36, 55.36]
+            [293.14, 40.36, 354.02, 55.36]
            ],
            "maxContent": 60.88,
            "ellipsis": false,
@@ -3767,8 +3727,8 @@
         "id": "wstep.done#3",
         "kind": "Box",
         "layout": "row",
-        "box": [384.72, 33, 117.19, 31],
-        "pw": [40.26, 0, 13.42, 0],
+        "box": [381.92, 33, 116.25, 31],
+        "pw": [40.3, 0, 13.44, 0],
         "ph": [0.0, 0, 0.0, 0],
         "row": ".wiz-steps .wstep.done",
         "cls": "wstep done",
@@ -3783,8 +3743,8 @@
           "id": "wn#3",
           "kind": "Label",
           "layout": "icon",
-          "box": [411.08, 41, 15, 15],
-          "pw": [46.98, 0, 0, 0],
+          "box": [407.81, 41, 15, 15],
+          "pw": [47.02, 0, 0, 0],
           "ph": [0.0, 0, 0, 0],
           "row": ".wstep.done .wn",
           "cls": "wn",
@@ -3806,8 +3766,8 @@
           "id": "span:a3fd5cf9e5",
           "kind": "Label",
           "layout": "text",
-          "box": [430.08, 42.36, 45.45, 12.27],
-          "pw": [46.98, 0.0, 0.0, 0.0],
+          "box": [426.81, 42.36, 45.45, 12.27],
+          "pw": [47.02, 0.0, 0.0, 0.0],
           "ph": [0.0, 0.0, 0.0, 0.0],
           "tokens": {
            "text": "SetupWstep2Text"
@@ -3820,7 +3780,7 @@
            "role": "Small",
            "lineHeight": 12.27,
            "lines": [
-            [430.08, 40.36, 475.53, 55.36]
+            [426.81, 40.36, 472.27, 55.36]
            ],
            "maxContent": 45.45,
            "ellipsis": false,
@@ -3846,8 +3806,8 @@
         "id": "wstep.done#4",
         "kind": "Box",
         "layout": "row",
-        "box": [503.91, 33, 112.5, 31],
-        "pw": [53.68, 0, 13.44, 0],
+        "box": [500.17, 33, 111.58, 31],
+        "pw": [53.74, 0, 13.42, 0],
         "ph": [0.0, 0, 0.0, 0],
         "row": ".wiz-steps .wstep.done",
         "cls": "wstep done",
@@ -3862,8 +3822,8 @@
           "id": "wn#4",
           "kind": "Label",
           "layout": "icon",
-          "box": [530.27, 41, 15, 15],
-          "pw": [60.4, 0, 0, 0],
+          "box": [526.06, 41, 15, 15],
+          "pw": [60.46, 0, 0, 0],
           "ph": [0.0, 0, 0, 0],
           "row": ".wstep.done .wn",
           "cls": "wn",
@@ -3885,8 +3845,8 @@
           "id": "span:beb86d5620",
           "kind": "Label",
           "layout": "text",
-          "box": [549.27, 42.36, 40.78, 12.27],
-          "pw": [60.4, 0.0, 0.0, 0.0],
+          "box": [545.06, 42.36, 40.78, 12.27],
+          "pw": [60.46, 0.0, 0.0, 0.0],
           "ph": [0.0, 0.0, 0.0, 0.0],
           "tokens": {
            "text": "SetupWstep2Text"
@@ -3899,7 +3859,7 @@
            "role": "Small",
            "lineHeight": 12.27,
            "lines": [
-            [549.27, 40.36, 590.05, 55.36]
+            [545.06, 40.36, 585.84, 55.36]
            ],
            "maxContent": 40.78,
            "ellipsis": false,
@@ -3925,8 +3885,8 @@
         "id": "wstep.done#5",
         "kind": "Box",
         "layout": "row",
-        "box": [618.41, 33, 132.95, 31],
-        "pw": [67.12, 0, 13.44, 0],
+        "box": [613.75, 33, 138.53, 31],
+        "pw": [67.16, 0, 13.42, 0],
         "ph": [0.0, 0, 0.0, 0],
         "row": ".wiz-steps .wstep.done",
         "cls": "wstep done",
@@ -3941,8 +3901,8 @@
           "id": "wn#5",
           "kind": "Label",
           "layout": "icon",
-          "box": [644.77, 41, 15, 15],
-          "pw": [73.84, 0, 0, 0],
+          "box": [639.64, 41, 15, 15],
+          "pw": [73.88, 0, 0, 0],
           "ph": [0.0, 0, 0, 0],
           "row": ".wstep.done .wn",
           "cls": "wn",
@@ -3960,27 +3920,27 @@
           }
          },
          {
-          "name": "span:fd52d2f378",
-          "id": "span:fd52d2f378",
+          "name": "span:14be7a9cc6",
+          "id": "span:14be7a9cc6",
           "kind": "Label",
           "layout": "text",
-          "box": [663.77, 42.36, 61.23, 12.27],
-          "pw": [73.84, 0.0, 0.0, 0.0],
+          "box": [658.64, 42.36, 67.73, 12.27],
+          "pw": [73.88, 0.0, 0.0, 0.0],
           "ph": [0.0, 0.0, 0.0, 0.0],
           "tokens": {
            "text": "SetupWstep2Text"
           },
           "text": {
-           "key": "fd52d2f378",
-           "src": "Login & Intel",
-           "en": "Login & Intel",
+           "key": "14be7a9cc6",
+           "src": "Other features",
+           "en": "Other features",
            "sample": false,
            "role": "Small",
            "lineHeight": 12.27,
            "lines": [
-            [663.77, 40.36, 725, 55.36]
+            [658.64, 40.36, 726.38, 55.36]
            ],
-           "maxContent": 61.23,
+           "maxContent": 67.73,
            "ellipsis": false,
            "whiteSpace": "nowrap",
            "align": "start",
@@ -3992,7 +3952,7 @@
             "weight": 400,
             "family": "Segoe UI"
            },
-           "locale": "Windowless.t.fd52d2f378",
+           "locale": "Windowless.t.14be7a9cc6",
            "anchor": "centre"
           },
           "growth": "right"
@@ -4004,8 +3964,8 @@
         "id": "wstep",
         "kind": "Box",
         "layout": "row",
-        "box": [753.36, 33, 97.64, 31],
-        "pw": [80.56, 0, 13.44, 0],
+        "box": [754.28, 33, 96.72, 31],
+        "pw": [80.58, 0, 13.42, 0],
         "ph": [0.0, 0, 0.0, 0],
         "row": ".wiz-steps .wstep.cur",
         "state": "Selected",
@@ -4021,8 +3981,8 @@
           "id": "wstep::after",
           "kind": "Box",
           "layout": "leaf",
-          "box": [757.36, 62, 89.64, 2],
-          "pw": [80.56, 0, 13.44, 0],
+          "box": [758.28, 62, 88.72, 2],
+          "pw": [80.58, 0, 13.42, 0],
           "ph": [0.0, 0, 0.0, 0],
           "radius": [2, 2, 2, 2],
           "specH": "2px",
@@ -4037,8 +3997,8 @@
           "id": "wn#6",
           "kind": "Label",
           "layout": "text",
-          "box": [779.72, 41, 15, 15],
-          "pw": [87.28, 0, 0, 0],
+          "box": [780.17, 41, 15, 15],
+          "pw": [87.3, 0, 0, 0],
           "ph": [0.0, 0, 0, 0],
           "row": ".wstep.cur .wn",
           "cls": "wn",
@@ -4061,7 +4021,7 @@
            "role": "TagBold",
            "lineHeight": 10.93,
            "lines": [
-            [784.67, 42.03, 789.77, 54.03]
+            [785.13, 42.03, 790.22, 54.03]
            ],
            "maxContent": 7.09,
            "ellipsis": false,
@@ -4085,8 +4045,8 @@
           "id": "span:e9b450d14b",
           "kind": "Label",
           "layout": "text",
-          "box": [798.72, 42.36, 25.92, 12.27],
-          "pw": [87.28, 0.0, 0.0, 0.0],
+          "box": [799.17, 42.36, 25.92, 12.27],
+          "pw": [87.3, 0.0, 0.0, 0.0],
           "ph": [0.0, 0.0, 0.0, 0.0],
           "tokens": {
            "text": "InputText"
@@ -4099,7 +4059,7 @@
            "role": "SmallBold",
            "lineHeight": 12.27,
            "lines": [
-            [798.72, 40.36, 824.64, 55.36]
+            [799.17, 40.36, 825.09, 55.36]
            ],
            "maxContent": 25.92,
            "ellipsis": false,
@@ -4215,46 +4175,6 @@
              },
              "locale": "Windowless.t.155fe3e0c0",
              "anchor": "left"
-            },
-            "growth": "right"
-           },
-           {
-            "name": "chdr-meta:a2ead71ceb",
-            "id": "chdr-meta:a2ead71ceb",
-            "kind": "Label",
-            "layout": "text",
-            "box": [728.45, 87.86, 109.55, 12.27],
-            "pw": [94.0, 0.0, 0.0, 0.0],
-            "ph": [0.0, 0.0, 0.0, 0.0],
-            "row": ".chdr-meta",
-            "cls": "chdr-meta",
-            "tokens": {
-             "text": "HeaderMeta"
-            },
-            "text": {
-             "key": "a2ead71ceb",
-             "src": "Review before finishing",
-             "en": "Review before finishing",
-             "sample": false,
-             "role": "Small",
-             "lineHeight": 12.27,
-             "lines": [
-              [728.45, 85.86, 838, 100.86]
-             ],
-             "maxContent": 109.55,
-             "ellipsis": false,
-             "whiteSpace": "nowrap",
-             "align": "start",
-             "flex": false,
-             "runs": [],
-             "mode": "line",
-             "font": {
-              "px": 10.67,
-              "weight": 400,
-              "family": "Segoe UI"
-             },
-             "locale": "Windowless.t.a2ead71ceb",
-             "anchor": "right"
             },
             "growth": "right"
            }
@@ -5031,46 +4951,6 @@
              },
              "locale": "Windowless.t.ce1f3b9be9",
              "anchor": "left"
-            },
-            "growth": "right"
-           },
-           {
-            "name": "chdr-meta:31a5019534",
-            "id": "chdr-meta:31a5019534",
-            "kind": "Label",
-            "layout": "text",
-            "box": [652.69, 286.92, 185.31, 12.27],
-            "pw": [94.0, 0.0, 0.0, 0.0],
-            "ph": [0.0, 0.0, 0.0, 0.0],
-            "row": ".chdr-meta",
-            "cls": "chdr-meta",
-            "tokens": {
-             "text": "HeaderMeta"
-            },
-            "text": {
-             "key": "31a5019534",
-             "src": "Previews › Mouse actions on previews…",
-             "en": "Previews › Mouse actions on previews…",
-             "sample": false,
-             "role": "Small",
-             "lineHeight": 12.27,
-             "lines": [
-              [652.69, 284.92, 838, 299.92]
-             ],
-             "maxContent": 185.31,
-             "ellipsis": false,
-             "whiteSpace": "nowrap",
-             "align": "start",
-             "flex": false,
-             "runs": [],
-             "mode": "line",
-             "font": {
-              "px": 10.67,
-              "weight": 400,
-              "family": "Segoe UI"
-             },
-             "locale": "Windowless.t.31a5019534",
-             "anchor": "right"
             },
             "growth": "right"
            }

@@ -2,7 +2,7 @@
  "format": 1,
  "page": "shell-top-bar-search",
  "source": "shell-top-bar-search.html",
- "sha256": "3394207c78eaa25299a29ce445c0d7167fd7c9e39e783d3f8e606c8664214cef",
+ "sha256": "7fe60e874aec01f1341ca28929cd2b531864e8a50a5dba842d45da2cad1c0594",
  "edge": "Edge 159.0.0.0",
  "readings": ["D1", "D2", "D3"],
  "views": [
@@ -1306,44 +1306,11 @@
         "interactive": true,
         "children": [
          {
-          "name": "si",
-          "id": "si",
-          "kind": "Box",
-          "layout": "row",
-          "box": [509, 12.5, 12, 12],
-          "pw": [94, 0.0, 0, 0],
-          "ph": [0, 0.0, 0, 0],
-          "row": ".searchbox .si",
-          "cls": "si",
-          "justify": "center",
-          "align": "center",
-          "specW": "12px",
-          "specH": "12px",
-          "children": [
-           {
-            "name": "svg#1",
-            "id": "svg#1",
-            "kind": "Icon",
-            "layout": "icon",
-            "box": [509, 12.5, 12, 12],
-            "pw": [94, 0.0, 0, 0],
-            "ph": [0, 0.0, 0, 0],
-            "specW": "12px",
-            "specH": "12px",
-            "clip": true,
-            "icon": "Search",
-            "tokens": {
-             "text": "SearchIcon"
-            }
-           }
-          ]
-         },
-         {
           "name": "st",
           "id": "st",
           "kind": "Box",
           "layout": "row",
-          "box": [527, 11.28, 41.98, 14.42],
+          "box": [509, 11.28, 41.98, 14.42],
           "pw": [94, 0.0, 0.0, 0.0],
           "ph": [0, 0.0, 0.0, 0.0],
           "cls": "st",
@@ -1356,7 +1323,7 @@
             "id": "span",
             "kind": "Label",
             "layout": "text",
-            "box": [527, 10.28, 39.98, 16],
+            "box": [509, 10.28, 39.98, 16],
             "pw": [94, 0.0, 0.0, 0],
             "ph": [0, 0.0, 0.0, 0],
             "inline": true,
@@ -1371,7 +1338,7 @@
              "role": "Body",
              "lineHeight": 13.42,
              "lines": [
-              [527, 10.28, 566.98, 26.28]
+              [509, 10.28, 548.98, 26.28]
              ],
              "maxContent": 39.98,
              "ellipsis": false,
@@ -1395,7 +1362,7 @@
             "id": "caret",
             "kind": "Box",
             "layout": "leaf",
-            "box": [567.98, 11.28, 1, 12],
+            "box": [549.98, 11.28, 1, 12],
             "pw": [94.0, 0.0, 0, 0],
             "ph": [0.0, 0.0, 0, 0],
             "cls": "caret",
@@ -2352,8 +2319,8 @@
             "drawnBy": "it:88f43e17cf",
             "children": [
              {
-              "name": "svg#2",
-              "id": "svg#2",
+              "name": "svg#1",
+              "id": "svg#1",
               "kind": "Icon",
               "layout": "icon",
               "box": [15, 51, 12, 12],
@@ -2437,8 +2404,8 @@
             "drawnBy": "it:d069d177af",
             "children": [
              {
-              "name": "svg#3",
-              "id": "svg#3",
+              "name": "svg#2",
+              "id": "svg#2",
               "kind": "Icon",
               "layout": "icon",
               "box": [15, 83, 12, 12],
@@ -2522,8 +2489,8 @@
             "drawnBy": "it:3ae75b2242",
             "children": [
              {
-              "name": "svg#4",
-              "id": "svg#4",
+              "name": "svg#3",
+              "id": "svg#3",
               "kind": "Icon",
               "layout": "icon",
               "box": [15, 115, 12, 12],
@@ -2607,8 +2574,8 @@
             "drawnBy": "it:abf952ac3a",
             "children": [
              {
-              "name": "svg#5",
-              "id": "svg#5",
+              "name": "svg#4",
+              "id": "svg#4",
               "kind": "Icon",
               "layout": "icon",
               "box": [15, 147, 12, 12],
@@ -2692,8 +2659,8 @@
             "drawnBy": "it:c6cc604715",
             "children": [
              {
-              "name": "svg#6",
-              "id": "svg#6",
+              "name": "svg#5",
+              "id": "svg#5",
               "kind": "Icon",
               "layout": "icon",
               "box": [15, 179, 12, 12],
@@ -2798,8 +2765,8 @@
             "drawnBy": "it.sel:01ef01c3d3",
             "children": [
              {
-              "name": "svg#7",
-              "id": "svg#7",
+              "name": "svg#6",
+              "id": "svg#6",
               "kind": "Icon",
               "layout": "icon",
               "box": [15, 211, 12, 12],
@@ -2883,8 +2850,8 @@
             "drawnBy": "it:20dac83806",
             "children": [
              {
-              "name": "svg#8",
-              "id": "svg#8",
+              "name": "svg#7",
+              "id": "svg#7",
               "kind": "Icon",
               "layout": "icon",
               "box": [15, 243, 12, 12],
@@ -2968,8 +2935,8 @@
             "drawnBy": "it:7fa69a4124",
             "children": [
              {
-              "name": "svg#9",
-              "id": "svg#9",
+              "name": "svg#8",
+              "id": "svg#8",
               "kind": "Icon",
               "layout": "icon",
               "box": [15, 275, 12, 12],
@@ -3241,44 +3208,11 @@
         "interactive": true,
         "children": [
          {
-          "name": "si",
-          "id": "si",
-          "kind": "Box",
-          "layout": "row",
-          "box": [509, 12.5, 12, 12],
-          "pw": [94, 0.0, 0, 0],
-          "ph": [0, 0.0, 0, 0],
-          "row": ".searchbox .si",
-          "cls": "si",
-          "justify": "center",
-          "align": "center",
-          "specW": "12px",
-          "specH": "12px",
-          "children": [
-           {
-            "name": "svg#1",
-            "id": "svg#1",
-            "kind": "Icon",
-            "layout": "icon",
-            "box": [509, 12.5, 12, 12],
-            "pw": [94, 0.0, 0, 0],
-            "ph": [0, 0.0, 0, 0],
-            "specW": "12px",
-            "specH": "12px",
-            "clip": true,
-            "icon": "Search",
-            "tokens": {
-             "text": "SearchIcon"
-            }
-           }
-          ]
-         },
-         {
           "name": "st",
           "id": "st",
           "kind": "Box",
           "layout": "row",
-          "box": [527, 11.28, 31.08, 14.42],
+          "box": [509, 11.28, 31.08, 14.42],
           "pw": [94, 0.0, 0.0, 0.0],
           "ph": [0, 0.0, 0.0, 0.0],
           "cls": "st",
@@ -3291,7 +3225,7 @@
             "id": "span",
             "kind": "Label",
             "layout": "text",
-            "box": [527, 10.28, 29.08, 16],
+            "box": [509, 10.28, 29.08, 16],
             "pw": [94, 0.0, 0.0, 0],
             "ph": [0, 0.0, 0.0, 0],
             "inline": true,
@@ -3306,7 +3240,7 @@
              "role": "Body",
              "lineHeight": 13.42,
              "lines": [
-              [527, 10.28, 556.08, 26.28]
+              [509, 10.28, 538.08, 26.28]
              ],
              "maxContent": 29.08,
              "ellipsis": false,
@@ -3330,7 +3264,7 @@
             "id": "caret",
             "kind": "Box",
             "layout": "leaf",
-            "box": [557.08, 11.28, 1, 12],
+            "box": [539.08, 11.28, 1, 12],
             "pw": [94.0, 0.0, 0, 0],
             "ph": [0.0, 0.0, 0, 0],
             "cls": "caret",
@@ -3620,8 +3554,8 @@
             "drawnBy": "it:88f43e17cf",
             "children": [
              {
-              "name": "svg#2",
-              "id": "svg#2",
+              "name": "svg#1",
+              "id": "svg#1",
               "kind": "Icon",
               "layout": "icon",
               "box": [15, 51, 12, 12],
@@ -3705,8 +3639,8 @@
             "drawnBy": "it:d069d177af",
             "children": [
              {
-              "name": "svg#3",
-              "id": "svg#3",
+              "name": "svg#2",
+              "id": "svg#2",
               "kind": "Icon",
               "layout": "icon",
               "box": [15, 83, 12, 12],
@@ -3790,8 +3724,8 @@
             "drawnBy": "it:3ae75b2242",
             "children": [
              {
-              "name": "svg#4",
-              "id": "svg#4",
+              "name": "svg#3",
+              "id": "svg#3",
               "kind": "Icon",
               "layout": "icon",
               "box": [15, 115, 12, 12],
@@ -3875,8 +3809,8 @@
             "drawnBy": "it:abf952ac3a",
             "children": [
              {
-              "name": "svg#5",
-              "id": "svg#5",
+              "name": "svg#4",
+              "id": "svg#4",
               "kind": "Icon",
               "layout": "icon",
               "box": [15, 147, 12, 12],
@@ -3960,8 +3894,8 @@
             "drawnBy": "it:c6cc604715",
             "children": [
              {
-              "name": "svg#6",
-              "id": "svg#6",
+              "name": "svg#5",
+              "id": "svg#5",
               "kind": "Icon",
               "layout": "icon",
               "box": [15, 179, 12, 12],
@@ -4066,8 +4000,8 @@
             "drawnBy": "it.sel:01ef01c3d3",
             "children": [
              {
-              "name": "svg#7",
-              "id": "svg#7",
+              "name": "svg#6",
+              "id": "svg#6",
               "kind": "Icon",
               "layout": "icon",
               "box": [15, 211, 12, 12],
@@ -4151,8 +4085,8 @@
             "drawnBy": "it:20dac83806",
             "children": [
              {
-              "name": "svg#8",
-              "id": "svg#8",
+              "name": "svg#7",
+              "id": "svg#7",
               "kind": "Icon",
               "layout": "icon",
               "box": [15, 243, 12, 12],
@@ -4236,8 +4170,8 @@
             "drawnBy": "it:7fa69a4124",
             "children": [
              {
-              "name": "svg#9",
-              "id": "svg#9",
+              "name": "svg#8",
+              "id": "svg#8",
               "kind": "Icon",
               "layout": "icon",
               "box": [15, 275, 12, 12],

@@ -2,7 +2,7 @@
  "format": 1,
  "page": "08-about",
  "source": "08-about-redesign.html",
- "sha256": "21db6711c7418f578ecd41fcc31c0255f30e286c0d0a5286a8112662b8817d66",
+ "sha256": "99f575205a3b8b987dc66933e4c026481c0ca479ec819f35246c1d59c50ec96a",
  "edge": "Edge 159.0.0.0",
  "readings": ["D1", "D2", "D3"],
  "views": [
@@ -1048,18 +1048,11 @@
                 "box": [148, 53, 28, 28],
                 "pw": [0, 0, 0, 0],
                 "ph": [0, 0, 0, 0],
-                "row": ".hero-left .hero-emblem",
                 "cls": "hero-emblem",
-                "border": [1, 1, 1, 1],
-                "radius": [6, 6, 6, 6],
                 "justify": "center",
                 "align": "center",
                 "specW": "28px",
                 "specH": "28px",
-                "tokens": {
-                 "fill": "AboutHeroLeftHeroEmblemBack",
-                 "border": "AboutHeroLeftHeroEmblemBorder"
-                },
                 "children": [
                  {
                   "name": "svg#10",
@@ -3598,18 +3591,11 @@
                 "box": [148, 53, 28, 28],
                 "pw": [0, 0, 0, 0],
                 "ph": [0, 0, 0, 0],
-                "row": ".hero-left .hero-emblem",
                 "cls": "hero-emblem",
-                "border": [1, 1, 1, 1],
-                "radius": [6, 6, 6, 6],
                 "justify": "center",
                 "align": "center",
                 "specW": "28px",
                 "specH": "28px",
-                "tokens": {
-                 "fill": "AboutHeroLeftHeroEmblemBack",
-                 "border": "AboutHeroLeftHeroEmblemBorder"
-                },
                 "children": [
                  {
                   "name": "svg#10",

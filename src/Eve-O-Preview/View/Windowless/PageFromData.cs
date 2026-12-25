@@ -513,7 +513,7 @@ namespace EveOPreview.View.Windowless
 						? data.Pad[3] + data.Border[3] : (float?)null;
 					return PageFromData.HasClass(data, "ph") || (PageFromData.HasClass(data, "clbl-field") && PageFromData.HasClass(data, "empty"))
 						? new TextFieldElement(data.Name, string.Empty, text) { PlaceholderFromLayout = true, DrawnInset = inset }
-						: new TextFieldElement(data.Name, text, string.Empty) { DrawnRole = data.Text?.Role == nameof(FontRole.Small) ? FontRole.Small : (FontRole?)null, DrawnInset = inset };
+						: new TextFieldElement(data.Name, text, string.Empty) { DrawnRole = data.Text?.Role == nameof(FontRole.Small) ? FontRole.Small : (FontRole?)null, DrawnInset = inset, IsSearchBox = PageFromData.HasClass(data, "searchbox") };
 				case nameof(ElementKind.ListRow):
 					// A row that carries its own text draws it as the record does (00's font picker rows), not as its accessible name only
 					RowTextLook own = PageFromData.RowTextOf(data);

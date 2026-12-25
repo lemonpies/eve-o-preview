@@ -79,7 +79,7 @@ namespace EveOPreview.View
 		public bool CheckForUpdates { get; set; } = true;
 		// Step 1's "Disable any log related features" (AppSettings.DisableGameLogFeatures, off by default)
 		public bool DisableGameLogFeatures { get; set; }
-		// Step 6's "Login screen support": keep the character after log-off and tell login screens apart, both on
+		// Step 6's "Character Selection Screen support": keep the character after log-off and tell login screens apart, both on
 		public bool LoginScreenSupport { get; set; }
 		// Where the settings are kept now and the folder (Step 7's storage card), and the exe's folder (its messages name it)
 		public StorageLocationSource Storage { get; set; } = StorageLocationSource.ApplicationDirectory;
@@ -113,7 +113,7 @@ namespace EveOPreview.View
 		Func<bool> WizardFoundKeepRequested { get; set; }
 		// The found screen: delete the found settings to the Recycle Bin; Step 1 follows
 		Func<bool> WizardFoundDeleteRequested { get; set; }
-		// Step 6's "Login screen support": (keep the character after log-off, tell login screens apart)
+		// Step 6's "Character Selection Screen support": (keep the character after log-off, tell login screens apart)
 		Action<bool, bool> WizardLoginChosen { get; set; }
 		// Step 7: keep the settings next to Eve-O-Preview.exe ticked or not
 		Action<bool> WizardPortableChosen { get; set; }

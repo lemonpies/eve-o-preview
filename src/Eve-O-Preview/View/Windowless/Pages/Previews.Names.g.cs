@@ -74,9 +74,9 @@ namespace EveOPreview.View.Windowless.Pages
 			/// <summary>DropDown in page</summary>
 			internal const string Cmb1 = "cmb#1";
 			/// <summary>Button in page</summary>
-			internal const string BtnSmOtherSettings = "btn.sm:2196381f16";
-			/// <summary>Button in page</summary>
 			internal const string BtnSmMouseActionsOnPreviews = "btn.sm:d20dd6b6da";
+			/// <summary>Button in page</summary>
+			internal const string BtnSmOtherSettings = "btn.sm:2196381f16";
 			/// <summary>CheckBox in page</summary>
 			internal const string Ck10 = "ck#10";
 			/// <summary>Slider in page</summary>

@@ -2,7 +2,7 @@
  "format": 1,
  "page": "08-about-footer-after-copy",
  "source": "08-about-footer-after-copy.html",
- "sha256": "6d58cb5afda256ada37eb5ea0a014085b507c659bbff93ee03e377264fbe4c89",
+ "sha256": "ad7fbb5a41bd2a04e28098c193a29279d4d98c0a801596d9b124447a89dbe809",
  "edge": "Edge 159.0.0.0",
  "readings": ["D1", "D2", "D3"],
  "views": [
@@ -1224,18 +1224,11 @@
                 "box": [148, 53, 28, 28],
                 "pw": [0, 0, 0, 0],
                 "ph": [0, 0, 0, 0],
-                "row": ".hero-left .hero-emblem",
                 "cls": "hero-emblem",
-                "border": [1, 1, 1, 1],
-                "radius": [6, 6, 6, 6],
                 "justify": "center",
                 "align": "center",
                 "specW": "28px",
                 "specH": "28px",
-                "tokens": {
-                 "fill": "AboutHeroLeftHeroEmblemBack",
-                 "border": "AboutHeroLeftHeroEmblemBorder"
-                },
                 "children": [
                  {
                   "name": "svg#10",
@@ -3827,18 +3820,11 @@
                 "box": [148, 53, 28, 28],
                 "pw": [0, 0, 0, 0],
                 "ph": [0, 0, 0, 0],
-                "row": ".hero-left .hero-emblem",
                 "cls": "hero-emblem",
-                "border": [1, 1, 1, 1],
-                "radius": [6, 6, 6, 6],
                 "justify": "center",
                 "align": "center",
                 "specW": "28px",
                 "specH": "28px",
-                "tokens": {
-                 "fill": "AboutHeroLeftHeroEmblemBack",
-                 "border": "AboutHeroLeftHeroEmblemBorder"
-                },
                 "children": [
                  {
                   "name": "svg#10",
@@ -6430,18 +6416,11 @@
                 "box": [148, 53, 28, 28],
                 "pw": [0, 0, 0, 0],
                 "ph": [0, 0, 0, 0],
-                "row": ".hero-left .hero-emblem",
                 "cls": "hero-emblem",
-                "border": [1, 1, 1, 1],
-                "radius": [6, 6, 6, 6],
                 "justify": "center",
                 "align": "center",
                 "specW": "28px",
                 "specH": "28px",
-                "tokens": {
-                 "fill": "AboutHeroLeftHeroEmblemBack",
-                 "border": "AboutHeroLeftHeroEmblemBorder"
-                },
                 "children": [
                  {
                   "name": "svg#10",
@@ -9032,18 +9011,11 @@
                 "box": [148, 53, 28, 28],
                 "pw": [0, 0, 0, 0],
                 "ph": [0, 0, 0, 0],
-                "row": ".hero-left .hero-emblem",
                 "cls": "hero-emblem",
-                "border": [1, 1, 1, 1],
-                "radius": [6, 6, 6, 6],
                 "justify": "center",
                 "align": "center",
                 "specW": "28px",
                 "specH": "28px",
-                "tokens": {
-                 "fill": "AboutHeroLeftHeroEmblemBack",
-                 "border": "AboutHeroLeftHeroEmblemBorder"
-                },
                 "children": [
                  {
                   "name": "svg#10",

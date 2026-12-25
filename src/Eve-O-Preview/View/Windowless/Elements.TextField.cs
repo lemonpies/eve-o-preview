@@ -304,6 +304,18 @@ namespace EveOPreview.View.Windowless
 		/// <summary>The font its record draws the value in where that is not the body's (03's More settings File box: 10.67 px, 03:1207), or null.</summary>
 		public FontRole? DrawnRole { get; set; }
 
+		/// <summary>
+		/// A page's search box (.searchbox), whose magnifier and prompt are its record's own children: both show only while the box is empty, and
+		/// come back when it is cleared
+		/// </summary>
+		public bool IsSearchBox { get; init; }
+
+		/// <summary>Whether the empty box shows its placeholder also while it has the focus (the top bar's search, which always has it while open).</summary>
+		protected virtual bool PlaceholderWhileFocused => false;
+
+		// The magnifier and the prompt are left unpainted, not hidden: their places, and so the page's layout, stay as they are
+		internal override bool PaintChildren(PaintContext context, Rectangle clip) => this.IsSearchBox && this._box.TextLength > 0;
+
 		/// <summary>The font the value is drawn and typed in (a number box of 03: its 11 px; a box drawn in its own: DrawnRole).</summary>
 		protected virtual FontRole TextRole => this.DrawnRole ?? FontRole.Body;
 
@@ -476,8 +488,9 @@ namespace EveOPreview.View.Windowless
 			context.Clip(this.TextClip(context));
 			bool empty = this._box.TextLength == 0;
 			// An empty box that has the focus shows no placeholder: its caret stands at the start of the text, as in any text box
-			// (the live focus only: a picture of the drawn focused state, PaintField(focused: true), keeps the mock-up's placeholder)
-			bool placeholderShown = empty && !(this.HasSystemFocus && !disabled);
+			// (the live focus only: a picture of the drawn focused state, PaintField(focused: true), keeps the mock-up's placeholder); the top
+			// bar's search keeps its prompt then (PlaceholderWhileFocused)
+			bool placeholderShown = empty && (this.PlaceholderWhileFocused || disabled || !this.HasSystemFocus);
 			string shown = empty ? (placeholderShown ? this.Placeholder : string.Empty) : this._box.Text;
 			float line = context.LineBox(this.TextRole, 1.15f);
 			// Centred in the box as it is laid, not in its whole px: the browser rounds the baseline once (07's cells at .34 stood a row high)

@@ -2,7 +2,7 @@
  "format": 1,
  "page": "04-cycle-groups-members-and-add-to-group",
  "source": "04-cycle-groups-members-and-add-to-group.html",
- "sha256": "072ce48bee3fdd4c2be15805c34ec7be1eb4cb1e1ab8a1db6de11ef64cc62be5",
+ "sha256": "3e79623402ae8f0dacc18425fbee8edd5788db454817050207219630f6e599e0",
  "edge": "Edge 159.0.0.0",
  "readings": ["D1", "D2", "D3"],
  "views": [
@@ -6178,44 +6178,11 @@
       "interactive": true,
       "children": [
        {
-        "name": "si",
-        "id": "si",
-        "kind": "Box",
-        "layout": "row",
-        "box": [17, 42, 12, 12],
-        "pw": [0, 0, 0, 0],
-        "ph": [0, 0, 0, 0],
-        "row": ".searchbox .si",
-        "cls": "si",
-        "justify": "center",
-        "align": "center",
-        "specW": "12px",
-        "specH": "12px",
-        "children": [
-         {
-          "name": "svg",
-          "id": "svg",
-          "kind": "Icon",
-          "layout": "icon",
-          "box": [17, 42, 12, 12],
-          "pw": [0, 0, 0, 0],
-          "ph": [0, 0, 0, 0],
-          "specW": "12px",
-          "specH": "12px",
-          "clip": true,
-          "icon": "Search",
-          "tokens": {
-           "text": "TtRowTtStText"
-          }
-         }
-        ]
-       },
-       {
         "name": "st",
         "id": "st",
         "kind": "Box",
         "layout": "text",
-        "box": [35, 41.28, 164, 13.42],
+        "box": [17, 41.28, 182, 13.42],
         "pw": [0, 0, 0, 0],
         "ph": [0, 0, 0, 0],
         "cls": "st",
@@ -6232,7 +6199,7 @@
          "role": "Body",
          "lineHeight": 13.42,
          "lines": [
-          [35, 39.28, 47.72, 55.28]
+          [17, 39.28, 29.72, 55.28]
          ],
          "maxContent": 14.72,
          "ellipsis": true,
@@ -6256,7 +6223,7 @@
           "id": "caret",
           "kind": "Box",
           "layout": "leaf",
-          "box": [48.72, 42.28, 1, 12],
+          "box": [30.72, 42.28, 1, 12],
           "pw": [0, 0, 0, 0],
           "ph": [0, 0, 0, 0],
           "cls": "caret",
@@ -8173,44 +8140,11 @@
       "interactive": true,
       "children": [
        {
-        "name": "si",
-        "id": "si",
-        "kind": "Box",
-        "layout": "row",
-        "box": [17, 42, 12, 12],
-        "pw": [0, 0, 0, 0],
-        "ph": [0, 0, 0, 0],
-        "row": ".searchbox .si",
-        "cls": "si",
-        "justify": "center",
-        "align": "center",
-        "specW": "12px",
-        "specH": "12px",
-        "children": [
-         {
-          "name": "svg",
-          "id": "svg",
-          "kind": "Icon",
-          "layout": "icon",
-          "box": [17, 42, 12, 12],
-          "pw": [0, 0, 0, 0],
-          "ph": [0, 0, 0, 0],
-          "specW": "12px",
-          "specH": "12px",
-          "clip": true,
-          "icon": "Search",
-          "tokens": {
-           "text": "TtRowTtStText"
-          }
-         }
-        ]
-       },
-       {
         "name": "st",
         "id": "st",
         "kind": "Box",
         "layout": "text",
-        "box": [35, 41.28, 224, 13.42],
+        "box": [17, 41.28, 242, 13.42],
         "pw": [0, 0, 0, 0],
         "ph": [0, 0, 0, 0],
         "cls": "st",
@@ -8227,7 +8161,7 @@
          "role": "Body",
          "lineHeight": 13.42,
          "lines": [
-          [35, 39.28, 47.72, 55.28]
+          [17, 39.28, 29.72, 55.28]
          ],
          "maxContent": 14.72,
          "ellipsis": true,
@@ -8251,7 +8185,7 @@
           "id": "caret",
           "kind": "Box",
           "layout": "leaf",
-          "box": [48.72, 42.28, 1, 12],
+          "box": [30.72, 42.28, 1, 12],
           "pw": [0, 0, 0, 0],
           "ph": [0, 0, 0, 0],
           "cls": "caret",
