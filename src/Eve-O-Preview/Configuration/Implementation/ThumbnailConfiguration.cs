@@ -235,6 +235,11 @@ namespace EveOPreview.Configuration.Implementation
 		public Dictionary<string, ZoomAnchor> PerClientZoomAnchor { get; set; }
 		[JsonProperty(Order = 7002)]
 		public bool MinimizeToTray { get; set; }
+		// Written only when ticked: a profile without the keys starts with the window open and ends with it closed, whatever MinimizeToTray says
+		[JsonProperty(Order = 7005, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(false)]
+		public bool StartMinimized { get; set; }
+		[JsonProperty(Order = 7006, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(false)]
+		public bool MinimizeInsteadOfClosing { get; set; }
 		[JsonProperty("MainWindowLocation", Order = 9002)]
 		public Point MainWindowLocation { get; set; }
 		[JsonProperty("MainWindowSize", Order = 9003)]

@@ -200,8 +200,12 @@ namespace EveOPreview.Presenters
 
 			this.View.Theme = this._configurationStorage.AppSettings.Theme;
 
-			// Restore the window position/size/state saved on last exit (startup only — not on profile switch).
-			this.View.RestoreWindowPlacement(this._configuration.MainWindowLocation, this._configuration.MainWindowSize, this._configuration.MainWindowMinimized);
+			// Restore the window position/size/state saved on last exit (startup only — not on profile switch). With Minimize to system tray or
+			// Minimize instead of closing on, EVE-O usually exits from the tray menu with the window minimized, so the state saved there says
+			// nothing about the next start: Start minimized alone decides it
+			bool exitsMinimized = this._configuration.MinimizeToTray || this._configuration.MinimizeInsteadOfClosing;
+			this.View.RestoreWindowPlacement(this._configuration.MainWindowLocation, this._configuration.MainWindowSize,
+				this._configuration.MainWindowMinimized && !exitsMinimized);
 
 			if (this._configurationStorage.HasUnappliedEdit())
 			{
@@ -212,7 +216,8 @@ namespace EveOPreview.Presenters
 				this.View.ShowFooter(FooterLine.None);
 			}
 
-			if (this._configuration.MinimizeToTray)
+			// To the system tray or the taskbar, as Minimize decides; never on the start whose setup wizard opens over the window
+			if (this._configuration.StartMinimized && !this.FirstRunWizardDue)
 			{
 				this.View.Minimize();
 			}
@@ -226,6 +231,7 @@ namespace EveOPreview.Presenters
 		{
 			this.FlushPendingCoalescedSave();
 
+			// Minimize to system tray off: the window stays on the taskbar
 			if (!this._configuration.MinimizeToTray)
 			{
 				return;
@@ -244,7 +250,7 @@ namespace EveOPreview.Presenters
 			// Windows only asks at this point whether it may shut down, and the player may cancel: EVE-O saves and goes on
 			// running. EndForShutdown stops it when the session really ends
 			bool shutdownAsked = (request != null) && (request.CloseReason == CloseReason.WindowsShutDown);
-			if (this._exitApplication || !this.View.MinimizeToTray || shutdownAsked)
+			if (this._exitApplication || !this._configuration.MinimizeInsteadOfClosing || shutdownAsked)
 			{
 				if (!shutdownAsked)
 				{

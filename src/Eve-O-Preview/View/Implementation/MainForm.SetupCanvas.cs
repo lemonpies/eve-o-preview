@@ -10,9 +10,9 @@ namespace EveOPreview.View
 {
 	// the Setup item shows the drawn page 07 (07-setup.layout.json, view page), on a canvas of its own as the About item shows 08: the record
 	// draws the whole window, the shell round its page. Its tools (Setup wizard…, Import characters…, Import configuration…) run 03's Add
-	// character, 06's import and the wizard; its preferences (Language, Theme, Minimize to tray, Check for updates, Caption bar,
-	// Animation) are kept here and read by the presenter as the old Preferences window's were; Eve-O-Preview files and logs… opens 2a
-	// (MainForm.FilesAndLogs.cs)
+	// character, 06's import and the wizard; its preferences (Language, Theme, Minimize to tray, Start minimized, Minimize instead of
+	// closing, Check for updates, Caption bar, Animation) are kept here and read by the presenter as the old Preferences window's were;
+	// Eve-O-Preview files and logs… opens 2a (MainForm.FilesAndLogs.cs)
 	public partial class MainForm
 	{
 		private Canvas _setupCanvas;
@@ -20,9 +20,11 @@ namespace EveOPreview.View
 		private SetupPage _setupView;
 
 		// The locale code of the window's language, the clients' caption bar style and the style of the windows' animation (the one in
-		// effect, as the presenter shows it); Minimize to tray is _minimizeToTray (MainForm.General.cs), the theme _currentTheme
+		// effect, as the presenter shows it); the three minimize boxes' properties are in MainForm.General.cs, the theme is _currentTheme
 		private string _language = string.Empty;
 		private bool _minimizeToTray;
+		private bool _startMinimized;
+		private bool _minimizeInsteadOfClosing;
 		private ViewCaptionBarStyle _captionOnClientsStyle = ViewCaptionBarStyle.DoNothing;
 		private ViewAnimationStyle _windowsAnimationStyle = ViewAnimationStyle.OriginalAnimation;
 
@@ -120,6 +122,8 @@ namespace EveOPreview.View
 			});
 			page.ThemeChanged = index => this.RunAfterClick(() => this.ThemeEdited((AppTheme)index));
 			page.MinimizeToTrayChanged = on => this.MinimizeToTray = on;
+			page.StartMinimizedChanged = on => this.StartMinimized = on;
+			page.MinimizeInsteadOfClosingChanged = on => this.MinimizeInsteadOfClosing = on;
 			page.CheckForUpdatesChanged = this.CheckForUpdatesEdited;
 			page.CaptionBarChanged = index =>
 			{
@@ -163,6 +167,8 @@ namespace EveOPreview.View
 
 				page.ThemeValue = (int)this._currentTheme;
 				page.MinimizeToTrayValue = this._minimizeToTray;
+				page.StartMinimizedValue = this._startMinimized;
+				page.MinimizeInsteadOfClosingValue = this._minimizeInsteadOfClosing;
 				page.CheckForUpdatesValue = this._checkForUpdates;
 				page.CaptionBarValue = SetupPage.CaptionBarStyles.ToList().IndexOf(this._captionOnClientsStyle);
 				page.AnimationValue = SetupPage.AnimationStyles.ToList().IndexOf(this._windowsAnimationStyle);

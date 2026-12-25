@@ -31,6 +31,38 @@ namespace EveOPreview.View
 			}
 		}
 
+		public bool StartMinimized
+		{
+			get => this._startMinimized;
+			set
+			{
+				if (this._startMinimized == value)
+				{
+					return;
+				}
+
+				this._startMinimized = value;
+				this.ShowSetupValues();
+				this.OptionChanged_Handler(this, EventArgs.Empty);
+			}
+		}
+
+		public bool MinimizeInsteadOfClosing
+		{
+			get => this._minimizeInsteadOfClosing;
+			set
+			{
+				if (this._minimizeInsteadOfClosing == value)
+				{
+					return;
+				}
+
+				this._minimizeInsteadOfClosing = value;
+				this.ShowSetupValues();
+				this.OptionChanged_Handler(this, EventArgs.Empty);
+			}
+		}
+
 		// What the profile stored or the user picked, as handed in last: "" stays "" until an icon is picked, so a save of the
 		// settings doesn't turn the profile's empty IconName into the default icon's name
 		private string _iconNameHandedIn = "";

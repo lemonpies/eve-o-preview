@@ -73,6 +73,8 @@ namespace EveOPreview.Configuration.Implementation
 			this.ExecutablesToPreview = new List<string> { "exefile" };
 
 			this.MinimizeToTray = false;
+			this.StartMinimized = false;
+			this.MinimizeInsteadOfClosing = false;
 			this.ThumbnailRefreshPeriod = ThumbnailLimits.RefreshPeriodDefault;
 			this.ThumbnailResizeTimeoutPeriod = ThumbnailLimits.ResizeTimeoutPeriodDefault;
 

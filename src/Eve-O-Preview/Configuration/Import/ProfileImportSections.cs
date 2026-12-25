@@ -248,6 +248,8 @@ namespace EveOPreview.Configuration.Import
 				{ "CreatedByVersion", ProfileImportSection.Behaviour },
 				{ "Language", ProfileImportSection.Behaviour },
 				{ "MinimizeToTray", ProfileImportSection.Behaviour },
+				{ "StartMinimized", ProfileImportSection.Behaviour },
+				{ "MinimizeInsteadOfClosing", ProfileImportSection.Behaviour },
 				{ "MainWindowLocation", ProfileImportSection.Behaviour },
 				{ "MainWindowSize", ProfileImportSection.Behaviour },
 				{ "MainWindowMinimized", ProfileImportSection.Behaviour },
