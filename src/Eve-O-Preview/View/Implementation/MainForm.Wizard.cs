@@ -323,6 +323,7 @@ namespace EveOPreview.View
 			page.ToggleHotkeysKeysClicked = () => this.GlobalKeysClicked(ViewHotkeyList.ToggleHotkeys);
 			page.ContextualDisableChanged = this.ContextualDisableEdited;
 			page.CaretDisableChanged = this.CaretDisableEdited;
+			page.SwitchKeysWithHeldModifiersChanged = this.SwitchKeysWithHeldModifiersEdited;
 		}
 
 		// Step 6's login screen support: one box for both settings of the Login screens window, ticked while both are on

@@ -2,7 +2,7 @@
  "format": 1,
  "page": "07-setup-wizard-states",
  "source": "07-setup-wizard-states.html",
- "sha256": "b2f60e084e8c8fb4b80fc6b79c875e4f46a4a01b4319c3cd8827cec52267b776",
+ "sha256": "6f4a449765d141029692f36a0a0cb681cfb32426008323024052bac0a43e3b8a",
  "edge": "Edge 159.0.0.0",
  "readings": ["D1", "D2", "D3"],
  "views": [
@@ -4070,7 +4070,7 @@
            "flex": true,
            "runs": [],
            "mode": "line",
-           "sampleBy": "number",
+           "sampleBy": "slot value",
            "font": {
             "px": 9.5,
             "weight": 600,
@@ -5811,6 +5811,4827 @@
            "anchor": "centre"
           },
           "growth": "right"
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "excerpt-5",
+   "kind": "excerpt",
+   "size": [374, 312],
+   "probe": [94, 112],
+   "lightTwin": true,
+   "shows": "page 07",
+   "of": "07-setup",
+   "caption": "Dark:",
+   "root": {
+    "name": "ex-wrap",
+    "id": "ex-wrap",
+    "kind": "Box",
+    "layout": "column",
+    "box": [0, 0, 374, 312],
+    "pw": [0, 0, 0, 0],
+    "ph": [0, 0, 0, 0],
+    "row": ".ex-wrap",
+    "cls": "ex-wrap",
+    "pad": [10, 10, 10, 10],
+    "border": [1, 1, 1, 1],
+    "margin": [0, 0, 12, 0],
+    "radius": [8, 8, 8, 8],
+    "justify": "normal",
+    "align": "normal",
+    "specW": "374px",
+    "tokens": {
+     "fill": "WindowBack",
+     "border": "WindowBorder"
+    },
+    "children": [
+     {
+      "name": "card",
+      "id": "card",
+      "kind": "Box",
+      "layout": "column",
+      "box": [11, 11, 352, 290],
+      "pw": [0, 0, 0, 0],
+      "ph": [0, 0, 0, 0],
+      "cls": "card",
+      "pad": [8, 10, 9, 10],
+      "border": [1, 1, 1, 1],
+      "radius": [8, 8, 8, 8],
+      "justify": "normal",
+      "align": "normal",
+      "specW": "352px",
+      "specH": "290px",
+      "tokens": {
+       "fill": "CardBack",
+       "border": "CardBorder"
+      },
+      "children": [
+       {
+        "name": "chdr",
+        "id": "chdr",
+        "kind": "Box",
+        "layout": "row",
+        "box": [22, 20, 330, 20],
+        "pw": [0, 0, 0, 0],
+        "ph": [0, 0, 0, 0],
+        "row": ".chdr",
+        "cls": "chdr",
+        "margin": [0, 0, 6, 0],
+        "gap": [8, 8],
+        "justify": "space-between",
+        "align": "center",
+        "specH": "20px",
+        "children": [
+         {
+          "name": "ct:85697e7661",
+          "id": "ct:85697e7661",
+          "kind": "Label",
+          "layout": "text",
+          "box": [22, 22.91, 123.72, 14.17],
+          "pw": [0, 0, 0, 0],
+          "ph": [0, 0, 0, 0],
+          "row": ".ct",
+          "cls": "ct",
+          "clip": true,
+          "tokens": {
+           "text": "CardTitle"
+          },
+          "text": {
+           "key": "85697e7661",
+           "src": "Mining fleet members",
+           "en": "Mining fleet members",
+           "sample": false,
+           "role": "CardTitle",
+           "lineHeight": 14.18,
+           "lines": [
+            [22, 21.91, 145.72, 37.91]
+           ],
+           "maxContent": 123.72,
+           "ellipsis": true,
+           "whiteSpace": "nowrap",
+           "align": "start",
+           "flex": false,
+           "runs": [],
+           "slots": [
+            {
+             "slot": 0,
+             "src": "Mining fleet",
+             "key": null
+            }
+           ],
+           "mode": "line",
+           "font": {
+            "px": 12.33,
+            "weight": 600,
+            "family": "Segoe UI"
+           },
+           "locale": "Windowless.t.85697e7661",
+           "anchor": "left"
+          },
+          "growth": "right"
+         },
+         {
+          "name": "chdr-meta:a5c8e64fa4",
+          "id": "chdr-meta:a5c8e64fa4",
+          "kind": "Label",
+          "layout": "text",
+          "box": [257.31, 23.86, 94.69, 12.27],
+          "pw": [0, 0, 0, 0],
+          "ph": [0, 0, 0, 0],
+          "row": ".chdr-meta",
+          "cls": "chdr-meta",
+          "tokens": {
+           "text": "HeaderMeta"
+          },
+          "text": {
+           "key": "a5c8e64fa4",
+           "src": "6 in group · 3 online",
+           "en": "6 in group · 3 online",
+           "sample": false,
+           "role": "Small",
+           "lineHeight": 12.27,
+           "lines": [
+            [257.31, 21.86, 352, 36.86]
+           ],
+           "maxContent": 94.69,
+           "ellipsis": false,
+           "whiteSpace": "nowrap",
+           "align": "start",
+           "flex": false,
+           "runs": [],
+           "slots": [
+            {
+             "slot": 0,
+             "src": "6",
+             "key": null
+            },
+            {
+             "slot": 1,
+             "src": "3",
+             "key": null
+            }
+           ],
+           "mode": "line",
+           "font": {
+            "px": 10.67,
+            "weight": 400,
+            "family": "Segoe UI"
+           },
+           "locale": "Windowless.t.a5c8e64fa4",
+           "anchor": "right"
+          },
+          "growth": "right"
+         }
+        ]
+       },
+       {
+        "name": "igrid.has-sb",
+        "id": "igrid.has-sb",
+        "kind": "Box",
+        "layout": "row",
+        "box": [22, 46, 330, 214.47],
+        "pw": [0, 0, 0, 0],
+        "ph": [0, 0, 0, 0],
+        "row": ".card .igrid.has-sb",
+        "cls": "igrid has-sb",
+        "border": [1, 1, 1, 1],
+        "radius": [6, 6, 6, 6],
+        "justify": "normal",
+        "align": "normal",
+        "grow": 1,
+        "clip": true,
+        "tokens": {
+         "fill": "SetupCardIgridHasSbBack",
+         "border": "SetupCardIgridHasSbBorder"
+        },
+        "children": [
+         {
+          "name": "igrid-scroll",
+          "id": "igrid-scroll",
+          "kind": "Box",
+          "layout": "column",
+          "box": [23, 47, 321, 212.47],
+          "pw": [0, 0, 0, 0],
+          "ph": [0, 0, 0, 0],
+          "row": ".igrid .igrid-scroll",
+          "cls": "igrid-scroll",
+          "justify": "normal",
+          "align": "normal",
+          "grow": 1,
+          "clip": true,
+          "children": [
+           {
+            "name": "table",
+            "id": "table",
+            "kind": "Box",
+            "layout": "table",
+            "box": [23, 47, 321, 166.5],
+            "pw": [0, 0, 0, 0],
+            "ph": [0, 0, 0, 0],
+            "specW": "100%",
+            "collapse": true,
+            "children": [
+             {
+              "name": "thead",
+              "id": "thead",
+              "kind": "Box",
+              "layout": "rowgroup",
+              "box": [23, 47, 321, 22],
+              "pw": [0, 0, 0, 0],
+              "ph": [0, 0, 0, 0],
+              "children": [
+               {
+                "name": "tr#0",
+                "id": "tr#0",
+                "kind": "Box",
+                "layout": "trow",
+                "box": [23, 47, 321, 22],
+                "pw": [0, 0, 0, 0],
+                "ph": [0, 0, 0, 0],
+                "children": [
+                 {
+                  "name": "c#0",
+                  "id": "c#0",
+                  "kind": "Label",
+                  "layout": "icon",
+                  "box": [23, 47, 36, 22],
+                  "pw": [0, 0, 0, 0],
+                  "ph": [0, 0, 0, 0],
+                  "cls": "c",
+                  "pad": [0, 7, 0, 7],
+                  "border": [0, 0, 1, 0],
+                  "specH": "22px",
+                  "glyph": "#",
+                  "glyphPx": 10.67,
+                  "glyphBold": true,
+                  "tokens": {
+                   "fill": "SetupIgridScrollBack",
+                   "border": "SetupIgridScrollBorder",
+                   "text": "SetupIgridScrollText"
+                  }
+                 },
+                 {
+                  "name": "th:ee9946c82d",
+                  "id": "th:ee9946c82d",
+                  "kind": "Label",
+                  "layout": "text",
+                  "box": [59, 47, 259, 22],
+                  "pw": [0, 0, 0, 0],
+                  "ph": [0, 0, 0, 0],
+                  "pad": [0, 7, 0, 7],
+                  "border": [0, 0, 1, 0],
+                  "specH": "22px",
+                  "tokens": {
+                   "fill": "SetupIgridScrollBack",
+                   "border": "SetupIgridScrollBorder",
+                   "text": "SetupIgridScrollText"
+                  },
+                  "text": {
+                   "key": "ee9946c82d",
+                   "src": "Character",
+                   "en": "Character",
+                   "sample": false,
+                   "role": "SmallBold",
+                   "lineHeight": 12.27,
+                   "lines": [
+                    [66, 49.61, 112.42, 64.61]
+                   ],
+                   "maxContent": 60.42,
+                   "ellipsis": false,
+                   "whiteSpace": "nowrap",
+                   "align": "left",
+                   "flex": false,
+                   "runs": [],
+                   "mode": "line",
+                   "font": {
+                    "px": 10.67,
+                    "weight": 600,
+                    "family": "Segoe UI"
+                   },
+                   "locale": "Windowless.t.ee9946c82d",
+                   "anchor": "left"
+                  },
+                  "growth": "D3",
+                  "group": "table"
+                 },
+                 {
+                  "name": "c#1",
+                  "id": "c#1",
+                  "kind": "Label",
+                  "layout": "cell",
+                  "box": [318, 47, 26, 22],
+                  "pw": [0, 0, 0, 0],
+                  "ph": [0, 0, 0, 0],
+                  "cls": "c",
+                  "pad": [0, 7, 0, 7],
+                  "border": [0, 0, 1, 0],
+                  "specH": "22px",
+                  "tokens": {
+                   "fill": "SetupIgridScrollBack",
+                   "border": "SetupIgridScrollBorder"
+                  }
+                 }
+                ]
+               }
+              ]
+             },
+             {
+              "name": "tbody",
+              "id": "tbody",
+              "kind": "Box",
+              "layout": "rowgroup",
+              "box": [23, 69, 321, 144],
+              "pw": [0, 0, 0, 0],
+              "ph": [0, 0, 0, 0],
+              "children": [
+               {
+                "name": "tr#1",
+                "id": "tr#1",
+                "kind": "Box",
+                "layout": "trow",
+                "box": [23, 69, 321, 24],
+                "pw": [0, 0, 0, 0],
+                "ph": [0, 0, 0, 0],
+                "children": [
+                 {
+                  "name": "ord#0",
+                  "id": "ord#0",
+                  "kind": "Label",
+                  "layout": "text",
+                  "box": [23, 69, 36, 24],
+                  "pw": [0, 0, 0, 0],
+                  "ph": [0, 0, 0, 0],
+                  "row": ".igrid-scroll .ord",
+                  "cls": "ord",
+                  "pad": [0, 7, 0, 7],
+                  "border": [0, 0, 1, 0],
+                  "specH": "24px",
+                  "clip": true,
+                  "tokens": {
+                   "fill": "RowBack",
+                   "border": "SetupAltBorder",
+                   "text": "SetupAltOrdText"
+                  },
+                  "text": {
+                   "key": null,
+                   "src": "{1}⋮⋮{/1}1",
+                   "en": "⋮⋮1",
+                   "sample": true,
+                   "role": "Body",
+                   "lineHeight": 13.42,
+                   "lines": [
+                    [33.92, 73.28, 48.06, 88.28]
+                   ],
+                   "maxContent": 28.14,
+                   "ellipsis": true,
+                   "whiteSpace": "nowrap",
+                   "align": "center",
+                   "flex": false,
+                   "runs": ["grip#0"],
+                   "mode": "line",
+                   "sampleBy": "order",
+                   "font": {
+                    "px": 11.67,
+                    "weight": 400,
+                    "family": "Segoe UI"
+                   },
+                   "anchor": "centre"
+                  },
+                  "growth": "D3",
+                  "group": "table",
+                  "children": [
+                   {
+                    "name": "grip#0",
+                    "id": "grip#0",
+                    "kind": "Label",
+                    "layout": "leaf",
+                    "box": [33.92, 73.28, 4.84, 15],
+                    "pw": [0, 0, 0, 0],
+                    "ph": [0, 0, 0, 0],
+                    "cls": "grip",
+                    "margin": [0, 3, 0, 0],
+                    "inline": true,
+                    "tokens": {
+                     "text": "PreviewsCRkGripText"
+                    },
+                    "runRole": "Value"
+                   }
+                  ]
+                 },
+                 {
+                  "name": "td#0",
+                  "id": "td#0",
+                  "kind": "Box",
+                  "layout": "cell",
+                  "box": [59, 69, 259, 24],
+                  "pw": [0, 0, 0, 0],
+                  "ph": [0, 0, 0, 0],
+                  "pad": [0, 7, 0, 7],
+                  "border": [0, 0, 1, 0],
+                  "specH": "24px",
+                  "clip": true,
+                  "tokens": {
+                   "fill": "RowBack",
+                   "border": "SetupAltBorder"
+                  },
+                  "children": [
+                   {
+                    "name": "cname#0",
+                    "id": "cname#0",
+                    "kind": "Box",
+                    "layout": "row",
+                    "box": [66, 73, 245, 16],
+                    "pw": [0, 0, 0, 0],
+                    "ph": [0, 0, 0, 0],
+                    "row": ".igrid-scroll .cname",
+                    "cls": "cname",
+                    "gap": [6, 6],
+                    "justify": "normal",
+                    "align": "center",
+                    "specW": "100%",
+                    "children": [
+                     {
+                      "name": "cleft#0",
+                      "id": "cleft#0",
+                      "kind": "Box",
+                      "layout": "row",
+                      "box": [66, 74.28, 190.52, 13.42],
+                      "pw": [0, 0, 0, 0],
+                      "ph": [0, 0, 0, 0],
+                      "row": ".cname .cleft",
+                      "cls": "cleft",
+                      "gap": [5, 5],
+                      "justify": "normal",
+                      "align": "center",
+                      "grow": 1,
+                      "clip": true,
+                      "children": [
+                       {
+                        "name": "tx#0",
+                        "id": "tx#0",
+                        "kind": "Label",
+                        "layout": "text",
+                        "box": [66, 74.28, 110, 13.42],
+                        "pw": [0, 0, 0, 0],
+                        "ph": [0, 0, 0, 0],
+                        "cls": "tx",
+                        "clip": true,
+                        "tokens": {
+                         "text": "ActionTitle"
+                        },
+                        "text": {
+                         "key": null,
+                         "src": "Zara Vance",
+                         "en": "Zara Vance",
+                         "sample": true,
+                         "role": "Body",
+                         "lineHeight": 13.42,
+                         "lines": [
+                          [66, 72.28, 123.08, 88.28]
+                         ],
+                         "maxContent": 57.08,
+                         "ellipsis": true,
+                         "whiteSpace": "nowrap",
+                         "align": "start",
+                         "flex": false,
+                         "runs": [],
+                         "mode": "line",
+                         "sampleBy": "spec",
+                         "font": {
+                          "px": 11.67,
+                          "weight": 400,
+                          "family": "Segoe UI"
+                         },
+                         "anchor": "left"
+                        },
+                        "growth": "D3",
+                        "group": "table"
+                       }
+                      ]
+                     },
+                     {
+                      "name": "sbadge.row-st.online:1296b979a3#0",
+                      "id": "sbadge.row-st.online:1296b979a3#0",
+                      "kind": "Label",
+                      "layout": "text",
+                      "box": [262.52, 73, 48.48, 16],
+                      "pw": [0, 0, 0, 0],
+                      "ph": [0, 0, 0, 0],
+                      "cls": "sbadge row-st online",
+                      "pad": [0, 5, 0, 5],
+                      "border": [1, 1, 1, 1],
+                      "gap": [4, 4],
+                      "radius": [8, 8, 8, 8],
+                      "justify": "normal",
+                      "align": "center",
+                      "specH": "16px",
+                      "tokens": {
+                       "fill": "SetupCnameSbadgeRowStOnlineBack",
+                       "border": "SetupCnameSbadgeRowStOnlineBorder",
+                       "text": "CharactersGridImpStOpenText"
+                      },
+                      "text": {
+                       "key": "1296b979a3",
+                       "src": "{1/}Online",
+                       "en": "Online",
+                       "sample": false,
+                       "role": "Tag",
+                       "lineHeight": 10.93,
+                       "lines": [
+                        [277.52, 74.53, 305, 86.53]
+                       ],
+                       "maxContent": 48.48,
+                       "ellipsis": false,
+                       "whiteSpace": "nowrap",
+                       "align": "start",
+                       "flex": true,
+                       "runs": ["dot.on#0"],
+                       "mode": "line",
+                       "font": {
+                        "px": 9.5,
+                        "weight": 400,
+                        "family": "Segoe UI"
+                       },
+                       "locale": "Windowless.t.1296b979a3",
+                       "anchor": "left"
+                      },
+                      "growth": "D3",
+                      "group": "table",
+                      "children": [
+                       {
+                        "name": "dot.on#0",
+                        "id": "dot#0",
+                        "kind": "Box",
+                        "layout": "leaf",
+                        "box": [268.52, 78.5, 5, 5],
+                        "pw": [0, 0, 0, 0],
+                        "ph": [0, 0, 0, 0],
+                        "row": ".sbadge .dot.on",
+                        "state": "Checked",
+                        "cls": "dot on",
+                        "radius": [50, 50, 50, 50],
+                        "specW": "5px",
+                        "specH": "5px",
+                        "tokens": {
+                         "fill": "PillDot"
+                        }
+                       }
+                      ]
+                     }
+                    ]
+                   }
+                  ]
+                 },
+                 {
+                  "name": "rm#0",
+                  "id": "rm@1296b979a3#0",
+                  "kind": "Button",
+                  "layout": "cell",
+                  "box": [318, 69, 26, 24],
+                  "pw": [0, 0, 0, 0],
+                  "ph": [0, 0, 0, 0],
+                  "style": "Bare",
+                  "cls": "rm",
+                  "pad": [0, 7, 0, 7],
+                  "border": [0, 0, 1, 0],
+                  "specH": "24px",
+                  "clip": true,
+                  "tokens": {
+                   "fill": "RowBack",
+                   "border": "SetupAltBorder"
+                  },
+                  "interactive": true,
+                  "children": [
+                   {
+                    "name": "svg#0",
+                    "id": "svg#0",
+                    "kind": "Icon",
+                    "layout": "icon",
+                    "box": [325.5, 74.28, 11, 11],
+                    "pw": [0, 0, 0, 0],
+                    "ph": [0, 0, 0, 0],
+                    "inline": true,
+                    "specW": "11px",
+                    "specH": "11px",
+                    "clip": true,
+                    "icon": "Remove",
+                    "tokens": {
+                     "text": "SetupSearchboxStText"
+                    },
+                    "drawnBy": "rm#0"
+                   }
+                  ]
+                 }
+                ]
+               },
+               {
+                "name": "alt#0",
+                "id": "alt#0",
+                "kind": "Box",
+                "layout": "trow",
+                "box": [23, 93, 321, 24],
+                "pw": [0, 0, 0, 0],
+                "ph": [0, 0, 0, 0],
+                "row": ".igrid-scroll .alt",
+                "cls": "alt",
+                "children": [
+                 {
+                  "name": "ord#1",
+                  "id": "ord#1",
+                  "kind": "Label",
+                  "layout": "text",
+                  "box": [23, 93, 36, 24],
+                  "pw": [0, 0, 0, 0],
+                  "ph": [0, 0, 0, 0],
+                  "cls": "ord",
+                  "pad": [0, 7, 0, 7],
+                  "border": [0, 0, 1, 0],
+                  "specH": "24px",
+                  "clip": true,
+                  "tokens": {
+                   "fill": "SrcBoxSrcRowAltDisRowBack",
+                   "border": "SetupAltBorder",
+                   "text": "SetupAltOrdText"
+                  },
+                  "text": {
+                   "key": null,
+                   "src": "{1}⋮⋮{/1}2",
+                   "en": "⋮⋮2",
+                   "sample": true,
+                   "role": "Body",
+                   "lineHeight": 13.42,
+                   "lines": [
+                    [33.92, 97.28, 48.06, 112.28]
+                   ],
+                   "maxContent": 28.14,
+                   "ellipsis": true,
+                   "whiteSpace": "nowrap",
+                   "align": "center",
+                   "flex": false,
+                   "runs": ["grip#1"],
+                   "mode": "line",
+                   "sampleBy": "order",
+                   "font": {
+                    "px": 11.67,
+                    "weight": 400,
+                    "family": "Segoe UI"
+                   },
+                   "anchor": "centre"
+                  },
+                  "growth": "D3",
+                  "group": "table",
+                  "children": [
+                   {
+                    "name": "grip#1",
+                    "id": "grip#1",
+                    "kind": "Label",
+                    "layout": "leaf",
+                    "box": [33.92, 97.28, 4.84, 15],
+                    "pw": [0, 0, 0, 0],
+                    "ph": [0, 0, 0, 0],
+                    "cls": "grip",
+                    "margin": [0, 3, 0, 0],
+                    "inline": true,
+                    "tokens": {
+                     "text": "PreviewsCRkGripText"
+                    },
+                    "runRole": "Value"
+                   }
+                  ]
+                 },
+                 {
+                  "name": "td#1",
+                  "id": "td#1",
+                  "kind": "Box",
+                  "layout": "cell",
+                  "box": [59, 93, 259, 24],
+                  "pw": [0, 0, 0, 0],
+                  "ph": [0, 0, 0, 0],
+                  "pad": [0, 7, 0, 7],
+                  "border": [0, 0, 1, 0],
+                  "specH": "24px",
+                  "clip": true,
+                  "tokens": {
+                   "fill": "SrcBoxSrcRowAltDisRowBack",
+                   "border": "SetupAltBorder"
+                  },
+                  "children": [
+                   {
+                    "name": "cname#1",
+                    "id": "cname#1",
+                    "kind": "Box",
+                    "layout": "row",
+                    "box": [66, 97, 245, 16],
+                    "pw": [0, 0, 0, 0],
+                    "ph": [0, 0, 0, 0],
+                    "row": ".igrid-scroll .cname",
+                    "cls": "cname",
+                    "gap": [6, 6],
+                    "justify": "normal",
+                    "align": "center",
+                    "specW": "100%",
+                    "children": [
+                     {
+                      "name": "cleft#1",
+                      "id": "cleft#1",
+                      "kind": "Box",
+                      "layout": "row",
+                      "box": [66, 98.28, 190.52, 13.42],
+                      "pw": [0, 0, 0, 0],
+                      "ph": [0, 0, 0, 0],
+                      "row": ".cname .cleft",
+                      "cls": "cleft",
+                      "gap": [5, 5],
+                      "justify": "normal",
+                      "align": "center",
+                      "grow": 1,
+                      "clip": true,
+                      "children": [
+                       {
+                        "name": "tx#1",
+                        "id": "tx#1",
+                        "kind": "Label",
+                        "layout": "text",
+                        "box": [66, 98.28, 110, 13.42],
+                        "pw": [0, 0, 0, 0],
+                        "ph": [0, 0, 0, 0],
+                        "cls": "tx",
+                        "clip": true,
+                        "tokens": {
+                         "text": "ActionTitle"
+                        },
+                        "text": {
+                         "key": null,
+                         "src": "Calla Voss",
+                         "en": "Calla Voss",
+                         "sample": true,
+                         "role": "Body",
+                         "lineHeight": 13.42,
+                         "lines": [
+                          [66, 96.28, 117.95, 112.28]
+                         ],
+                         "maxContent": 51.95,
+                         "ellipsis": true,
+                         "whiteSpace": "nowrap",
+                         "align": "start",
+                         "flex": false,
+                         "runs": [],
+                         "mode": "line",
+                         "sampleBy": "spec",
+                         "font": {
+                          "px": 11.67,
+                          "weight": 400,
+                          "family": "Segoe UI"
+                         },
+                         "anchor": "left"
+                        },
+                        "growth": "D3",
+                        "group": "table"
+                       }
+                      ]
+                     },
+                     {
+                      "name": "sbadge.row-st.online:1296b979a3#1",
+                      "id": "sbadge.row-st.online:1296b979a3#1",
+                      "kind": "Label",
+                      "layout": "text",
+                      "box": [262.52, 97, 48.48, 16],
+                      "pw": [0, 0, 0, 0],
+                      "ph": [0, 0, 0, 0],
+                      "cls": "sbadge row-st online",
+                      "pad": [0, 5, 0, 5],
+                      "border": [1, 1, 1, 1],
+                      "gap": [4, 4],
+                      "radius": [8, 8, 8, 8],
+                      "justify": "normal",
+                      "align": "center",
+                      "specH": "16px",
+                      "tokens": {
+                       "fill": "SetupCnameSbadgeRowStOnlineBack",
+                       "border": "SetupCnameSbadgeRowStOnlineBorder",
+                       "text": "CharactersGridImpStOpenText"
+                      },
+                      "text": {
+                       "key": "1296b979a3",
+                       "src": "{1/}Online",
+                       "en": "Online",
+                       "sample": false,
+                       "role": "Tag",
+                       "lineHeight": 10.93,
+                       "lines": [
+                        [277.52, 98.53, 305, 110.53]
+                       ],
+                       "maxContent": 48.48,
+                       "ellipsis": false,
+                       "whiteSpace": "nowrap",
+                       "align": "start",
+                       "flex": true,
+                       "runs": ["dot.on#1"],
+                       "mode": "line",
+                       "font": {
+                        "px": 9.5,
+                        "weight": 400,
+                        "family": "Segoe UI"
+                       },
+                       "locale": "Windowless.t.1296b979a3",
+                       "anchor": "left"
+                      },
+                      "growth": "D3",
+                      "group": "table",
+                      "children": [
+                       {
+                        "name": "dot.on#1",
+                        "id": "dot#1",
+                        "kind": "Box",
+                        "layout": "leaf",
+                        "box": [268.52, 102.5, 5, 5],
+                        "pw": [0, 0, 0, 0],
+                        "ph": [0, 0, 0, 0],
+                        "row": ".sbadge .dot.on",
+                        "state": "Checked",
+                        "cls": "dot on",
+                        "radius": [50, 50, 50, 50],
+                        "specW": "5px",
+                        "specH": "5px",
+                        "tokens": {
+                         "fill": "PillDot"
+                        }
+                       }
+                      ]
+                     }
+                    ]
+                   }
+                  ]
+                 },
+                 {
+                  "name": "rm#1",
+                  "id": "rm@1296b979a3#1",
+                  "kind": "Button",
+                  "layout": "cell",
+                  "box": [318, 93, 26, 24],
+                  "pw": [0, 0, 0, 0],
+                  "ph": [0, 0, 0, 0],
+                  "style": "Bare",
+                  "cls": "rm",
+                  "pad": [0, 7, 0, 7],
+                  "border": [0, 0, 1, 0],
+                  "specH": "24px",
+                  "clip": true,
+                  "tokens": {
+                   "fill": "SrcBoxSrcRowAltDisRowBack",
+                   "border": "SetupAltBorder"
+                  },
+                  "interactive": true,
+                  "children": [
+                   {
+                    "name": "svg#1",
+                    "id": "svg#1",
+                    "kind": "Icon",
+                    "layout": "icon",
+                    "box": [325.5, 98.28, 11, 11],
+                    "pw": [0, 0, 0, 0],
+                    "ph": [0, 0, 0, 0],
+                    "inline": true,
+                    "specW": "11px",
+                    "specH": "11px",
+                    "clip": true,
+                    "icon": "Remove",
+                    "tokens": {
+                     "text": "SetupSearchboxStText"
+                    },
+                    "drawnBy": "rm#1"
+                   }
+                  ]
+                 }
+                ]
+               },
+               {
+                "name": "off",
+                "id": "off",
+                "kind": "Box",
+                "layout": "trow",
+                "box": [23, 117, 321, 24],
+                "pw": [0, 0, 0, 0],
+                "ph": [0, 0, 0, 0],
+                "row": ".igrid-scroll .off",
+                "cls": "off",
+                "children": [
+                 {
+                  "name": "ord#2",
+                  "id": "ord#2",
+                  "kind": "Label",
+                  "layout": "text",
+                  "box": [23, 117, 36, 24],
+                  "pw": [0, 0, 0, 0],
+                  "ph": [0, 0, 0, 0],
+                  "row": ".off .ord",
+                  "cls": "ord",
+                  "pad": [0, 7, 0, 7],
+                  "border": [0, 0, 1, 0],
+                  "specH": "24px",
+                  "clip": true,
+                  "tokens": {
+                   "fill": "RowBack",
+                   "border": "SetupAltBorder",
+                   "text": "SetupCleftTxText"
+                  },
+                  "text": {
+                   "key": null,
+                   "src": "{1}⋮⋮{/1}3",
+                   "en": "⋮⋮3",
+                   "sample": true,
+                   "role": "Body",
+                   "lineHeight": 13.42,
+                   "lines": [
+                    [33.92, 121.28, 48.06, 136.28]
+                   ],
+                   "maxContent": 28.14,
+                   "ellipsis": true,
+                   "whiteSpace": "nowrap",
+                   "align": "center",
+                   "flex": false,
+                   "runs": ["grip#2"],
+                   "mode": "line",
+                   "sampleBy": "order",
+                   "font": {
+                    "px": 11.67,
+                    "weight": 400,
+                    "family": "Segoe UI"
+                   },
+                   "anchor": "centre"
+                  },
+                  "growth": "D3",
+                  "group": "table",
+                  "children": [
+                   {
+                    "name": "grip#2",
+                    "id": "grip#2",
+                    "kind": "Label",
+                    "layout": "leaf",
+                    "box": [33.92, 121.28, 4.84, 15],
+                    "pw": [0, 0, 0, 0],
+                    "ph": [0, 0, 0, 0],
+                    "cls": "grip",
+                    "margin": [0, 3, 0, 0],
+                    "inline": true,
+                    "tokens": {
+                     "text": "PreviewsCRkGripText"
+                    },
+                    "runRole": "Value"
+                   }
+                  ]
+                 },
+                 {
+                  "name": "td#2",
+                  "id": "td#2",
+                  "kind": "Box",
+                  "layout": "cell",
+                  "box": [59, 117, 259, 24],
+                  "pw": [0, 0, 0, 0],
+                  "ph": [0, 0, 0, 0],
+                  "pad": [0, 7, 0, 7],
+                  "border": [0, 0, 1, 0],
+                  "specH": "24px",
+                  "clip": true,
+                  "tokens": {
+                   "fill": "RowBack",
+                   "border": "SetupAltBorder"
+                  },
+                  "children": [
+                   {
+                    "name": "cname#2",
+                    "id": "cname#2",
+                    "kind": "Box",
+                    "layout": "row",
+                    "box": [66, 121, 245, 16],
+                    "pw": [0, 0, 0, 0],
+                    "ph": [0, 0, 0, 0],
+                    "row": ".igrid-scroll .cname",
+                    "cls": "cname",
+                    "gap": [6, 6],
+                    "justify": "normal",
+                    "align": "center",
+                    "specW": "100%",
+                    "children": [
+                     {
+                      "name": "cleft#2",
+                      "id": "cleft#2",
+                      "kind": "Box",
+                      "layout": "row",
+                      "box": [66, 122.28, 189.94, 13.42],
+                      "pw": [0, 0, 0, 0],
+                      "ph": [0, 0, 0, 0],
+                      "row": ".cname .cleft",
+                      "cls": "cleft",
+                      "gap": [5, 5],
+                      "justify": "normal",
+                      "align": "center",
+                      "grow": 1,
+                      "clip": true,
+                      "children": [
+                       {
+                        "name": "tx#2",
+                        "id": "tx#2",
+                        "kind": "Label",
+                        "layout": "text",
+                        "box": [66, 122.28, 110, 13.42],
+                        "pw": [0, 0, 0, 0],
+                        "ph": [0, 0, 0, 0],
+                        "cls": "tx",
+                        "clip": true,
+                        "tokens": {
+                         "text": "SetupCleftTxText"
+                        },
+                        "text": {
+                         "key": null,
+                         "src": "Ember Quill",
+                         "en": "Ember Quill",
+                         "sample": true,
+                         "role": "Body",
+                         "lineHeight": 13.42,
+                         "lines": [
+                          [66, 120.28, 126.06, 136.28]
+                         ],
+                         "maxContent": 60.06,
+                         "ellipsis": true,
+                         "whiteSpace": "nowrap",
+                         "align": "start",
+                         "flex": false,
+                         "runs": [],
+                         "mode": "line",
+                         "sampleBy": "spec",
+                         "font": {
+                          "px": 11.67,
+                          "weight": 400,
+                          "family": "Segoe UI"
+                         },
+                         "anchor": "left"
+                        },
+                        "growth": "D3",
+                        "group": "table"
+                       }
+                      ]
+                     },
+                     {
+                      "name": "sbadge.row-st.offline:375a8d165a",
+                      "id": "sbadge.row-st.offline:375a8d165a",
+                      "kind": "Label",
+                      "layout": "text",
+                      "box": [261.94, 121, 49.06, 16],
+                      "pw": [0, 0, 0, 0],
+                      "ph": [0, 0, 0, 0],
+                      "cls": "sbadge row-st offline",
+                      "pad": [0, 5, 0, 5],
+                      "border": [1, 1, 1, 1],
+                      "gap": [4, 4],
+                      "radius": [8, 8, 8, 8],
+                      "justify": "normal",
+                      "align": "center",
+                      "specH": "16px",
+                      "tokens": {
+                       "fill": "SetupCnameSbadgeRowStOfflineBack",
+                       "border": "SetupCnameSbadgeRowStOfflineBorder",
+                       "text": "SetupCnameSbadgeRowStOfflineText"
+                      },
+                      "text": {
+                       "key": "375a8d165a",
+                       "src": "{1/}Offline",
+                       "en": "Offline",
+                       "sample": false,
+                       "role": "Tag",
+                       "lineHeight": 10.93,
+                       "lines": [
+                        [276.94, 122.53, 305, 134.53]
+                       ],
+                       "maxContent": 49.06,
+                       "ellipsis": false,
+                       "whiteSpace": "nowrap",
+                       "align": "start",
+                       "flex": true,
+                       "runs": ["dot.off"],
+                       "mode": "line",
+                       "font": {
+                        "px": 9.5,
+                        "weight": 400,
+                        "family": "Segoe UI"
+                       },
+                       "locale": "Windowless.t.375a8d165a",
+                       "anchor": "left"
+                      },
+                      "growth": "D3",
+                      "group": "table",
+                      "children": [
+                       {
+                        "name": "dot.off",
+                        "id": "dot.off",
+                        "kind": "Box",
+                        "layout": "leaf",
+                        "box": [267.94, 126.5, 5, 5],
+                        "pw": [0, 0, 0, 0],
+                        "ph": [0, 0, 0, 0],
+                        "cls": "dot off",
+                        "radius": [50, 50, 50, 50],
+                        "specW": "5px",
+                        "specH": "5px",
+                        "tokens": {
+                         "fill": "PreviewsGreyedStatesAndPickedFileStHeadCRkText"
+                        }
+                       }
+                      ]
+                     }
+                    ]
+                   }
+                  ]
+                 },
+                 {
+                  "name": "rm#2",
+                  "id": "rm@375a8d165a",
+                  "kind": "Button",
+                  "layout": "cell",
+                  "box": [318, 117, 26, 24],
+                  "pw": [0, 0, 0, 0],
+                  "ph": [0, 0, 0, 0],
+                  "style": "Bare",
+                  "cls": "rm",
+                  "pad": [0, 7, 0, 7],
+                  "border": [0, 0, 1, 0],
+                  "specH": "24px",
+                  "clip": true,
+                  "tokens": {
+                   "fill": "RowBack",
+                   "border": "SetupAltBorder"
+                  },
+                  "interactive": true,
+                  "children": [
+                   {
+                    "name": "svg#2",
+                    "id": "svg#2",
+                    "kind": "Icon",
+                    "layout": "icon",
+                    "box": [325.5, 122.28, 11, 11],
+                    "pw": [0, 0, 0, 0],
+                    "ph": [0, 0, 0, 0],
+                    "inline": true,
+                    "specW": "11px",
+                    "specH": "11px",
+                    "clip": true,
+                    "icon": "Remove",
+                    "tokens": {
+                     "text": "SetupCleftTxText"
+                    },
+                    "drawnBy": "rm#2"
+                   }
+                  ]
+                 }
+                ]
+               },
+               {
+                "name": "alt#1",
+                "id": "alt#1",
+                "kind": "Box",
+                "layout": "trow",
+                "box": [23, 141, 321, 24],
+                "pw": [0, 0, 0, 0],
+                "ph": [0, 0, 0, 0],
+                "row": ".igrid-scroll .alt",
+                "cls": "alt",
+                "children": [
+                 {
+                  "name": "ord#3",
+                  "id": "ord#3",
+                  "kind": "Label",
+                  "layout": "text",
+                  "box": [23, 141, 36, 24],
+                  "pw": [0, 0, 0, 0],
+                  "ph": [0, 0, 0, 0],
+                  "cls": "ord",
+                  "pad": [0, 7, 0, 7],
+                  "border": [0, 0, 1, 0],
+                  "specH": "24px",
+                  "clip": true,
+                  "tokens": {
+                   "fill": "SrcBoxSrcRowAltDisRowBack",
+                   "border": "SetupAltBorder",
+                   "text": "SetupAltOrdText"
+                  },
+                  "text": {
+                   "key": null,
+                   "src": "{1}⋮⋮{/1}4",
+                   "en": "⋮⋮4",
+                   "sample": true,
+                   "role": "Body",
+                   "lineHeight": 13.42,
+                   "lines": [
+                    [33.92, 145.28, 48.06, 160.28]
+                   ],
+                   "maxContent": 28.14,
+                   "ellipsis": true,
+                   "whiteSpace": "nowrap",
+                   "align": "center",
+                   "flex": false,
+                   "runs": ["grip#3"],
+                   "mode": "line",
+                   "sampleBy": "order",
+                   "font": {
+                    "px": 11.67,
+                    "weight": 400,
+                    "family": "Segoe UI"
+                   },
+                   "anchor": "centre"
+                  },
+                  "growth": "D3",
+                  "group": "table",
+                  "children": [
+                   {
+                    "name": "grip#3",
+                    "id": "grip#3",
+                    "kind": "Label",
+                    "layout": "leaf",
+                    "box": [33.92, 145.28, 4.84, 15],
+                    "pw": [0, 0, 0, 0],
+                    "ph": [0, 0, 0, 0],
+                    "cls": "grip",
+                    "margin": [0, 3, 0, 0],
+                    "inline": true,
+                    "tokens": {
+                     "text": "PreviewsCRkGripText"
+                    },
+                    "runRole": "Value"
+                   }
+                  ]
+                 },
+                 {
+                  "name": "td#3",
+                  "id": "td#3",
+                  "kind": "Box",
+                  "layout": "cell",
+                  "box": [59, 141, 259, 24],
+                  "pw": [0, 0, 0, 0],
+                  "ph": [0, 0, 0, 0],
+                  "pad": [0, 7, 0, 7],
+                  "border": [0, 0, 1, 0],
+                  "specH": "24px",
+                  "clip": true,
+                  "tokens": {
+                   "fill": "SrcBoxSrcRowAltDisRowBack",
+                   "border": "SetupAltBorder"
+                  },
+                  "children": [
+                   {
+                    "name": "cname#3",
+                    "id": "cname#3",
+                    "kind": "Box",
+                    "layout": "row",
+                    "box": [66, 145, 245, 16],
+                    "pw": [0, 0, 0, 0],
+                    "ph": [0, 0, 0, 0],
+                    "row": ".igrid-scroll .cname",
+                    "cls": "cname",
+                    "gap": [6, 6],
+                    "justify": "normal",
+                    "align": "center",
+                    "specW": "100%",
+                    "children": [
+                     {
+                      "name": "cleft#3",
+                      "id": "cleft#3",
+                      "kind": "Box",
+                      "layout": "row",
+                      "box": [66, 146.28, 190.52, 13.42],
+                      "pw": [0, 0, 0, 0],
+                      "ph": [0, 0, 0, 0],
+                      "row": ".cname .cleft",
+                      "cls": "cleft",
+                      "gap": [5, 5],
+                      "justify": "normal",
+                      "align": "center",
+                      "grow": 1,
+                      "clip": true,
+                      "children": [
+                       {
+                        "name": "tx#3",
+                        "id": "tx#3",
+                        "kind": "Label",
+                        "layout": "text",
+                        "box": [66, 146.28, 110, 13.42],
+                        "pw": [0, 0, 0, 0],
+                        "ph": [0, 0, 0, 0],
+                        "cls": "tx",
+                        "clip": true,
+                        "tokens": {
+                         "text": "ActionTitle"
+                        },
+                        "text": {
+                         "key": null,
+                         "src": "Ashfall Minerva",
+                         "en": "Ashfall Minerva",
+                         "sample": true,
+                         "role": "Body",
+                         "lineHeight": 13.42,
+                         "lines": [
+                          [66, 144.28, 145.13, 160.28]
+                         ],
+                         "maxContent": 79.13,
+                         "ellipsis": true,
+                         "whiteSpace": "nowrap",
+                         "align": "start",
+                         "flex": false,
+                         "runs": [],
+                         "mode": "line",
+                         "sampleBy": "spec",
+                         "font": {
+                          "px": 11.67,
+                          "weight": 400,
+                          "family": "Segoe UI"
+                         },
+                         "anchor": "left"
+                        },
+                        "growth": "D3",
+                        "group": "table"
+                       }
+                      ]
+                     },
+                     {
+                      "name": "sbadge.row-st.online:1296b979a3#2",
+                      "id": "sbadge.row-st.online:1296b979a3#2",
+                      "kind": "Label",
+                      "layout": "text",
+                      "box": [262.52, 145, 48.48, 16],
+                      "pw": [0, 0, 0, 0],
+                      "ph": [0, 0, 0, 0],
+                      "cls": "sbadge row-st online",
+                      "pad": [0, 5, 0, 5],
+                      "border": [1, 1, 1, 1],
+                      "gap": [4, 4],
+                      "radius": [8, 8, 8, 8],
+                      "justify": "normal",
+                      "align": "center",
+                      "specH": "16px",
+                      "tokens": {
+                       "fill": "SetupCnameSbadgeRowStOnlineBack",
+                       "border": "SetupCnameSbadgeRowStOnlineBorder",
+                       "text": "CharactersGridImpStOpenText"
+                      },
+                      "text": {
+                       "key": "1296b979a3",
+                       "src": "{1/}Online",
+                       "en": "Online",
+                       "sample": false,
+                       "role": "Tag",
+                       "lineHeight": 10.93,
+                       "lines": [
+                        [277.52, 146.53, 305, 158.53]
+                       ],
+                       "maxContent": 48.48,
+                       "ellipsis": false,
+                       "whiteSpace": "nowrap",
+                       "align": "start",
+                       "flex": true,
+                       "runs": ["dot.on#2"],
+                       "mode": "line",
+                       "font": {
+                        "px": 9.5,
+                        "weight": 400,
+                        "family": "Segoe UI"
+                       },
+                       "locale": "Windowless.t.1296b979a3",
+                       "anchor": "left"
+                      },
+                      "growth": "D3",
+                      "group": "table",
+                      "children": [
+                       {
+                        "name": "dot.on#2",
+                        "id": "dot#2",
+                        "kind": "Box",
+                        "layout": "leaf",
+                        "box": [268.52, 150.5, 5, 5],
+                        "pw": [0, 0, 0, 0],
+                        "ph": [0, 0, 0, 0],
+                        "row": ".sbadge .dot.on",
+                        "state": "Checked",
+                        "cls": "dot on",
+                        "radius": [50, 50, 50, 50],
+                        "specW": "5px",
+                        "specH": "5px",
+                        "tokens": {
+                         "fill": "PillDot"
+                        }
+                       }
+                      ]
+                     }
+                    ]
+                   }
+                  ]
+                 },
+                 {
+                  "name": "rm#3",
+                  "id": "rm@1296b979a3#2",
+                  "kind": "Button",
+                  "layout": "cell",
+                  "box": [318, 141, 26, 24],
+                  "pw": [0, 0, 0, 0],
+                  "ph": [0, 0, 0, 0],
+                  "style": "Bare",
+                  "cls": "rm",
+                  "pad": [0, 7, 0, 7],
+                  "border": [0, 0, 1, 0],
+                  "specH": "24px",
+                  "clip": true,
+                  "tokens": {
+                   "fill": "SrcBoxSrcRowAltDisRowBack",
+                   "border": "SetupAltBorder"
+                  },
+                  "interactive": true,
+                  "children": [
+                   {
+                    "name": "svg#3",
+                    "id": "svg#3",
+                    "kind": "Icon",
+                    "layout": "icon",
+                    "box": [325.5, 146.28, 11, 11],
+                    "pw": [0, 0, 0, 0],
+                    "ph": [0, 0, 0, 0],
+                    "inline": true,
+                    "specW": "11px",
+                    "specH": "11px",
+                    "clip": true,
+                    "icon": "Remove",
+                    "tokens": {
+                     "text": "SetupSearchboxStText"
+                    },
+                    "drawnBy": "rm#3"
+                   }
+                  ]
+                 }
+                ]
+               },
+               {
+                "name": "tr#2",
+                "id": "tr#2",
+                "kind": "Box",
+                "layout": "trow",
+                "box": [23, 165, 321, 24],
+                "pw": [0, 0, 0, 0],
+                "ph": [0, 0, 0, 0],
+                "children": [
+                 {
+                  "name": "ord#4",
+                  "id": "ord#4",
+                  "kind": "Label",
+                  "layout": "text",
+                  "box": [23, 165, 36, 24],
+                  "pw": [0, 0, 0, 0],
+                  "ph": [0, 0, 0, 0],
+                  "row": ".igrid-scroll .ord",
+                  "cls": "ord",
+                  "pad": [0, 7, 0, 7],
+                  "border": [0, 0, 1, 0],
+                  "specH": "24px",
+                  "clip": true,
+                  "tokens": {
+                   "fill": "RowBack",
+                   "border": "SetupAltBorder",
+                   "text": "SetupAltOrdText"
+                  },
+                  "text": {
+                   "key": null,
+                   "src": "{1}⋮⋮{/1}5",
+                   "en": "⋮⋮5",
+                   "sample": true,
+                   "role": "Body",
+                   "lineHeight": 13.42,
+                   "lines": [
+                    [33.92, 169.28, 48.06, 184.28]
+                   ],
+                   "maxContent": 28.14,
+                   "ellipsis": true,
+                   "whiteSpace": "nowrap",
+                   "align": "center",
+                   "flex": false,
+                   "runs": ["grip#4"],
+                   "mode": "line",
+                   "sampleBy": "order",
+                   "font": {
+                    "px": 11.67,
+                    "weight": 400,
+                    "family": "Segoe UI"
+                   },
+                   "anchor": "centre"
+                  },
+                  "growth": "D3",
+                  "group": "table",
+                  "children": [
+                   {
+                    "name": "grip#4",
+                    "id": "grip#4",
+                    "kind": "Label",
+                    "layout": "leaf",
+                    "box": [33.92, 169.28, 4.84, 15],
+                    "pw": [0, 0, 0, 0],
+                    "ph": [0, 0, 0, 0],
+                    "cls": "grip",
+                    "margin": [0, 3, 0, 0],
+                    "inline": true,
+                    "tokens": {
+                     "text": "PreviewsCRkGripText"
+                    },
+                    "runRole": "Value"
+                   }
+                  ]
+                 },
+                 {
+                  "name": "td#4",
+                  "id": "td#4",
+                  "kind": "Box",
+                  "layout": "cell",
+                  "box": [59, 165, 259, 24],
+                  "pw": [0, 0, 0, 0],
+                  "ph": [0, 0, 0, 0],
+                  "pad": [0, 7, 0, 7],
+                  "border": [0, 0, 1, 0],
+                  "specH": "24px",
+                  "clip": true,
+                  "tokens": {
+                   "fill": "RowBack",
+                   "border": "SetupAltBorder"
+                  },
+                  "children": [
+                   {
+                    "name": "cname#4",
+                    "id": "cname#4",
+                    "kind": "Box",
+                    "layout": "row",
+                    "box": [66, 169, 245, 16],
+                    "pw": [0, 0, 0, 0],
+                    "ph": [0, 0, 0, 0],
+                    "row": ".igrid-scroll .cname",
+                    "cls": "cname",
+                    "gap": [6, 6],
+                    "justify": "normal",
+                    "align": "center",
+                    "specW": "100%",
+                    "children": [
+                     {
+                      "name": "cleft#4",
+                      "id": "cleft#4",
+                      "kind": "Box",
+                      "layout": "row",
+                      "box": [66, 170.28, 207.14, 13.42],
+                      "pw": [0, 0, 0, 0],
+                      "ph": [0, 0, 0, 0],
+                      "row": ".cname .cleft",
+                      "cls": "cleft",
+                      "gap": [5, 5],
+                      "justify": "normal",
+                      "align": "center",
+                      "grow": 1,
+                      "clip": true,
+                      "children": [
+                       {
+                        "name": "tx#4",
+                        "id": "tx#4",
+                        "kind": "Label",
+                        "layout": "text",
+                        "box": [66, 170.28, 110, 13.42],
+                        "pw": [0, 0, 0, 0],
+                        "ph": [0, 0, 0, 0],
+                        "cls": "tx",
+                        "clip": true,
+                        "tokens": {
+                         "text": "ActionTitle"
+                        },
+                        "text": {
+                         "key": null,
+                         "src": "General - Discord",
+                         "en": "General - Discord",
+                         "sample": true,
+                         "role": "Body",
+                         "lineHeight": 13.42,
+                         "lines": [
+                          [66, 168.28, 155.83, 184.28]
+                         ],
+                         "maxContent": 89.83,
+                         "ellipsis": true,
+                         "whiteSpace": "nowrap",
+                         "align": "start",
+                         "flex": false,
+                         "runs": [],
+                         "mode": "line",
+                         "sampleBy": "spec",
+                         "font": {
+                          "px": 11.67,
+                          "weight": 400,
+                          "family": "Segoe UI"
+                         },
+                         "anchor": "left"
+                        },
+                        "growth": "D3",
+                        "group": "table"
+                       }
+                      ]
+                     },
+                     {
+                      "name": "prog-tag.row-st:fc4a695f02#0",
+                      "id": "prog-tag.row-st:fc4a695f02#0",
+                      "kind": "Label",
+                      "layout": "text",
+                      "box": [279.14, 169, 31.86, 16],
+                      "pw": [0, 0, 0, 0],
+                      "ph": [0, 0, 0, 0],
+                      "cls": "prog-tag row-st",
+                      "pad": [0, 6, 0, 6],
+                      "border": [1, 1, 1, 1],
+                      "marginAuto": [false, false, false, true],
+                      "radius": [9, 9, 9, 9],
+                      "justify": "normal",
+                      "align": "center",
+                      "specH": "16px",
+                      "tokens": {
+                       "fill": "GeneralCleftProgTagBack",
+                       "border": "GeneralCleftProgTagBorder",
+                       "text": "CycleGroupsMembersAndAddToGroupTboxProgTagRowStText"
+                      },
+                      "text": {
+                       "key": "fc4a695f02",
+                       "src": "App",
+                       "en": "App",
+                       "sample": false,
+                       "role": "RowPill",
+                       "lineHeight": 9.8,
+                       "lines": [
+                        [286.14, 170.09, 304, 183.09]
+                       ],
+                       "maxContent": 31.86,
+                       "ellipsis": false,
+                       "whiteSpace": "nowrap",
+                       "align": "start",
+                       "flex": true,
+                       "runs": [],
+                       "mode": "line",
+                       "font": {
+                        "px": 9.8,
+                        "weight": 400,
+                        "family": "Segoe UI"
+                       },
+                       "locale": "Windowless.t.fc4a695f02",
+                       "anchor": "right"
+                      },
+                      "growth": "D3",
+                      "group": "table"
+                     }
+                    ]
+                   }
+                  ]
+                 },
+                 {
+                  "name": "rm#4",
+                  "id": "rm@fc4a695f02#0",
+                  "kind": "Button",
+                  "layout": "cell",
+                  "box": [318, 165, 26, 24],
+                  "pw": [0, 0, 0, 0],
+                  "ph": [0, 0, 0, 0],
+                  "style": "Bare",
+                  "cls": "rm",
+                  "pad": [0, 7, 0, 7],
+                  "border": [0, 0, 1, 0],
+                  "specH": "24px",
+                  "clip": true,
+                  "tokens": {
+                   "fill": "RowBack",
+                   "border": "SetupAltBorder"
+                  },
+                  "interactive": true,
+                  "children": [
+                   {
+                    "name": "svg#4",
+                    "id": "svg#4",
+                    "kind": "Icon",
+                    "layout": "icon",
+                    "box": [325.5, 170.28, 11, 11],
+                    "pw": [0, 0, 0, 0],
+                    "ph": [0, 0, 0, 0],
+                    "inline": true,
+                    "specW": "11px",
+                    "specH": "11px",
+                    "clip": true,
+                    "icon": "Remove",
+                    "tokens": {
+                     "text": "SetupSearchboxStText"
+                    },
+                    "drawnBy": "rm#4"
+                   }
+                  ]
+                 }
+                ]
+               },
+               {
+                "name": "sel",
+                "id": "tr#3",
+                "kind": "Box",
+                "layout": "trow",
+                "box": [23, 189, 321, 24],
+                "pw": [0, 0, 0, 0],
+                "ph": [0, 0, 0, 0],
+                "row": ".igrid-scroll .sel",
+                "state": "Selected",
+                "cls": "sel",
+                "children": [
+                 {
+                  "name": "ord#5",
+                  "id": "ord#5",
+                  "kind": "Label",
+                  "layout": "text",
+                  "box": [23, 189, 36, 24],
+                  "pw": [0, 0, 0, 0],
+                  "ph": [0, 0, 0, 0],
+                  "row": ".sel .ord",
+                  "cls": "ord",
+                  "pad": [0, 7, 0, 7],
+                  "border": [0, 0, 1, 0],
+                  "specH": "24px",
+                  "clip": true,
+                  "tokens": {
+                   "fill": "RowSelectedBack",
+                   "border": "SetupAltBorder",
+                   "text": "SetupAltOrdText"
+                  },
+                  "text": {
+                   "key": null,
+                   "src": "{1}⋮⋮{/1}6",
+                   "en": "⋮⋮6",
+                   "sample": true,
+                   "role": "Body",
+                   "lineHeight": 13.42,
+                   "lines": [
+                    [33.92, 193.28, 48.06, 208.28]
+                   ],
+                   "maxContent": 28.14,
+                   "ellipsis": true,
+                   "whiteSpace": "nowrap",
+                   "align": "center",
+                   "flex": false,
+                   "runs": ["grip#5"],
+                   "mode": "line",
+                   "sampleBy": "order",
+                   "font": {
+                    "px": 11.67,
+                    "weight": 400,
+                    "family": "Segoe UI"
+                   },
+                   "anchor": "centre"
+                  },
+                  "growth": "D3",
+                  "group": "table",
+                  "children": [
+                   {
+                    "name": "grip#5",
+                    "id": "grip#5",
+                    "kind": "Label",
+                    "layout": "leaf",
+                    "box": [33.92, 193.28, 4.84, 15],
+                    "pw": [0, 0, 0, 0],
+                    "ph": [0, 0, 0, 0],
+                    "cls": "grip",
+                    "margin": [0, 3, 0, 0],
+                    "inline": true,
+                    "tokens": {
+                     "text": "PreviewsCRkGripText"
+                    },
+                    "runRole": "Value"
+                   }
+                  ]
+                 },
+                 {
+                  "name": "td#5",
+                  "id": "td#5",
+                  "kind": "Box",
+                  "layout": "cell",
+                  "box": [59, 189, 259, 24],
+                  "pw": [0, 0, 0, 0],
+                  "ph": [0, 0, 0, 0],
+                  "pad": [0, 7, 0, 7],
+                  "border": [0, 0, 1, 0],
+                  "specH": "24px",
+                  "clip": true,
+                  "tokens": {
+                   "fill": "RowSelectedBack",
+                   "border": "SetupAltBorder"
+                  },
+                  "children": [
+                   {
+                    "name": "cname#5",
+                    "id": "cname#5",
+                    "kind": "Box",
+                    "layout": "row",
+                    "box": [66, 193, 245, 16],
+                    "pw": [0, 0, 0, 0],
+                    "ph": [0, 0, 0, 0],
+                    "row": ".igrid-scroll .cname",
+                    "cls": "cname",
+                    "gap": [6, 6],
+                    "justify": "normal",
+                    "align": "center",
+                    "specW": "100%",
+                    "children": [
+                     {
+                      "name": "cleft#5",
+                      "id": "cleft#5",
+                      "kind": "Box",
+                      "layout": "row",
+                      "box": [66, 194.28, 207.14, 13.42],
+                      "pw": [0, 0, 0, 0],
+                      "ph": [0, 0, 0, 0],
+                      "row": ".cname .cleft",
+                      "cls": "cleft",
+                      "gap": [5, 5],
+                      "justify": "normal",
+                      "align": "center",
+                      "grow": 1,
+                      "clip": true,
+                      "children": [
+                       {
+                        "name": "tx#5",
+                        "id": "tx#5",
+                        "kind": "Label",
+                        "layout": "text",
+                        "box": [66, 194.28, 110, 13.42],
+                        "pw": [0, 0, 0, 0],
+                        "ph": [0, 0, 0, 0],
+                        "cls": "tx",
+                        "clip": true,
+                        "tokens": {
+                         "text": "ActionTitle"
+                        },
+                        "text": {
+                         "key": null,
+                         "src": "Fleet notes.txt",
+                         "en": "Fleet notes.txt",
+                         "sample": true,
+                         "role": "Body",
+                         "lineHeight": 13.42,
+                         "lines": [
+                          [66, 192.28, 138.14, 208.28]
+                         ],
+                         "maxContent": 72.14,
+                         "ellipsis": true,
+                         "whiteSpace": "nowrap",
+                         "align": "start",
+                         "flex": false,
+                         "runs": [],
+                         "mode": "line",
+                         "sampleBy": "spec",
+                         "font": {
+                          "px": 11.67,
+                          "weight": 400,
+                          "family": "Segoe UI"
+                         },
+                         "anchor": "left"
+                        },
+                        "growth": "D3",
+                        "group": "table"
+                       }
+                      ]
+                     },
+                     {
+                      "name": "prog-tag.row-st:fc4a695f02#1",
+                      "id": "prog-tag.row-st:fc4a695f02#1",
+                      "kind": "Label",
+                      "layout": "text",
+                      "box": [279.14, 193, 31.86, 16],
+                      "pw": [0, 0, 0, 0],
+                      "ph": [0, 0, 0, 0],
+                      "cls": "prog-tag row-st",
+                      "pad": [0, 6, 0, 6],
+                      "border": [1, 1, 1, 1],
+                      "marginAuto": [false, false, false, true],
+                      "radius": [9, 9, 9, 9],
+                      "justify": "normal",
+                      "align": "center",
+                      "specH": "16px",
+                      "tokens": {
+                       "fill": "CycleGroupsMembersAndAddToGroupTboxProgTagRowStBack",
+                       "border": "CycleGroupsMembersAndAddToGroupTboxProgTagRowStBorder",
+                       "text": "CycleGroupsMembersAndAddToGroupTboxProgTagRowSt2Text"
+                      },
+                      "text": {
+                       "key": "fc4a695f02",
+                       "src": "App",
+                       "en": "App",
+                       "sample": false,
+                       "role": "RowPill",
+                       "lineHeight": 9.8,
+                       "lines": [
+                        [286.14, 194.09, 304, 207.09]
+                       ],
+                       "maxContent": 31.86,
+                       "ellipsis": false,
+                       "whiteSpace": "nowrap",
+                       "align": "start",
+                       "flex": true,
+                       "runs": [],
+                       "mode": "line",
+                       "font": {
+                        "px": 9.8,
+                        "weight": 400,
+                        "family": "Segoe UI"
+                       },
+                       "locale": "Windowless.t.fc4a695f02",
+                       "anchor": "right"
+                      },
+                      "growth": "D3",
+                      "group": "table"
+                     }
+                    ]
+                   }
+                  ]
+                 },
+                 {
+                  "name": "rm#5",
+                  "id": "rm@fc4a695f02#1",
+                  "kind": "Button",
+                  "layout": "cell",
+                  "box": [318, 189, 26, 24],
+                  "pw": [0, 0, 0, 0],
+                  "ph": [0, 0, 0, 0],
+                  "style": "Bare",
+                  "cls": "rm",
+                  "pad": [0, 7, 0, 7],
+                  "border": [0, 0, 1, 0],
+                  "specH": "24px",
+                  "clip": true,
+                  "tokens": {
+                   "fill": "RowSelectedBack",
+                   "border": "SetupAltBorder"
+                  },
+                  "interactive": true,
+                  "children": [
+                   {
+                    "name": "svg#5",
+                    "id": "svg#5",
+                    "kind": "Icon",
+                    "layout": "icon",
+                    "box": [325.5, 194.28, 11, 11],
+                    "pw": [0, 0, 0, 0],
+                    "ph": [0, 0, 0, 0],
+                    "inline": true,
+                    "specW": "11px",
+                    "specH": "11px",
+                    "clip": true,
+                    "icon": "Remove",
+                    "tokens": {
+                     "text": "SetupSearchboxStText"
+                    },
+                    "drawnBy": "rm#5"
+                   }
+                  ]
+                 }
+                ]
+               }
+              ]
+             }
+            ]
+           }
+          ]
+         },
+         {
+          "name": "sb-v",
+          "id": "sb-v",
+          "kind": "Box",
+          "layout": "column",
+          "box": [344, 47, 7, 212.47],
+          "pw": [0, 0, 0, 0],
+          "ph": [0, 0, 0, 0],
+          "row": ".igrid .sb-v",
+          "cls": "sb-v",
+          "justify": "normal",
+          "align": "normal",
+          "tokens": {
+           "fill": "ScrollTrack"
+          },
+          "children": [
+           {
+            "name": "sb-thumb",
+            "id": "sb-thumb",
+            "kind": "Box",
+            "layout": "leaf",
+            "box": [344, 47, 7, 120],
+            "pw": [0, 0, 0, 0],
+            "ph": [0, 0, 0, 0],
+            "cls": "sb-thumb",
+            "radius": [3, 3, 3, 3],
+            "specW": "7px",
+            "specH": "120px",
+            "tokens": {
+             "fill": "ScrollThumb"
+            }
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "name": "thint:18973a0050",
+        "id": "thint:18973a0050",
+        "kind": "Label",
+        "layout": "text",
+        "box": [22, 260.47, 330, 30.53],
+        "pw": [0, 0, 0, 0],
+        "ph": [0, 0, 0, 0],
+        "cls": "thint",
+        "pad": [6, 0, 0, 0],
+        "tokens": {
+         "text": "SetupCardThintText"
+        },
+        "text": {
+         "key": "18973a0050",
+         "src": "Drag rows or press {1}Alt+Up{/1} / {2}Alt+Down{/2} to change cycle order. Removing a row only removes it from this group.",
+         "en": "Drag rows or press Alt+Up / Alt+Down to change cycle order. Removing a row only removes it from this group.",
+         "sample": false,
+         "role": "Small",
+         "lineHeight": 12.27,
+         "lines": [
+          [22, 264.47, 314.98, 279.47],
+          [22, 276.73, 252.22, 291.73]
+         ],
+         "maxContent": 526.13,
+         "ellipsis": false,
+         "whiteSpace": "normal",
+         "align": "start",
+         "flex": false,
+         "runs": ["b#0", "b#1"],
+         "mode": "reflow",
+         "font": {
+          "px": 10.67,
+          "weight": 400,
+          "family": "Segoe UI"
+         },
+         "locale": "Windowless.t.18973a0050",
+         "anchor": "left"
+        },
+        "growth": "down",
+        "children": [
+         {
+          "name": "b#0",
+          "id": "b#0",
+          "kind": "Box",
+          "layout": "leaf",
+          "box": [113.38, 264.47, 35.16, 15],
+          "pw": [0, 0, 0, 0],
+          "ph": [0, 0, 0, 0],
+          "inline": true,
+          "tokens": {
+           "text": "ChipText"
+          },
+          "runRole": "SmallBold"
+         },
+         {
+          "name": "b#1",
+          "id": "b#1",
+          "kind": "Box",
+          "layout": "leaf",
+          "box": [158.55, 264.47, 49.55, 15],
+          "pw": [0, 0, 0, 0],
+          "ph": [0, 0, 0, 0],
+          "inline": true,
+          "tokens": {
+           "text": "ChipText"
+          },
+          "runRole": "SmallBold"
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "excerpt-6",
+   "kind": "excerpt",
+   "size": [374, 338],
+   "probe": [94, 112],
+   "lightTwin": true,
+   "shows": "page 07",
+   "of": "07-setup",
+   "caption": "Dark:",
+   "root": {
+    "name": "ex-wrap",
+    "id": "ex-wrap",
+    "kind": "Box",
+    "layout": "column",
+    "box": [0, 0, 374, 338],
+    "pw": [0, 0, 0, 0],
+    "ph": [0, 0, 0, 0],
+    "row": ".ex-wrap",
+    "cls": "ex-wrap",
+    "pad": [10, 10, 10, 10],
+    "border": [1, 1, 1, 1],
+    "margin": [0, 0, 12, 0],
+    "radius": [8, 8, 8, 8],
+    "justify": "normal",
+    "align": "normal",
+    "specW": "374px",
+    "tokens": {
+     "fill": "WindowBack",
+     "border": "WindowBorder"
+    },
+    "children": [
+     {
+      "name": "card",
+      "id": "card",
+      "kind": "Box",
+      "layout": "column",
+      "box": [11, 11, 352, 316],
+      "pw": [0, 0, 0, 0],
+      "ph": [0, 0, 0, 0],
+      "cls": "card",
+      "pad": [8, 10, 9, 10],
+      "border": [1, 1, 1, 1],
+      "radius": [8, 8, 8, 8],
+      "justify": "normal",
+      "align": "normal",
+      "specW": "352px",
+      "specH": "316px",
+      "tokens": {
+       "fill": "CardBack",
+       "border": "CardBorder"
+      },
+      "children": [
+       {
+        "name": "chdr",
+        "id": "chdr",
+        "kind": "Box",
+        "layout": "row",
+        "box": [22, 20, 330, 20],
+        "pw": [0, 0, 0, 0],
+        "ph": [0, 0, 0, 0],
+        "row": ".chdr",
+        "cls": "chdr",
+        "margin": [0, 0, 6, 0],
+        "gap": [8, 8],
+        "justify": "space-between",
+        "align": "center",
+        "specH": "20px",
+        "children": [
+         {
+          "name": "ct:85697e7661",
+          "id": "ct:85697e7661",
+          "kind": "Label",
+          "layout": "text",
+          "box": [22, 22.91, 123.72, 14.17],
+          "pw": [0, 0, 0, 0],
+          "ph": [0, 0, 0, 0],
+          "row": ".ct",
+          "cls": "ct",
+          "clip": true,
+          "tokens": {
+           "text": "CardTitle"
+          },
+          "text": {
+           "key": "85697e7661",
+           "src": "Mining fleet members",
+           "en": "Mining fleet members",
+           "sample": false,
+           "role": "CardTitle",
+           "lineHeight": 14.18,
+           "lines": [
+            [22, 21.91, 145.72, 37.91]
+           ],
+           "maxContent": 123.72,
+           "ellipsis": true,
+           "whiteSpace": "nowrap",
+           "align": "start",
+           "flex": false,
+           "runs": [],
+           "slots": [
+            {
+             "slot": 0,
+             "src": "Mining fleet",
+             "key": null
+            }
+           ],
+           "mode": "line",
+           "font": {
+            "px": 12.33,
+            "weight": 600,
+            "family": "Segoe UI"
+           },
+           "locale": "Windowless.t.85697e7661",
+           "anchor": "left"
+          },
+          "growth": "right"
+         },
+         {
+          "name": "chdr-meta:a5c8e64fa4",
+          "id": "chdr-meta:a5c8e64fa4",
+          "kind": "Label",
+          "layout": "text",
+          "box": [257.31, 23.86, 94.69, 12.27],
+          "pw": [0, 0, 0, 0],
+          "ph": [0, 0, 0, 0],
+          "row": ".chdr-meta",
+          "cls": "chdr-meta",
+          "tokens": {
+           "text": "HeaderMeta"
+          },
+          "text": {
+           "key": "a5c8e64fa4",
+           "src": "7 in group · 4 online",
+           "en": "7 in group · 4 online",
+           "sample": false,
+           "role": "Small",
+           "lineHeight": 12.27,
+           "lines": [
+            [257.31, 21.86, 352, 36.86]
+           ],
+           "maxContent": 94.69,
+           "ellipsis": false,
+           "whiteSpace": "nowrap",
+           "align": "start",
+           "flex": false,
+           "runs": [],
+           "slots": [
+            {
+             "slot": 0,
+             "src": "7",
+             "key": null
+            },
+            {
+             "slot": 1,
+             "src": "4",
+             "key": null
+            }
+           ],
+           "mode": "line",
+           "font": {
+            "px": 10.67,
+            "weight": 400,
+            "family": "Segoe UI"
+           },
+           "locale": "Windowless.t.a5c8e64fa4",
+           "anchor": "right"
+          },
+          "growth": "right"
+         }
+        ]
+       },
+       {
+        "name": "igrid.has-sb",
+        "id": "igrid.has-sb",
+        "kind": "Box",
+        "layout": "row",
+        "box": [22, 46, 330, 240.47],
+        "pw": [0, 0, 0, 0],
+        "ph": [0, 0, 0, 0],
+        "row": ".card .igrid.has-sb",
+        "cls": "igrid has-sb",
+        "border": [1, 1, 1, 1],
+        "radius": [6, 6, 6, 6],
+        "justify": "normal",
+        "align": "normal",
+        "grow": 1,
+        "clip": true,
+        "tokens": {
+         "fill": "SetupCardIgridHasSbBack",
+         "border": "SetupCardIgridHasSbBorder"
+        },
+        "children": [
+         {
+          "name": "igrid-scroll",
+          "id": "igrid-scroll",
+          "kind": "Box",
+          "layout": "column",
+          "box": [23, 47, 321, 238.47],
+          "pw": [0, 0, 0, 0],
+          "ph": [0, 0, 0, 0],
+          "row": ".igrid .igrid-scroll",
+          "cls": "igrid-scroll",
+          "justify": "normal",
+          "align": "normal",
+          "grow": 1,
+          "clip": true,
+          "children": [
+           {
+            "name": "table",
+            "id": "table",
+            "kind": "Box",
+            "layout": "table",
+            "box": [23, 47, 321, 190.5],
+            "pw": [0, 0, 0, 0],
+            "ph": [0, 0, 0, 0],
+            "specW": "100%",
+            "collapse": true,
+            "children": [
+             {
+              "name": "thead",
+              "id": "thead",
+              "kind": "Box",
+              "layout": "rowgroup",
+              "box": [23, 47, 321, 22],
+              "pw": [0, 0, 0, 0],
+              "ph": [0, 0, 0, 0],
+              "children": [
+               {
+                "name": "tr#0",
+                "id": "tr#0",
+                "kind": "Box",
+                "layout": "trow",
+                "box": [23, 47, 321, 22],
+                "pw": [0, 0, 0, 0],
+                "ph": [0, 0, 0, 0],
+                "children": [
+                 {
+                  "name": "c#0",
+                  "id": "c#0",
+                  "kind": "Label",
+                  "layout": "icon",
+                  "box": [23, 47, 36, 22],
+                  "pw": [0, 0, 0, 0],
+                  "ph": [0, 0, 0, 0],
+                  "cls": "c",
+                  "pad": [0, 7, 0, 7],
+                  "border": [0, 0, 1, 0],
+                  "specH": "22px",
+                  "glyph": "#",
+                  "glyphPx": 10.67,
+                  "glyphBold": true,
+                  "tokens": {
+                   "fill": "SetupIgridScrollBack",
+                   "border": "SetupIgridScrollBorder",
+                   "text": "SetupIgridScrollText"
+                  }
+                 },
+                 {
+                  "name": "th:ee9946c82d",
+                  "id": "th:ee9946c82d",
+                  "kind": "Label",
+                  "layout": "text",
+                  "box": [59, 47, 259, 22],
+                  "pw": [0, 0, 0, 0],
+                  "ph": [0, 0, 0, 0],
+                  "pad": [0, 7, 0, 7],
+                  "border": [0, 0, 1, 0],
+                  "specH": "22px",
+                  "tokens": {
+                   "fill": "SetupIgridScrollBack",
+                   "border": "SetupIgridScrollBorder",
+                   "text": "SetupIgridScrollText"
+                  },
+                  "text": {
+                   "key": "ee9946c82d",
+                   "src": "Character",
+                   "en": "Character",
+                   "sample": false,
+                   "role": "SmallBold",
+                   "lineHeight": 12.27,
+                   "lines": [
+                    [66, 49.61, 112.42, 64.61]
+                   ],
+                   "maxContent": 60.42,
+                   "ellipsis": false,
+                   "whiteSpace": "nowrap",
+                   "align": "left",
+                   "flex": false,
+                   "runs": [],
+                   "mode": "line",
+                   "font": {
+                    "px": 10.67,
+                    "weight": 600,
+                    "family": "Segoe UI"
+                   },
+                   "locale": "Windowless.t.ee9946c82d",
+                   "anchor": "left"
+                  },
+                  "growth": "D3",
+                  "group": "table"
+                 },
+                 {
+                  "name": "c#1",
+                  "id": "c#1",
+                  "kind": "Label",
+                  "layout": "cell",
+                  "box": [318, 47, 26, 22],
+                  "pw": [0, 0, 0, 0],
+                  "ph": [0, 0, 0, 0],
+                  "cls": "c",
+                  "pad": [0, 7, 0, 7],
+                  "border": [0, 0, 1, 0],
+                  "specH": "22px",
+                  "tokens": {
+                   "fill": "SetupIgridScrollBack",
+                   "border": "SetupIgridScrollBorder"
+                  }
+                 }
+                ]
+               }
+              ]
+             },
+             {
+              "name": "tbody",
+              "id": "tbody",
+              "kind": "Box",
+              "layout": "rowgroup",
+              "box": [23, 69, 321, 168],
+              "pw": [0, 0, 0, 0],
+              "ph": [0, 0, 0, 0],
+              "children": [
+               {
+                "name": "sel",
+                "id": "tr#1",
+                "kind": "Box",
+                "layout": "trow",
+                "box": [23, 69, 321, 24],
+                "pw": [0, 0, 0, 0],
+                "ph": [0, 0, 0, 0],
+                "row": ".igrid-scroll .sel",
+                "state": "Selected",
+                "cls": "sel",
+                "children": [
+                 {
+                  "name": "ord#0",
+                  "id": "ord#0",
+                  "kind": "Label",
+                  "layout": "text",
+                  "box": [23, 69, 36, 24],
+                  "pw": [0, 0, 0, 0],
+                  "ph": [0, 0, 0, 0],
+                  "row": ".sel .ord",
+                  "cls": "ord",
+                  "pad": [0, 7, 0, 7],
+                  "border": [0, 0, 1, 0],
+                  "specH": "24px",
+                  "clip": true,
+                  "tokens": {
+                   "fill": "RowSelectedBack",
+                   "border": "SetupAltBorder",
+                   "text": "SetupAltOrdText"
+                  },
+                  "text": {
+                   "key": null,
+                   "src": "{1}⋮⋮{/1}1",
+                   "en": "⋮⋮1",
+                   "sample": true,
+                   "role": "Body",
+                   "lineHeight": 13.42,
+                   "lines": [
+                    [33.92, 73.28, 48.06, 88.28]
+                   ],
+                   "maxContent": 28.14,
+                   "ellipsis": true,
+                   "whiteSpace": "nowrap",
+                   "align": "center",
+                   "flex": false,
+                   "runs": ["grip#0"],
+                   "mode": "line",
+                   "sampleBy": "order",
+                   "font": {
+                    "px": 11.67,
+                    "weight": 400,
+                    "family": "Segoe UI"
+                   },
+                   "anchor": "centre"
+                  },
+                  "growth": "D3",
+                  "group": "table",
+                  "children": [
+                   {
+                    "name": "grip#0",
+                    "id": "grip#0",
+                    "kind": "Label",
+                    "layout": "leaf",
+                    "box": [33.92, 73.28, 4.84, 15],
+                    "pw": [0, 0, 0, 0],
+                    "ph": [0, 0, 0, 0],
+                    "cls": "grip",
+                    "margin": [0, 3, 0, 0],
+                    "inline": true,
+                    "tokens": {
+                     "text": "PreviewsCRkGripText"
+                    },
+                    "runRole": "Value"
+                   }
+                  ]
+                 },
+                 {
+                  "name": "td#0",
+                  "id": "td#0",
+                  "kind": "Box",
+                  "layout": "cell",
+                  "box": [59, 69, 259, 24],
+                  "pw": [0, 0, 0, 0],
+                  "ph": [0, 0, 0, 0],
+                  "pad": [0, 7, 0, 7],
+                  "border": [0, 0, 1, 0],
+                  "specH": "24px",
+                  "clip": true,
+                  "tokens": {
+                   "fill": "RowSelectedBack",
+                   "border": "SetupAltBorder"
+                  },
+                  "children": [
+                   {
+                    "name": "cname#0",
+                    "id": "cname#0",
+                    "kind": "Box",
+                    "layout": "row",
+                    "box": [66, 73, 245, 16],
+                    "pw": [0, 0, 0, 0],
+                    "ph": [0, 0, 0, 0],
+                    "row": ".igrid-scroll .cname",
+                    "cls": "cname",
+                    "gap": [6, 6],
+                    "justify": "normal",
+                    "align": "center",
+                    "specW": "100%",
+                    "children": [
+                     {
+                      "name": "cleft#0",
+                      "id": "cleft#0",
+                      "kind": "Box",
+                      "layout": "row",
+                      "box": [66, 74.28, 190.52, 13.42],
+                      "pw": [0, 0, 0, 0],
+                      "ph": [0, 0, 0, 0],
+                      "row": ".cname .cleft",
+                      "cls": "cleft",
+                      "gap": [5, 5],
+                      "justify": "normal",
+                      "align": "center",
+                      "grow": 1,
+                      "clip": true,
+                      "children": [
+                       {
+                        "name": "tx#0",
+                        "id": "tx#0",
+                        "kind": "Label",
+                        "layout": "text",
+                        "box": [66, 74.28, 110, 13.42],
+                        "pw": [0, 0, 0, 0],
+                        "ph": [0, 0, 0, 0],
+                        "cls": "tx",
+                        "clip": true,
+                        "tokens": {
+                         "text": "ActionTitle"
+                        },
+                        "text": {
+                         "key": null,
+                         "src": "Zara Vance",
+                         "en": "Zara Vance",
+                         "sample": true,
+                         "role": "Body",
+                         "lineHeight": 13.42,
+                         "lines": [
+                          [66, 72.28, 123.08, 88.28]
+                         ],
+                         "maxContent": 57.08,
+                         "ellipsis": true,
+                         "whiteSpace": "nowrap",
+                         "align": "start",
+                         "flex": false,
+                         "runs": [],
+                         "mode": "line",
+                         "sampleBy": "spec",
+                         "font": {
+                          "px": 11.67,
+                          "weight": 400,
+                          "family": "Segoe UI"
+                         },
+                         "anchor": "left"
+                        },
+                        "growth": "D3",
+                        "group": "table"
+                       },
+                       {
+                        "name": "also-tag:e49966c42b#0",
+                        "id": "also-tag:e49966c42b#0",
+                        "kind": "Label",
+                        "layout": "text",
+                        "box": [181, 75.23, 75.52, 11.5],
+                        "pw": [0, 0, 0, 0],
+                        "ph": [0, 0, 0, 0],
+                        "cls": "also-tag",
+                        "clip": true,
+                        "tokens": {
+                         "text": "CycleGroupsGroupsListDuplicateAndMoveTboxAlsoTagText"
+                        },
+                        "text": {
+                         "key": "e49966c42b",
+                         "src": "· also in Exploration, Hauling",
+                         "en": "· also in Exploration, Hauling",
+                         "sample": true,
+                         "role": "Pill",
+                         "lineHeight": 11.5,
+                         "lines": [
+                          [181, 73.23, 305.94, 87.23]
+                         ],
+                         "maxContent": 124.94,
+                         "ellipsis": true,
+                         "whiteSpace": "nowrap",
+                         "align": "start",
+                         "flex": false,
+                         "runs": [],
+                         "slots": [
+                          {
+                           "slot": 0,
+                           "src": "Exploration, Hauling",
+                           "key": null
+                          }
+                         ],
+                         "mode": "line",
+                         "font": {
+                          "px": 10,
+                          "weight": 400,
+                          "family": "Segoe UI"
+                         },
+                         "locale": "Windowless.t.e49966c42b",
+                         "anchor": "left"
+                        },
+                        "growth": "D3",
+                        "group": "table"
+                       }
+                      ]
+                     },
+                     {
+                      "name": "sbadge.row-st.online:1296b979a3#0",
+                      "id": "sbadge.row-st.online:1296b979a3#0",
+                      "kind": "Label",
+                      "layout": "text",
+                      "box": [262.52, 73, 48.48, 16],
+                      "pw": [0, 0, 0, 0],
+                      "ph": [0, 0, 0, 0],
+                      "cls": "sbadge row-st online",
+                      "pad": [0, 5, 0, 5],
+                      "border": [1, 1, 1, 1],
+                      "gap": [4, 4],
+                      "radius": [8, 8, 8, 8],
+                      "justify": "normal",
+                      "align": "center",
+                      "specH": "16px",
+                      "tokens": {
+                       "fill": "SetupCnameSbadgeRowStOnlineBack",
+                       "border": "SetupCnameSbadgeRowStOnlineBorder",
+                       "text": "CharactersGridImpStOpenText"
+                      },
+                      "text": {
+                       "key": "1296b979a3",
+                       "src": "{1/}Online",
+                       "en": "Online",
+                       "sample": false,
+                       "role": "Tag",
+                       "lineHeight": 10.93,
+                       "lines": [
+                        [277.52, 74.53, 305, 86.53]
+                       ],
+                       "maxContent": 48.48,
+                       "ellipsis": false,
+                       "whiteSpace": "nowrap",
+                       "align": "start",
+                       "flex": true,
+                       "runs": ["dot.on#0"],
+                       "mode": "line",
+                       "font": {
+                        "px": 9.5,
+                        "weight": 400,
+                        "family": "Segoe UI"
+                       },
+                       "locale": "Windowless.t.1296b979a3",
+                       "anchor": "left"
+                      },
+                      "growth": "D3",
+                      "group": "table",
+                      "children": [
+                       {
+                        "name": "dot.on#0",
+                        "id": "dot#0",
+                        "kind": "Box",
+                        "layout": "leaf",
+                        "box": [268.52, 78.5, 5, 5],
+                        "pw": [0, 0, 0, 0],
+                        "ph": [0, 0, 0, 0],
+                        "row": ".sbadge .dot.on",
+                        "state": "Checked",
+                        "cls": "dot on",
+                        "radius": [50, 50, 50, 50],
+                        "specW": "5px",
+                        "specH": "5px",
+                        "tokens": {
+                         "fill": "PillDot"
+                        }
+                       }
+                      ]
+                     }
+                    ]
+                   }
+                  ]
+                 },
+                 {
+                  "name": "rm#0",
+                  "id": "rm#0",
+                  "kind": "Button",
+                  "layout": "cell",
+                  "box": [318, 69, 26, 24],
+                  "pw": [0, 0, 0, 0],
+                  "ph": [0, 0, 0, 0],
+                  "style": "Bare",
+                  "cls": "rm",
+                  "pad": [0, 7, 0, 7],
+                  "border": [0, 0, 1, 0],
+                  "specH": "24px",
+                  "clip": true,
+                  "tokens": {
+                   "fill": "RowSelectedBack",
+                   "border": "SetupAltBorder"
+                  },
+                  "interactive": true,
+                  "children": [
+                   {
+                    "name": "svg#0",
+                    "id": "svg#0",
+                    "kind": "Icon",
+                    "layout": "icon",
+                    "box": [325.5, 74.28, 11, 11],
+                    "pw": [0, 0, 0, 0],
+                    "ph": [0, 0, 0, 0],
+                    "inline": true,
+                    "specW": "11px",
+                    "specH": "11px",
+                    "clip": true,
+                    "icon": "Remove",
+                    "tokens": {
+                     "text": "SetupSearchboxStText"
+                    },
+                    "drawnBy": "rm#0"
+                   }
+                  ]
+                 }
+                ]
+               },
+               {
+                "name": "alt#0",
+                "id": "alt#0",
+                "kind": "Box",
+                "layout": "trow",
+                "box": [23, 93, 321, 24],
+                "pw": [0, 0, 0, 0],
+                "ph": [0, 0, 0, 0],
+                "row": ".igrid-scroll .alt",
+                "cls": "alt",
+                "children": [
+                 {
+                  "name": "ord#1",
+                  "id": "ord#1",
+                  "kind": "Label",
+                  "layout": "text",
+                  "box": [23, 93, 36, 24],
+                  "pw": [0, 0, 0, 0],
+                  "ph": [0, 0, 0, 0],
+                  "cls": "ord",
+                  "pad": [0, 7, 0, 7],
+                  "border": [0, 0, 1, 0],
+                  "specH": "24px",
+                  "clip": true,
+                  "tokens": {
+                   "fill": "SrcBoxSrcRowAltDisRowBack",
+                   "border": "SetupAltBorder",
+                   "text": "SetupAltOrdText"
+                  },
+                  "text": {
+                   "key": null,
+                   "src": "{1}⋮⋮{/1}2",
+                   "en": "⋮⋮2",
+                   "sample": true,
+                   "role": "Body",
+                   "lineHeight": 13.42,
+                   "lines": [
+                    [33.92, 97.28, 48.06, 112.28]
+                   ],
+                   "maxContent": 28.14,
+                   "ellipsis": true,
+                   "whiteSpace": "nowrap",
+                   "align": "center",
+                   "flex": false,
+                   "runs": ["grip#1"],
+                   "mode": "line",
+                   "sampleBy": "order",
+                   "font": {
+                    "px": 11.67,
+                    "weight": 400,
+                    "family": "Segoe UI"
+                   },
+                   "anchor": "centre"
+                  },
+                  "growth": "D3",
+                  "group": "table",
+                  "children": [
+                   {
+                    "name": "grip#1",
+                    "id": "grip#1",
+                    "kind": "Label",
+                    "layout": "leaf",
+                    "box": [33.92, 97.28, 4.84, 15],
+                    "pw": [0, 0, 0, 0],
+                    "ph": [0, 0, 0, 0],
+                    "cls": "grip",
+                    "margin": [0, 3, 0, 0],
+                    "inline": true,
+                    "tokens": {
+                     "text": "PreviewsCRkGripText"
+                    },
+                    "runRole": "Value"
+                   }
+                  ]
+                 },
+                 {
+                  "name": "td#1",
+                  "id": "td#1",
+                  "kind": "Box",
+                  "layout": "cell",
+                  "box": [59, 93, 259, 24],
+                  "pw": [0, 0, 0, 0],
+                  "ph": [0, 0, 0, 0],
+                  "pad": [0, 7, 0, 7],
+                  "border": [0, 0, 1, 0],
+                  "specH": "24px",
+                  "clip": true,
+                  "tokens": {
+                   "fill": "SrcBoxSrcRowAltDisRowBack",
+                   "border": "SetupAltBorder"
+                  },
+                  "children": [
+                   {
+                    "name": "cname#1",
+                    "id": "cname#1",
+                    "kind": "Box",
+                    "layout": "row",
+                    "box": [66, 97, 245, 16],
+                    "pw": [0, 0, 0, 0],
+                    "ph": [0, 0, 0, 0],
+                    "row": ".igrid-scroll .cname",
+                    "cls": "cname",
+                    "gap": [6, 6],
+                    "justify": "normal",
+                    "align": "center",
+                    "specW": "100%",
+                    "children": [
+                     {
+                      "name": "cleft#1",
+                      "id": "cleft#1",
+                      "kind": "Box",
+                      "layout": "row",
+                      "box": [66, 98.28, 190.52, 13.42],
+                      "pw": [0, 0, 0, 0],
+                      "ph": [0, 0, 0, 0],
+                      "row": ".cname .cleft",
+                      "cls": "cleft",
+                      "gap": [5, 5],
+                      "justify": "normal",
+                      "align": "center",
+                      "grow": 1,
+                      "clip": true,
+                      "children": [
+                       {
+                        "name": "tx#1",
+                        "id": "tx#1",
+                        "kind": "Label",
+                        "layout": "text",
+                        "box": [66, 98.28, 110, 13.42],
+                        "pw": [0, 0, 0, 0],
+                        "ph": [0, 0, 0, 0],
+                        "cls": "tx",
+                        "clip": true,
+                        "tokens": {
+                         "text": "ActionTitle"
+                        },
+                        "text": {
+                         "key": null,
+                         "src": "Calla Voss",
+                         "en": "Calla Voss",
+                         "sample": true,
+                         "role": "Body",
+                         "lineHeight": 13.42,
+                         "lines": [
+                          [66, 96.28, 117.95, 112.28]
+                         ],
+                         "maxContent": 51.95,
+                         "ellipsis": true,
+                         "whiteSpace": "nowrap",
+                         "align": "start",
+                         "flex": false,
+                         "runs": [],
+                         "mode": "line",
+                         "sampleBy": "spec",
+                         "font": {
+                          "px": 11.67,
+                          "weight": 400,
+                          "family": "Segoe UI"
+                         },
+                         "anchor": "left"
+                        },
+                        "growth": "D3",
+                        "group": "table"
+                       },
+                       {
+                        "name": "also-tag:e49966c42b#1",
+                        "id": "also-tag:e49966c42b#1",
+                        "kind": "Label",
+                        "layout": "text",
+                        "box": [181, 99.23, 75.52, 11.5],
+                        "pw": [0, 0, 0, 0],
+                        "ph": [0, 0, 0, 0],
+                        "cls": "also-tag",
+                        "clip": true,
+                        "tokens": {
+                         "text": "CycleGroupsTboxAlsoTagText"
+                        },
+                        "text": {
+                         "key": "e49966c42b",
+                         "src": "· also in Exploration, PvP Fleet",
+                         "en": "· also in Exploration, PvP Fleet",
+                         "sample": true,
+                         "role": "Pill",
+                         "lineHeight": 11.5,
+                         "lines": [
+                          [181, 97.23, 311.58, 111.23]
+                         ],
+                         "maxContent": 130.58,
+                         "ellipsis": true,
+                         "whiteSpace": "nowrap",
+                         "align": "start",
+                         "flex": false,
+                         "runs": [],
+                         "slots": [
+                          {
+                           "slot": 0,
+                           "src": "Exploration, PvP Fleet",
+                           "key": null
+                          }
+                         ],
+                         "mode": "line",
+                         "font": {
+                          "px": 10,
+                          "weight": 400,
+                          "family": "Segoe UI"
+                         },
+                         "locale": "Windowless.t.e49966c42b",
+                         "anchor": "left"
+                        },
+                        "growth": "D3",
+                        "group": "table"
+                       }
+                      ]
+                     },
+                     {
+                      "name": "sbadge.row-st.online:1296b979a3#1",
+                      "id": "sbadge.row-st.online:1296b979a3#1",
+                      "kind": "Label",
+                      "layout": "text",
+                      "box": [262.52, 97, 48.48, 16],
+                      "pw": [0, 0, 0, 0],
+                      "ph": [0, 0, 0, 0],
+                      "cls": "sbadge row-st online",
+                      "pad": [0, 5, 0, 5],
+                      "border": [1, 1, 1, 1],
+                      "gap": [4, 4],
+                      "radius": [8, 8, 8, 8],
+                      "justify": "normal",
+                      "align": "center",
+                      "specH": "16px",
+                      "tokens": {
+                       "fill": "SetupCnameSbadgeRowStOnlineBack",
+                       "border": "SetupCnameSbadgeRowStOnlineBorder",
+                       "text": "CharactersGridImpStOpenText"
+                      },
+                      "text": {
+                       "key": "1296b979a3",
+                       "src": "{1/}Online",
+                       "en": "Online",
+                       "sample": false,
+                       "role": "Tag",
+                       "lineHeight": 10.93,
+                       "lines": [
+                        [277.52, 98.53, 305, 110.53]
+                       ],
+                       "maxContent": 48.48,
+                       "ellipsis": false,
+                       "whiteSpace": "nowrap",
+                       "align": "start",
+                       "flex": true,
+                       "runs": ["dot.on#1"],
+                       "mode": "line",
+                       "font": {
+                        "px": 9.5,
+                        "weight": 400,
+                        "family": "Segoe UI"
+                       },
+                       "locale": "Windowless.t.1296b979a3",
+                       "anchor": "left"
+                      },
+                      "growth": "D3",
+                      "group": "table",
+                      "children": [
+                       {
+                        "name": "dot.on#1",
+                        "id": "dot#1",
+                        "kind": "Box",
+                        "layout": "leaf",
+                        "box": [268.52, 102.5, 5, 5],
+                        "pw": [0, 0, 0, 0],
+                        "ph": [0, 0, 0, 0],
+                        "row": ".sbadge .dot.on",
+                        "state": "Checked",
+                        "cls": "dot on",
+                        "radius": [50, 50, 50, 50],
+                        "specW": "5px",
+                        "specH": "5px",
+                        "tokens": {
+                         "fill": "PillDot"
+                        }
+                       }
+                      ]
+                     }
+                    ]
+                   }
+                  ]
+                 },
+                 {
+                  "name": "rm#1",
+                  "id": "rm#1",
+                  "kind": "Button",
+                  "layout": "cell",
+                  "box": [318, 93, 26, 24],
+                  "pw": [0, 0, 0, 0],
+                  "ph": [0, 0, 0, 0],
+                  "style": "Bare",
+                  "cls": "rm",
+                  "pad": [0, 7, 0, 7],
+                  "border": [0, 0, 1, 0],
+                  "specH": "24px",
+                  "clip": true,
+                  "tokens": {
+                   "fill": "SrcBoxSrcRowAltDisRowBack",
+                   "border": "SetupAltBorder"
+                  },
+                  "interactive": true,
+                  "children": [
+                   {
+                    "name": "svg#1",
+                    "id": "svg#1",
+                    "kind": "Icon",
+                    "layout": "icon",
+                    "box": [325.5, 98.28, 11, 11],
+                    "pw": [0, 0, 0, 0],
+                    "ph": [0, 0, 0, 0],
+                    "inline": true,
+                    "specW": "11px",
+                    "specH": "11px",
+                    "clip": true,
+                    "icon": "Remove",
+                    "tokens": {
+                     "text": "SetupSearchboxStText"
+                    },
+                    "drawnBy": "rm#1"
+                   }
+                  ]
+                 }
+                ]
+               },
+               {
+                "name": "tr#1",
+                "id": "tr#2",
+                "kind": "Box",
+                "layout": "trow",
+                "box": [23, 117, 321, 24],
+                "pw": [0, 0, 0, 0],
+                "ph": [0, 0, 0, 0],
+                "children": [
+                 {
+                  "name": "ord#2",
+                  "id": "ord#2",
+                  "kind": "Label",
+                  "layout": "text",
+                  "box": [23, 117, 36, 24],
+                  "pw": [0, 0, 0, 0],
+                  "ph": [0, 0, 0, 0],
+                  "row": ".igrid-scroll .ord",
+                  "cls": "ord",
+                  "pad": [0, 7, 0, 7],
+                  "border": [0, 0, 1, 0],
+                  "specH": "24px",
+                  "clip": true,
+                  "tokens": {
+                   "fill": "RowBack",
+                   "border": "SetupAltBorder",
+                   "text": "SetupAltOrdText"
+                  },
+                  "text": {
+                   "key": null,
+                   "src": "{1}⋮⋮{/1}3",
+                   "en": "⋮⋮3",
+                   "sample": true,
+                   "role": "Body",
+                   "lineHeight": 13.42,
+                   "lines": [
+                    [33.92, 121.28, 48.06, 136.28]
+                   ],
+                   "maxContent": 28.14,
+                   "ellipsis": true,
+                   "whiteSpace": "nowrap",
+                   "align": "center",
+                   "flex": false,
+                   "runs": ["grip#2"],
+                   "mode": "line",
+                   "sampleBy": "order",
+                   "font": {
+                    "px": 11.67,
+                    "weight": 400,
+                    "family": "Segoe UI"
+                   },
+                   "anchor": "centre"
+                  },
+                  "growth": "D3",
+                  "group": "table",
+                  "children": [
+                   {
+                    "name": "grip#2",
+                    "id": "grip#2",
+                    "kind": "Label",
+                    "layout": "leaf",
+                    "box": [33.92, 121.28, 4.84, 15],
+                    "pw": [0, 0, 0, 0],
+                    "ph": [0, 0, 0, 0],
+                    "cls": "grip",
+                    "margin": [0, 3, 0, 0],
+                    "inline": true,
+                    "tokens": {
+                     "text": "PreviewsCRkGripText"
+                    },
+                    "runRole": "Value"
+                   }
+                  ]
+                 },
+                 {
+                  "name": "td#2",
+                  "id": "td#2",
+                  "kind": "Box",
+                  "layout": "cell",
+                  "box": [59, 117, 259, 24],
+                  "pw": [0, 0, 0, 0],
+                  "ph": [0, 0, 0, 0],
+                  "pad": [0, 7, 0, 7],
+                  "border": [0, 0, 1, 0],
+                  "specH": "24px",
+                  "clip": true,
+                  "tokens": {
+                   "fill": "RowBack",
+                   "border": "SetupAltBorder"
+                  },
+                  "children": [
+                   {
+                    "name": "cname#2",
+                    "id": "cname#2",
+                    "kind": "Box",
+                    "layout": "row",
+                    "box": [66, 121, 245, 16],
+                    "pw": [0, 0, 0, 0],
+                    "ph": [0, 0, 0, 0],
+                    "row": ".igrid-scroll .cname",
+                    "cls": "cname",
+                    "gap": [6, 6],
+                    "justify": "normal",
+                    "align": "center",
+                    "specW": "100%",
+                    "children": [
+                     {
+                      "name": "cleft#2",
+                      "id": "cleft#2",
+                      "kind": "Box",
+                      "layout": "row",
+                      "box": [66, 122.28, 190.52, 13.42],
+                      "pw": [0, 0, 0, 0],
+                      "ph": [0, 0, 0, 0],
+                      "row": ".cname .cleft",
+                      "cls": "cleft",
+                      "gap": [5, 5],
+                      "justify": "normal",
+                      "align": "center",
+                      "grow": 1,
+                      "clip": true,
+                      "children": [
+                       {
+                        "name": "tx#2",
+                        "id": "tx#2",
+                        "kind": "Label",
+                        "layout": "text",
+                        "box": [66, 122.28, 156.61, 13.42],
+                        "pw": [0, 0, 0, 0],
+                        "ph": [0, 0, 0, 0],
+                        "cls": "tx",
+                        "clip": true,
+                        "tokens": {
+                         "text": "ActionTitle"
+                        },
+                        "text": {
+                         "key": null,
+                         "src": "Maximilian von Ravenscroft-Voss",
+                         "en": "Maximilian von Ravenscroft-Voss",
+                         "sample": true,
+                         "role": "Body",
+                         "lineHeight": 13.42,
+                         "lines": [
+                          [66, 120.28, 235.83, 136.28]
+                         ],
+                         "maxContent": 169.83,
+                         "ellipsis": true,
+                         "whiteSpace": "nowrap",
+                         "align": "start",
+                         "flex": false,
+                         "runs": [],
+                         "mode": "line",
+                         "sampleBy": "spec",
+                         "font": {
+                          "px": 11.67,
+                          "weight": 400,
+                          "family": "Segoe UI"
+                         },
+                         "anchor": "left"
+                        },
+                        "growth": "D3",
+                        "group": "table"
+                       },
+                       {
+                        "name": "also-tag:e49966c42b#2",
+                        "id": "also-tag:e49966c42b#2",
+                        "kind": "Label",
+                        "layout": "text",
+                        "box": [227.61, 123.23, 28.91, 11.5],
+                        "pw": [0, 0, 0, 0],
+                        "ph": [0, 0, 0, 0],
+                        "cls": "also-tag",
+                        "clip": true,
+                        "tokens": {
+                         "text": "CycleGroupsTboxAlsoTagText"
+                        },
+                        "text": {
+                         "key": "e49966c42b",
+                         "src": "· also in Exploration, PvP Fleet",
+                         "en": "· also in Exploration, PvP Fleet",
+                         "sample": true,
+                         "role": "Pill",
+                         "lineHeight": 11.5,
+                         "lines": [
+                          [227.61, 121.23, 358.19, 135.23]
+                         ],
+                         "maxContent": 130.58,
+                         "ellipsis": true,
+                         "whiteSpace": "nowrap",
+                         "align": "start",
+                         "flex": false,
+                         "runs": [],
+                         "slots": [
+                          {
+                           "slot": 0,
+                           "src": "Exploration, PvP Fleet",
+                           "key": null
+                          }
+                         ],
+                         "mode": "line",
+                         "font": {
+                          "px": 10,
+                          "weight": 400,
+                          "family": "Segoe UI"
+                         },
+                         "locale": "Windowless.t.e49966c42b",
+                         "anchor": "left"
+                        },
+                        "growth": "D3",
+                        "group": "table"
+                       }
+                      ]
+                     },
+                     {
+                      "name": "sbadge.row-st.online:1296b979a3#2",
+                      "id": "sbadge.row-st.online:1296b979a3#2",
+                      "kind": "Label",
+                      "layout": "text",
+                      "box": [262.52, 121, 48.48, 16],
+                      "pw": [0, 0, 0, 0],
+                      "ph": [0, 0, 0, 0],
+                      "cls": "sbadge row-st online",
+                      "pad": [0, 5, 0, 5],
+                      "border": [1, 1, 1, 1],
+                      "gap": [4, 4],
+                      "radius": [8, 8, 8, 8],
+                      "justify": "normal",
+                      "align": "center",
+                      "specH": "16px",
+                      "tokens": {
+                       "fill": "SetupCnameSbadgeRowStOnlineBack",
+                       "border": "SetupCnameSbadgeRowStOnlineBorder",
+                       "text": "CharactersGridImpStOpenText"
+                      },
+                      "text": {
+                       "key": "1296b979a3",
+                       "src": "{1/}Online",
+                       "en": "Online",
+                       "sample": false,
+                       "role": "Tag",
+                       "lineHeight": 10.93,
+                       "lines": [
+                        [277.52, 122.53, 305, 134.53]
+                       ],
+                       "maxContent": 48.48,
+                       "ellipsis": false,
+                       "whiteSpace": "nowrap",
+                       "align": "start",
+                       "flex": true,
+                       "runs": ["dot.on#2"],
+                       "mode": "line",
+                       "font": {
+                        "px": 9.5,
+                        "weight": 400,
+                        "family": "Segoe UI"
+                       },
+                       "locale": "Windowless.t.1296b979a3",
+                       "anchor": "left"
+                      },
+                      "growth": "D3",
+                      "group": "table",
+                      "children": [
+                       {
+                        "name": "dot.on#2",
+                        "id": "dot#2",
+                        "kind": "Box",
+                        "layout": "leaf",
+                        "box": [268.52, 126.5, 5, 5],
+                        "pw": [0, 0, 0, 0],
+                        "ph": [0, 0, 0, 0],
+                        "row": ".sbadge .dot.on",
+                        "state": "Checked",
+                        "cls": "dot on",
+                        "radius": [50, 50, 50, 50],
+                        "specW": "5px",
+                        "specH": "5px",
+                        "tokens": {
+                         "fill": "PillDot"
+                        }
+                       }
+                      ]
+                     }
+                    ]
+                   }
+                  ]
+                 },
+                 {
+                  "name": "rm#2",
+                  "id": "rm#2",
+                  "kind": "Button",
+                  "layout": "cell",
+                  "box": [318, 117, 26, 24],
+                  "pw": [0, 0, 0, 0],
+                  "ph": [0, 0, 0, 0],
+                  "style": "Bare",
+                  "cls": "rm",
+                  "pad": [0, 7, 0, 7],
+                  "border": [0, 0, 1, 0],
+                  "specH": "24px",
+                  "clip": true,
+                  "tokens": {
+                   "fill": "RowBack",
+                   "border": "SetupAltBorder"
+                  },
+                  "interactive": true,
+                  "children": [
+                   {
+                    "name": "svg#2",
+                    "id": "svg#2",
+                    "kind": "Icon",
+                    "layout": "icon",
+                    "box": [325.5, 122.28, 11, 11],
+                    "pw": [0, 0, 0, 0],
+                    "ph": [0, 0, 0, 0],
+                    "inline": true,
+                    "specW": "11px",
+                    "specH": "11px",
+                    "clip": true,
+                    "icon": "Remove",
+                    "tokens": {
+                     "text": "SetupSearchboxStText"
+                    },
+                    "drawnBy": "rm#2"
+                   }
+                  ]
+                 }
+                ]
+               },
+               {
+                "name": "alt.off",
+                "id": "alt.off",
+                "kind": "Box",
+                "layout": "trow",
+                "box": [23, 141, 321, 24],
+                "pw": [0, 0, 0, 0],
+                "ph": [0, 0, 0, 0],
+                "row": ".igrid-scroll .alt.off",
+                "cls": "alt off",
+                "children": [
+                 {
+                  "name": "ord#3",
+                  "id": "ord#3",
+                  "kind": "Label",
+                  "layout": "text",
+                  "box": [23, 141, 36, 24],
+                  "pw": [0, 0, 0, 0],
+                  "ph": [0, 0, 0, 0],
+                  "cls": "ord",
+                  "pad": [0, 7, 0, 7],
+                  "border": [0, 0, 1, 0],
+                  "specH": "24px",
+                  "clip": true,
+                  "tokens": {
+                   "fill": "SrcBoxSrcRowAltDisRowBack",
+                   "border": "SetupAltBorder",
+                   "text": "SetupCleftTxText"
+                  },
+                  "text": {
+                   "key": null,
+                   "src": "{1}⋮⋮{/1}4",
+                   "en": "⋮⋮4",
+                   "sample": true,
+                   "role": "Body",
+                   "lineHeight": 13.42,
+                   "lines": [
+                    [33.92, 145.28, 48.06, 160.28]
+                   ],
+                   "maxContent": 28.14,
+                   "ellipsis": true,
+                   "whiteSpace": "nowrap",
+                   "align": "center",
+                   "flex": false,
+                   "runs": ["grip#3"],
+                   "mode": "line",
+                   "sampleBy": "order",
+                   "font": {
+                    "px": 11.67,
+                    "weight": 400,
+                    "family": "Segoe UI"
+                   },
+                   "anchor": "centre"
+                  },
+                  "growth": "D3",
+                  "group": "table",
+                  "children": [
+                   {
+                    "name": "grip#3",
+                    "id": "grip#3",
+                    "kind": "Label",
+                    "layout": "leaf",
+                    "box": [33.92, 145.28, 4.84, 15],
+                    "pw": [0, 0, 0, 0],
+                    "ph": [0, 0, 0, 0],
+                    "cls": "grip",
+                    "margin": [0, 3, 0, 0],
+                    "inline": true,
+                    "tokens": {
+                     "text": "PreviewsCRkGripText"
+                    },
+                    "runRole": "Value"
+                   }
+                  ]
+                 },
+                 {
+                  "name": "td#3",
+                  "id": "td#3",
+                  "kind": "Box",
+                  "layout": "cell",
+                  "box": [59, 141, 259, 24],
+                  "pw": [0, 0, 0, 0],
+                  "ph": [0, 0, 0, 0],
+                  "pad": [0, 7, 0, 7],
+                  "border": [0, 0, 1, 0],
+                  "specH": "24px",
+                  "clip": true,
+                  "tokens": {
+                   "fill": "SrcBoxSrcRowAltDisRowBack",
+                   "border": "SetupAltBorder"
+                  },
+                  "children": [
+                   {
+                    "name": "cname#3",
+                    "id": "cname#3",
+                    "kind": "Box",
+                    "layout": "row",
+                    "box": [66, 145, 245, 16],
+                    "pw": [0, 0, 0, 0],
+                    "ph": [0, 0, 0, 0],
+                    "row": ".igrid-scroll .cname",
+                    "cls": "cname",
+                    "gap": [6, 6],
+                    "justify": "normal",
+                    "align": "center",
+                    "specW": "100%",
+                    "children": [
+                     {
+                      "name": "cleft#3",
+                      "id": "cleft#3",
+                      "kind": "Box",
+                      "layout": "row",
+                      "box": [66, 146.28, 189.94, 13.42],
+                      "pw": [0, 0, 0, 0],
+                      "ph": [0, 0, 0, 0],
+                      "row": ".cname .cleft",
+                      "cls": "cleft",
+                      "gap": [5, 5],
+                      "justify": "normal",
+                      "align": "center",
+                      "grow": 1,
+                      "clip": true,
+                      "children": [
+                       {
+                        "name": "tx#3",
+                        "id": "tx#3",
+                        "kind": "Label",
+                        "layout": "text",
+                        "box": [66, 146.28, 110, 13.42],
+                        "pw": [0, 0, 0, 0],
+                        "ph": [0, 0, 0, 0],
+                        "cls": "tx",
+                        "clip": true,
+                        "tokens": {
+                         "text": "SetupCleftTxText"
+                        },
+                        "text": {
+                         "key": null,
+                         "src": "Ember Quill",
+                         "en": "Ember Quill",
+                         "sample": true,
+                         "role": "Body",
+                         "lineHeight": 13.42,
+                         "lines": [
+                          [66, 144.28, 126.06, 160.28]
+                         ],
+                         "maxContent": 60.06,
+                         "ellipsis": true,
+                         "whiteSpace": "nowrap",
+                         "align": "start",
+                         "flex": false,
+                         "runs": [],
+                         "mode": "line",
+                         "sampleBy": "spec",
+                         "font": {
+                          "px": 11.67,
+                          "weight": 400,
+                          "family": "Segoe UI"
+                         },
+                         "anchor": "left"
+                        },
+                        "growth": "D3",
+                        "group": "table"
+                       },
+                       {
+                        "name": "also-tag:e49966c42b#3",
+                        "id": "also-tag:e49966c42b#3",
+                        "kind": "Label",
+                        "layout": "text",
+                        "box": [181, 147.23, 74.94, 11.5],
+                        "pw": [0, 0, 0, 0],
+                        "ph": [0, 0, 0, 0],
+                        "cls": "also-tag",
+                        "clip": true,
+                        "tokens": {
+                         "text": "CycleGroupsTboxAlsoTagText"
+                        },
+                        "text": {
+                         "key": "e49966c42b",
+                         "src": "· also in Exploration, Hauling",
+                         "en": "· also in Exploration, Hauling",
+                         "sample": true,
+                         "role": "Pill",
+                         "lineHeight": 11.5,
+                         "lines": [
+                          [181, 145.23, 305.94, 159.23]
+                         ],
+                         "maxContent": 124.94,
+                         "ellipsis": true,
+                         "whiteSpace": "nowrap",
+                         "align": "start",
+                         "flex": false,
+                         "runs": [],
+                         "slots": [
+                          {
+                           "slot": 0,
+                           "src": "Exploration, Hauling",
+                           "key": null
+                          }
+                         ],
+                         "mode": "line",
+                         "font": {
+                          "px": 10,
+                          "weight": 400,
+                          "family": "Segoe UI"
+                         },
+                         "locale": "Windowless.t.e49966c42b",
+                         "anchor": "left"
+                        },
+                        "growth": "D3",
+                        "group": "table"
+                       }
+                      ]
+                     },
+                     {
+                      "name": "sbadge.row-st.offline:375a8d165a#0",
+                      "id": "sbadge.row-st.offline:375a8d165a#0",
+                      "kind": "Label",
+                      "layout": "text",
+                      "box": [261.94, 145, 49.06, 16],
+                      "pw": [0, 0, 0, 0],
+                      "ph": [0, 0, 0, 0],
+                      "cls": "sbadge row-st offline",
+                      "pad": [0, 5, 0, 5],
+                      "border": [1, 1, 1, 1],
+                      "gap": [4, 4],
+                      "radius": [8, 8, 8, 8],
+                      "justify": "normal",
+                      "align": "center",
+                      "specH": "16px",
+                      "tokens": {
+                       "fill": "SetupCnameSbadgeRowStOfflineBack",
+                       "border": "SetupCnameSbadgeRowStOfflineBorder",
+                       "text": "SetupCnameSbadgeRowStOfflineText"
+                      },
+                      "text": {
+                       "key": "375a8d165a",
+                       "src": "{1/}Offline",
+                       "en": "Offline",
+                       "sample": false,
+                       "role": "Tag",
+                       "lineHeight": 10.93,
+                       "lines": [
+                        [276.94, 146.53, 305, 158.53]
+                       ],
+                       "maxContent": 49.06,
+                       "ellipsis": false,
+                       "whiteSpace": "nowrap",
+                       "align": "start",
+                       "flex": true,
+                       "runs": ["dot.off#0"],
+                       "mode": "line",
+                       "font": {
+                        "px": 9.5,
+                        "weight": 400,
+                        "family": "Segoe UI"
+                       },
+                       "locale": "Windowless.t.375a8d165a",
+                       "anchor": "left"
+                      },
+                      "growth": "D3",
+                      "group": "table",
+                      "children": [
+                       {
+                        "name": "dot.off#0",
+                        "id": "dot.off#0",
+                        "kind": "Box",
+                        "layout": "leaf",
+                        "box": [267.94, 150.5, 5, 5],
+                        "pw": [0, 0, 0, 0],
+                        "ph": [0, 0, 0, 0],
+                        "cls": "dot off",
+                        "radius": [50, 50, 50, 50],
+                        "specW": "5px",
+                        "specH": "5px",
+                        "tokens": {
+                         "fill": "PreviewsGreyedStatesAndPickedFileStHeadCRkText"
+                        }
+                       }
+                      ]
+                     }
+                    ]
+                   }
+                  ]
+                 },
+                 {
+                  "name": "rm#3",
+                  "id": "rm#3",
+                  "kind": "Button",
+                  "layout": "cell",
+                  "box": [318, 141, 26, 24],
+                  "pw": [0, 0, 0, 0],
+                  "ph": [0, 0, 0, 0],
+                  "style": "Bare",
+                  "cls": "rm",
+                  "pad": [0, 7, 0, 7],
+                  "border": [0, 0, 1, 0],
+                  "specH": "24px",
+                  "clip": true,
+                  "tokens": {
+                   "fill": "SrcBoxSrcRowAltDisRowBack",
+                   "border": "SetupAltBorder"
+                  },
+                  "interactive": true,
+                  "children": [
+                   {
+                    "name": "svg#3",
+                    "id": "svg#3",
+                    "kind": "Icon",
+                    "layout": "icon",
+                    "box": [325.5, 146.28, 11, 11],
+                    "pw": [0, 0, 0, 0],
+                    "ph": [0, 0, 0, 0],
+                    "inline": true,
+                    "specW": "11px",
+                    "specH": "11px",
+                    "clip": true,
+                    "icon": "Remove",
+                    "tokens": {
+                     "text": "SetupCleftTxText"
+                    },
+                    "drawnBy": "rm#3"
+                   }
+                  ]
+                 }
+                ]
+               },
+               {
+                "name": "tr#2",
+                "id": "tr#3",
+                "kind": "Box",
+                "layout": "trow",
+                "box": [23, 165, 321, 24],
+                "pw": [0, 0, 0, 0],
+                "ph": [0, 0, 0, 0],
+                "children": [
+                 {
+                  "name": "ord#4",
+                  "id": "ord#4",
+                  "kind": "Label",
+                  "layout": "text",
+                  "box": [23, 165, 36, 24],
+                  "pw": [0, 0, 0, 0],
+                  "ph": [0, 0, 0, 0],
+                  "row": ".igrid-scroll .ord",
+                  "cls": "ord",
+                  "pad": [0, 7, 0, 7],
+                  "border": [0, 0, 1, 0],
+                  "specH": "24px",
+                  "clip": true,
+                  "tokens": {
+                   "fill": "RowBack",
+                   "border": "SetupAltBorder",
+                   "text": "SetupAltOrdText"
+                  },
+                  "text": {
+                   "key": null,
+                   "src": "{1}⋮⋮{/1}5",
+                   "en": "⋮⋮5",
+                   "sample": true,
+                   "role": "Body",
+                   "lineHeight": 13.42,
+                   "lines": [
+                    [33.92, 169.28, 48.06, 184.28]
+                   ],
+                   "maxContent": 28.14,
+                   "ellipsis": true,
+                   "whiteSpace": "nowrap",
+                   "align": "center",
+                   "flex": false,
+                   "runs": ["grip#4"],
+                   "mode": "line",
+                   "sampleBy": "order",
+                   "font": {
+                    "px": 11.67,
+                    "weight": 400,
+                    "family": "Segoe UI"
+                   },
+                   "anchor": "centre"
+                  },
+                  "growth": "D3",
+                  "group": "table",
+                  "children": [
+                   {
+                    "name": "grip#4",
+                    "id": "grip#4",
+                    "kind": "Label",
+                    "layout": "leaf",
+                    "box": [33.92, 169.28, 4.84, 15],
+                    "pw": [0, 0, 0, 0],
+                    "ph": [0, 0, 0, 0],
+                    "cls": "grip",
+                    "margin": [0, 3, 0, 0],
+                    "inline": true,
+                    "tokens": {
+                     "text": "PreviewsCRkGripText"
+                    },
+                    "runRole": "Value"
+                   }
+                  ]
+                 },
+                 {
+                  "name": "td#4",
+                  "id": "td#4",
+                  "kind": "Box",
+                  "layout": "cell",
+                  "box": [59, 165, 259, 24],
+                  "pw": [0, 0, 0, 0],
+                  "ph": [0, 0, 0, 0],
+                  "pad": [0, 7, 0, 7],
+                  "border": [0, 0, 1, 0],
+                  "specH": "24px",
+                  "clip": true,
+                  "tokens": {
+                   "fill": "RowBack",
+                   "border": "SetupAltBorder"
+                  },
+                  "children": [
+                   {
+                    "name": "cname#4",
+                    "id": "cname#4",
+                    "kind": "Box",
+                    "layout": "row",
+                    "box": [66, 169, 245, 16],
+                    "pw": [0, 0, 0, 0],
+                    "ph": [0, 0, 0, 0],
+                    "row": ".igrid-scroll .cname",
+                    "cls": "cname",
+                    "gap": [6, 6],
+                    "justify": "normal",
+                    "align": "center",
+                    "specW": "100%",
+                    "children": [
+                     {
+                      "name": "cleft#4",
+                      "id": "cleft#4",
+                      "kind": "Box",
+                      "layout": "row",
+                      "box": [66, 170.28, 207.14, 13.42],
+                      "pw": [0, 0, 0, 0],
+                      "ph": [0, 0, 0, 0],
+                      "row": ".cname .cleft",
+                      "cls": "cleft",
+                      "gap": [5, 5],
+                      "justify": "normal",
+                      "align": "center",
+                      "grow": 1,
+                      "clip": true,
+                      "children": [
+                       {
+                        "name": "tx#4",
+                        "id": "tx#4",
+                        "kind": "Label",
+                        "layout": "text",
+                        "box": [66, 170.28, 110, 13.42],
+                        "pw": [0, 0, 0, 0],
+                        "ph": [0, 0, 0, 0],
+                        "cls": "tx",
+                        "clip": true,
+                        "tokens": {
+                         "text": "ActionTitle"
+                        },
+                        "text": {
+                         "key": null,
+                         "src": "General - Discord",
+                         "en": "General - Discord",
+                         "sample": true,
+                         "role": "Body",
+                         "lineHeight": 13.42,
+                         "lines": [
+                          [66, 168.28, 155.83, 184.28]
+                         ],
+                         "maxContent": 89.83,
+                         "ellipsis": true,
+                         "whiteSpace": "nowrap",
+                         "align": "start",
+                         "flex": false,
+                         "runs": [],
+                         "mode": "line",
+                         "sampleBy": "spec",
+                         "font": {
+                          "px": 11.67,
+                          "weight": 400,
+                          "family": "Segoe UI"
+                         },
+                         "anchor": "left"
+                        },
+                        "growth": "D3",
+                        "group": "table"
+                       },
+                       {
+                        "name": "also-tag:e49966c42b#4",
+                        "id": "also-tag:e49966c42b#4",
+                        "kind": "Label",
+                        "layout": "text",
+                        "box": [181, 171.23, 92.14, 11.5],
+                        "pw": [0, 0, 0, 0],
+                        "ph": [0, 0, 0, 0],
+                        "cls": "also-tag",
+                        "clip": true,
+                        "tokens": {
+                         "text": "CycleGroupsTboxAlsoTagText"
+                        },
+                        "text": {
+                         "key": "e49966c42b",
+                         "src": "· also in Exploration, PvP Fleet",
+                         "en": "· also in Exploration, PvP Fleet",
+                         "sample": true,
+                         "role": "Pill",
+                         "lineHeight": 11.5,
+                         "lines": [
+                          [181, 169.23, 311.58, 183.23]
+                         ],
+                         "maxContent": 130.58,
+                         "ellipsis": true,
+                         "whiteSpace": "nowrap",
+                         "align": "start",
+                         "flex": false,
+                         "runs": [],
+                         "slots": [
+                          {
+                           "slot": 0,
+                           "src": "Exploration, PvP Fleet",
+                           "key": null
+                          }
+                         ],
+                         "mode": "line",
+                         "font": {
+                          "px": 10,
+                          "weight": 400,
+                          "family": "Segoe UI"
+                         },
+                         "locale": "Windowless.t.e49966c42b",
+                         "anchor": "left"
+                        },
+                        "growth": "D3",
+                        "group": "table"
+                       }
+                      ]
+                     },
+                     {
+                      "name": "prog-tag.row-st:fc4a695f02",
+                      "id": "prog-tag.row-st:fc4a695f02",
+                      "kind": "Label",
+                      "layout": "text",
+                      "box": [279.14, 169, 31.86, 16],
+                      "pw": [0, 0, 0, 0],
+                      "ph": [0, 0, 0, 0],
+                      "cls": "prog-tag row-st",
+                      "pad": [0, 6, 0, 6],
+                      "border": [1, 1, 1, 1],
+                      "marginAuto": [false, false, false, true],
+                      "radius": [9, 9, 9, 9],
+                      "justify": "normal",
+                      "align": "center",
+                      "specH": "16px",
+                      "tokens": {
+                       "fill": "GeneralCleftProgTagBack",
+                       "border": "GeneralCleftProgTagBorder",
+                       "text": "CycleGroupsMembersAndAddToGroupTboxProgTagRowStText"
+                      },
+                      "text": {
+                       "key": "fc4a695f02",
+                       "src": "App",
+                       "en": "App",
+                       "sample": false,
+                       "role": "RowPill",
+                       "lineHeight": 9.8,
+                       "lines": [
+                        [286.14, 170.09, 304, 183.09]
+                       ],
+                       "maxContent": 31.86,
+                       "ellipsis": false,
+                       "whiteSpace": "nowrap",
+                       "align": "start",
+                       "flex": true,
+                       "runs": [],
+                       "mode": "line",
+                       "font": {
+                        "px": 9.8,
+                        "weight": 400,
+                        "family": "Segoe UI"
+                       },
+                       "locale": "Windowless.t.fc4a695f02",
+                       "anchor": "right"
+                      },
+                      "growth": "D3",
+                      "group": "table"
+                     }
+                    ]
+                   }
+                  ]
+                 },
+                 {
+                  "name": "rm#4",
+                  "id": "rm#4",
+                  "kind": "Button",
+                  "layout": "cell",
+                  "box": [318, 165, 26, 24],
+                  "pw": [0, 0, 0, 0],
+                  "ph": [0, 0, 0, 0],
+                  "style": "Bare",
+                  "cls": "rm",
+                  "pad": [0, 7, 0, 7],
+                  "border": [0, 0, 1, 0],
+                  "specH": "24px",
+                  "clip": true,
+                  "tokens": {
+                   "fill": "RowBack",
+                   "border": "SetupAltBorder"
+                  },
+                  "interactive": true,
+                  "children": [
+                   {
+                    "name": "svg#4",
+                    "id": "svg#4",
+                    "kind": "Icon",
+                    "layout": "icon",
+                    "box": [325.5, 170.28, 11, 11],
+                    "pw": [0, 0, 0, 0],
+                    "ph": [0, 0, 0, 0],
+                    "inline": true,
+                    "specW": "11px",
+                    "specH": "11px",
+                    "clip": true,
+                    "icon": "Remove",
+                    "tokens": {
+                     "text": "SetupSearchboxStText"
+                    },
+                    "drawnBy": "rm#4"
+                   }
+                  ]
+                 }
+                ]
+               },
+               {
+                "name": "alt#1",
+                "id": "alt#1",
+                "kind": "Box",
+                "layout": "trow",
+                "box": [23, 189, 321, 24],
+                "pw": [0, 0, 0, 0],
+                "ph": [0, 0, 0, 0],
+                "row": ".igrid-scroll .alt",
+                "cls": "alt",
+                "children": [
+                 {
+                  "name": "ord#5",
+                  "id": "ord#5",
+                  "kind": "Label",
+                  "layout": "text",
+                  "box": [23, 189, 36, 24],
+                  "pw": [0, 0, 0, 0],
+                  "ph": [0, 0, 0, 0],
+                  "cls": "ord",
+                  "pad": [0, 7, 0, 7],
+                  "border": [0, 0, 1, 0],
+                  "specH": "24px",
+                  "clip": true,
+                  "tokens": {
+                   "fill": "SrcBoxSrcRowAltDisRowBack",
+                   "border": "SetupAltBorder",
+                   "text": "SetupAltOrdText"
+                  },
+                  "text": {
+                   "key": null,
+                   "src": "{1}⋮⋮{/1}6",
+                   "en": "⋮⋮6",
+                   "sample": true,
+                   "role": "Body",
+                   "lineHeight": 13.42,
+                   "lines": [
+                    [33.92, 193.28, 48.06, 208.28]
+                   ],
+                   "maxContent": 28.14,
+                   "ellipsis": true,
+                   "whiteSpace": "nowrap",
+                   "align": "center",
+                   "flex": false,
+                   "runs": ["grip#5"],
+                   "mode": "line",
+                   "sampleBy": "order",
+                   "font": {
+                    "px": 11.67,
+                    "weight": 400,
+                    "family": "Segoe UI"
+                   },
+                   "anchor": "centre"
+                  },
+                  "growth": "D3",
+                  "group": "table",
+                  "children": [
+                   {
+                    "name": "grip#5",
+                    "id": "grip#5",
+                    "kind": "Label",
+                    "layout": "leaf",
+                    "box": [33.92, 193.28, 4.84, 15],
+                    "pw": [0, 0, 0, 0],
+                    "ph": [0, 0, 0, 0],
+                    "cls": "grip",
+                    "margin": [0, 3, 0, 0],
+                    "inline": true,
+                    "tokens": {
+                     "text": "PreviewsCRkGripText"
+                    },
+                    "runRole": "Value"
+                   }
+                  ]
+                 },
+                 {
+                  "name": "td#5",
+                  "id": "td#5",
+                  "kind": "Box",
+                  "layout": "cell",
+                  "box": [59, 189, 259, 24],
+                  "pw": [0, 0, 0, 0],
+                  "ph": [0, 0, 0, 0],
+                  "pad": [0, 7, 0, 7],
+                  "border": [0, 0, 1, 0],
+                  "specH": "24px",
+                  "clip": true,
+                  "tokens": {
+                   "fill": "SrcBoxSrcRowAltDisRowBack",
+                   "border": "SetupAltBorder"
+                  },
+                  "children": [
+                   {
+                    "name": "cname#5",
+                    "id": "cname#5",
+                    "kind": "Box",
+                    "layout": "row",
+                    "box": [66, 193, 245, 16],
+                    "pw": [0, 0, 0, 0],
+                    "ph": [0, 0, 0, 0],
+                    "row": ".igrid-scroll .cname",
+                    "cls": "cname",
+                    "gap": [6, 6],
+                    "justify": "normal",
+                    "align": "center",
+                    "specW": "100%",
+                    "children": [
+                     {
+                      "name": "cleft#5",
+                      "id": "cleft#5",
+                      "kind": "Box",
+                      "layout": "row",
+                      "box": [66, 194.28, 190.52, 13.42],
+                      "pw": [0, 0, 0, 0],
+                      "ph": [0, 0, 0, 0],
+                      "row": ".cname .cleft",
+                      "cls": "cleft",
+                      "gap": [5, 5],
+                      "justify": "normal",
+                      "align": "center",
+                      "grow": 1,
+                      "clip": true,
+                      "children": [
+                       {
+                        "name": "tx#5",
+                        "id": "tx#5",
+                        "kind": "Label",
+                        "layout": "text",
+                        "box": [66, 194.28, 110, 13.42],
+                        "pw": [0, 0, 0, 0],
+                        "ph": [0, 0, 0, 0],
+                        "cls": "tx",
+                        "clip": true,
+                        "tokens": {
+                         "text": "ActionTitle"
+                        },
+                        "text": {
+                         "key": null,
+                         "src": "Ashfall Minerva",
+                         "en": "Ashfall Minerva",
+                         "sample": true,
+                         "role": "Body",
+                         "lineHeight": 13.42,
+                         "lines": [
+                          [66, 192.28, 145.13, 208.28]
+                         ],
+                         "maxContent": 79.13,
+                         "ellipsis": true,
+                         "whiteSpace": "nowrap",
+                         "align": "start",
+                         "flex": false,
+                         "runs": [],
+                         "mode": "line",
+                         "sampleBy": "spec",
+                         "font": {
+                          "px": 11.67,
+                          "weight": 400,
+                          "family": "Segoe UI"
+                         },
+                         "anchor": "left"
+                        },
+                        "growth": "D3",
+                        "group": "table"
+                       },
+                       {
+                        "name": "also-tag:e49966c42b#5",
+                        "id": "also-tag:e49966c42b#5",
+                        "kind": "Label",
+                        "layout": "text",
+                        "box": [181, 195.23, 75.52, 11.5],
+                        "pw": [0, 0, 0, 0],
+                        "ph": [0, 0, 0, 0],
+                        "cls": "also-tag",
+                        "clip": true,
+                        "tokens": {
+                         "text": "CycleGroupsTboxAlsoTagText"
+                        },
+                        "text": {
+                         "key": "e49966c42b",
+                         "src": "· also in Exploration, Hauling",
+                         "en": "· also in Exploration, Hauling",
+                         "sample": true,
+                         "role": "Pill",
+                         "lineHeight": 11.5,
+                         "lines": [
+                          [181, 193.23, 305.94, 207.23]
+                         ],
+                         "maxContent": 124.94,
+                         "ellipsis": true,
+                         "whiteSpace": "nowrap",
+                         "align": "start",
+                         "flex": false,
+                         "runs": [],
+                         "slots": [
+                          {
+                           "slot": 0,
+                           "src": "Exploration, Hauling",
+                           "key": null
+                          }
+                         ],
+                         "mode": "line",
+                         "font": {
+                          "px": 10,
+                          "weight": 400,
+                          "family": "Segoe UI"
+                         },
+                         "locale": "Windowless.t.e49966c42b",
+                         "anchor": "left"
+                        },
+                        "growth": "D3",
+                        "group": "table"
+                       }
+                      ]
+                     },
+                     {
+                      "name": "sbadge.row-st.online:1296b979a3#3",
+                      "id": "sbadge.row-st.online:1296b979a3#3",
+                      "kind": "Label",
+                      "layout": "text",
+                      "box": [262.52, 193, 48.48, 16],
+                      "pw": [0, 0, 0, 0],
+                      "ph": [0, 0, 0, 0],
+                      "cls": "sbadge row-st online",
+                      "pad": [0, 5, 0, 5],
+                      "border": [1, 1, 1, 1],
+                      "gap": [4, 4],
+                      "radius": [8, 8, 8, 8],
+                      "justify": "normal",
+                      "align": "center",
+                      "specH": "16px",
+                      "tokens": {
+                       "fill": "SetupCnameSbadgeRowStOnlineBack",
+                       "border": "SetupCnameSbadgeRowStOnlineBorder",
+                       "text": "CharactersGridImpStOpenText"
+                      },
+                      "text": {
+                       "key": "1296b979a3",
+                       "src": "{1/}Online",
+                       "en": "Online",
+                       "sample": false,
+                       "role": "Tag",
+                       "lineHeight": 10.93,
+                       "lines": [
+                        [277.52, 194.53, 305, 206.53]
+                       ],
+                       "maxContent": 48.48,
+                       "ellipsis": false,
+                       "whiteSpace": "nowrap",
+                       "align": "start",
+                       "flex": true,
+                       "runs": ["dot.on#3"],
+                       "mode": "line",
+                       "font": {
+                        "px": 9.5,
+                        "weight": 400,
+                        "family": "Segoe UI"
+                       },
+                       "locale": "Windowless.t.1296b979a3",
+                       "anchor": "left"
+                      },
+                      "growth": "D3",
+                      "group": "table",
+                      "children": [
+                       {
+                        "name": "dot.on#3",
+                        "id": "dot#3",
+                        "kind": "Box",
+                        "layout": "leaf",
+                        "box": [268.52, 198.5, 5, 5],
+                        "pw": [0, 0, 0, 0],
+                        "ph": [0, 0, 0, 0],
+                        "row": ".sbadge .dot.on",
+                        "state": "Checked",
+                        "cls": "dot on",
+                        "radius": [50, 50, 50, 50],
+                        "specW": "5px",
+                        "specH": "5px",
+                        "tokens": {
+                         "fill": "PillDot"
+                        }
+                       }
+                      ]
+                     }
+                    ]
+                   }
+                  ]
+                 },
+                 {
+                  "name": "rm#5",
+                  "id": "rm#5",
+                  "kind": "Button",
+                  "layout": "cell",
+                  "box": [318, 189, 26, 24],
+                  "pw": [0, 0, 0, 0],
+                  "ph": [0, 0, 0, 0],
+                  "style": "Bare",
+                  "cls": "rm",
+                  "pad": [0, 7, 0, 7],
+                  "border": [0, 0, 1, 0],
+                  "specH": "24px",
+                  "clip": true,
+                  "tokens": {
+                   "fill": "SrcBoxSrcRowAltDisRowBack",
+                   "border": "SetupAltBorder"
+                  },
+                  "interactive": true,
+                  "children": [
+                   {
+                    "name": "svg#5",
+                    "id": "svg#5",
+                    "kind": "Icon",
+                    "layout": "icon",
+                    "box": [325.5, 194.28, 11, 11],
+                    "pw": [0, 0, 0, 0],
+                    "ph": [0, 0, 0, 0],
+                    "inline": true,
+                    "specW": "11px",
+                    "specH": "11px",
+                    "clip": true,
+                    "icon": "Remove",
+                    "tokens": {
+                     "text": "SetupSearchboxStText"
+                    },
+                    "drawnBy": "rm#5"
+                   }
+                  ]
+                 }
+                ]
+               },
+               {
+                "name": "off",
+                "id": "off",
+                "kind": "Box",
+                "layout": "trow",
+                "box": [23, 213, 321, 24],
+                "pw": [0, 0, 0, 0],
+                "ph": [0, 0, 0, 0],
+                "row": ".igrid-scroll .off",
+                "cls": "off",
+                "children": [
+                 {
+                  "name": "ord#6",
+                  "id": "ord#6",
+                  "kind": "Label",
+                  "layout": "text",
+                  "box": [23, 213, 36, 24],
+                  "pw": [0, 0, 0, 0],
+                  "ph": [0, 0, 0, 0],
+                  "row": ".off .ord",
+                  "cls": "ord",
+                  "pad": [0, 7, 0, 7],
+                  "border": [0, 0, 1, 0],
+                  "specH": "24px",
+                  "clip": true,
+                  "tokens": {
+                   "fill": "RowBack",
+                   "border": "SetupAltBorder",
+                   "text": "SetupCleftTxText"
+                  },
+                  "text": {
+                   "key": null,
+                   "src": "{1}⋮⋮{/1}7",
+                   "en": "⋮⋮7",
+                   "sample": true,
+                   "role": "Body",
+                   "lineHeight": 13.42,
+                   "lines": [
+                    [33.92, 217.28, 48.06, 232.28]
+                   ],
+                   "maxContent": 28.14,
+                   "ellipsis": true,
+                   "whiteSpace": "nowrap",
+                   "align": "center",
+                   "flex": false,
+                   "runs": ["grip#6"],
+                   "mode": "line",
+                   "sampleBy": "order",
+                   "font": {
+                    "px": 11.67,
+                    "weight": 400,
+                    "family": "Segoe UI"
+                   },
+                   "anchor": "centre"
+                  },
+                  "growth": "D3",
+                  "group": "table",
+                  "children": [
+                   {
+                    "name": "grip#6",
+                    "id": "grip#6",
+                    "kind": "Label",
+                    "layout": "leaf",
+                    "box": [33.92, 217.28, 4.84, 15],
+                    "pw": [0, 0, 0, 0],
+                    "ph": [0, 0, 0, 0],
+                    "cls": "grip",
+                    "margin": [0, 3, 0, 0],
+                    "inline": true,
+                    "tokens": {
+                     "text": "PreviewsCRkGripText"
+                    },
+                    "runRole": "Value"
+                   }
+                  ]
+                 },
+                 {
+                  "name": "td#6",
+                  "id": "td#6",
+                  "kind": "Box",
+                  "layout": "cell",
+                  "box": [59, 213, 259, 24],
+                  "pw": [0, 0, 0, 0],
+                  "ph": [0, 0, 0, 0],
+                  "pad": [0, 7, 0, 7],
+                  "border": [0, 0, 1, 0],
+                  "specH": "24px",
+                  "clip": true,
+                  "tokens": {
+                   "fill": "RowBack",
+                   "border": "SetupAltBorder"
+                  },
+                  "children": [
+                   {
+                    "name": "cname#6",
+                    "id": "cname#6",
+                    "kind": "Box",
+                    "layout": "row",
+                    "box": [66, 217, 245, 16],
+                    "pw": [0, 0, 0, 0],
+                    "ph": [0, 0, 0, 0],
+                    "row": ".igrid-scroll .cname",
+                    "cls": "cname",
+                    "gap": [6, 6],
+                    "justify": "normal",
+                    "align": "center",
+                    "specW": "100%",
+                    "children": [
+                     {
+                      "name": "cleft#6",
+                      "id": "cleft#6",
+                      "kind": "Box",
+                      "layout": "row",
+                      "box": [66, 218.28, 189.94, 13.42],
+                      "pw": [0, 0, 0, 0],
+                      "ph": [0, 0, 0, 0],
+                      "row": ".cname .cleft",
+                      "cls": "cleft",
+                      "gap": [5, 5],
+                      "justify": "normal",
+                      "align": "center",
+                      "grow": 1,
+                      "clip": true,
+                      "children": [
+                       {
+                        "name": "tx#6",
+                        "id": "tx#6",
+                        "kind": "Label",
+                        "layout": "text",
+                        "box": [66, 218.28, 110, 13.42],
+                        "pw": [0, 0, 0, 0],
+                        "ph": [0, 0, 0, 0],
+                        "cls": "tx",
+                        "clip": true,
+                        "tokens": {
+                         "text": "SetupCleftTxText"
+                        },
+                        "text": {
+                         "key": null,
+                         "src": "Dorrin Hale",
+                         "en": "Dorrin Hale",
+                         "sample": true,
+                         "role": "Body",
+                         "lineHeight": 13.42,
+                         "lines": [
+                          [66, 216.28, 124.92, 232.28]
+                         ],
+                         "maxContent": 58.92,
+                         "ellipsis": true,
+                         "whiteSpace": "nowrap",
+                         "align": "start",
+                         "flex": false,
+                         "runs": [],
+                         "mode": "line",
+                         "sampleBy": "spec",
+                         "font": {
+                          "px": 11.67,
+                          "weight": 400,
+                          "family": "Segoe UI"
+                         },
+                         "anchor": "left"
+                        },
+                        "growth": "D3",
+                        "group": "table"
+                       },
+                       {
+                        "name": "also-tag:e49966c42b#6",
+                        "id": "also-tag:e49966c42b#6",
+                        "kind": "Label",
+                        "layout": "text",
+                        "box": [181, 219.23, 74.94, 11.5],
+                        "pw": [0, 0, 0, 0],
+                        "ph": [0, 0, 0, 0],
+                        "cls": "also-tag",
+                        "clip": true,
+                        "tokens": {
+                         "text": "CycleGroupsTboxAlsoTagText"
+                        },
+                        "text": {
+                         "key": "e49966c42b",
+                         "src": "· also in Exploration",
+                         "en": "· also in Exploration",
+                         "sample": true,
+                         "role": "Pill",
+                         "lineHeight": 11.5,
+                         "lines": [
+                          [181, 217.23, 266.78, 231.23]
+                         ],
+                         "maxContent": 85.78,
+                         "ellipsis": true,
+                         "whiteSpace": "nowrap",
+                         "align": "start",
+                         "flex": false,
+                         "runs": [],
+                         "slots": [
+                          {
+                           "slot": 0,
+                           "src": "Exploration",
+                           "key": null
+                          }
+                         ],
+                         "mode": "line",
+                         "font": {
+                          "px": 10,
+                          "weight": 400,
+                          "family": "Segoe UI"
+                         },
+                         "locale": "Windowless.t.e49966c42b",
+                         "anchor": "left"
+                        },
+                        "growth": "D3",
+                        "group": "table"
+                       }
+                      ]
+                     },
+                     {
+                      "name": "sbadge.row-st.offline:375a8d165a#1",
+                      "id": "sbadge.row-st.offline:375a8d165a#1",
+                      "kind": "Label",
+                      "layout": "text",
+                      "box": [261.94, 217, 49.06, 16],
+                      "pw": [0, 0, 0, 0],
+                      "ph": [0, 0, 0, 0],
+                      "cls": "sbadge row-st offline",
+                      "pad": [0, 5, 0, 5],
+                      "border": [1, 1, 1, 1],
+                      "gap": [4, 4],
+                      "radius": [8, 8, 8, 8],
+                      "justify": "normal",
+                      "align": "center",
+                      "specH": "16px",
+                      "tokens": {
+                       "fill": "SetupCnameSbadgeRowStOfflineBack",
+                       "border": "SetupCnameSbadgeRowStOfflineBorder",
+                       "text": "SetupCnameSbadgeRowStOfflineText"
+                      },
+                      "text": {
+                       "key": "375a8d165a",
+                       "src": "{1/}Offline",
+                       "en": "Offline",
+                       "sample": false,
+                       "role": "Tag",
+                       "lineHeight": 10.93,
+                       "lines": [
+                        [276.94, 218.53, 305, 230.53]
+                       ],
+                       "maxContent": 49.06,
+                       "ellipsis": false,
+                       "whiteSpace": "nowrap",
+                       "align": "start",
+                       "flex": true,
+                       "runs": ["dot.off#1"],
+                       "mode": "line",
+                       "font": {
+                        "px": 9.5,
+                        "weight": 400,
+                        "family": "Segoe UI"
+                       },
+                       "locale": "Windowless.t.375a8d165a",
+                       "anchor": "left"
+                      },
+                      "growth": "D3",
+                      "group": "table",
+                      "children": [
+                       {
+                        "name": "dot.off#1",
+                        "id": "dot.off#1",
+                        "kind": "Box",
+                        "layout": "leaf",
+                        "box": [267.94, 222.5, 5, 5],
+                        "pw": [0, 0, 0, 0],
+                        "ph": [0, 0, 0, 0],
+                        "cls": "dot off",
+                        "radius": [50, 50, 50, 50],
+                        "specW": "5px",
+                        "specH": "5px",
+                        "tokens": {
+                         "fill": "PreviewsGreyedStatesAndPickedFileStHeadCRkText"
+                        }
+                       }
+                      ]
+                     }
+                    ]
+                   }
+                  ]
+                 },
+                 {
+                  "name": "rm#6",
+                  "id": "rm#6",
+                  "kind": "Button",
+                  "layout": "cell",
+                  "box": [318, 213, 26, 24],
+                  "pw": [0, 0, 0, 0],
+                  "ph": [0, 0, 0, 0],
+                  "style": "Bare",
+                  "cls": "rm",
+                  "pad": [0, 7, 0, 7],
+                  "border": [0, 0, 1, 0],
+                  "specH": "24px",
+                  "clip": true,
+                  "tokens": {
+                   "fill": "RowBack",
+                   "border": "SetupAltBorder"
+                  },
+                  "interactive": true,
+                  "children": [
+                   {
+                    "name": "svg#6",
+                    "id": "svg#6",
+                    "kind": "Icon",
+                    "layout": "icon",
+                    "box": [325.5, 218.28, 11, 11],
+                    "pw": [0, 0, 0, 0],
+                    "ph": [0, 0, 0, 0],
+                    "inline": true,
+                    "specW": "11px",
+                    "specH": "11px",
+                    "clip": true,
+                    "icon": "Remove",
+                    "tokens": {
+                     "text": "SetupCleftTxText"
+                    },
+                    "drawnBy": "rm#6"
+                   }
+                  ]
+                 }
+                ]
+               }
+              ]
+             }
+            ]
+           }
+          ]
+         },
+         {
+          "name": "sb-v",
+          "id": "sb-v",
+          "kind": "Box",
+          "layout": "column",
+          "box": [344, 47, 7, 238.47],
+          "pw": [0, 0, 0, 0],
+          "ph": [0, 0, 0, 0],
+          "row": ".igrid .sb-v",
+          "cls": "sb-v",
+          "justify": "normal",
+          "align": "normal",
+          "tokens": {
+           "fill": "ScrollTrack"
+          },
+          "children": [
+           {
+            "name": "sb-thumb",
+            "id": "sb-thumb",
+            "kind": "Box",
+            "layout": "leaf",
+            "box": [344, 47, 7, 120],
+            "pw": [0, 0, 0, 0],
+            "ph": [0, 0, 0, 0],
+            "cls": "sb-thumb",
+            "radius": [3, 3, 3, 3],
+            "specW": "7px",
+            "specH": "120px",
+            "tokens": {
+             "fill": "ScrollThumb"
+            }
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "name": "thint:18973a0050",
+        "id": "thint:18973a0050",
+        "kind": "Label",
+        "layout": "text",
+        "box": [22, 286.47, 330, 30.53],
+        "pw": [0, 0, 0, 0],
+        "ph": [0, 0, 0, 0],
+        "cls": "thint",
+        "pad": [6, 0, 0, 0],
+        "tokens": {
+         "text": "SetupCardThintText"
+        },
+        "text": {
+         "key": "18973a0050",
+         "src": "Drag rows or press {1}Alt+Up{/1} / {2}Alt+Down{/2} to change cycle order. Removing a row only removes it from this group.",
+         "en": "Drag rows or press Alt+Up / Alt+Down to change cycle order. Removing a row only removes it from this group.",
+         "sample": false,
+         "role": "Small",
+         "lineHeight": 12.27,
+         "lines": [
+          [22, 290.47, 314.98, 305.47],
+          [22, 302.73, 252.22, 317.73]
+         ],
+         "maxContent": 526.13,
+         "ellipsis": false,
+         "whiteSpace": "normal",
+         "align": "start",
+         "flex": false,
+         "runs": ["b#0", "b#1"],
+         "mode": "reflow",
+         "font": {
+          "px": 10.67,
+          "weight": 400,
+          "family": "Segoe UI"
+         },
+         "locale": "Windowless.t.18973a0050",
+         "anchor": "left"
+        },
+        "growth": "down",
+        "children": [
+         {
+          "name": "b#0",
+          "id": "b#0",
+          "kind": "Box",
+          "layout": "leaf",
+          "box": [113.38, 290.47, 35.16, 15],
+          "pw": [0, 0, 0, 0],
+          "ph": [0, 0, 0, 0],
+          "inline": true,
+          "tokens": {
+           "text": "ChipText"
+          },
+          "runRole": "SmallBold"
+         },
+         {
+          "name": "b#1",
+          "id": "b#1",
+          "kind": "Box",
+          "layout": "leaf",
+          "box": [158.55, 290.47, 49.55, 15],
+          "pw": [0, 0, 0, 0],
+          "ph": [0, 0, 0, 0],
+          "inline": true,
+          "tokens": {
+           "text": "ChipText"
+          },
+          "runRole": "SmallBold"
          }
         ]
        }

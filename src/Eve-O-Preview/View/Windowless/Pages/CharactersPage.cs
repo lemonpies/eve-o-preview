@@ -234,8 +234,6 @@ namespace EveOPreview.View.Windowless.Pages
 			this.Rows.AddsTags = true;
 			// Every row's gear has the custom mark, shown where the character has settings of its own (FillRow)
 			this.Rows.AddsGearDots = true;
-			// The page's selected row has its own chip for such a gear, the wizard's step 2 has not
-			this.Rows.HasSelectedCustomGear = this.View.Page == CharactersPage.DataName;
 
 			// The search box keeps the rows whose name holds its text (P6)
 			this._searchTextField.ValueChanged += (sender, e) => this.ShowRows(this.Rows.SelectedKey);

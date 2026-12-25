@@ -903,10 +903,12 @@ namespace EveOPreview.View.Windowless.Pages
 		/// value does (01: 164 px in, its label column and gap; 04: the card's 58 px label and 6 px gap), its look and height as 01's; its margins
 		/// are the caller's (GlobalKeyLines.MarginsAfter)
 		/// </summary>
-		internal static ElementData LineIn(ElementData donor, ElementData field, ElementData value)
+		internal static ElementData LineIn(ElementData donor, ElementData field, ElementData value) => CycleGroupsPage.LineIn(donor, field, value.Box.X - field.Box.X);
+
+		/// <summary>The line with its text starting an inset into the row.</summary>
+		internal static ElementData LineIn(ElementData donor, ElementData field, float inset)
 		{
 			ElementData line = ViewStates.Copy(donor);
-			float inset = value.Box.X - field.Box.X;
 			float dx = field.Box.X - line.Box.X;
 			TableRows.Move(line, dx, 0f);
 			line.BoxValues[2] = field.Box.Width;

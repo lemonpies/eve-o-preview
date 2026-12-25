@@ -258,6 +258,7 @@ namespace EveOPreview.View.Windowless
 				string name = this._frame + "~" + row.Key;
 				ElementData copy = TableRows.CopyOf(template.Row, name, columns, y);
 				this.ApplyOwnParts(copy, name, template);
+				TableRows.LeaveTagToFit(copy);
 				y += template.Row.Box.Height;
 				rows.Add(copy);
 				Made made = this.Make(row, template, copy, parent);

@@ -326,11 +326,15 @@ namespace EveOPreview.View.Windowless.Pages
 			/// <summary>Button in wizard-4</summary>
 			internal const string BtnKeys3 = "btn:62281b0f62#3";
 			/// <summary>CheckBox in wizard-4</summary>
-			internal const string Ck5ef9c9798e = "ck@5ef9c9798e";
+			internal const string Ck4 = "ck#4";
 			/// <summary>CheckBox in wizard-4</summary>
-			internal const string CkF18b08687b = "ck@f18b08687b";
+			internal const string Ck5 = "ck#5";
+			/// <summary>CheckBox in wizard-4</summary>
+			internal const string Ck6 = "ck#6";
 			/// <summary>TabStrip in wizard-5</summary>
 			internal const string Tabstrip = "tabstrip";
+			/// <summary>Button in wizard-5</summary>
+			internal const string TabDummy = "tab-dummy";
 			/// <summary>DropDown in wizard-5</summary>
 			internal const string CmbEa5c1a20b7 = "cmb@ea5c1a20b7";
 			/// <summary>Slider in wizard-5</summary>
@@ -422,7 +426,7 @@ namespace EveOPreview.View.Windowless.Pages
 			/// <summary>Slider in wizard-5</summary>
 			internal const string SlF1dc927c9e = "sl@f1dc927c9e";
 			/// <summary>Button in wizard-5</summary>
-			internal const string BtnAlternativeLogLocation = "btn:434becc778";
+			internal const string BtnCustomLogFolder = "btn:c3c9225b03";
 			/// <summary>CheckBox in wizard-5</summary>
 			internal const string DpsCk = "dps-ck";
 			/// <summary>ColorTile in wizard-5</summary>

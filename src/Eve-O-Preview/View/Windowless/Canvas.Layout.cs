@@ -287,6 +287,21 @@ namespace EveOPreview.View.Windowless
 		}
 
 		/// <summary>
+		/// Whether a body the page was built with as a scroll box (ScrollBoxElement) scrolls past the ceiling now (README section 3: the window at
+		/// 672 px, the rest of it pinned) or needs its whole height, so its window grows for it. The view laid out must be the canvas's own copy
+		/// </summary>
+		internal void ScrollPastCeiling(string key, bool scrolls)
+		{
+			ElementData body = this._layoutView?.Elements.FirstOrDefault(e => e.Key == key);
+			if (body != null && body.ScrollPastCeiling != scrolls)
+			{
+				body.ScrollPastCeiling = scrolls;
+				this._shownView = default;
+				this.LayOut();
+			}
+		}
+
+		/// <summary>
 		/// The canvas lets go of the view its page was built from (the window hidden to the tray took its pages down: MainForm.LazyPages.cs):
 		/// the view, its texts, its elements' links, the wide form, the work waiting for a pass, the last layout and the values the page gave
 		/// its nodes (row counts, slot values, node texts), so nothing on the canvas keeps that page or its record. The next page built lays it

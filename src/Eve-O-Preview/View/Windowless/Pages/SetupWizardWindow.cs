@@ -218,7 +218,7 @@ namespace EveOPreview.View.Windowless.Pages
 				case Step.CycleGroups:
 					return CycleGroupsPage.BuildAlso(canvas);
 				case Step.Switching:
-					return SetupWizardSwitchingPage.Build(canvas);
+					return SetupWizardSwitchingPage.InWizard(canvas);
 				case Step.PreviewSettings:
 					return PreviewsPage.BuildAlso(canvas);
 				case Step.StatusMarkers:
@@ -300,7 +300,8 @@ namespace EveOPreview.View.Windowless.Pages
 		}
 
 		// The step's lines need more room than the window has: the window grows down to hold the step and its footer, at most to the ceiling, as
-		// the settings window does for the Intel item's lines (MainForm.FitIntelHeight)
+		// the settings window does for the Intel item's lines (MainForm.FitIntelHeight). Where the ceiling doesn't hold them, Step 4's body scrolls
+		// and its footer stays whole (README section 3: a window taller than the ceiling)
 		private void FitHeight()
 		{
 			SizeF laid = this.Canvas.LayoutResult?.Size ?? SizeF.Empty;
@@ -310,6 +311,11 @@ namespace EveOPreview.View.Windowless.Pages
 				this._grown = true;
 				this.Dialog.ClientSize = new Size(this.Dialog.ClientSize.Width, height);
 			}
+
+			if (this.Shown == Step.Switching && laid.Height > LayoutPass.CeilingHeight + 0.5f)
+			{
+				this.Canvas.ScrollPastCeiling(SetupWizardSwitchingPage.Body, true);
+			}
 		}
 
 		private void RestHeight()
@@ -317,6 +323,7 @@ namespace EveOPreview.View.Windowless.Pages
 			if (this._grown)
 			{
 				this.SizeTo(this.Canvas.Language);
+				this.Canvas.ScrollPastCeiling(SetupWizardSwitchingPage.Body, false);
 			}
 		}
 
