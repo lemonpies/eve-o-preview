@@ -19,10 +19,6 @@ namespace EveOPreview.View.Windowless.Pages
 
 		private readonly ButtonElement _importButton;
 
-		private readonly ButtonElement _moveGroupUpButton;
-
-		private readonly ButtonElement _moveGroupDownButton;
-
 		private readonly ButtonElement _duplicateButton;
 
 		private readonly ButtonElement _deleteButton;
@@ -62,8 +58,6 @@ namespace EveOPreview.View.Windowless.Pages
 			this.Members = this.States.Table(this.Key("tbox"));
 			this._newButton = this.Find<ButtonElement>("btn.sm.pri:b53f9d0fe6");
 			this._importButton = this.Find<ButtonElement>("btn.sm:4834caf8f5");
-			this._moveGroupUpButton = this.Find<ButtonElement>("btn.ico-xs@f6fdbe48dc#0");
-			this._moveGroupDownButton = this.Find<ButtonElement>("btn.ico-xs@f6fdbe48dc#1");
 			this._duplicateButton = this.Find<ButtonElement>("btn.sm:972d57379d");
 			this._deleteButton = this.Find<ButtonElement>("btn.sm");
 			this._forwardKeyKeyBox = this.Find<KeyBoxElement>("keybox@ba4e722612");
@@ -78,14 +72,6 @@ namespace EveOPreview.View.Windowless.Pages
 			this._hideMembersCheckBox = this.Find<CheckBoxElement>("cb#1");
 			this._newButton.Clicked += (sender, e) => this.Raise(() => this.NewClicked?.Invoke());
 			this._importButton.Clicked += (sender, e) => this.Raise(() => this.ImportClicked?.Invoke());
-			if (this._moveGroupUpButton != null)
-			{
-				this._moveGroupUpButton.Clicked += (sender, e) => this.Raise(() => this.MoveGroupUpClicked?.Invoke());
-			}
-			if (this._moveGroupDownButton != null)
-			{
-				this._moveGroupDownButton.Clicked += (sender, e) => this.Raise(() => this.MoveGroupDownClicked?.Invoke());
-			}
 			this._duplicateButton.Clicked += (sender, e) => this.Raise(() => this.DuplicateClicked?.Invoke());
 			this._deleteButton.Clicked += (sender, e) => this.Raise(() => this.DeleteClicked?.Invoke());
 			this._forwardKeyKeyBox.HotkeyChanged += (sender, e) => this.Raise(() => this.ForwardKeyChanged?.Invoke(this._forwardKeyKeyBox.Hotkey));
@@ -116,12 +102,6 @@ namespace EveOPreview.View.Windowless.Pages
 
 		/// <summary>btn.sm:4834caf8f5 clicked.</summary>
 		internal Action ImportClicked { get; set; }
-
-		/// <summary>btn.ico-xs@f6fdbe48dc#0 clicked.</summary>
-		internal Action MoveGroupUpClicked { get; set; }
-
-		/// <summary>btn.ico-xs@f6fdbe48dc#1 clicked.</summary>
-		internal Action MoveGroupDownClicked { get; set; }
 
 		/// <summary>btn.sm:972d57379d clicked.</summary>
 		internal Action DuplicateClicked { get; set; }
@@ -192,7 +172,7 @@ namespace EveOPreview.View.Windowless.Pages
 		internal const string AlsoView = "wizard-3";
 
 		/// <summary>The keys that view gives the page's elements, by their own keys (null: it draws no such element).</summary>
-		internal static readonly IReadOnlyDictionary<string, string> AlsoKeys = new Dictionary<string, string>(StringComparer.Ordinal) { { "btn.ico-xs@f6fdbe48dc#0", null }, { "btn.ico-xs@f6fdbe48dc#1", null }, { "cb#0", "ck#0" }, { "cb#1", "ck#1" }, { "glist-rows", "glist" }, { "grid", "table" }, { "grow.alt@050de86c15", "grow-it.alt#0" }, { "grow@050de86c15#0", "grow-it#1" }, { "tbox", "igrid.has-sb" }, { "tscroll", "igrid-scroll" } };
+		internal static readonly IReadOnlyDictionary<string, string> AlsoKeys = new Dictionary<string, string>(StringComparer.Ordinal) { { "cb#0", "ck#0" }, { "cb#1", "ck#1" }, { "glist-rows", "glist" }, { "grid", "table" }, { "grow.alt@050de86c15", "grow-it.alt#0" }, { "grow@050de86c15#0", "grow-it#1" }, { "tbox", "igrid.has-sb" }, { "tscroll", "igrid-scroll" } };
 
 		/// <summary>Builds the page on the other record's view that draws its parts again (AlsoView), in the canvas's language.</summary>
 		internal static CycleGroupsPage BuildAlso(Canvas canvas, LayoutTexts texts = null)

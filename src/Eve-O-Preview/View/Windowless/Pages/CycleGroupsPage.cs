@@ -54,10 +54,10 @@ namespace EveOPreview.View.Windowless.Pages
 	/// <summary>
 	/// The 04 Cycle groups page's own rules (the hand half of page_code_gen.py's CycleGroupsPage, README 9.15), built from gl's page view (N2):
 	/// the groups list's rows from its template (B3: name, priority star, member count, each direction's first key through
-	/// HotkeyDisplay.Format), the selection driving Group settings, Members and Add to group (B4), the move pair and Duplicate and Delete
-	/// greyed by the selection's place (B32, B69), the Name box renamed by Enter or leaving it and put back by Esc (B36), the key boxes'
-	/// refusal lines (B39, as 01 draws them), the Members table (B42-B46, B60) with its remove cell, drag and Alt+Up / Alt+Down (B72), and
-	/// Add to group's sections, search and Hide already in group (B51-B56). The page keeps no setting: the window gives it the groups and the
+	/// HotkeyDisplay.Format), the selection driving Group settings, Members and Add to group (B4), Duplicate and Delete greyed with no group
+	/// (B69), a group moved by a drag of its row (B33), the Name box renamed by Enter or leaving it and put back by Esc (B36), the key boxes'
+	/// refusal lines (B39, as 01 draws them), the Members table (B42-B46, B60) with its remove cell, drag and Alt+Up / Alt+Down (B72), and Add
+	/// to group's sections, search and Hide already in group (B51-B56). The page keeps no setting: the window gives it the groups and the
 	/// clients and hands its acts on
 	/// </summary>
 	internal sealed partial class CycleGroupsPage
@@ -582,16 +582,7 @@ namespace EveOPreview.View.Windowless.Pages
 			CycleGroupEntry selected = this.Selected;
 			bool none = selected == null;
 			int index = this.SelectedIndex;
-			// B32: the first row greys ▲, the last ▼, a single group both; B69: no group greys all four (the setup wizard's Step 3 draws neither:
-			// its groups move by drag only)
-			if (this._moveGroupUpButton != null && this._moveGroupDownButton != null)
-			{
-				this._moveGroupUpButton.Enabled = !none && index > 0;
-				this._moveGroupDownButton.Enabled = !none && index < this.Entries.Count - 1;
-			}
-
-			this.NameMoveButtons(selected);
-
+			// B69: no group greys both. The groups move by drag only, here and on the setup wizard's Step 3
 			this._duplicateButton.Enabled = !none;
 			this._deleteButton.Enabled = !none;
 			this._nameField.Enabled = !none;

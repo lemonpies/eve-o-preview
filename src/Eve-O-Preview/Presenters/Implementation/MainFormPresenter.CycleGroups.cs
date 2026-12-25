@@ -297,8 +297,8 @@ namespace EveOPreview.Presenters
 			this.PushSelectedCycleGroupDetail();
 		}
 
-		// The Characters page's Move group up and Move group down (the Settings column's by design, the group's menu before): the group moves one place earlier (-1) or later
-		// (+1) in the groups' order, which is the order of the first column's rows. The group editor's selection stays on the same group
+		// A group's row dropped in another place (page 04 and the setup wizard's Step 3): the group moves that many places earlier (below 0) or
+		// later in the groups' order, which is the order of the list's rows. The group editor's selection stays on the same group
 		private async void MoveCycleGroup(int index, int offset)
 		{
 			List<CycleGroupConfiguration> groups = this.CycleGroups;

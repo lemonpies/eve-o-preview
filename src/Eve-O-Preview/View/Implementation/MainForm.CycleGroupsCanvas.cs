@@ -100,8 +100,6 @@ namespace EveOPreview.View
 			page.GroupDragged = (from, to) => this.CycleGroupMoveRequested?.Invoke(from, to - from);
 			page.GroupRenamed = this.RenameCycleGroupFromPage;
 			page.Later = this.RunAfterClick;
-			page.MoveGroupUpClicked = () => this.MoveSelectedCycleGroup(-1);
-			page.MoveGroupDownClicked = () => this.MoveSelectedCycleGroup(1);
 			page.NewClicked = () => this.RunAfterClick(this.NewCycleGroupFromPage);
 			page.ImportClicked = () => this.RunAfterClick(() => this.CycleGroupsImportRequested?.Invoke());
 			page.DuplicateClicked = () => this.RunAfterClick(this.DuplicateSelectedCycleGroup);
@@ -184,12 +182,6 @@ namespace EveOPreview.View
 			return (row.Kind == KnownCharacterKind.Character || row.Kind == KnownCharacterKind.FrontierCharacter)
 				? KnownCharacters.NameOfTitle(row.Title) ?? row.Label
 				: row.Label;
-		}
-
-		// The move pair: the selected group one place up or down (B32)
-		private void MoveSelectedCycleGroup(int offset)
-		{
-			this.SelectedGroupEdit(index => this.RunAfterClick(() => this.CycleGroupMoveRequested?.Invoke(index, offset)));
 		}
 
 		// A member one place up or down in the group's cycle (B44, B72): the members in their new order, renumbered by the presenter

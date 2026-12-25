@@ -2,7 +2,7 @@
  "format": 1,
  "page": "04-cycle-groups-groups-list-duplicate-and-move",
  "source": "04-cycle-groups-groups-list-duplicate-and-move.html",
- "sha256": "25e513b546d37d7d2f01116950e84416ed3d2b6ed0b13694b04d944b69fdeea7",
+ "sha256": "b1db6e1c53a3a344543f9887e11d437dd0a053b1fbbe8c95292d015ce157e0e6",
  "edge": "Edge 159.0.0.0",
  "readings": ["D1", "D2", "D3"],
  "views": [
@@ -3143,78 +3143,9 @@
                 "cls": "gact",
                 "pad": [6, 0, 0, 0],
                 "gap": [6, 6],
-                "justify": "space-between",
+                "justify": "flow-end",
                 "align": "center",
                 "children": [
-                 {
-                  "name": "mv-pair",
-                  "id": "mv-pair",
-                  "kind": "Box",
-                  "layout": "row",
-                  "box": [144, 305.42, 42, 20],
-                  "pw": [0, 0.0, 0, 0],
-                  "ph": [0, 112.0, 0, 0],
-                  "row": ".gact .mv-pair",
-                  "cls": "mv-pair",
-                  "gap": [2, 2],
-                  "justify": "normal",
-                  "align": "center",
-                  "children": [
-                   {
-                    "name": "btn.ico-xs#0",
-                    "id": "btn.ico-xs@f6fdbe48dc#0",
-                    "kind": "Button",
-                    "layout": "icon",
-                    "box": [144, 305.42, 20, 20],
-                    "pw": [0, 0.0, 0, 0],
-                    "ph": [0, 112.0, 0, 0],
-                    "row": ".mv-pair .btn.ico-xs",
-                    "style": "Normal",
-                    "cls": "btn ico-xs",
-                    "border": [1, 1, 1, 1],
-                    "gap": [4, 4],
-                    "radius": [4, 4, 4, 4],
-                    "specW": "20px",
-                    "specH": "20px",
-                    "glyph": "▲",
-                    "glyphPx": 9,
-                    "tokens": {
-                     "fill": "CycleGroupsTboxBtnIcoXsBack",
-                     "border": "GeneralCGearBtn2Border",
-                     "text": "CycleGroupsTboxBtnIcoXsText"
-                    },
-                    "interactive": true
-                   },
-                   {
-                    "name": "btn.ico-xs#1",
-                    "id": "btn.ico-xs@f6fdbe48dc#1",
-                    "kind": "Button",
-                    "layout": "icon",
-                    "box": [166, 305.42, 20, 20],
-                    "pw": [0, 0.0, 0, 0],
-                    "ph": [0, 112.0, 0, 0],
-                    "row": ".mv-pair .btn.ico-xs",
-                    "style": "Normal",
-                    "cls": "btn ico-xs",
-                    "border": [1, 1, 1, 1],
-                    "gap": [4, 4],
-                    "radius": [4, 4, 4, 4],
-                    "specW": "20px",
-                    "specH": "20px",
-                    "icon": "DropArrow",
-                    "iconGlyph": {
-                     "box": [6.11, 3.5, 7.77, 12.0],
-                     "px": 9
-                    },
-                    "tokens": {
-                     "fill": "CycleGroupsTboxBtnIcoXsBack",
-                     "border": "GeneralCGearBtn2Border",
-                     "text": "CycleGroupsTboxBtnIcoXsText"
-                    },
-                    "interactive": true
-                   }
-                  ]
-                 },
                  {
                   "name": "gact-r",
                   "id": "gact-r",
@@ -9345,78 +9276,9 @@
         "cls": "gact",
         "pad": [6, 0, 0, 0],
         "gap": [6, 6],
-        "justify": "space-between",
+        "justify": "flow-end",
         "align": "center",
         "children": [
-         {
-          "name": "mv-pair",
-          "id": "mv-pair",
-          "kind": "Box",
-          "layout": "row",
-          "box": [9, 222.42, 42, 20],
-          "pw": [0, 0, 0, 0],
-          "ph": [0, 0, 0, 0],
-          "row": ".gact .mv-pair",
-          "cls": "mv-pair",
-          "gap": [2, 2],
-          "justify": "normal",
-          "align": "center",
-          "children": [
-           {
-            "name": "btn.ico-xs.dis",
-            "id": "btn.ico-xs@f6fdbe48dc#0",
-            "kind": "Button",
-            "layout": "icon",
-            "box": [9, 222.42, 20, 20],
-            "pw": [0, 0, 0, 0],
-            "ph": [0, 0, 0, 0],
-            "style": "Normal",
-            "state": "Disabled",
-            "cls": "btn ico-xs dis",
-            "border": [1, 1, 1, 1],
-            "gap": [4, 4],
-            "radius": [4, 4, 4, 4],
-            "specW": "20px",
-            "specH": "20px",
-            "glyph": "▲",
-            "glyphPx": 9,
-            "tokens": {
-             "fill": "SrcRowBtnIcoAddDisabledBack",
-             "border": "SrcRowBtnIcoAddDisabledBorder",
-             "text": "SrcRowBtnIcoAddDisabledText"
-            },
-            "interactive": true
-           },
-           {
-            "name": "btn.ico-xs",
-            "id": "btn.ico-xs@f6fdbe48dc#1",
-            "kind": "Button",
-            "layout": "icon",
-            "box": [31, 222.42, 20, 20],
-            "pw": [0, 0, 0, 0],
-            "ph": [0, 0, 0, 0],
-            "row": ".mv-pair .btn.ico-xs",
-            "style": "Normal",
-            "cls": "btn ico-xs",
-            "border": [1, 1, 1, 1],
-            "gap": [4, 4],
-            "radius": [4, 4, 4, 4],
-            "specW": "20px",
-            "specH": "20px",
-            "icon": "DropArrow",
-            "iconGlyph": {
-             "box": [6.11, 3.5, 7.77, 12.0],
-             "px": 9
-            },
-            "tokens": {
-             "fill": "CycleGroupsTboxBtnIcoXsBack",
-             "border": "GeneralCGearBtn2Border",
-             "text": "CycleGroupsTboxBtnIcoXsText"
-            },
-            "interactive": true
-           }
-          ]
-         },
          {
           "name": "gact-r",
           "id": "gact-r",
@@ -11740,78 +11602,9 @@
         "cls": "gact",
         "pad": [6, 0, 0, 0],
         "gap": [6, 6],
-        "justify": "space-between",
+        "justify": "flow-end",
         "align": "center",
         "children": [
-         {
-          "name": "mv-pair",
-          "id": "mv-pair",
-          "kind": "Box",
-          "layout": "row",
-          "box": [9, 222.42, 42, 20],
-          "pw": [0, 0, 0, 0],
-          "ph": [0, 0, 0, 0],
-          "row": ".gact .mv-pair",
-          "cls": "mv-pair",
-          "gap": [2, 2],
-          "justify": "normal",
-          "align": "center",
-          "children": [
-           {
-            "name": "btn.ico-xs#0",
-            "id": "btn.ico-xs@f6fdbe48dc#0",
-            "kind": "Button",
-            "layout": "icon",
-            "box": [9, 222.42, 20, 20],
-            "pw": [0, 0, 0, 0],
-            "ph": [0, 0, 0, 0],
-            "row": ".mv-pair .btn.ico-xs",
-            "style": "Normal",
-            "cls": "btn ico-xs",
-            "border": [1, 1, 1, 1],
-            "gap": [4, 4],
-            "radius": [4, 4, 4, 4],
-            "specW": "20px",
-            "specH": "20px",
-            "glyph": "▲",
-            "glyphPx": 9,
-            "tokens": {
-             "fill": "CycleGroupsTboxBtnIcoXsBack",
-             "border": "GeneralCGearBtn2Border",
-             "text": "CycleGroupsTboxBtnIcoXsText"
-            },
-            "interactive": true
-           },
-           {
-            "name": "btn.ico-xs#1",
-            "id": "btn.ico-xs@f6fdbe48dc#1",
-            "kind": "Button",
-            "layout": "icon",
-            "box": [31, 222.42, 20, 20],
-            "pw": [0, 0, 0, 0],
-            "ph": [0, 0, 0, 0],
-            "row": ".mv-pair .btn.ico-xs",
-            "style": "Normal",
-            "cls": "btn ico-xs",
-            "border": [1, 1, 1, 1],
-            "gap": [4, 4],
-            "radius": [4, 4, 4, 4],
-            "specW": "20px",
-            "specH": "20px",
-            "icon": "DropArrow",
-            "iconGlyph": {
-             "box": [6.11, 3.5, 7.77, 12.0],
-             "px": 9
-            },
-            "tokens": {
-             "fill": "CycleGroupsTboxBtnIcoXsBack",
-             "border": "GeneralCGearBtn2Border",
-             "text": "CycleGroupsTboxBtnIcoXsText"
-            },
-            "interactive": true
-           }
-          ]
-         },
          {
           "name": "gact-r",
           "id": "gact-r",
@@ -14134,78 +13927,9 @@
         "cls": "gact",
         "pad": [6, 0, 0, 0],
         "gap": [6, 6],
-        "justify": "space-between",
+        "justify": "flow-end",
         "align": "center",
         "children": [
-         {
-          "name": "mv-pair",
-          "id": "mv-pair",
-          "kind": "Box",
-          "layout": "row",
-          "box": [9, 222.42, 42, 20],
-          "pw": [0, 0, 0, 0],
-          "ph": [0, 0, 0, 0],
-          "row": ".gact .mv-pair",
-          "cls": "mv-pair",
-          "gap": [2, 2],
-          "justify": "normal",
-          "align": "center",
-          "children": [
-           {
-            "name": "btn.ico-xs",
-            "id": "btn.ico-xs@f6fdbe48dc#0",
-            "kind": "Button",
-            "layout": "icon",
-            "box": [9, 222.42, 20, 20],
-            "pw": [0, 0, 0, 0],
-            "ph": [0, 0, 0, 0],
-            "row": ".mv-pair .btn.ico-xs",
-            "style": "Normal",
-            "cls": "btn ico-xs",
-            "border": [1, 1, 1, 1],
-            "gap": [4, 4],
-            "radius": [4, 4, 4, 4],
-            "specW": "20px",
-            "specH": "20px",
-            "glyph": "▲",
-            "glyphPx": 9,
-            "tokens": {
-             "fill": "CycleGroupsTboxBtnIcoXsBack",
-             "border": "GeneralCGearBtn2Border",
-             "text": "CycleGroupsTboxBtnIcoXsText"
-            },
-            "interactive": true
-           },
-           {
-            "name": "btn.ico-xs.dis",
-            "id": "btn.ico-xs@f6fdbe48dc#1",
-            "kind": "Button",
-            "layout": "icon",
-            "box": [31, 222.42, 20, 20],
-            "pw": [0, 0, 0, 0],
-            "ph": [0, 0, 0, 0],
-            "style": "Normal",
-            "state": "Disabled",
-            "cls": "btn ico-xs dis",
-            "border": [1, 1, 1, 1],
-            "gap": [4, 4],
-            "radius": [4, 4, 4, 4],
-            "specW": "20px",
-            "specH": "20px",
-            "icon": "DropArrow",
-            "iconGlyph": {
-             "box": [6.11, 3.5, 7.77, 12.0],
-             "px": 9
-            },
-            "tokens": {
-             "fill": "SrcRowBtnIcoAddDisabledBack",
-             "border": "SrcRowBtnIcoAddDisabledBorder",
-             "text": "SrcRowBtnIcoAddDisabledText"
-            },
-            "interactive": true
-           }
-          ]
-         },
          {
           "name": "gact-r",
           "id": "gact-r",
@@ -15786,78 +15510,9 @@
         "cls": "gact",
         "pad": [6, 0, 0, 0],
         "gap": [6, 6],
-        "justify": "space-between",
+        "justify": "flow-end",
         "align": "center",
         "children": [
-         {
-          "name": "mv-pair",
-          "id": "mv-pair",
-          "kind": "Box",
-          "layout": "row",
-          "box": [9, 222.42, 42, 20],
-          "pw": [0, 0, 0, 0],
-          "ph": [0, 0, 0, 0],
-          "row": ".gact .mv-pair",
-          "cls": "mv-pair",
-          "gap": [2, 2],
-          "justify": "normal",
-          "align": "center",
-          "children": [
-           {
-            "name": "btn.ico-xs.dis#0",
-            "id": "btn.ico-xs@f6fdbe48dc#0",
-            "kind": "Button",
-            "layout": "icon",
-            "box": [9, 222.42, 20, 20],
-            "pw": [0, 0, 0, 0],
-            "ph": [0, 0, 0, 0],
-            "style": "Normal",
-            "state": "Disabled",
-            "cls": "btn ico-xs dis",
-            "border": [1, 1, 1, 1],
-            "gap": [4, 4],
-            "radius": [4, 4, 4, 4],
-            "specW": "20px",
-            "specH": "20px",
-            "glyph": "▲",
-            "glyphPx": 9,
-            "tokens": {
-             "fill": "SrcRowBtnIcoAddDisabledBack",
-             "border": "SrcRowBtnIcoAddDisabledBorder",
-             "text": "SrcRowBtnIcoAddDisabledText"
-            },
-            "interactive": true
-           },
-           {
-            "name": "btn.ico-xs.dis#1",
-            "id": "btn.ico-xs@f6fdbe48dc#1",
-            "kind": "Button",
-            "layout": "icon",
-            "box": [31, 222.42, 20, 20],
-            "pw": [0, 0, 0, 0],
-            "ph": [0, 0, 0, 0],
-            "style": "Normal",
-            "state": "Disabled",
-            "cls": "btn ico-xs dis",
-            "border": [1, 1, 1, 1],
-            "gap": [4, 4],
-            "radius": [4, 4, 4, 4],
-            "specW": "20px",
-            "specH": "20px",
-            "icon": "DropArrow",
-            "iconGlyph": {
-             "box": [6.11, 3.5, 7.77, 12.0],
-             "px": 9
-            },
-            "tokens": {
-             "fill": "SrcRowBtnIcoAddDisabledBack",
-             "border": "SrcRowBtnIcoAddDisabledBorder",
-             "text": "SrcRowBtnIcoAddDisabledText"
-            },
-            "interactive": true
-           }
-          ]
-         },
          {
           "name": "gact-r",
           "id": "gact-r",
@@ -18453,78 +18108,9 @@
         "cls": "gact",
         "pad": [6, 0, 0, 0],
         "gap": [6, 6],
-        "justify": "space-between",
+        "justify": "flow-end",
         "align": "center",
         "children": [
-         {
-          "name": "mv-pair",
-          "id": "mv-pair",
-          "kind": "Box",
-          "layout": "row",
-          "box": [9, 222.42, 42, 20],
-          "pw": [0, 0, 0, 0],
-          "ph": [0, 0, 0, 0],
-          "row": ".gact .mv-pair",
-          "cls": "mv-pair",
-          "gap": [2, 2],
-          "justify": "normal",
-          "align": "center",
-          "children": [
-           {
-            "name": "btn.ico-xs#0",
-            "id": "btn.ico-xs@f6fdbe48dc#0",
-            "kind": "Button",
-            "layout": "icon",
-            "box": [9, 222.42, 20, 20],
-            "pw": [0, 0, 0, 0],
-            "ph": [0, 0, 0, 0],
-            "row": ".mv-pair .btn.ico-xs",
-            "style": "Normal",
-            "cls": "btn ico-xs",
-            "border": [1, 1, 1, 1],
-            "gap": [4, 4],
-            "radius": [4, 4, 4, 4],
-            "specW": "20px",
-            "specH": "20px",
-            "glyph": "▲",
-            "glyphPx": 9,
-            "tokens": {
-             "fill": "CycleGroupsTboxBtnIcoXsBack",
-             "border": "GeneralCGearBtn2Border",
-             "text": "CycleGroupsTboxBtnIcoXsText"
-            },
-            "interactive": true
-           },
-           {
-            "name": "btn.ico-xs#1",
-            "id": "btn.ico-xs@f6fdbe48dc#1",
-            "kind": "Button",
-            "layout": "icon",
-            "box": [31, 222.42, 20, 20],
-            "pw": [0, 0, 0, 0],
-            "ph": [0, 0, 0, 0],
-            "row": ".mv-pair .btn.ico-xs",
-            "style": "Normal",
-            "cls": "btn ico-xs",
-            "border": [1, 1, 1, 1],
-            "gap": [4, 4],
-            "radius": [4, 4, 4, 4],
-            "specW": "20px",
-            "specH": "20px",
-            "icon": "DropArrow",
-            "iconGlyph": {
-             "box": [6.11, 3.5, 7.77, 12.0],
-             "px": 9
-            },
-            "tokens": {
-             "fill": "CycleGroupsTboxBtnIcoXsBack",
-             "border": "GeneralCGearBtn2Border",
-             "text": "CycleGroupsTboxBtnIcoXsText"
-            },
-            "interactive": true
-           }
-          ]
-         },
          {
           "name": "gact-r",
           "id": "gact-r",
@@ -22086,78 +21672,9 @@
                 "cls": "gact",
                 "pad": [6, 0, 0, 0],
                 "gap": [6, 6],
-                "justify": "space-between",
+                "justify": "flow-end",
                 "align": "center",
                 "children": [
-                 {
-                  "name": "mv-pair",
-                  "id": "mv-pair",
-                  "kind": "Box",
-                  "layout": "row",
-                  "box": [144, 545.42, 42, 20],
-                  "pw": [0, 0.0, 0, 0],
-                  "ph": [0, 112.0, 0, 0],
-                  "row": ".gact .mv-pair",
-                  "cls": "mv-pair",
-                  "gap": [2, 2],
-                  "justify": "normal",
-                  "align": "center",
-                  "children": [
-                   {
-                    "name": "btn.ico-xs#0",
-                    "id": "btn.ico-xs@f6fdbe48dc#0",
-                    "kind": "Button",
-                    "layout": "icon",
-                    "box": [144, 545.42, 20, 20],
-                    "pw": [0, 0.0, 0, 0],
-                    "ph": [0, 112.0, 0, 0],
-                    "row": ".mv-pair .btn.ico-xs",
-                    "style": "Normal",
-                    "cls": "btn ico-xs",
-                    "border": [1, 1, 1, 1],
-                    "gap": [4, 4],
-                    "radius": [4, 4, 4, 4],
-                    "specW": "20px",
-                    "specH": "20px",
-                    "glyph": "▲",
-                    "glyphPx": 9,
-                    "tokens": {
-                     "fill": "CycleGroupsTboxBtnIcoXsBack",
-                     "border": "GeneralCGearBtn2Border",
-                     "text": "CycleGroupsTboxBtnIcoXsText"
-                    },
-                    "interactive": true
-                   },
-                   {
-                    "name": "btn.ico-xs#1",
-                    "id": "btn.ico-xs@f6fdbe48dc#1",
-                    "kind": "Button",
-                    "layout": "icon",
-                    "box": [166, 545.42, 20, 20],
-                    "pw": [0, 0.0, 0, 0],
-                    "ph": [0, 112.0, 0, 0],
-                    "row": ".mv-pair .btn.ico-xs",
-                    "style": "Normal",
-                    "cls": "btn ico-xs",
-                    "border": [1, 1, 1, 1],
-                    "gap": [4, 4],
-                    "radius": [4, 4, 4, 4],
-                    "specW": "20px",
-                    "specH": "20px",
-                    "icon": "DropArrow",
-                    "iconGlyph": {
-                     "box": [6.11, 3.5, 7.77, 12.0],
-                     "px": 9
-                    },
-                    "tokens": {
-                     "fill": "CycleGroupsTboxBtnIcoXsBack",
-                     "border": "GeneralCGearBtn2Border",
-                     "text": "CycleGroupsTboxBtnIcoXsText"
-                    },
-                    "interactive": true
-                   }
-                  ]
-                 },
                  {
                   "name": "gact-r",
                   "id": "gact-r",

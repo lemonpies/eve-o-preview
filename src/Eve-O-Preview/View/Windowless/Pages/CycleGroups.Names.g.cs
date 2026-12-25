@@ -150,10 +150,6 @@ namespace EveOPreview.View.Windowless.Pages
 			/// <summary>KeyBox in specimen</summary>
 			internal const string Keybox0 = "keybox#0";
 			/// <summary>Button in specimen</summary>
-			internal const string BtnIcoXs0 = "btn.ico-xs#0";
-			/// <summary>Button in specimen</summary>
-			internal const string BtnIcoXs1 = "btn.ico-xs#1";
-			/// <summary>Button in specimen</summary>
 			internal const string BtnIcoRem0 = "btn.ico-rem#0";
 			/// <summary>Button in specimen</summary>
 			internal const string BtnSmPriNew0 = "btn.sm.pri:b53f9d0fe6#0";
@@ -169,10 +165,6 @@ namespace EveOPreview.View.Windowless.Pages
 			internal const string Keybox060b99dc7c1 = "keybox@060b99dc7c#1";
 			/// <summary>KeyBox in specimen</summary>
 			internal const string Keybox1 = "keybox#1";
-			/// <summary>Button in specimen</summary>
-			internal const string BtnIcoXs2 = "btn.ico-xs#2";
-			/// <summary>Button in specimen</summary>
-			internal const string BtnIcoXs3 = "btn.ico-xs#3";
 			/// <summary>Button in specimen</summary>
 			internal const string BtnIcoRem1 = "btn.ico-rem#1";
 			/// <summary>Button in specimen</summary>

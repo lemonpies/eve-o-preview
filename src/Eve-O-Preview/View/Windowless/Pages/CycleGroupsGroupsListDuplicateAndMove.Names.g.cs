@@ -54,10 +54,6 @@ namespace EveOPreview.View.Windowless.Pages
 			/// <summary>ListRow in page</summary>
 			internal const string Grow050de86c153 = "grow@050de86c15#3";
 			/// <summary>Button in page</summary>
-			internal const string BtnIcoXsF6fdbe48dc0 = "btn.ico-xs@f6fdbe48dc#0";
-			/// <summary>Button in page</summary>
-			internal const string BtnIcoXsF6fdbe48dc1 = "btn.ico-xs@f6fdbe48dc#1";
-			/// <summary>Button in page</summary>
 			internal const string BtnSmDuplicate = "btn.sm:972d57379d";
 			/// <summary>Button in page</summary>
 			internal const string BtnSm = "btn.sm";

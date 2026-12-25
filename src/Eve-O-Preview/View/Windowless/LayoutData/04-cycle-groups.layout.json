@@ -2,7 +2,7 @@
  "format": 1,
  "page": "04-cycle-groups",
  "source": "04-cycle-groups-redesign.html",
- "sha256": "44e2c1965ecca9139a3eab448f24939abd57b60c2cd8c01fc2e2fd22ddce6c18",
+ "sha256": "177fd5d04eeef548840f53b23fb673337242dfb3133ef7f67f14c94b6d8cd602",
  "edge": "Edge 159.0.0.0",
  "readings": ["D1", "D2", "D3"],
  "views": [
@@ -16375,62 +16375,11 @@
           "furniture": true,
           "children": [
            {
-            "name": "btn.ico-xs#0",
-            "id": "btn.ico-xs#0",
-            "kind": "Button",
-            "layout": "icon",
-            "box": [219, 171.58, 20, 18],
-            "pw": [0, 0, 0, 0],
-            "ph": [0, 0, 0, 0],
-            "style": "Normal",
-            "cls": "btn ico-xs",
-            "border": [1, 1, 1, 1],
-            "gap": [4, 4],
-            "radius": [4, 4, 4, 4],
-            "specW": "20px",
-            "specH": "18px",
-            "glyph": "▲",
-            "glyphPx": 9,
-            "tokens": {
-             "fill": "CycleGroupsTboxBtnIcoXsBack",
-             "border": "GeneralCGearBtn2Border",
-             "text": "CycleGroupsTboxBtnIcoXsText"
-            },
-            "interactive": true
-           },
-           {
-            "name": "btn.ico-xs#1",
-            "id": "btn.ico-xs#1",
-            "kind": "Button",
-            "layout": "icon",
-            "box": [247, 171.58, 20, 18],
-            "pw": [0, 0, 0, 0],
-            "ph": [0, 0, 0, 0],
-            "style": "Normal",
-            "cls": "btn ico-xs",
-            "border": [1, 1, 1, 1],
-            "gap": [4, 4],
-            "radius": [4, 4, 4, 4],
-            "specW": "20px",
-            "specH": "18px",
-            "icon": "DropArrow",
-            "iconGlyph": {
-             "box": [6.11, 2.5, 7.77, 12.0],
-             "px": 9
-            },
-            "tokens": {
-             "fill": "CycleGroupsTboxBtnIcoXsBack",
-             "border": "GeneralCGearBtn2Border",
-             "text": "CycleGroupsTboxBtnIcoXsText"
-            },
-            "interactive": true
-           },
-           {
             "name": "btn.ico-add#0",
             "id": "btn.ico-add#0",
             "kind": "Button",
             "layout": "icon",
-            "box": [275, 171.58, 20, 18],
+            "box": [219, 171.58, 20, 18],
             "pw": [0, 0, 0, 0],
             "ph": [0, 0, 0, 0],
             "style": "Normal",
@@ -16455,7 +16404,7 @@
             "id": "btn.ico-rem#0",
             "kind": "Button",
             "layout": "icon",
-            "box": [303, 171.58, 20, 18],
+            "box": [247, 171.58, 20, 18],
             "pw": [0, 0, 0, 0],
             "ph": [0, 0, 0, 0],
             "style": "Normal",
@@ -16478,7 +16427,7 @@
             "id": "btn.sm.pri:b53f9d0fe6#0",
             "kind": "Button",
             "layout": "text",
-            "box": [331, 170.08, 49.5, 21],
+            "box": [275, 170.08, 49.5, 21],
             "pw": [0, 0, 0, 0],
             "ph": [0, 0, 0, 0],
             "row": ".btn.pri",
@@ -16505,7 +16454,7 @@
              "role": "Small",
              "lineHeight": 12.27,
              "lines": [
-              [340, 172.44, 371.5, 187.44]
+              [284, 172.44, 315.5, 187.44]
              ],
              "maxContent": 49.5,
              "ellipsis": false,
@@ -16526,7 +16475,7 @@
             "id": "btn.sm:4834caf8f5#0",
             "kind": "Button",
             "layout": "text",
-            "box": [388.5, 170.08, 57.7, 21],
+            "box": [332.5, 170.08, 57.7, 21],
             "pw": [0, 0, 0, 0],
             "ph": [0, 0, 0, 0],
             "row": ".btn",
@@ -16553,7 +16502,7 @@
              "role": "Small",
              "lineHeight": 12.27,
              "lines": [
-              [397.5, 172.44, 437.2, 187.44]
+              [341.5, 172.44, 381.2, 187.44]
              ],
              "maxContent": 57.7,
              "ellipsis": false,
@@ -17830,62 +17779,11 @@
           "furniture": true,
           "children": [
            {
-            "name": "btn.ico-xs#2",
-            "id": "btn.ico-xs#2",
-            "kind": "Button",
-            "layout": "icon",
-            "box": [845, 258.11, 20, 18],
-            "pw": [0, 0, 0, 0],
-            "ph": [0, 0, 0, 0],
-            "style": "Normal",
-            "cls": "btn ico-xs",
-            "border": [1, 1, 1, 1],
-            "gap": [4, 4],
-            "radius": [4, 4, 4, 4],
-            "specW": "20px",
-            "specH": "18px",
-            "glyph": "▲",
-            "glyphPx": 9,
-            "tokens": {
-             "fill": "CycleGroupsTboxBtnIcoXsBack",
-             "border": "GeneralCGearBtn2Border",
-             "text": "CycleGroupsTboxBtnIcoXsText"
-            },
-            "interactive": true
-           },
-           {
-            "name": "btn.ico-xs#3",
-            "id": "btn.ico-xs#3",
-            "kind": "Button",
-            "layout": "icon",
-            "box": [873, 258.11, 20, 18],
-            "pw": [0, 0, 0, 0],
-            "ph": [0, 0, 0, 0],
-            "style": "Normal",
-            "cls": "btn ico-xs",
-            "border": [1, 1, 1, 1],
-            "gap": [4, 4],
-            "radius": [4, 4, 4, 4],
-            "specW": "20px",
-            "specH": "18px",
-            "icon": "DropArrow",
-            "iconGlyph": {
-             "box": [6.11, 2.5, 7.77, 12.0],
-             "px": 9
-            },
-            "tokens": {
-             "fill": "CycleGroupsTboxBtnIcoXsBack",
-             "border": "GeneralCGearBtn2Border",
-             "text": "CycleGroupsTboxBtnIcoXsText"
-            },
-            "interactive": true
-           },
-           {
             "name": "btn.ico-add#1",
             "id": "btn.ico-add#1",
             "kind": "Button",
             "layout": "icon",
-            "box": [901, 258.11, 20, 18],
+            "box": [845, 258.11, 20, 18],
             "pw": [0, 0, 0, 0],
             "ph": [0, 0, 0, 0],
             "style": "Normal",
@@ -17910,7 +17808,7 @@
             "id": "btn.ico-rem#1",
             "kind": "Button",
             "layout": "icon",
-            "box": [929, 258.11, 20, 18],
+            "box": [873, 258.11, 20, 18],
             "pw": [0, 0, 0, 0],
             "ph": [0, 0, 0, 0],
             "style": "Normal",
@@ -17933,7 +17831,7 @@
             "id": "btn.sm.pri:b53f9d0fe6#1",
             "kind": "Button",
             "layout": "text",
-            "box": [957, 256.61, 49.5, 21],
+            "box": [901, 256.61, 49.5, 21],
             "pw": [0, 0, 0, 0],
             "ph": [0, 0, 0, 0],
             "row": ".btn.pri",
@@ -17960,7 +17858,7 @@
              "role": "Small",
              "lineHeight": 12.27,
              "lines": [
-              [966, 258.97, 997.5, 273.97]
+              [910, 258.97, 941.5, 273.97]
              ],
              "maxContent": 49.5,
              "ellipsis": false,
@@ -17981,7 +17879,7 @@
             "id": "btn.sm:4834caf8f5#1",
             "kind": "Button",
             "layout": "text",
-            "box": [1014.5, 256.61, 57.7, 21],
+            "box": [958.5, 256.61, 57.7, 21],
             "pw": [0, 0, 0, 0],
             "ph": [0, 0, 0, 0],
             "row": ".btn",
@@ -18008,7 +17906,7 @@
              "role": "Small",
              "lineHeight": 12.27,
              "lines": [
-              [1023.5, 258.97, 1063.2, 273.97]
+              [967.5, 258.97, 1007.2, 273.97]
              ],
              "maxContent": 57.7,
              "ellipsis": false,
@@ -18247,14 +18145,6 @@
   {
    "key": "cf87367bb9",
    "locale": "Windowless.t.cf87367bb9"
-  },
-  {
-   "key": "74beb0de8d",
-   "locale": "Windowless.t.74beb0de8d"
-  },
-  {
-   "key": "fac319ea55",
-   "locale": "Windowless.t.fac319ea55"
   },
   {
    "key": "3f27c80594",
