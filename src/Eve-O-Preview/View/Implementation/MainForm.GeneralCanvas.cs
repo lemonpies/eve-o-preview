@@ -353,23 +353,32 @@ namespace EveOPreview.View
 			this._generalView?.ClearRefusals();
 		}
 
-		// G32 (C5 a): a key box refused a key another EVE-O hotkey holds, in the approved rows of the window's language; the box keeps its old key
+		// G32 (C5 a): a key box refused a key another EVE-O hotkey holds, in the approved rows of the window's language; the box keeps its old key.
+		// The line shows where the player acts: on the setup wizard's Step 4 while it shows (it is modal over the window), else on the General item
 		public void ShowGeneralHotkeyRefusal(ViewHotkeyList list, HotkeyRefusal refusal)
 		{
-			if (this._generalView == null || refusal == null)
+			if (refusal == null)
 			{
 				return;
 			}
 
-			string holder = refusal.Holder ?? ((refusal.HolderRow != null) ? this._generalView.Row(refusal.HolderRow) : null);
-			this._generalView.ShowRefusal(list, this._generalView.Row(refusal.Row, UI.Hotkeys.HotkeyDisplay.OfStored(refusal.Key), holder));
+			string text = this.CycleGroupRefusalText(refusal, LocalizationExtensions.CurrentLanguage);
+			if (this._wizardSwitching != null)
+			{
+				this._wizardSwitching.ShowRefusal(list, text);
+			}
+			else
+			{
+				this._generalView?.ShowRefusal(list, text);
+			}
 		}
 
-		// G30: the lists whose first key another program holds
+		// G30: the lists whose first key another program holds, on the General item and on the setup wizard's Step 4 while it shows
 		public void SetGeneralHotkeysHeld(IReadOnlyCollection<ViewHotkeyList> held)
 		{
 			this._generalHeld = held?.ToList() ?? new List<ViewHotkeyList>();
 			this._generalView?.SetHeld(this._generalHeld);
+			this._wizardSwitching?.SetHeld(this._generalHeld);
 		}
 
 		// A settings-search hit on one of the page's settings (G34): the General item comes to the front and the setting's element takes the focus

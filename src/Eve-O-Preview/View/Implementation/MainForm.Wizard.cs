@@ -193,7 +193,10 @@ namespace EveOPreview.View
 				case SetupWizardSwitchingPage switching:
 					this._wizardSwitching = switching;
 					this.BindWizardSwitching(switching);
+					// a line under a key box came or went: the step lays its rows out again, as the General item does
+					switching.LinesChanged = () => this._wizard?.Canvas.LayOut();
 					this.ShowSwitchingValues();
+					switching.SetHeld(this._generalHeld);
 					break;
 				case PreviewsPage settings:
 					this._wizardPreviews = settings;
@@ -430,14 +433,15 @@ namespace EveOPreview.View
 		// Step 5's Open dummy preview: the page's Dummy beside the wizard (one window: shown again, it comes to the front)
 		private void OpenWizardDummy()
 		{
-			if (this._wizardDummyDialog != null && !this._wizardDummyDialog.IsDisposed)
+			if (this._wizardDummyDialog != null && !this._wizardDummyDialog.IsDisposed && this._wizardDummyDialog.Answer == DialogResult.None)
 			{
 				this._wizardDummyDialog.ShowBeside(this._wizard.Dialog);
 				return;
 			}
 
 			DialogWindow dialog = PreviewsTabs.NewDummy(this._wizard.Canvas.Language, out PreviewsDummyWindow dummy);
-			dialog.FormClosed += (sender, e) =>
+			// Disposed, not FormClosed, as the Previews page's own (PreviewsTabs.OpenDummy): a Dummy its owner disposes raises no FormClosed
+			dialog.Disposed += (sender, e) =>
 			{
 				if (ReferenceEquals(this._wizardDummyDialog, dialog))
 				{
@@ -448,7 +452,7 @@ namespace EveOPreview.View
 			this._wizardDummyDialog = dialog;
 			this._wizardDummy = dummy;
 			this.DummyOpening(dummy);
-			dialog.ShowBeside(this._wizard.Dialog);
+			PreviewsTabs.ShowDummyBeside(dialog, this._wizard.Dialog);
 		}
 
 		private void CloseWizardDummy()

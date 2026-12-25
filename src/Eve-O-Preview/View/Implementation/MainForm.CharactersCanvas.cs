@@ -257,9 +257,13 @@ namespace EveOPreview.View
 				page.DropTypedLabels();
 			}
 
-			if (this._charactersView != null && this._charactersCanvas.FocusedElement is TextFieldElement)
+			// a cell that kept the focus would keep the old profile's text (CharactersPage.FillRow leaves the focused one alone)
+			foreach (Canvas canvas in this.CharactersPages.Select(page => page.Canvas))
 			{
-				this._charactersCanvas.FocusElement(null);
+				if (canvas.FocusedElement is TextFieldElement)
+				{
+					canvas.FocusElement(null);
+				}
 			}
 		}
 

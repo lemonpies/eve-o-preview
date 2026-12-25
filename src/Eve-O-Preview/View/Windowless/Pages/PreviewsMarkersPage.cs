@@ -304,8 +304,8 @@ namespace EveOPreview.View.Windowless.Pages
 			};
 			row.SetText("c-rk/span", rank);
 			PreviewsMarkersPage.NameUndrawn(row, template, entry.NameRow, name);
-			CheckBoxElement symbol = row.Part("c-sy/ck") as CheckBoxElement;
-			CheckBoxElement bleed = row.Part("c-bl/ck") as CheckBoxElement;
+			CheckBoxElement symbol = PreviewsMarkersPage.BoxIn(row, "c-sy");
+			CheckBoxElement bleed = PreviewsMarkersPage.BoxIn(row, "c-bl");
 			ColorTileElement colour = row.Parts.OfType<ColorTileElement>().FirstOrDefault();
 			if (symbol != null)
 			{
@@ -342,6 +342,13 @@ namespace EveOPreview.View.Windowless.Pages
 			}
 
 			return row;
+		}
+
+		// A row's check box in a column (c-sy, c-bl), or null where its drawn row has none: the page's drawings name it ck, the setup wizard's
+		// step ck.nw
+		private static CheckBoxElement BoxIn(TemplateRowElement row, string column)
+		{
+			return (row.Part(column + "/ck") ?? row.Part(column + "/ck.nw")) as CheckBoxElement;
 		}
 
 		// The drawn row of a status in a view (its name's text key), a status no drawing draws in the copy of the drawn row it is shown in

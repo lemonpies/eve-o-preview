@@ -1,8 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Linq;
-using EveOPreview.UI.Hotkeys;
-using EveOPreview.View.Windowless.Layout;
 
 namespace EveOPreview.View.Windowless.Pages
 {
@@ -21,21 +18,19 @@ namespace EveOPreview.View.Windowless.Pages
 		// The four hotkey rows' labels, in the order of ViewHotkeyList (MinimizeAll, RefreshAll, HideAllPreviews, ToggleHotkeys; G18)
 		internal static readonly string[] LabelRows = { "d5203c1894", "7cde0bb601", "9015c67f4b", "938a77d74b" };
 
-		private readonly List<KeyRow> _keys = new List<KeyRow>();
+		private GlobalKeyLines _keys;
 
 		/// <summary>A line came, went or took another text.</summary>
-		internal Action LinesChanged { get; set; }
+		internal Action LinesChanged
+		{
+			get => this._keys.Changed;
+			set => this._keys.Changed = value;
+		}
 
 		/// <summary>An approved row in the canvas's language, its slots filled (ProfilesPage.Row).</summary>
 		internal string Row(string key, params string[] args)
 		{
 			return ProfilesPage.Row(key, this.Canvas.Language, args);
-		}
-
-		/// <summary>The label row's text of a global list in the canvas's language (the row beside its key box).</summary>
-		internal string LabelOf(ViewHotkeyList list)
-		{
-			return GeneralPage.LabelIn(list, this.Canvas.Language);
 		}
 
 		/// <summary>The label row's text of a global list in a language (the setup wizard's Step 4 draws the same rows beside its key boxes).</summary>
@@ -47,7 +42,7 @@ namespace EveOPreview.View.Windowless.Pages
 		/// <summary>The key box of a global list.</summary>
 		internal KeyBoxElement KeyBoxOf(ViewHotkeyList list)
 		{
-			return this._keys[(int)list].Key;
+			return this._keys.KeyBoxOf(list);
 		}
 
 		/// <summary>
@@ -67,19 +62,13 @@ namespace EveOPreview.View.Windowless.Pages
 		/// </summary>
 		internal void ShowRefusal(ViewHotkeyList list, string text)
 		{
-			KeyRow row = this._keys[(int)list];
-			row.Refusal = text;
-			this.ShowLine(row);
+			this._keys.ShowRefusal(list, text);
 		}
 
 		/// <summary>Every capture refusal line goes (the page left, the profile switched); a held key's line stays while it is held.</summary>
 		internal void ClearRefusals()
 		{
-			foreach (KeyRow row in this._keys)
-			{
-				row.Refusal = null;
-				this.ShowLine(row);
-			}
+			this._keys.ClearRefusals();
 		}
 
 		/// <summary>
@@ -88,19 +77,13 @@ namespace EveOPreview.View.Windowless.Pages
 		/// </summary>
 		internal void SetHeld(IReadOnlyCollection<ViewHotkeyList> held)
 		{
-			foreach (KeyRow row in this._keys)
-			{
-				row.Held = held.Contains(row.List);
-				row.Key.Refused = row.Held;
-				this.ShowLine(row);
-			}
+			this._keys.SetHeld(held);
 		}
 
 		/// <summary>The text of the line under a list's key box shown now, or null.</summary>
 		internal string LineShown(ViewHotkeyList list)
 		{
-			KeyRow row = this._keys[(int)list];
-			return row.Line.Visible ? row.Shown : null;
+			return this._keys.LineShown(list);
 		}
 
 		/// <summary>A settings-search hit: the control of the setting takes the keyboard focus.</summary>
@@ -115,78 +98,13 @@ namespace EveOPreview.View.Windowless.Pages
 
 		private partial void Bound()
 		{
-			KeyBoxElement[] boxes = { this._minimizeAllHotkeyKeyBox, this._refreshAllHotkeyKeyBox, this._hideAllPreviewsHotkeyKeyBox, this._toggleHotkeysHotkeyKeyBox };
-			ButtonElement[] keysButtons = { this._minimizeAllKeysButton, this._refreshAllKeysButton, this._hideAllPreviewsKeysButton, this._toggleHotkeysKeysButton };
-			ElementData line = GeneralPage.Data.View("page-dark-930-560-px").Elements.First(e => e.Key == "hk-err-row");
-			for (int i = 0; i < boxes.Length; i++)
-			{
-				ViewHotkeyList list = (ViewHotkeyList)i;
-				// a row's line is put hidden after the row (G30: 4 px under the box, in the row's own column); the box is named for a screen
-				// reader by its label (README 6)
-				Element attached = PageFromData.Attach(this.Canvas, this.Built, line, "hk-list", "hk-row#" + i.ToString(System.Globalization.CultureInfo.InvariantCulture));
-				attached.Visible = false;
-				boxes[i].ScreenReaderName = this.LabelOf(list);
-				// its Keys… button by the title of the window it opens (D6), so a screen reader tells the four rows' buttons apart
-				keysButtons[i].ScreenReaderName = KeysWindow.TitleOf(list, null, this.Canvas.Language);
-				KeyRow row = new KeyRow(list, boxes[i], attached);
-				this._keys.Add(row);
-				EventHandler dropRefusal = (sender, e) =>
-				{
-					if (row.Refusal != null)
-					{
-						row.Refusal = null;
-						this.ShowLine(row);
-					}
-				};
-				boxes[i].Box.CaptureStarted += dropRefusal;
-				boxes[i].KeyTaken += dropRefusal;
-				boxes[i].Box.MouseButtonRefused += (sender, e) => this.ShowRefusal(row.List, this.Row(GeneralPage.MouseRow));
-			}
+			this._keys = new GlobalKeyLines(this.Canvas, this.Built,
+				new[] { this._minimizeAllHotkeyKeyBox, this._refreshAllHotkeyKeyBox, this._hideAllPreviewsHotkeyKeyBox, this._toggleHotkeysHotkeyKeyBox },
+				new[] { this._minimizeAllKeysButton, this._refreshAllKeysButton, this._hideAllPreviewsKeysButton, this._toggleHotkeysKeysButton }, row => GlobalKeyLines.Drawn);
 
 			this._minimizeInactiveCheckBox.CheckedChanged += (sender, e) => this.ShowStates();
 			this._raiseActiveCheckBox.CheckedChanged += (sender, e) => this.ShowStates();
 			this.ShowStates();
-		}
-
-		// A row's line: its capture refusal, else its held key's reason, else hidden
-		private void ShowLine(KeyRow row)
-		{
-			string text = row.Refusal ?? (row.Held ? this.Row(GeneralPage.HeldRow, HotkeyDisplay.Format(row.Key.Hotkey)) : null);
-			bool changed = text != row.Shown;
-			if (text != null && changed)
-			{
-				this.Canvas.SetNodeText(row.Line.Children[0].Name, text);
-			}
-
-			row.Shown = text;
-			row.Line.Visible = text != null;
-			if (changed)
-			{
-				this.LinesChanged?.Invoke();
-			}
-		}
-
-		// A key box, its line and whether another program holds its key or its refusal shows
-		private sealed class KeyRow
-		{
-			internal KeyRow(ViewHotkeyList list, KeyBoxElement key, Element line)
-			{
-				this.List = list;
-				this.Key = key;
-				this.Line = line;
-			}
-
-			internal ViewHotkeyList List { get; }
-
-			internal KeyBoxElement Key { get; }
-
-			internal Element Line { get; }
-
-			internal bool Held { get; set; }
-
-			internal string Refusal { get; set; }
-
-			internal string Shown { get; set; }
 		}
 	}
 }

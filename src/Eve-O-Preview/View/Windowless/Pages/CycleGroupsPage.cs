@@ -537,6 +537,12 @@ namespace EveOPreview.View.Windowless.Pages
 		{
 			row.ScreenReaderName = entry.Name;
 			row.SetText(CycleGroupsPage.GroupPart(row, "gbody/gt/gn-wrap/gn"), entry.Name);
+			// The wizard's plain and alternate rows, the ones its groups are shown in, draw the name in a part of their own, with no star's box round it
+			if (row.Part("gt/gn") != null)
+			{
+				row.SetText("gt/gn", entry.Name);
+			}
+
 			row.SetText(CycleGroupsPage.GroupPart(row, "gbody/gt/cbadge"), entry.Members.Count.ToString(System.Globalization.CultureInfo.InvariantCulture));
 			row.SetText(CycleGroupsPage.GroupPart(row, "gbody/gd"), this.GroupKeyText(entry.Forward, entry.Backward));
 			// The star of the priority group (L9; rd:622 draws it on the selected row too): shown on that group's row whatever its variant, on no

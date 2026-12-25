@@ -370,7 +370,7 @@ namespace EveOPreview.View
 		{
 			string language = LocalizationExtensions.CurrentLanguage;
 			EngineMessages.Show(EngineMessages.BuildMessage(ProfilesPage.Row("876fb24e0b", language), ProfilesPage.Row("8a8b13a1e1", language, url),
-				ProfilesPage.Row("9ce3bd4224", language), Windowless.IconName.MenuIntel), this);
+				ProfilesPage.Row("9ce3bd4224", language), Windowless.IconName.MenuIntel), this.ModalWindowToOpenOver(null) ?? this);
 		}
 
 		// A settings-search hit on one of the page's settings (D48): the Intel item comes to the front and the setting's element takes the focus
