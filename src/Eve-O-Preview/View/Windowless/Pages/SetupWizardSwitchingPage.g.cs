@@ -51,6 +51,8 @@ namespace EveOPreview.View.Windowless.Pages
 
 		private readonly CheckBoxElement _caretDisableCheckBox;
 
+		private readonly CheckBoxElement _switchKeysWithHeldModifiersCheckBox;
+
 		private bool _quiet;
 
 		private SetupWizardSwitchingPage(Canvas canvas, ViewData view, LayoutTexts texts)
@@ -75,8 +77,9 @@ namespace EveOPreview.View.Windowless.Pages
 			this._refreshAllKeysButton = this.Find<ButtonElement>("btn:62281b0f62#1");
 			this._hideAllPreviewsKeysButton = this.Find<ButtonElement>("btn:62281b0f62#2");
 			this._toggleHotkeysKeysButton = this.Find<ButtonElement>("btn:62281b0f62#3");
-			this._contextualDisableCheckBox = this.Find<CheckBoxElement>("ck@5ef9c9798e");
-			this._caretDisableCheckBox = this.Find<CheckBoxElement>("ck@f18b08687b");
+			this._contextualDisableCheckBox = this.Find<CheckBoxElement>("ck#4");
+			this._caretDisableCheckBox = this.Find<CheckBoxElement>("ck#5");
+			this._switchKeysWithHeldModifiersCheckBox = this.Find<CheckBoxElement>("ck#6");
 			this._minimizeRadio.SelectedChanged += (sender, e) => this.Raise(() => this.MinimizeChosen?.Invoke(this._minimizeRadio.Selected));
 			this._prewarmCheckBox.CheckedChanged += (sender, e) => this.Raise(() => this.PrewarmChanged?.Invoke(this._prewarmCheckBox.Checked));
 			this._keepOpenRadio.SelectedChanged += (sender, e) => this.Raise(() => this.KeepOpenChosen?.Invoke(this._keepOpenRadio.Selected));
@@ -95,6 +98,7 @@ namespace EveOPreview.View.Windowless.Pages
 			this._toggleHotkeysKeysButton.Clicked += (sender, e) => this.Raise(() => this.ToggleHotkeysKeysClicked?.Invoke());
 			this._contextualDisableCheckBox.CheckedChanged += (sender, e) => this.Raise(() => this.ContextualDisableChanged?.Invoke(this._contextualDisableCheckBox.Checked));
 			this._caretDisableCheckBox.CheckedChanged += (sender, e) => this.Raise(() => this.CaretDisableChanged?.Invoke(this._caretDisableCheckBox.Checked));
+			this._switchKeysWithHeldModifiersCheckBox.CheckedChanged += (sender, e) => this.Raise(() => this.SwitchKeysWithHeldModifiersChanged?.Invoke(this._switchKeysWithHeldModifiersCheckBox.Checked));
 			this.Bound();
 		}
 
@@ -155,11 +159,14 @@ namespace EveOPreview.View.Windowless.Pages
 		/// <summary>btn:62281b0f62#3 clicked.</summary>
 		internal Action ToggleHotkeysKeysClicked { get; set; }
 
-		/// <summary>ck@5ef9c9798e its value changed by the user.</summary>
+		/// <summary>ck#4 its value changed by the user.</summary>
 		internal Action<bool> ContextualDisableChanged { get; set; }
 
-		/// <summary>ck@f18b08687b its value changed by the user.</summary>
+		/// <summary>ck#5 its value changed by the user.</summary>
 		internal Action<bool> CaretDisableChanged { get; set; }
+
+		/// <summary>ck#6 its value changed by the user.</summary>
+		internal Action<bool> SwitchKeysWithHeldModifiersChanged { get; set; }
 
 		/// <summary>Builds the page view (or another view of the record: a stand-in) on a canvas, in the canvas's language.</summary>
 		internal static SetupWizardSwitchingPage Build(Canvas canvas, ViewData view = null, LayoutTexts texts = null)

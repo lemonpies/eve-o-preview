@@ -31,6 +31,32 @@ namespace EveOPreview.View.Windowless.Pages
 			internal const string BtnBack = "btn:b52b36b726";
 			/// <summary>Button in wizard-2</summary>
 			internal const string BtnPriFinish = "btn.pri:b74bdee9c3";
+			/// <summary>Button in excerpt-5</summary>
+			internal const string Rm1296b979a30 = "rm@1296b979a3#0";
+			/// <summary>Button in excerpt-5</summary>
+			internal const string Rm1296b979a31 = "rm@1296b979a3#1";
+			/// <summary>Button in excerpt-5</summary>
+			internal const string Rm375a8d165a = "rm@375a8d165a";
+			/// <summary>Button in excerpt-5</summary>
+			internal const string Rm1296b979a32 = "rm@1296b979a3#2";
+			/// <summary>Button in excerpt-5</summary>
+			internal const string RmFc4a695f020 = "rm@fc4a695f02#0";
+			/// <summary>Button in excerpt-5</summary>
+			internal const string RmFc4a695f021 = "rm@fc4a695f02#1";
+			/// <summary>Button in excerpt-6</summary>
+			internal const string Rm0 = "rm#0";
+			/// <summary>Button in excerpt-6</summary>
+			internal const string Rm1 = "rm#1";
+			/// <summary>Button in excerpt-6</summary>
+			internal const string Rm2 = "rm#2";
+			/// <summary>Button in excerpt-6</summary>
+			internal const string Rm3 = "rm#3";
+			/// <summary>Button in excerpt-6</summary>
+			internal const string Rm4 = "rm#4";
+			/// <summary>Button in excerpt-6</summary>
+			internal const string Rm5 = "rm#5";
+			/// <summary>Button in excerpt-6</summary>
+			internal const string Rm6 = "rm#6";
 		}
 
 		/// <summary>The slot rows' text keys</summary>
@@ -46,6 +72,12 @@ namespace EveOPreview.View.Windowless.Pages
 			internal const string N38421650OpacitySnapToGridOnActiveClientBorderOn = "3c0fdf503f";
 			/// <summary>the row "Intel On · Dotlan On (System page)"</summary>
 			internal const string IntelOnDotlanOnSystemPage = "7c8536d51a";
+			/// <summary>the row "Mining fleet members"</summary>
+			internal const string MiningFleetMembers = "85697e7661";
+			/// <summary>the row "6 in group · 3 online"</summary>
+			internal const string N6InGroup3Online = "a5c8e64fa4";
+			/// <summary>the row "· also in Exploration, Hauling"</summary>
+			internal const string AlsoInExplorationHauling = "e49966c42b";
 		}
 
 		/// <summary>The list entries' text keys</summary>

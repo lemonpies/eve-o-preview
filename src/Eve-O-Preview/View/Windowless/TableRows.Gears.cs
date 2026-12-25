@@ -10,12 +10,6 @@ namespace EveOPreview.View.Windowless
 		private readonly Dictionary<(bool Selected, bool Custom), ButtonLook> _gearLooks = new Dictionary<(bool Selected, bool Custom), ButtonLook>();
 
 		/// <summary>
-		/// Whether a selected row's gear with settings has a chip of its own (03's tr.sel .gear-btn.has-custom), turned on by the page; the wizard's
-		/// step 2 draws the same gear with settings on every row
-		/// </summary>
-		internal bool HasSelectedCustomGear { get; set; }
-
-		/// <summary>
 		/// Gives a row's gear the chip (fill, border and icon colour) of a character with settings of its own (03's .gear-btn.has-custom) or
 		/// without, never the one its row's template happens to draw: the records' alternate rows draw a gear with settings, their plain and
 		/// selected rows one without
@@ -33,7 +27,7 @@ namespace EveOPreview.View.Windowless
 		}
 
 		// The chip of the first recorded gear of that kind in such a row, else in any row; null where no record draws one. No record draws a
-		// selected row's gear with settings: where the page has one of its own, its colours are the drawing's (03 252 and 739) on that chip
+		// selected row's gear with settings: its colours are the drawing's (tr.sel .gear-btn.has-custom of 03 and of the wizard's step 2) on that chip
 		private ButtonLook GearLookOf(bool selected, bool custom)
 		{
 			if (this._gearLooks.TryGetValue((selected, custom), out ButtonLook known))
@@ -47,7 +41,7 @@ namespace EveOPreview.View.Windowless
 				.ToList();
 			ElementData donor = drawn.Where(g => g.Selected == selected).Concat(drawn).Select(g => g.Gear).FirstOrDefault();
 			ButtonLook look = donor == null ? null : (PageFromData.Create(donor, this._states.Texts, this._states.Canvas.Language) as ButtonElement)?.RecordedLook;
-			if (look != null && selected && custom && this.HasSelectedCustomGear)
+			if (look != null && selected && custom)
 			{
 				look = new ButtonLook { Fill = Token.GearSelectedCustomBack, Border = Token.GearSelectedCustomBorder, Ink = Token.GearSelectedCustomText, Radius = look.Radius };
 			}

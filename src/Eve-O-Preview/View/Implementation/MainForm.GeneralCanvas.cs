@@ -344,7 +344,8 @@ namespace EveOPreview.View
 		private void ShowSwitchingValues()
 		{
 			this._wizardSwitching?.ShowValues(this._minimizeInactiveClients, this._unminimizeNextInCycle, this._cycleKeepStackOrder, this._useLazyMinimize,
-				this._priorityBoostEnabled, this._priorityBoostNextInCycle, this._eveOPriorityHigh, this._globalHotkeys, this._contextualDisable, this._caretDisable);
+				this._priorityBoostEnabled, this._priorityBoostNextInCycle, this._eveOPriorityHigh, this._globalHotkeys, this._contextualDisable, this._caretDisable,
+				this._switchKeysWithHeldModifiers);
 		}
 
 		// The General item was left: its capture refusal lines go (a held key's line stays while it is held)

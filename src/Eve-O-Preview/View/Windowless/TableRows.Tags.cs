@@ -61,6 +61,19 @@ namespace EveOPreview.View.Windowless
 			tag.MoveTo(new RectangleF(seen ? tagLeft : right, drawn.Y, seen ? tagRoom : 0f, drawn.Height));
 		}
 
+		// A row's "also in" tag takes no room in the pass where its box cuts it with "…": the badge and the name come first and FitTag gives the tag the
+		// rest. The groups in it are user data, which never grows such a box (D5; TextNode.OwnNeedW), but the record marks only a tag it draws cut so. A
+		// row with a tag drawn whole widened the wizard's Step 3 past its window, and its drawn width pushed a longer badge onto a second line
+		private static void LeaveTagToFit(ElementData copy)
+		{
+			ElementData tag = copy.Descendants().FirstOrDefault(d => PageFromData.HasClass(d, "also-tag"));
+			if (tag?.Text != null && tag.Text.Ellipsis)
+			{
+				tag.Text.Sample = true;
+				tag.BoxValues[2] = 0f;
+			}
+		}
+
 		// An element's right end put at an x; its left and what it holds stay
 		private static void EndAt(Element element, float right)
 		{

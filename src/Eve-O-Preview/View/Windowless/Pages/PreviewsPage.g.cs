@@ -462,7 +462,7 @@ namespace EveOPreview.View.Windowless.Pages
 		internal const string AlsoView = "wizard-5";
 
 		/// <summary>The keys that view gives the page's elements, by their own keys (null: it draws no such element).</summary>
-		internal static readonly IReadOnlyDictionary<string, string> AlsoKeys = new Dictionary<string, string>(StringComparer.Ordinal) { { "btn:c3c9225b03", "btn:434becc778" }, { "ck#0", "ck.nw#0" }, { "ck#1", "ck.nw#1" }, { "ck#10", "ck.nw#10" }, { "ck#11", "ck.nw#11" }, { "ck#12", "ck.nw#12" }, { "ck#13", "ck.nw#13" }, { "ck#2", "ck.nw#2" }, { "ck#3", "ck.nw#3" }, { "ck#4", "ck.nw#4" }, { "ck#5", "ck.nw#5" }, { "ck#6", "ck.nw#6" }, { "ck#7", "ck.nw#7" }, { "ck#8", "ck.nw#8" }, { "ck#9", "ck.nw#9" }, { "tab-dummy", "btn.sm" } };
+		internal static readonly IReadOnlyDictionary<string, string> AlsoKeys = new Dictionary<string, string>(StringComparer.Ordinal) { { "ck#0", "ck.nw#0" }, { "ck#1", "ck.nw#1" }, { "ck#10", "ck.nw#10" }, { "ck#11", "ck.nw#11" }, { "ck#12", "ck.nw#12" }, { "ck#13", "ck.nw#13" }, { "ck#2", "ck.nw#2" }, { "ck#3", "ck.nw#3" }, { "ck#4", "ck.nw#4" }, { "ck#5", "ck.nw#5" }, { "ck#6", "ck.nw#6" }, { "ck#7", "ck.nw#7" }, { "ck#8", "ck.nw#8" }, { "ck#9", "ck.nw#9" } };
 
 		/// <summary>Builds the page on the other record's view that draws its parts again (AlsoView), in the canvas's language.</summary>
 		internal static PreviewsPage BuildAlso(Canvas canvas, LayoutTexts texts = null)

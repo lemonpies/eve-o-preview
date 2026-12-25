@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Drawing;
 using System.Linq;
 using System.Windows.Forms;
 using EveOPreview.View.Windowless.Layout;
@@ -25,6 +26,22 @@ namespace EveOPreview.View.Windowless.Pages
 		private (Token? Fill, Token? Border) _otherLook;
 		private GlobalKeyLines _keys;
 
+		/// <summary>The step's body: a scroll box in the wizard, which scrolls only where the window has no more room to grow (InWizard).</summary>
+		internal const string Body = "wiz-body";
+
+		/// <summary>
+		/// The step as the wizard shows it: its body can scroll past the ceiling, for the lines under its four key boxes (all at once they need
+		/// more than 672 px in some languages); until SetupWizardWindow.FitHeight asks for that, the window grows for them
+		/// </summary>
+		internal static SetupWizardSwitchingPage InWizard(Canvas canvas)
+		{
+			ViewData view = ViewStates.Copy(SetupWizardSwitchingPage.Data.View("wizard-4"));
+			view.Elements.First(e => e.Key == Body).ScrollPastCeiling = true;
+			SetupWizardSwitchingPage page = SetupWizardSwitchingPage.Build(canvas, view);
+			canvas.ScrollPastCeiling(Body, false);
+			return page;
+		}
+
 		/// <summary>A line under a key box came, went or took another text.</summary>
 		internal Action LinesChanged
 		{
@@ -43,7 +60,7 @@ namespace EveOPreview.View.Windowless.Pages
 
 		/// <summary>The values the settings window keeps, shown without raising the step's Actions; the greyed rules follow.</summary>
 		internal void ShowValues(bool minimizeInactive, bool prewarm, bool keepStacked, bool lazyMinimize, bool raiseActive, bool raiseNext, bool raiseEveO,
-			Keys[] globalHotkeys, bool contextualDisable, bool caretDisable)
+			Keys[] globalHotkeys, bool contextualDisable, bool caretDisable, bool switchKeysWithHeldModifiers)
 		{
 			this.Quietly(() =>
 			{
@@ -61,6 +78,7 @@ namespace EveOPreview.View.Windowless.Pages
 				this._toggleHotkeysHotkeyKeyBox.Hotkey = globalHotkeys[(int)ViewHotkeyList.ToggleHotkeys];
 				this._contextualDisableCheckBox.Checked = contextualDisable;
 				this._caretDisableCheckBox.Checked = caretDisable;
+				this._switchKeysWithHeldModifiersCheckBox.Checked = switchKeysWithHeldModifiers;
 			});
 			this.ShowStates();
 		}
@@ -107,11 +125,13 @@ namespace EveOPreview.View.Windowless.Pages
 				new[] { this._minimizeAllKeysButton, this._refreshAllKeysButton, this._hideAllPreviewsKeysButton, this._toggleHotkeysKeysButton }, this.LineOf);
 		}
 
-		// 01's line for a row of this step: as wide as the row, its text starting under the row's key box (01's label column is narrower)
+		// 01's line for a row of this step: as wide as the row, its text starting under the row's key box (01's label column is narrower) where the
+		// language's layout puts that: in a wider card the row's label takes the room before the box
 		private ElementData LineOf(string row)
 		{
 			ElementData field = this.View.Elements.First(e => e.Key == row);
-			return CycleGroupsPage.LineIn(GlobalKeyLines.Drawn, field, field.Children.First(c => c.Kind == nameof(ElementKind.KeyBox)));
+			Dictionary<string, RectangleF> laid = this.Canvas.LayoutResult.Bounds;
+			return CycleGroupsPage.LineIn(GlobalKeyLines.Drawn, field, laid[field.Children.First(c => c.Kind == nameof(ElementKind.KeyBox)).Name].X - laid[field.Name].X);
 		}
 	}
 }
