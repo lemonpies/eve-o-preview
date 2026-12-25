@@ -2,7 +2,7 @@
  "format": 1,
  "page": "07-setup",
  "source": "07-setup-redesign.html",
- "sha256": "00c7a4b5ee9dc627196c7c868028b87c2a67f5b41e75fd2378573c75b5287875",
+ "sha256": "2dc662ad5997df0eba641bb3ab62a3854a6e699c39ad6338bc0e06fefcb59dfd",
  "edge": "Edge 159.0.0.0",
  "readings": ["D1", "D2", "D3"],
  "views": [
@@ -16857,7 +16857,7 @@
                      "runs": [],
                      "mode": "line",
                      "oneLine": "D6",
-                     "sampleBy": "list entry",
+                     "sampleBy": "spec",
                      "font": {
                       "px": 11.67,
                       "weight": 600,
@@ -17022,7 +17022,7 @@
                      "runs": [],
                      "mode": "line",
                      "oneLine": "D6",
-                     "sampleBy": "list entry",
+                     "sampleBy": "spec",
                      "font": {
                       "px": 11.67,
                       "weight": 600,
@@ -21608,7 +21608,7 @@
                      "runs": [],
                      "mode": "line",
                      "oneLine": "D6",
-                     "sampleBy": "list entry",
+                     "sampleBy": "spec",
                      "font": {
                       "px": 11.67,
                       "weight": 400,
@@ -45055,8 +45055,8 @@
         "id": "card#1",
         "kind": "Box",
         "layout": "column",
-        "box": [11, 260.64, 838, 85.16],
-        "pw": [0, 0.0, 94, 0.0],
+        "box": [11, 260.64, 838, 98.81],
+        "pw": [0, 0.0, 94, -13.65],
         "ph": [0, 0.0, 0, 0.0],
         "cls": "card",
         "pad": [8, 10, 9, 10],
@@ -45386,28 +45386,29 @@
           }
          },
          {
-          "name": "hint.wiz-hint-txt:f9f32f5367",
-          "id": "hint.wiz-hint-txt:f9f32f5367",
+          "name": "hint.wiz-hint-txt:af52b30723",
+          "id": "hint.wiz-hint-txt:af52b30723",
           "kind": "Label",
           "layout": "text",
-          "box": [22, 322.14, 816, 13.66],
-          "pw": [0, 0.0, 94, 0.0],
+          "box": [22, 322.14, 816, 27.31],
+          "pw": [0, 0.0, 94, -13.65],
           "ph": [0, 0.0, 0, 0.0],
           "cls": "hint wiz-hint-txt",
           "tokens": {
            "text": "SetupCardHintWizHintTxtText"
           },
           "text": {
-           "key": "f9f32f5367",
-           "src": "Start your EVE clients in {1}window mode{/1}, not fullscreen, and keep EVE-O running. Closing the main settings window ends EVE-O (unless Minimize to system tray is enabled).",
-           "en": "Start your EVE clients in window mode, not fullscreen, and keep EVE-O running. Closing the main settings window ends EVE-O (unless Minimize to system tray is enabled).",
+           "key": "af52b30723",
+           "src": "Start your EVE clients in {1}window mode{/1}, not fullscreen, and keep EVE-O running. Closing the main settings window ends EVE-O (unless Minimize instead of closing is enabled).",
+           "en": "Start your EVE clients in window mode, not fullscreen, and keep EVE-O running. Closing the main settings window ends EVE-O (unless Minimize instead of closing is enabled).",
            "sample": false,
            "role": "Small",
            "lineHeight": 13.66,
            "lines": [
-            [22, 321.14, 822.84, 336.14]
+            [22, 321.14, 793.08, 336.14],
+            [22, 334.8, 65.31, 349.8]
            ],
-           "maxContent": 800.84,
+           "maxContent": 817.3,
            "ellipsis": false,
            "whiteSpace": "normal",
            "align": "start",
@@ -45419,7 +45420,7 @@
             "weight": 400,
             "family": "Segoe UI"
            },
-           "locale": "Windowless.t.f9f32f5367",
+           "locale": "Windowless.t.af52b30723",
            "anchor": "left"
           },
           "growth": "down",
@@ -45447,8 +45448,8 @@
         "id": "card.grow",
         "kind": "Box",
         "layout": "column",
-        "box": [11, 353.8, 838, 219.2],
-        "pw": [0, 0.0, 94, 0.0],
+        "box": [11, 367.45, 838, 205.55],
+        "pw": [0, -13.65, 94, 13.65],
         "ph": [0, 0.0, 0, 112.0],
         "cls": "card grow",
         "pad": [8, 10, 9, 10],
@@ -45467,8 +45468,8 @@
           "id": "chdr#2",
           "kind": "Box",
           "layout": "row",
-          "box": [22, 362.8, 816, 20],
-          "pw": [0, 0.0, 94, 0],
+          "box": [22, 376.45, 816, 20],
+          "pw": [0, -13.65, 94, 0],
           "ph": [0, 0.0, 0, 0],
           "row": ".chdr",
           "cls": "chdr",
@@ -45483,8 +45484,8 @@
             "id": "ct:5777a433a7",
             "kind": "Label",
             "layout": "text",
-            "box": [22, 365.7, 138.44, 14.17],
-            "pw": [0, 0.0, 0.0, 0.0],
+            "box": [22, 379.36, 138.44, 14.17],
+            "pw": [0, -13.66, 0.0, 0.0],
             "ph": [0, 0.0, 0.0, 0.0],
             "row": ".ct",
             "cls": "ct",
@@ -45500,7 +45501,7 @@
              "role": "CardTitle",
              "lineHeight": 14.18,
              "lines": [
-              [22, 364.7, 160.44, 380.7]
+              [22, 378.36, 160.44, 394.36]
              ],
              "maxContent": 138.44,
              "ellipsis": true,
@@ -45526,8 +45527,8 @@
           "id": "wiz-hint-txt:72efccef9d",
           "kind": "Label",
           "layout": "text",
-          "box": [22, 388.8, 760, 15.17],
-          "pw": [0, 0.0, 0, 0.0],
+          "box": [22, 402.45, 760, 15.17],
+          "pw": [0, -13.65, 0, 0.0],
           "ph": [0, 0.0, 0, 0.0],
           "row": ".card .wiz-hint-txt",
           "cls": "wiz-hint-txt",
@@ -45543,7 +45544,7 @@
            "role": "Body",
            "lineHeight": 15.17,
            "lines": [
-            [22, 387.8, 740.2, 403.8]
+            [22, 401.45, 740.2, 417.45]
            ],
            "maxContent": 718.2,
            "ellipsis": false,
@@ -45567,8 +45568,8 @@
           "id": "wiz-hint-txt:c966578c5b",
           "kind": "Label",
           "layout": "text",
-          "box": [22, 411.97, 816, 15.17],
-          "pw": [0, 0.0, 94, 0.0],
+          "box": [22, 425.63, 816, 15.17],
+          "pw": [0, -13.66, 94, 0.0],
           "ph": [0, 0.0, 0, 0.0],
           "row": ".card .wiz-hint-txt",
           "cls": "wiz-hint-txt",
@@ -45584,7 +45585,7 @@
            "role": "Body",
            "lineHeight": 15.17,
            "lines": [
-            [22, 410.97, 400.56, 426.97]
+            [22, 424.63, 400.56, 440.63]
            ],
            "maxContent": 378.56,
            "ellipsis": false,
@@ -45608,8 +45609,8 @@
           "id": "ck",
           "kind": "CheckBox",
           "layout": "row",
-          "box": [22, 433.14, 816, 14.58],
-          "pw": [0, 0.0, 94, 0.0],
+          "box": [22, 446.8, 816, 14.58],
+          "pw": [0, -13.66, 94, 0.0],
           "ph": [0, 0.0, 0, 0.0],
           "style": "Glyph",
           "cls": "ck",
@@ -45624,8 +45625,8 @@
             "id": "g",
             "kind": "Box",
             "layout": "row",
-            "box": [22, 434.14, 13, 13],
-            "pw": [0, 0.0, 0, 0],
+            "box": [22, 447.8, 13, 13],
+            "pw": [0, -13.66, 0, 0],
             "ph": [0, 0.0, 0, 0],
             "row": ".ck .g",
             "cls": "g",
@@ -45647,8 +45648,8 @@
             "id": "span:069c594351",
             "kind": "Label",
             "layout": "text",
-            "box": [41, 433.14, 298.64, 14.58],
-            "pw": [0, 0.0, 0.0, 0.0],
+            "box": [41, 446.8, 298.64, 14.58],
+            "pw": [0, -13.66, 0.0, 0.0],
             "ph": [0, 0.0, 0.0, 0.0],
             "tokens": {
              "text": "Text"
@@ -45661,7 +45662,7 @@
              "role": "Body",
              "lineHeight": 14.59,
              "lines": [
-              [41, 432.14, 339.64, 448.14]
+              [41, 445.8, 339.64, 461.8]
              ],
              "maxContent": 298.64,
              "ellipsis": false,
@@ -45687,8 +45688,8 @@
           "id": "hint.ind16:4d97d6e6c6",
           "kind": "Label",
           "layout": "text",
-          "box": [22, 449.72, 816, 13.66],
-          "pw": [0, 0.0, 94, 0.0],
+          "box": [22, 463.38, 816, 13.66],
+          "pw": [0, -13.66, 94, 0.0],
           "ph": [0, 0.0, 0, 0.0],
           "cls": "hint ind16",
           "pad": [0, 0, 0, 19],
@@ -45704,7 +45705,7 @@
            "role": "Small",
            "lineHeight": 13.66,
            "lines": [
-            [41, 448.72, 172.67, 463.72]
+            [41, 462.38, 172.67, 477.38]
            ],
            "maxContent": 150.67,
            "ellipsis": false,

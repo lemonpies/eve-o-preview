@@ -1,6 +1,6 @@
 THIRD-PARTY NOTICES
 
-Eve-O-Preview's own licence is in the file LICENSE. The releases also contain
+EVE-O-Preview's own licence is in the file LICENSE. The releases also contain
 the third-party components below, each under its own licence.
 
 -------------------------------------------------------------------------------
