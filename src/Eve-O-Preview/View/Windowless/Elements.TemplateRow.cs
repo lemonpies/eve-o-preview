@@ -162,6 +162,8 @@ namespace EveOPreview.View.Windowless
 				// a pill or a text centred in a cell of its own (the Status markers' rank) longer than drawn grows about its centre
 				x -= (!text && !right && (data.Parent?.Justify == "center")) ? (width - box.Width) / 2f : 0f;
 				part.Bounds = new RectangleF(x, this.Bounds.Y + (box.Y - drawn.Y), width, box.Height);
+				// the drawn boxes from their own row's corner: a part another drawn row lends (04's star on an alternate row) stands on the line it is shown on
+				box.Offset(-drawn.X, -drawn.Y);
 				placed.Add((part, box, row, data));
 			}
 
@@ -200,8 +202,8 @@ namespace EveOPreview.View.Windowless
 		// A text the page gave a part (user data: a name, a key of the player's) that its drawn width cuts takes the room up to the nearest part
 		// shown on its right on its line, the row's gap between them kept (the drawn gap, where it is less: the sample's own words leave
 		// a wide one before a pill), else up to the row's inside (its right padding and border), so it is cut only where the row ends (in place
-		// of the Keys… window's own widening). A part that follows the text inside a growing box of its own (04's star, after the group's name) keeps its
-		// gap to the text and moves along with its end. A recorded text keeps its drawn bounds
+		// of the Keys… window's own widening). A part that follows the text inside a growing box of its own (a status row's mark, after its name) keeps
+		// its gap to the text and moves along with its end. A recorded text keeps its drawn bounds
 		private void WidenCutTexts(List<(Element Part, RectangleF Box, ElementData Row, ElementData Data)> placed)
 		{
 			foreach ((Element part, RectangleF box, ElementData row, ElementData data) in placed)
@@ -250,11 +252,12 @@ namespace EveOPreview.View.Windowless
 			}
 		}
 
-		// Whether a part stands after the text in a box that grows with the row and holds them both (the star of 04's group row, in the name's
-		// box): its place is the text's end, not the row's edge
+		// Whether a part stands after the text in a box that grows with the row and holds them both (a status row's mark, in the name's box): its
+		// place is the text's end, not the row's edge. A part placed out of that box's flow (04's star, under the member count) has its own place
 		private static bool Follows(ElementData text, ElementData part)
 		{
-			return text.Parent != null && text.Parent.Grow > 0f && TemplateRowElement.Ancestors(part).Contains(text.Parent);
+			return text.Parent != null && text.Parent.Grow > 0f && TemplateRowElement.Ancestors(part).Contains(text.Parent)
+				&& !TemplateRowElement.Ancestors(part).TakeWhile(a => a != text.Parent).Prepend(part).Any(a => a.IsAbsolute);
 		}
 
 		// The gap the nearest row both parts stand in puts between its items (CSS gap), or no limit where none is drawn

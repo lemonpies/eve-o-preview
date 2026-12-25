@@ -2,7 +2,7 @@
  "format": 1,
  "page": "07-setup",
  "source": "07-setup-redesign.html",
- "sha256": "37706df43d051eae1d89f887b99cf2329ae49cb7a9921f7196498b58e6294435",
+ "sha256": "fb09be7b0ecb73c92cc7aa301f5e6e4548d88cd0edcaa937f685c2c82813ee7d",
  "edge": "Edge 159.0.0.0",
  "readings": ["D1", "D2", "D3"],
  "views": [
@@ -16096,14 +16096,14 @@
                   "text": "sample"
                  },
                  {
-                  "part": "gt/gn-wrap/gstar"
-                 },
-                 {
-                  "part": "gt/gn-wrap/gstar/svg"
-                 },
-                 {
                   "part": "gt/cbadge",
                   "text": "sample"
+                 },
+                 {
+                  "part": "gstar"
+                 },
+                 {
+                  "part": "gstar/svg"
                  },
                  {
                   "part": "gd",
@@ -16203,16 +16203,16 @@
                 "in": [0]
                },
                {
-                "part": "gt/gn-wrap/gstar",
-                "in": [0]
-               },
-               {
-                "part": "gt/gn-wrap/gstar/svg",
-                "in": [0]
-               },
-               {
                 "part": "gt/cbadge",
                 "in": [0, 1, 2, 3]
+               },
+               {
+                "part": "gstar",
+                "in": [0]
+               },
+               {
+                "part": "gstar/svg",
+                "in": [0]
                },
                {
                 "part": "gd",
@@ -16276,7 +16276,7 @@
                     "id": "gn-wrap",
                     "kind": "Box",
                     "layout": "row",
-                    "box": [33, 139.95, 78.44, 13.42],
+                    "box": [33, 139.95, 64.44, 13.42],
                     "pw": [0, 0.0, 0.0, 0.0],
                     "ph": [0, 0.0, 0.0, 0.0],
                     "row": ".grow-it.sel .gn-wrap",
@@ -16325,37 +16325,6 @@
                        "anchor": "left"
                       },
                       "growth": "right"
-                     },
-                     {
-                      "name": "gstar",
-                      "id": "gstar",
-                      "kind": "Box",
-                      "layout": "row",
-                      "box": [101.44, 141.66, 10, 10],
-                      "pw": [0.0, 0.0, 0, 0],
-                      "ph": [0.0, 0.0, 0, 0],
-                      "row": ".grow-it.sel .gstar",
-                      "cls": "gstar",
-                      "justify": "normal",
-                      "align": "normal",
-                      "children": [
-                       {
-                        "name": "svg#1",
-                        "id": "svg#1",
-                        "kind": "Icon",
-                        "layout": "icon",
-                        "box": [101.44, 141.66, 10, 10],
-                        "pw": [0.0, 0.0, 0, 0],
-                        "ph": [0.0, 0.0, 0, 0],
-                        "specW": "10px",
-                        "specH": "10px",
-                        "clip": true,
-                        "icon": "Star",
-                        "tokens": {
-                         "text": "SetupGrowItText"
-                        }
-                       }
-                      ]
                      }
                     ]
                    },
@@ -16408,16 +16377,48 @@
                   ]
                  },
                  {
+                  "name": "gstar",
+                  "id": "gstar",
+                  "kind": "Box",
+                  "layout": "row",
+                  "box": [223, 157.05, 10, 10],
+                  "pw": [0, 0.0, 0, 0],
+                  "ph": [0, 0.0, 0, 0],
+                  "row": ".grow-it.sel .gstar",
+                  "cls": "gstar",
+                  "justify": "normal",
+                  "align": "normal",
+                  "abs": ["auto", "12px", "6px", "auto"],
+                  "children": [
+                   {
+                    "name": "svg#1",
+                    "id": "svg#1",
+                    "kind": "Icon",
+                    "layout": "icon",
+                    "box": [223, 157.05, 10, 10],
+                    "pw": [0, 0.0, 0, 0],
+                    "ph": [0, 0.0, 0, 0],
+                    "specW": "10px",
+                    "specH": "10px",
+                    "clip": true,
+                    "icon": "Star",
+                    "tokens": {
+                     "text": "SetupGrowItText"
+                    }
+                   }
+                  ]
+                 },
+                 {
                   "name": "gd#0",
                   "id": "gd#0",
                   "kind": "Label",
                   "layout": "text",
-                  "box": [33, 156.17, 204, 11.88],
+                  "box": [33, 156.17, 184, 11.88],
                   "pw": [0, 0.0, 0, 0.0],
                   "ph": [0, 0.0, 0, 0.0],
                   "row": ".grow-it.sel .gd",
                   "cls": "gd",
-                  "margin": [2, 0, 0, 0],
+                  "margin": [2, 20, 0, 0],
                   "clip": true,
                   "tokens": {
                    "text": "SetupGrowItGd2Text"
@@ -16579,12 +16580,12 @@
                   "id": "gd#1",
                   "kind": "Label",
                   "layout": "text",
-                  "box": [33, 196.05, 204, 11.88],
+                  "box": [33, 196.05, 184, 11.88],
                   "pw": [0, 0.0, 0, 0.0],
                   "ph": [0, 0.0, 0, 0.0],
                   "row": ".grow-it .gd",
                   "cls": "gd",
-                  "margin": [2, 0, 0, 0],
+                  "margin": [2, 20, 0, 0],
                   "clip": true,
                   "tokens": {
                    "text": "SetupGrowItGdText"
@@ -16747,12 +16748,12 @@
                   "id": "gd#2",
                   "kind": "Label",
                   "layout": "text",
-                  "box": [33, 235.92, 204, 11.88],
+                  "box": [33, 235.92, 184, 11.88],
                   "pw": [0, 0.0, 0, 0.0],
                   "ph": [0, 0.0, 0, 0.0],
                   "row": ".grow-it .gd",
                   "cls": "gd",
-                  "margin": [2, 0, 0, 0],
+                  "margin": [2, 20, 0, 0],
                   "clip": true,
                   "tokens": {
                    "text": "SetupGrowItGdText"
@@ -16912,12 +16913,12 @@
                   "id": "gd:050de86c15",
                   "kind": "Label",
                   "layout": "text",
-                  "box": [33, 275.8, 204, 11.88],
+                  "box": [33, 275.8, 184, 11.88],
                   "pw": [0, 0.0, 0, 0.0],
                   "ph": [0, 0.0, 0, 0.0],
                   "row": ".grow-it .gd",
                   "cls": "gd",
-                  "margin": [2, 0, 0, 0],
+                  "margin": [2, 20, 0, 0],
                   "clip": true,
                   "tokens": {
                    "text": "SetupGrowItGdText"
