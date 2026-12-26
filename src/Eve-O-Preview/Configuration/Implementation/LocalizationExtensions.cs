@@ -69,8 +69,9 @@ namespace EveOPreview.Configuration.Implementation
 			}
 		}
 
-		// The texts are the ones embedded in the program, unless a player put a locale file beside it
-		private static bool ReadsEmbeddedLocale => !_localePathGiven && !File.Exists(_localeFilePath);
+		// The texts are always the ones embedded in the program, unless a path was explicitly given to Reload (tests).
+		// A loose EVE-O-Preview.locale beside the exe (for example left behind by an 8.x install) is ignored.
+		private static bool ReadsEmbeddedLocale => !_localePathGiven;
 
 		private static List<string> LoadAvailableLanguages()
 		{
