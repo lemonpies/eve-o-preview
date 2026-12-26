@@ -58,6 +58,7 @@ namespace EveOPreview.View.Windowless.Pages
 			{ "converted Description to Name and ClientsOrder to title-to-order", new[] { "CycleGroups" } },
 			{ "converted Dont_Minimize_Clients to PriorityClients with title prefix", new[] { "PriorityClients" } },
 			{ "converted OverlayLabelSize into OverlayLabelFont size", new[] { "OverlayLabelFont" } },
+			{ "converted HideShowThumbnailsHotkey to ToggleHideAllPreviewsHotkeys", new[] { "ToggleHideAllPreviewsHotkeys" } },
 			{ "converted Suspend_Hotkeys_Hotkey to ToggleHotkeysHotkeys", new[] { "ToggleHotkeysHotkeys" } },
 			{ "converted TitleFontSettings into OverlayLabelFont, OverlayLabelColor and outline settings", new[] { "OverlayLabelFont", "OverlayLabelColor", "OverlayLabelOutlineSize" } },
 			{ "converted legacy cycle groups 1..5 into CycleGroups", new[] { "CycleGroups" } },
@@ -429,8 +430,8 @@ namespace EveOPreview.View.Windowless.Pages
 		}
 
 		// "can't be a hotkey": the mouse buttons' sentence (P20) or the AutoHotkey part Eve-O-Preview can't use (P21); a hotkey switched off in
-		// EVE-APM is "not imported: turned off in EVE-APM Preview" (sync 8 Q3, its default); a hotkey that couldn't be read is "invalid value"
-		// (P05, Q5)
+		// EVE-APM is "not imported: turned off in EVE-APM Preview" (sync 8 Q3, its default), and so is what the switch of an EVE-X-Preview or
+		// EVE MultiPreview file leaves off, with that program's name; a hotkey that couldn't be read is "invalid value" (P05, Q5)
 		private static (string Word, string Detail) Refused(ProfileImportEntry entry, string dialect, string language)
 		{
 			string text = entry.Detail ?? string.Empty;
@@ -456,7 +457,7 @@ namespace EveOPreview.View.Windowless.Pages
 				return (word, ProfilesPage.Row("3eb139af95", language, combo.Groups["combo"].Value));
 			}
 
-			if (text == ProfilesImportPreviewRows.ApmHotkeyOff)
+			if (text == ProfilesImportPreviewRows.ApmHotkeyOff || text == ProfileImportReader.TurnedOffDetail)
 			{
 				return (ProfilesPage.Row("3b335ea03d", language), ProfilesPage.Row("05a18cade9", language, ProfilesImportPreviewRows.ProgramName(dialect)));
 			}
@@ -471,6 +472,8 @@ namespace EveOPreview.View.Windowless.Pages
 			{
 				case ProfileImportDialect.EveX:
 					return "EVE-X-Preview";
+				case ProfileImportDialect.EveMultiPreview:
+					return "EVE MultiPreview";
 				case ProfileImportDialect.EveApm:
 					return "EVE-APM Preview";
 				case ProfileImportDialect.EveOPlus:

@@ -19,6 +19,8 @@ namespace EveOPreview.Configuration.Import
 
 			JObject globalSettings = root["global_Settings"] as JObject ?? new JObject();
 
+			// EVE MultiPreview grew out of EVE-X-Preview and keeps its file's shape: the report names the program the file is from
+			string dialect = IsMultiPreview(globalSettings) ? ProfileImportDialect.EveMultiPreview : ProfileImportDialect.EveX;
 			string lastUsedProfile = globalSettings["LastUsedProfile"]?.ToString() ?? "";
 			List<ProfileImportEntry> globalDropped = new List<ProfileImportEntry>();
 			bool? snap = null;
@@ -31,19 +33,21 @@ namespace EveOPreview.Configuration.Import
 			{
 				globalDropped.Add(new ProfileImportEntry(ProfileImportSection.Previews, "ThumbnailMinimumSize", ImportEntryKind.Dropped, globalSettings["ThumbnailMinimumSize"].ToString(Newtonsoft.Json.Formatting.None), null, "no equivalent", "the preview size limits are fixed in EVE-O"));
 			}
-			string suspendHotkey = globalSettings["Suspend_Hotkeys_Hotkey"]?.ToString();
 			if (globalSettings["Minimize_Delay"] != null)
 			{
 				globalDropped.Add(new ProfileImportEntry(ProfileImportSection.Behaviour, "Minimize_Delay", ImportEntryKind.Dropped, globalSettings["Minimize_Delay"]?.ToString(), null, "no equivalent", "minimize delay setting has no equivalent in EVE-O"));
 			}
-			if (globalSettings["ThumbnailStartLocation"] != null)
+			// Its width and height are the size of new previews (TakeEveXPreviewSize)
+			if (globalSettings["ThumbnailStartLocation"] is JObject startLocation && (startLocation["x"] != null || startLocation["y"] != null))
 			{
-				globalDropped.Add(new ProfileImportEntry(ProfileImportSection.Previews, "ThumbnailStartLocation", ImportEntryKind.Dropped, globalSettings["ThumbnailStartLocation"]?.ToString(Newtonsoft.Json.Formatting.None), null, "no equivalent", "thumbnail start location has no equivalent in EVE-O"));
+				globalDropped.Add(new ProfileImportEntry(ProfileImportSection.Previews, "ThumbnailStartLocation.x/y", ImportEntryKind.Dropped, $"{startLocation["x"]}, {startLocation["y"]}", null, "no equivalent", "the start position of new previews has no equivalent in EVE-O"));
 			}
 			if (globalSettings["ThumbnailSnap_Distance"] != null)
 			{
 				globalDropped.Add(new ProfileImportEntry(ProfileImportSection.Previews, "ThumbnailSnap_Distance", ImportEntryKind.Dropped, globalSettings["ThumbnailSnap_Distance"]?.ToString(), null, "no equivalent", "thumbnail snap distance has no equivalent in EVE-O"));
 			}
+
+			DropUnreadEveXKeys(globalSettings, EveXReadGlobalKeys, globalDropped);
 
 			List<string> profileNames = profilesObj.Properties().Select(p => p.Name).ToList();
 			string defaultProfileName = profileNames.Contains(lastUsedProfile, StringComparer.OrdinalIgnoreCase)
@@ -55,7 +59,7 @@ namespace EveOPreview.Configuration.Import
 			foreach (string profName in profileNames)
 			{
 				JObject profObj = profilesObj[profName] as JObject ?? new JObject();
-				ProfileImportReport rep = ConvertEveXProfile(profObj, sourcePath, snap, suspendHotkey, globalDropped);
+				ProfileImportReport rep = ConvertEveXProfile(profObj, sourcePath, dialect, globalSettings, snap, globalDropped);
 				profileReports[profName] = rep;
 			}
 
@@ -65,7 +69,7 @@ namespace EveOPreview.Configuration.Import
 				sourcePath,
 				true,
 				null,
-				ProfileImportDialect.EveX,
+				dialect,
 				defaultReport.Kept,
 				defaultReport.Changed,
 				defaultReport.Dropped,
@@ -78,8 +82,9 @@ namespace EveOPreview.Configuration.Import
 		private static ProfileImportReport ConvertEveXProfile(
 			JObject profObj,
 			string sourcePath,
+			string dialect,
+			JObject globalSettings,
 			bool? globalSnap,
-			string globalSuspendHotkey,
 			IReadOnlyList<ProfileImportEntry> globalDropped)
 		{
 			List<ProfileImportEntry> kept = new List<ProfileImportEntry>();
@@ -139,13 +144,12 @@ namespace EveOPreview.Configuration.Import
 			// 2. Thumbnail Settings
 			JObject thumbSettings = profObj["Thumbnail Settings"] as JObject ?? new JObject();
 
-			int rawOpacity = 80;
 			double opacity = 0.8;
 			if (TryReadProperty(thumbSettings, "ThumbnailOpacity", ProfileImportSection.Previews, dropped, out int opVal))
 			{
-				rawOpacity = opVal;
-				opacity = Math.Clamp(rawOpacity / 100.0, ThumbnailLimits.OpacityMin / 100.0, ThumbnailLimits.OpacityMax / 100.0);
-				changed.Add(new ProfileImportEntry(ProfileImportSection.Previews, "ThumbnailOpacity", ImportEntryKind.Changed, $"{rawOpacity}%", opacity.ToString("0.##", CultureInfo.InvariantCulture), "converted", string.Create(CultureInfo.InvariantCulture, $"opacity converted from percentage and clamped to {opacity:0.##}")));
+				bool isByte = StoresOpacityAsByte(globalSettings);
+				opacity = EveXOpacity(opVal, isByte);
+				changed.Add(new ProfileImportEntry(ProfileImportSection.Previews, "ThumbnailOpacity", ImportEntryKind.Changed, isByte ? opVal.ToString(CultureInfo.InvariantCulture) : $"{opVal}%", opacity.ToString("0.##", CultureInfo.InvariantCulture), "converted", string.Create(CultureInfo.InvariantCulture, $"opacity converted from {(isByte ? "0-255" : "percentage")} and clamped to {opacity:0.##}")));
 			}
 
 			bool showHighlight = true;
@@ -159,7 +163,7 @@ namespace EveOPreview.Configuration.Import
 			string rawHighlightColor = thumbSettings["ClientHighligtColor"]?.ToString();
 			if (!string.IsNullOrWhiteSpace(rawHighlightColor))
 			{
-				if (ProfileImportHelpers.TryParseColor(rawHighlightColor, out Color c))
+				if (TryParseEveXColor(rawHighlightColor, out Color c))
 				{
 					activeHighlightColor = c;
 					changed.Add(new ProfileImportEntry(ProfileImportSection.ColorsAndOverlay, "ClientHighligtColor", ImportEntryKind.Changed, rawHighlightColor, rawHighlightColor, "renamed", "renamed to ActiveClientHighlightColor"));
@@ -197,7 +201,7 @@ namespace EveOPreview.Configuration.Import
 			string rawTextColor = thumbSettings["ThumbnailTextColor"]?.ToString();
 			if (!string.IsNullOrWhiteSpace(rawTextColor))
 			{
-				if (ProfileImportHelpers.TryParseColor(rawTextColor, out Color tc))
+				if (TryParseEveXColor(rawTextColor, out Color tc))
 				{
 					overlayColor = tc;
 					changed.Add(new ProfileImportEntry(ProfileImportSection.ColorsAndOverlay, "ThumbnailTextColor", ImportEntryKind.Changed, rawTextColor, rawTextColor, "renamed", "renamed to OverlayLabelColor"));
@@ -232,44 +236,14 @@ namespace EveOPreview.Configuration.Import
 				kept.Add(new ProfileImportEntry(ProfileImportSection.Previews, "ShowThumbnailsAlwaysOnTop", ImportEntryKind.Kept, null, alwaysOnTop.ToString(), null, null));
 			}
 
-			if (thumbSettings["ClientIABorderColor"] != null || thumbSettings["ClientIABorderthickness"] != null)
-			{
-				dropped.Add(new ProfileImportEntry(ProfileImportSection.ColorsAndOverlay, "ClientIABorderColor/thickness", ImportEntryKind.Dropped, "inactive border", null, "no equivalent", "inactive border colour and thickness have no equivalent in EVE-O"));
-			}
-			if (thumbSettings["TextColor"] != null)
-			{
-				dropped.Add(new ProfileImportEntry(ProfileImportSection.ColorsAndOverlay, "TextColor", ImportEntryKind.Dropped, thumbSettings["TextColor"]?.ToString(), null, "no equivalent", "per-character text colour has no equivalent in EVE-O"));
-			}
-			if (thumbSettings["TextMargin"] != null || thumbSettings["ThumbnailTextMargin"] != null)
-			{
-				dropped.Add(new ProfileImportEntry(ProfileImportSection.ColorsAndOverlay, "ThumbnailTextMargin", ImportEntryKind.Dropped, "text margins", null, "no equivalent", "text margins have no equivalent in EVE-O"));
-			}
-			if (thumbSettings["DisableLiveThumbnail"] != null)
-			{
-				dropped.Add(new ProfileImportEntry(ProfileImportSection.Previews, "DisableLiveThumbnail", ImportEntryKind.Dropped, "DisableLiveThumbnail", null, "not supported", "DisableLiveThumbnail is not supported"));
-			}
-			if (thumbSettings["CharScreenHotkey"] != null)
-			{
-				dropped.Add(new ProfileImportEntry(ProfileImportSection.CycleAndHotkeys, "CharScreenHotkey", ImportEntryKind.Dropped, "CharScreenHotkey", null, "not supported", "CharScreenHotkey is not supported"));
-			}
+			DropUnreadEveXKeys(thumbSettings, EveXReadThumbnailKeys, dropped);
+			DropUnreadEveXKeys(clientSettings, EveXReadClientKeys, dropped);
 
 			// 3. Global settings applied to profile
 			bool enableSnap = globalSnap ?? true;
 			changed.Add(new ProfileImportEntry(ProfileImportSection.Previews, "ThumbnailSnap", ImportEntryKind.Changed, enableSnap.ToString(), enableSnap.ToString(), "renamed", "renamed to EnableThumbnailSnap"));
 
-			List<string> toggleHotkeys = new List<string>();
-			if (!string.IsNullOrWhiteSpace(globalSuspendHotkey))
-			{
-				if (AhkHotkeyReader.TryRead(globalSuspendHotkey, out _, out string formattedSuspend, out string suspendRefusal))
-				{
-					toggleHotkeys.Add(formattedSuspend);
-					changed.Add(new ProfileImportEntry(ProfileImportSection.CycleAndHotkeys, "Suspend_Hotkeys_Hotkey", ImportEntryKind.Changed, globalSuspendHotkey, formattedSuspend, "converted", "converted Suspend_Hotkeys_Hotkey to ToggleHotkeysHotkeys"));
-				}
-				else
-				{
-					dropped.Add(new ProfileImportEntry(ProfileImportSection.CycleAndHotkeys, "Suspend_Hotkeys_Hotkey", ImportEntryKind.Dropped, globalSuspendHotkey, null, "refused", suspendRefusal ?? "unparseable"));
-				}
-			}
+			List<string> toggleHotkeys = ReadEveXHotkeyList(globalSettings, "Suspend_Hotkeys_Hotkey", "ToggleHotkeysHotkeys", changed, dropped);
 
 			// 4. Hotkeys
 			Dictionary<string, string> clientHotkeys = new Dictionary<string, string>();
@@ -469,35 +443,11 @@ namespace EveOPreview.Configuration.Import
 
 						if (clientsOrder.Count > 0)
 						{
-							List<string> fwdKeys = new List<string>();
 							string rawFwd = grpObj["ForwardsHotkey"]?.ToString() ?? grpObj["ForwardHotkey"]?.ToString();
-							if (!string.IsNullOrWhiteSpace(rawFwd))
-							{
-								if (AhkHotkeyReader.TryRead(rawFwd, out _, out string fwdFormatted, out string fwdRefusal))
-								{
-									fwdKeys.Add(fwdFormatted);
-									changed.Add(new ProfileImportEntry(ProfileImportSection.CycleAndHotkeys, $"{groupName}.ForwardHotkeys", ImportEntryKind.Changed, rawFwd, fwdFormatted, "converted", "converted hotkey"));
-								}
-								else
-								{
-									dropped.Add(new ProfileImportEntry(ProfileImportSection.CycleAndHotkeys, $"{groupName}.ForwardHotkeys", ImportEntryKind.Dropped, rawFwd, null, "refused", fwdRefusal ?? "unparseable"));
-								}
-							}
+							List<string> fwdKeys = ReadEveXGroupKey(rawFwd, $"{groupName}.ForwardHotkeys", changed, dropped);
 
-							List<string> bwdKeys = new List<string>();
 							string rawBwd = grpObj["BackwardsHotkey"]?.ToString() ?? grpObj["BackwardHotkey"]?.ToString();
-							if (!string.IsNullOrWhiteSpace(rawBwd))
-							{
-								if (AhkHotkeyReader.TryRead(rawBwd, out _, out string bwdFormatted, out string bwdRefusal))
-								{
-									bwdKeys.Add(bwdFormatted);
-									changed.Add(new ProfileImportEntry(ProfileImportSection.CycleAndHotkeys, $"{groupName}.BackwardHotkeys", ImportEntryKind.Changed, rawBwd, bwdFormatted, "converted", "converted hotkey"));
-								}
-								else
-								{
-									dropped.Add(new ProfileImportEntry(ProfileImportSection.CycleAndHotkeys, $"{groupName}.BackwardHotkeys", ImportEntryKind.Dropped, rawBwd, null, "refused", bwdRefusal ?? "unparseable"));
-								}
-							}
+							List<string> bwdKeys = ReadEveXGroupKey(rawBwd, $"{groupName}.BackwardHotkeys", changed, dropped);
 
 							cycleGroups.Add(new CycleGroupConfiguration
 							{
@@ -525,6 +475,8 @@ namespace EveOPreview.Configuration.Import
 				dropped.Add(new ProfileImportEntry(ProfileImportSection.CycleAndHotkeys, "Hotkey Groups", ImportEntryKind.Dropped, profObj["Hotkey Groups"]?.ToString(Newtonsoft.Json.Formatting.None), null, "unparseable", "property value could not be parsed"));
 			}
 
+			AddEveXLoginScreenGroup(globalSettings, cycleGroups, kept, changed, dropped);
+
 			// 8. Thumbnail Visibility -> DisableThumbnail
 			Dictionary<string, bool> disableThumbnail = new Dictionary<string, bool>(StringComparer.OrdinalIgnoreCase);
 			if (profObj["Thumbnail Visibility"] is JArray visArr)
@@ -538,86 +490,21 @@ namespace EveOPreview.Configuration.Import
 			{
 				foreach (JProperty prop in visObj.Properties())
 				{
+					// EVE-X-Preview lists hidden previews only (1); EVE MultiPreview writes 0 for a preview set to shown
+					if (TryReadEveXFlag(prop.Value, out bool hidden) && !hidden)
+					{
+						continue;
+					}
+
 					ProcessEveXVisibility(prop.Name, disableThumbnail, kept, dropped);
 				}
 			}
 
 			// 9. Custom Colors -> PerClientActiveClientHighlightColor
-			Dictionary<string, Color> perClientHighlight = new Dictionary<string, Color>(StringComparer.OrdinalIgnoreCase);
-			if (profObj["Custom Colors"] is JObject customColors)
-			{
-				JArray charNames = customColors["CharNames"] as JArray;
-				JArray borderColors = customColors["Bordercolor"] as JArray;
+			Dictionary<string, Color> perClientHighlight = ReadEveXCustomColors(profObj["Custom Colors"], kept, dropped);
 
-				if (charNames != null && borderColors != null)
-				{
-					int count = Math.Min(charNames.Count, borderColors.Count);
-					for (int i = 0; i < count; i++)
-					{
-						string rawName = charNames[i]?.ToString().Trim();
-						if (string.IsNullOrWhiteSpace(rawName) || ProfileImportHelpers.IsEveLoginScreenTitle(rawName))
-						{
-							continue;
-						}
-						if (ProfileImportSections.IsSamplePlaceholder(rawName))
-						{
-							dropped.Add(new ProfileImportEntry(ProfileImportSection.PerClient, $"Custom Colors[{rawName}]", ImportEntryKind.Dropped, rawName, null, "placeholder", "sample placeholder skipped"));
-							continue;
-						}
-
-						string colorHex = borderColors[i]?.ToString();
-						string title = ProfileImportHelpers.NormalizeClientTitle(rawName);
-						if (ProfileImportHelpers.TryParseColor(colorHex, out Color parsedC))
-						{
-							perClientHighlight[title] = parsedC;
-							kept.Add(new ProfileImportEntry(ProfileImportSection.PerClient, $"PerClientActiveClientHighlightColor[{title}]", ImportEntryKind.Kept, null, colorHex, null, null));
-						}
-						else
-						{
-							dropped.Add(new ProfileImportEntry(ProfileImportSection.PerClient, $"PerClientActiveClientHighlightColor[{title}]", ImportEntryKind.Dropped, colorHex, null, "unparseable", "invalid color format"));
-						}
-					}
-				}
-
-				if (customColors["IABordercolor"] != null)
-				{
-					dropped.Add(new ProfileImportEntry(ProfileImportSection.ColorsAndOverlay, "Custom Colors.IABordercolor", ImportEntryKind.Dropped, "IABordercolor", null, "no equivalent", "inactive border color per character is not supported in EVE-O Preview"));
-				}
-				if (customColors["TextColor"] != null)
-				{
-					dropped.Add(new ProfileImportEntry(ProfileImportSection.ColorsAndOverlay, "Custom Colors.TextColor", ImportEntryKind.Dropped, "TextColor", null, "no equivalent", "text color per character is not supported in EVE-O Preview"));
-				}
-			}
-			else if (profObj["Custom Colors"] != null && profObj["Custom Colors"].Type != JTokenType.Null)
-			{
-				dropped.Add(new ProfileImportEntry(ProfileImportSection.PerClient, "Custom Colors", ImportEntryKind.Dropped, profObj["Custom Colors"]?.ToString(Newtonsoft.Json.Formatting.None), null, "unparseable", "property value could not be parsed"));
-			}
-
-			// 10. MultiPreview extras dropped unread (name keys only, never carry or read paths)
-			if (profObj["Crops"] != null || profObj["CropEnabled"] != null)
-			{
-				dropped.Add(new ProfileImportEntry(ProfileImportSection.Previews, "Crops / CropEnabled", ImportEntryKind.Dropped, "Crops", null, "forbidden", "shows part of a client: forbidden in EVE-O Preview"));
-			}
-			if (profObj["Alerts"] != null || profObj["AlertSettings"] != null || profObj["SeverityColors"] != null || profObj["CustomAlerts"] != null)
-			{
-				dropped.Add(new ProfileImportEntry(ProfileImportSection.ColorsAndOverlay, "Alerts", ImportEntryKind.Dropped, "Alerts", null, "not supported", "alerts and severity colours are not supported"));
-			}
-			if (profObj["SessionTimer"] != null || profObj["SessionTimerSettings"] != null)
-			{
-				dropped.Add(new ProfileImportEntry(ProfileImportSection.Behaviour, "SessionTimer", ImportEntryKind.Dropped, "SessionTimer", null, "not supported", "session timer is not supported"));
-			}
-			if (profObj["PerClientAudioVolume"] != null || profObj["AudioVolume"] != null)
-			{
-				dropped.Add(new ProfileImportEntry(ProfileImportSection.Behaviour, "PerClientAudioVolume", ImportEntryKind.Dropped, "PerClientAudioVolume", null, "not supported", "audio volume is not supported"));
-			}
-			if (profObj["FpsLimiter"] != null || profObj["RTSSFpsLimiter"] != null || profObj["FpsLimit"] != null)
-			{
-				dropped.Add(new ProfileImportEntry(ProfileImportSection.Behaviour, "FpsLimiter", ImportEntryKind.Dropped, "FpsLimiter", null, "not supported", "FPS limiter is not supported"));
-			}
-			if (profObj["GameLogsMonitoring"] != null || profObj["GameLogs"] != null || profObj["LogFolder"] != null || profObj["GameLogPath"] != null)
-			{
-				dropped.Add(new ProfileImportEntry(ProfileImportSection.Behaviour, "GameLogsMonitoring", ImportEntryKind.Dropped, "GameLogsMonitoring", null, "not supported", "game log monitoring is not supported"));
-			}
+			// 10. What the profile holds beside these, by name only
+			DropUnreadEveXKeys(profObj, EveXReadProfileKeys, dropped);
 
 			// 11. Configuration Factory
 			JObject eveoRoot = new JObject
@@ -645,10 +532,11 @@ namespace EveOPreview.Configuration.Import
 				["MinimizeInactiveClients"] = minimizeInactive,
 				["ConfigVersion"] = 2
 			};
+			TakeEveXGlobalSettings(globalSettings, eveoRoot, kept, changed, dropped);
 
 			Func<ISet<ProfileImportSection>, ThumbnailConfiguration> factory = ProfileImportHelpers.CreateFilteredConfigFactory(eveoRoot);
 
-			return new ProfileImportReport(sourcePath, true, null, ProfileImportDialect.EveX, kept, changed, dropped, factory);
+			return new ProfileImportReport(sourcePath, true, null, dialect, kept, changed, dropped, factory);
 		}
 
 		private static void ProcessEveXHotkey(
