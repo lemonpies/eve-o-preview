@@ -39,10 +39,10 @@ namespace EveOPreview.View.Windowless.Pages
 			internal const string SlB7152342a2 = "sl@b7152342a2";
 			/// <summary>NumberBox in page</summary>
 			internal const string Num0 = "num#0";
-			/// <summary>NumberBox in page</summary>
-			internal const string Num1 = "num#1";
 			/// <summary>Button in page</summary>
 			internal const string BtnIco = "btn.ico";
+			/// <summary>NumberBox in page</summary>
+			internal const string Num1 = "num#1";
 			/// <summary>Slider in page</summary>
 			internal const string SlF0fa69f38b = "sl@f0fa69f38b";
 			/// <summary>CheckBox in page</summary>

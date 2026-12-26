@@ -2,7 +2,7 @@
  "format": 1,
  "page": "02-previews",
  "source": "02-previews-redesign.html",
- "sha256": "6025b6723c3f7adfd80443a6f1427b230ca33da8a9769d9c04efd69d34d7af44",
+ "sha256": "9baade0e4a0e8d4206e960ef8ee30c2683b2f14e7c1bc2d57235118de6e6bd76",
  "edge": "Edge 159.0.0.0",
  "readings": ["D1", "D2", "D3"],
  "views": [
@@ -1331,46 +1331,6 @@
                      "anchor": "left"
                     },
                     "growth": "right"
-                   },
-                   {
-                    "name": "chdr-meta:d9e0acd063",
-                    "id": "chdr-meta:d9e0acd063",
-                    "kind": "Label",
-                    "layout": "text",
-                    "box": [481.06, 90.86, 90.94, 12.27],
-                    "pw": [0.0, 0.0, 0.0, 0.0],
-                    "ph": [0.0, 0.0, 0.0, 0.0],
-                    "row": ".chdr-meta",
-                    "cls": "chdr-meta",
-                    "tokens": {
-                     "text": "HeaderMeta"
-                    },
-                    "text": {
-                     "key": "d9e0acd063",
-                     "src": "Whole client scaled",
-                     "en": "Whole client scaled",
-                     "sample": false,
-                     "role": "Small",
-                     "lineHeight": 12.27,
-                     "lines": [
-                      [481.06, 88.86, 572, 103.86]
-                     ],
-                     "maxContent": 90.94,
-                     "ellipsis": false,
-                     "whiteSpace": "nowrap",
-                     "align": "start",
-                     "flex": false,
-                     "runs": [],
-                     "mode": "line",
-                     "font": {
-                      "px": 10.67,
-                      "weight": 400,
-                      "family": "Segoe UI"
-                     },
-                     "locale": "Windowless.t.d9e0acd063",
-                     "anchor": "right"
-                    },
-                    "growth": "right"
                    }
                   ]
                  },
@@ -1798,98 +1758,13 @@
                         ]
                        },
                        {
-                        "name": "dlg-note",
-                        "id": "dlg-note",
-                        "kind": "Label",
-                        "layout": "icon",
-                        "box": [262, 168.28, 7.98, 13.42],
-                        "pw": [0, 0.0, 0.0, 0.0],
-                        "ph": [0, 0.0, 0.0, 0.0],
-                        "row": ".frow .dlg-note",
-                        "cls": "dlg-note",
-                        "icon": "Cross",
-                        "tokens": {
-                         "text": "PreviewsFrowDlgNoteText"
-                        }
-                       },
-                       {
-                        "name": "num#1",
-                        "id": "num#1",
-                        "kind": "NumberBox",
-                        "layout": "row",
-                        "box": [275.98, 164, 58, 22],
-                        "pw": [0.0, 0, 0, 0],
-                        "ph": [0.0, 0, 0, 0],
-                        "style": "Wide",
-                        "cls": "num",
-                        "border": [1, 1, 1, 1],
-                        "radius": [5, 5, 5, 5],
-                        "justify": "normal",
-                        "align": "stretch",
-                        "specW": "58px",
-                        "specH": "22px",
-                        "clip": true,
-                        "tokens": {
-                         "fill": "InputBack",
-                         "border": "InputBorder"
-                        },
-                        "interactive": true,
-                        "children": [
-                         {
-                          "name": "nv#1",
-                          "id": "nv#1",
-                          "kind": "Label",
-                          "layout": "text",
-                          "box": [276.98, 165, 56, 20],
-                          "pw": [0.0, 0, 0, 0],
-                          "ph": [0.0, 0, 0, 0],
-                          "row": ".num .nv",
-                          "cls": "nv",
-                          "pad": [0, 6, 0, 6],
-                          "justify": "flow-end",
-                          "align": "center",
-                          "grow": 1,
-                          "tokens": {
-                           "text": "InputText"
-                          },
-                          "drawnBy": "num#1",
-                          "text": {
-                           "key": null,
-                           "src": "216",
-                           "en": "216",
-                           "sample": true,
-                           "role": "Body",
-                           "lineHeight": 13.42,
-                           "lines": [
-                            [308.11, 166.28, 326.98, 182.28]
-                           ],
-                           "maxContent": 30.88,
-                           "ellipsis": false,
-                           "whiteSpace": "nowrap",
-                           "align": "start",
-                           "flex": true,
-                           "runs": [],
-                           "mode": "line",
-                           "sampleBy": "number",
-                           "font": {
-                            "px": 11.67,
-                            "weight": 400,
-                            "family": "Segoe UI"
-                           },
-                           "anchor": "left"
-                          },
-                          "growth": "right"
-                         }
-                        ]
-                       },
-                       {
                         "name": "btn.ico",
                         "id": "btn.ico",
                         "kind": "Button",
                         "layout": "row",
-                        "box": [339.98, 164, 24, 22],
-                        "pw": [0.0, 0, 0, 0],
-                        "ph": [0.0, 0, 0, 0],
+                        "box": [262, 164, 24, 22],
+                        "pw": [0, 0, 0, 0],
+                        "ph": [0, 0, 0, 0],
                         "row": ".btn",
                         "style": "Normal",
                         "cls": "btn ico",
@@ -1911,9 +1786,9 @@
                           "id": "svg#11",
                           "kind": "Icon",
                           "layout": "icon",
-                          "box": [345.98, 169, 12, 12],
-                          "pw": [0.0, 0, 0, 0],
-                          "ph": [0.0, 0, 0, 0],
+                          "box": [268, 169, 12, 12],
+                          "pw": [0, 0, 0, 0],
+                          "ph": [0, 0, 0, 0],
                           "specW": "12px",
                           "specH": "12px",
                           "clip": true,
@@ -1922,6 +1797,76 @@
                            "text": "ButtonText"
                           },
                           "drawnBy": "btn.ico"
+                         }
+                        ]
+                       },
+                       {
+                        "name": "num#1",
+                        "id": "num#1",
+                        "kind": "NumberBox",
+                        "layout": "row",
+                        "box": [292, 164, 58, 22],
+                        "pw": [0, 0, 0, 0],
+                        "ph": [0, 0, 0, 0],
+                        "style": "Wide",
+                        "cls": "num",
+                        "border": [1, 1, 1, 1],
+                        "radius": [5, 5, 5, 5],
+                        "justify": "normal",
+                        "align": "stretch",
+                        "specW": "58px",
+                        "specH": "22px",
+                        "clip": true,
+                        "tokens": {
+                         "fill": "InputBack",
+                         "border": "InputBorder"
+                        },
+                        "interactive": true,
+                        "children": [
+                         {
+                          "name": "nv#1",
+                          "id": "nv#1",
+                          "kind": "Label",
+                          "layout": "text",
+                          "box": [293, 165, 56, 20],
+                          "pw": [0, 0, 0, 0],
+                          "ph": [0, 0, 0, 0],
+                          "row": ".num .nv",
+                          "cls": "nv",
+                          "pad": [0, 6, 0, 6],
+                          "justify": "flow-end",
+                          "align": "center",
+                          "grow": 1,
+                          "tokens": {
+                           "text": "InputText"
+                          },
+                          "drawnBy": "num#1",
+                          "text": {
+                           "key": null,
+                           "src": "216",
+                           "en": "216",
+                           "sample": true,
+                           "role": "Body",
+                           "lineHeight": 13.42,
+                           "lines": [
+                            [324.13, 166.28, 343, 182.28]
+                           ],
+                           "maxContent": 30.88,
+                           "ellipsis": false,
+                           "whiteSpace": "nowrap",
+                           "align": "start",
+                           "flex": true,
+                           "runs": [],
+                           "mode": "line",
+                           "sampleBy": "number",
+                           "font": {
+                            "px": 11.67,
+                            "weight": 400,
+                            "family": "Segoe UI"
+                           },
+                           "anchor": "left"
+                          },
+                          "growth": "right"
                          }
                         ]
                        }
@@ -29051,46 +28996,6 @@
                      "anchor": "left"
                     },
                     "growth": "right"
-                   },
-                   {
-                    "name": "chdr-meta:d9e0acd063",
-                    "id": "chdr-meta:d9e0acd063",
-                    "kind": "Label",
-                    "layout": "text",
-                    "box": [553.06, 90.86, 90.94, 12.27],
-                    "pw": [0.0, 0.0, 0.0, 0.0],
-                    "ph": [0.0, 0.0, 0.0, 0.0],
-                    "row": ".chdr-meta",
-                    "cls": "chdr-meta",
-                    "tokens": {
-                     "text": "HeaderMeta"
-                    },
-                    "text": {
-                     "key": "d9e0acd063",
-                     "src": "Whole client scaled",
-                     "en": "Whole client scaled",
-                     "sample": false,
-                     "role": "Small",
-                     "lineHeight": 12.27,
-                     "lines": [
-                      [553.06, 88.86, 644, 103.86]
-                     ],
-                     "maxContent": 90.94,
-                     "ellipsis": false,
-                     "whiteSpace": "nowrap",
-                     "align": "start",
-                     "flex": false,
-                     "runs": [],
-                     "mode": "line",
-                     "font": {
-                      "px": 10.67,
-                      "weight": 400,
-                      "family": "Segoe UI"
-                     },
-                     "locale": "Windowless.t.d9e0acd063",
-                     "anchor": "right"
-                    },
-                    "growth": "right"
                    }
                   ]
                  },
@@ -29518,98 +29423,13 @@
                         ]
                        },
                        {
-                        "name": "dlg-note",
-                        "id": "dlg-note",
-                        "kind": "Label",
-                        "layout": "icon",
-                        "box": [266, 168.28, 7.98, 13.42],
-                        "pw": [0, 0.0, 0.0, 0.0],
-                        "ph": [0, 0.0, 0.0, 0.0],
-                        "row": ".frow .dlg-note",
-                        "cls": "dlg-note",
-                        "icon": "Cross",
-                        "tokens": {
-                         "text": "PreviewsFrowDlgNoteText"
-                        }
-                       },
-                       {
-                        "name": "num#1",
-                        "id": "num#1",
-                        "kind": "NumberBox",
-                        "layout": "row",
-                        "box": [279.98, 164, 62, 22],
-                        "pw": [0.0, 0, 0, 0],
-                        "ph": [0.0, 0, 0, 0],
-                        "style": "Wide",
-                        "cls": "num",
-                        "border": [1, 1, 1, 1],
-                        "radius": [5, 5, 5, 5],
-                        "justify": "normal",
-                        "align": "stretch",
-                        "specW": "62px",
-                        "specH": "22px",
-                        "clip": true,
-                        "tokens": {
-                         "fill": "InputBack",
-                         "border": "InputBorder"
-                        },
-                        "interactive": true,
-                        "children": [
-                         {
-                          "name": "nv#1",
-                          "id": "nv#1",
-                          "kind": "Label",
-                          "layout": "text",
-                          "box": [280.98, 165, 60, 20],
-                          "pw": [0.0, 0, 0, 0],
-                          "ph": [0.0, 0, 0, 0],
-                          "row": ".num .nv",
-                          "cls": "nv",
-                          "pad": [0, 6, 0, 6],
-                          "justify": "flow-end",
-                          "align": "center",
-                          "grow": 1,
-                          "tokens": {
-                           "text": "InputText"
-                          },
-                          "drawnBy": "num#1",
-                          "text": {
-                           "key": null,
-                           "src": "216",
-                           "en": "216",
-                           "sample": true,
-                           "role": "Body",
-                           "lineHeight": 13.42,
-                           "lines": [
-                            [316.11, 166.28, 334.98, 182.28]
-                           ],
-                           "maxContent": 30.88,
-                           "ellipsis": false,
-                           "whiteSpace": "nowrap",
-                           "align": "start",
-                           "flex": true,
-                           "runs": [],
-                           "mode": "line",
-                           "sampleBy": "number",
-                           "font": {
-                            "px": 11.67,
-                            "weight": 400,
-                            "family": "Segoe UI"
-                           },
-                           "anchor": "left"
-                          },
-                          "growth": "right"
-                         }
-                        ]
-                       },
-                       {
                         "name": "btn.ico",
                         "id": "btn.ico",
                         "kind": "Button",
                         "layout": "row",
-                        "box": [347.98, 164, 24, 22],
-                        "pw": [0.0, 0, 0, 0],
-                        "ph": [0.0, 0, 0, 0],
+                        "box": [266, 164, 24, 22],
+                        "pw": [0, 0, 0, 0],
+                        "ph": [0, 0, 0, 0],
                         "row": ".btn",
                         "style": "Normal",
                         "cls": "btn ico",
@@ -29631,9 +29451,9 @@
                           "id": "svg#11",
                           "kind": "Icon",
                           "layout": "icon",
-                          "box": [353.98, 169, 12, 12],
-                          "pw": [0.0, 0, 0, 0],
-                          "ph": [0.0, 0, 0, 0],
+                          "box": [272, 169, 12, 12],
+                          "pw": [0, 0, 0, 0],
+                          "ph": [0, 0, 0, 0],
                           "specW": "12px",
                           "specH": "12px",
                           "clip": true,
@@ -29642,6 +29462,76 @@
                            "text": "ButtonText"
                           },
                           "drawnBy": "btn.ico"
+                         }
+                        ]
+                       },
+                       {
+                        "name": "num#1",
+                        "id": "num#1",
+                        "kind": "NumberBox",
+                        "layout": "row",
+                        "box": [296, 164, 62, 22],
+                        "pw": [0, 0, 0, 0],
+                        "ph": [0, 0, 0, 0],
+                        "style": "Wide",
+                        "cls": "num",
+                        "border": [1, 1, 1, 1],
+                        "radius": [5, 5, 5, 5],
+                        "justify": "normal",
+                        "align": "stretch",
+                        "specW": "62px",
+                        "specH": "22px",
+                        "clip": true,
+                        "tokens": {
+                         "fill": "InputBack",
+                         "border": "InputBorder"
+                        },
+                        "interactive": true,
+                        "children": [
+                         {
+                          "name": "nv#1",
+                          "id": "nv#1",
+                          "kind": "Label",
+                          "layout": "text",
+                          "box": [297, 165, 60, 20],
+                          "pw": [0, 0, 0, 0],
+                          "ph": [0, 0, 0, 0],
+                          "row": ".num .nv",
+                          "cls": "nv",
+                          "pad": [0, 6, 0, 6],
+                          "justify": "flow-end",
+                          "align": "center",
+                          "grow": 1,
+                          "tokens": {
+                           "text": "InputText"
+                          },
+                          "drawnBy": "num#1",
+                          "text": {
+                           "key": null,
+                           "src": "216",
+                           "en": "216",
+                           "sample": true,
+                           "role": "Body",
+                           "lineHeight": 13.42,
+                           "lines": [
+                            [332.13, 166.28, 351, 182.28]
+                           ],
+                           "maxContent": 30.88,
+                           "ellipsis": false,
+                           "whiteSpace": "nowrap",
+                           "align": "start",
+                           "flex": true,
+                           "runs": [],
+                           "mode": "line",
+                           "sampleBy": "number",
+                           "font": {
+                            "px": 11.67,
+                            "weight": 400,
+                            "family": "Segoe UI"
+                           },
+                           "anchor": "left"
+                          },
+                          "growth": "right"
                          }
                         ]
                        }

@@ -45,9 +45,9 @@ on the official EVE Image Server.
     https://images.evetech.net/types/530/icon?size=64
     Changed: enlarged and centred
   Icon_ecm_jammer_i_centered.png (the ECM jam marker)
-    Sensor Booster II, type ID 1952, icon ID 26726
-    https://images.evetech.net/types/1952/icon?size=64
-    Unchanged
+    Multispectral ECM I, type ID 1957, icon ID 109
+    https://images.evetech.net/types/1957/icon?size=64
+    Changed: enlarged and centred
 
 Data tables: Services/Implementation/Intel/ in the program's source folder
 (built into the program), made from the EVE Online Static Data Export (SDE),

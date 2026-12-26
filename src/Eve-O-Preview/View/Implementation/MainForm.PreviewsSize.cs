@@ -128,11 +128,7 @@ namespace EveOPreview.View
 			page.SetSlider("sl@b7152342a2", low, Math.Max(low, high), Math.Max(low, Math.Min(Math.Max(low, high), this._thumbnailSize.Width)));
 			page.SetNumber("num#0", Math.Max(1, this._minimumSize.Width), Math.Max(Math.Max(1, this._minimumSize.Width), this._maximumSize.Width), this._thumbnailSize.Width);
 			page.SetNumber("num#1", Math.Max(1, this._minimumSize.Height), Math.Max(Math.Max(1, this._minimumSize.Height), this._maximumSize.Height), this._thumbnailSize.Height);
-			if (page.Built.Elements.TryGetValue("svg#11", out Element lockIcon) && lockIcon is IconElement icon)
-			{
-				icon.Icon = this._lockThumbnailSizeRatio ? Windowless.IconName.Lock : Windowless.IconName.Unlock;
-			}
-
+			page.SetRatioLink(this._lockThumbnailSizeRatio);
 			int opacity = Math.Max(ThumbnailLimits.OpacityMin, Math.Min(ThumbnailLimits.OpacityMax, ThumbnailLimits.OpacityPercentOf(this._thumbnailOpacity)));
 			page.SetSlider("sl@f0fa69f38b", ThumbnailLimits.OpacityMin, ThumbnailLimits.OpacityMax, opacity);
 			page.Canvas.SetNodeText("sl-val", page.Row(PreviewsPage.OpacityValueRow, opacity.ToString(CultureInfo.CurrentCulture)));

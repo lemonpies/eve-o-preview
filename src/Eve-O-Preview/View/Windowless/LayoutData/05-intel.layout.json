@@ -2,7 +2,7 @@
  "format": 1,
  "page": "05-intel",
  "source": "05-intel-redesign.html",
- "sha256": "3069f16d70124c06dde1fcfec1c35d01084401b545253b6057835f05e71b182a",
+ "sha256": "7e1d52dede4239fe50a84c0f22ca24ed2eb69c0a649147c94f3c853f74557b96",
  "edge": "Edge 159.0.0.0",
  "readings": ["D1", "D2", "D3"],
  "views": [

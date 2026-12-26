@@ -2,7 +2,7 @@
  "format": 1,
  "page": "all-pages-ticked-greyed-check-box",
  "source": "all-pages-ticked-greyed-check-box.html",
- "sha256": "f4f2eb692e3a23501ee9d0df74df6f995bafb7dd40ea98021e91c15727e537f3",
+ "sha256": "2e6394d5f8946528215b242def299f5d17cded1e96bf2ca8c67ec699024e3396",
  "edge": "Edge 159.0.0.0",
  "readings": ["D1", "D2", "D3"],
  "views": [
@@ -2051,6 +2051,9 @@
                {
                 "part": "btn.ico-add",
                 "states": ["Disabled"]
+               },
+               {
+                "part": "btn.ico-add/svg"
                }
               ]
              },
@@ -2071,6 +2074,9 @@
                {
                 "part": "btn.ico-add",
                 "states": ["Disabled"]
+               },
+               {
+                "part": "btn.ico-add/svg"
                }
               ]
              }
@@ -2086,6 +2092,10 @@
              },
              {
               "part": "btn.ico-add",
+              "in": [1, 2]
+             },
+             {
+              "part": "btn.ico-add/svg",
               "in": [1, 2]
              },
              {
@@ -2265,7 +2275,7 @@
                   "name": "btn.ico-add.dis#0",
                   "id": "btn.ico-add#0",
                   "kind": "Button",
-                  "layout": "icon",
+                  "layout": "row",
                   "box": [764, 113.59, 20, 18],
                   "pw": [0, 0, 0, 0],
                   "ph": [0, 0, 0, 0],
@@ -2275,17 +2285,34 @@
                   "border": [1, 1, 1, 1],
                   "gap": [4, 4],
                   "radius": [4, 4, 4, 4],
+                  "justify": "center",
+                  "align": "center",
                   "specW": "20px",
                   "specH": "18px",
-                  "glyph": "+",
-                  "glyphPx": 12,
-                  "glyphBold": true,
                   "tokens": {
                    "fill": "SrcRowBtnIcoAddDisabledBack",
-                   "border": "SrcRowBtnIcoAddDisabledBorder",
-                   "text": "SrcRowBtnIcoAddDisabledText"
+                   "border": "SrcRowBtnIcoAddDisabledBorder"
                   },
-                  "interactive": true
+                  "interactive": true,
+                  "children": [
+                   {
+                    "name": "svg#4",
+                    "id": "svg#4",
+                    "kind": "Icon",
+                    "layout": "icon",
+                    "box": [770, 118.59, 8, 8],
+                    "pw": [0, 0, 0, 0],
+                    "ph": [0, 0, 0, 0],
+                    "specW": "8px",
+                    "specH": "8px",
+                    "clip": true,
+                    "icon": "Plus",
+                    "tokens": {
+                     "text": "SrcRowBtnIcoAddDisabledText"
+                    },
+                    "drawnBy": "btn.ico-add.dis#0"
+                   }
+                  ]
                  }
                 ]
                },
@@ -2376,7 +2403,7 @@
                   "name": "btn.ico-add.dis#1",
                   "id": "btn.ico-add#1",
                   "kind": "Button",
-                  "layout": "icon",
+                  "layout": "row",
                   "box": [764, 138.59, 20, 18],
                   "pw": [0, 0, 0, 0],
                   "ph": [0, 0, 0, 0],
@@ -2386,17 +2413,34 @@
                   "border": [1, 1, 1, 1],
                   "gap": [4, 4],
                   "radius": [4, 4, 4, 4],
+                  "justify": "center",
+                  "align": "center",
                   "specW": "20px",
                   "specH": "18px",
-                  "glyph": "+",
-                  "glyphPx": 12,
-                  "glyphBold": true,
                   "tokens": {
                    "fill": "SrcRowBtnIcoAddDisabledBack",
-                   "border": "SrcRowBtnIcoAddDisabledBorder",
-                   "text": "SrcRowBtnIcoAddDisabledText"
+                   "border": "SrcRowBtnIcoAddDisabledBorder"
                   },
-                  "interactive": true
+                  "interactive": true,
+                  "children": [
+                   {
+                    "name": "svg#5",
+                    "id": "svg#5",
+                    "kind": "Icon",
+                    "layout": "icon",
+                    "box": [770, 143.59, 8, 8],
+                    "pw": [0, 0, 0, 0],
+                    "ph": [0, 0, 0, 0],
+                    "specW": "8px",
+                    "specH": "8px",
+                    "clip": true,
+                    "icon": "Plus",
+                    "tokens": {
+                     "text": "SrcRowBtnIcoAddDisabledText"
+                    },
+                    "drawnBy": "btn.ico-add.dis#1"
+                   }
+                  ]
                  }
                 ]
                },
@@ -2487,7 +2531,7 @@
                   "name": "btn.ico-add.dis#2",
                   "id": "btn.ico-add#2",
                   "kind": "Button",
-                  "layout": "icon",
+                  "layout": "row",
                   "box": [764, 163.59, 20, 18],
                   "pw": [0, 0, 0, 0],
                   "ph": [0, 0, 0, 0],
@@ -2497,17 +2541,34 @@
                   "border": [1, 1, 1, 1],
                   "gap": [4, 4],
                   "radius": [4, 4, 4, 4],
+                  "justify": "center",
+                  "align": "center",
                   "specW": "20px",
                   "specH": "18px",
-                  "glyph": "+",
-                  "glyphPx": 12,
-                  "glyphBold": true,
                   "tokens": {
                    "fill": "SrcRowBtnIcoAddDisabledBack",
-                   "border": "SrcRowBtnIcoAddDisabledBorder",
-                   "text": "SrcRowBtnIcoAddDisabledText"
+                   "border": "SrcRowBtnIcoAddDisabledBorder"
                   },
-                  "interactive": true
+                  "interactive": true,
+                  "children": [
+                   {
+                    "name": "svg#6",
+                    "id": "svg#6",
+                    "kind": "Icon",
+                    "layout": "icon",
+                    "box": [770, 168.59, 8, 8],
+                    "pw": [0, 0, 0, 0],
+                    "ph": [0, 0, 0, 0],
+                    "specW": "8px",
+                    "specH": "8px",
+                    "clip": true,
+                    "icon": "Plus",
+                    "tokens": {
+                     "text": "SrcRowBtnIcoAddDisabledText"
+                    },
+                    "drawnBy": "btn.ico-add.dis#2"
+                   }
+                  ]
                  }
                 ]
                },
@@ -2598,7 +2659,7 @@
                   "name": "btn.ico-add.dis#3",
                   "id": "btn.ico-add#3",
                   "kind": "Button",
-                  "layout": "icon",
+                  "layout": "row",
                   "box": [764, 188.59, 20, 18],
                   "pw": [0, 0, 0, 0],
                   "ph": [0, 0, 0, 0],
@@ -2608,17 +2669,34 @@
                   "border": [1, 1, 1, 1],
                   "gap": [4, 4],
                   "radius": [4, 4, 4, 4],
+                  "justify": "center",
+                  "align": "center",
                   "specW": "20px",
                   "specH": "18px",
-                  "glyph": "+",
-                  "glyphPx": 12,
-                  "glyphBold": true,
                   "tokens": {
                    "fill": "SrcRowBtnIcoAddDisabledBack",
-                   "border": "SrcRowBtnIcoAddDisabledBorder",
-                   "text": "SrcRowBtnIcoAddDisabledText"
+                   "border": "SrcRowBtnIcoAddDisabledBorder"
                   },
-                  "interactive": true
+                  "interactive": true,
+                  "children": [
+                   {
+                    "name": "svg#7",
+                    "id": "svg#7",
+                    "kind": "Icon",
+                    "layout": "icon",
+                    "box": [770, 193.59, 8, 8],
+                    "pw": [0, 0, 0, 0],
+                    "ph": [0, 0, 0, 0],
+                    "specW": "8px",
+                    "specH": "8px",
+                    "clip": true,
+                    "icon": "Plus",
+                    "tokens": {
+                     "text": "SrcRowBtnIcoAddDisabledText"
+                    },
+                    "drawnBy": "btn.ico-add.dis#3"
+                   }
+                  ]
                  }
                 ]
                },

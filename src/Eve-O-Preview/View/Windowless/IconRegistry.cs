@@ -27,6 +27,7 @@ namespace EveOPreview.View.Windowless
 		Folder,
 		Keycap,
 		Lock,
+		Plus,
 		Reset,
 		Remove,
 		Search,
@@ -108,6 +109,7 @@ namespace EveOPreview.View.Windowless
 			[IconName.Folder] = "glyphs/svg/folder.svg",
 			[IconName.Keycap] = "glyphs/svg/keycap.svg",
 			[IconName.Lock] = "glyphs/svg/lock.svg",
+			[IconName.Plus] = "glyphs/svg/plus.svg",
 			[IconName.Reset] = "glyphs/svg/reset.svg",
 			[IconName.Remove] = "glyphs/svg/rm.svg",
 			[IconName.Search] = "glyphs/svg/search.svg",
@@ -248,10 +250,17 @@ namespace EveOPreview.View.Windowless
 
 		/// <summary>
 		/// The mock-up's small "×" as the browser drew it (F3, F4): 6 x 5 px, two 2 px arms stepping 1 px a row and meeting in the middle
-		/// row, solid to their tips, on whole px (the scale's px for each of the mock-up's)
+		/// row, solid to their tips, on whole px (CrossArms). Any larger, two smooth diagonal strokes (CrossStrokes): the steps showed as
+		/// stairs from 125 % up
 		/// </summary>
 		private static void DrawCross(Graphics g, Rectangle device, Color colour)
 		{
+			if (device.Width > CrossWidth)
+			{
+				IconRegistry.DrawCrossStrokes(g, device, colour);
+				return;
+			}
+
 			using (SolidBrush brush = new SolidBrush(colour))
 			{
 				foreach (Rectangle arm in IconRegistry.CrossArms(device))
@@ -259,6 +268,41 @@ namespace EveOPreview.View.Windowless
 					PaintTarget.FillRectangle(g, brush, arm);
 				}
 			}
+		}
+
+		// Both strokes in one path, so a see-through colour is no darker where they cross
+		private static void DrawCrossStrokes(Graphics g, Rectangle device, Color colour)
+		{
+			(PointF[] falling, PointF[] rising, float width) = IconRegistry.CrossStrokes(device);
+			SmoothingMode smoothing = g.SmoothingMode;
+			PixelOffsetMode offset = g.PixelOffsetMode;
+			g.SmoothingMode = SmoothingMode.AntiAlias;
+			g.PixelOffsetMode = PixelOffsetMode.Half;
+			using (GraphicsPath path = new GraphicsPath())
+			using (Pen pen = new Pen(colour, width) { StartCap = LineCap.Round, EndCap = LineCap.Round })
+			{
+				path.AddLines(falling);
+				path.StartFigure();
+				path.AddLines(rising);
+				PaintTarget.DrawPath(g, pen, path);
+			}
+
+			g.PixelOffsetMode = offset;
+			g.SmoothingMode = smoothing;
+		}
+
+		// The "×"'s stroke in px at 100 %: over the scales it is as heavy as the stepped arms look at 100 %
+		private const float CrossStroke = 1.25f;
+
+		/// <summary>
+		/// The two strokes of a "×" larger than its 100 % size, from corner to corner of its device rectangle: their round ends reach its edges
+		/// and no further, each stroke is the other's mirror left to right and top to bottom, and their width follows the scale
+		/// </summary>
+		internal static (PointF[] Falling, PointF[] Rising, float Width) CrossStrokes(Rectangle device)
+		{
+			float width = CrossStroke * device.Width / CrossWidth;
+			RectangleF ends = RectangleF.Inflate(device, -width / 2f, -width / 2f);
+			return (new[] { new PointF(ends.Left, ends.Top), new PointF(ends.Right, ends.Bottom) }, new[] { new PointF(ends.Left, ends.Bottom), new PointF(ends.Right, ends.Top) }, width);
 		}
 
 		/// <summary>

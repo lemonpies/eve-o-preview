@@ -2,7 +2,7 @@
  "format": 1,
  "page": "02-previews-greyed-states-and-picked-file",
  "source": "02-previews-greyed-states-and-picked-file.html",
- "sha256": "80508c264ae5b1920695aa93fe57321024b54ec2d4f9da6bb9e89484e26390d4",
+ "sha256": "eaab1ff5c533b9b031156a6a32c7699ba422a246d285f439ea6bce45a7227d69",
  "edge": "Edge 159.0.0.0",
  "readings": ["D1", "D2", "D3"],
  "views": [
