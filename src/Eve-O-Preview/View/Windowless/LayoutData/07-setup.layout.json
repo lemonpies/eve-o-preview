@@ -2,7 +2,7 @@
  "format": 1,
  "page": "07-setup",
  "source": "07-setup-redesign.html",
- "sha256": "d8db6da7365b363447bafe3788cd34edf20db6664a89cfe38e286064b5f824e7",
+ "sha256": "6fbd291d3da6699cb05c210ae8af522063121440463ff9e24d8a15df0ee56237",
  "edge": "Edge 159.0.0.0",
  "readings": ["D1", "D2", "D3"],
  "views": [
@@ -7252,10 +7252,10 @@
           "children": [
            {
             "name": "ck#0",
-            "id": "ck@d2500b9a60",
+            "id": "ck@227cce036a",
             "kind": "CheckBox",
             "layout": "row",
-            "box": [22, 454.48, 816, 14.58],
+            "box": [22, 454.48, 816, 29.16],
             "pw": [0, 0.0, 94, 0.0],
             "ph": [0, 0.0, 0, 0.0],
             "style": "Glyph",
@@ -7289,51 +7289,52 @@
               "drawnBy": "ck#0"
              },
              {
-              "name": "span:227cce036a",
-              "id": "span:227cce036a",
+              "name": "span:d2500b9a60",
+              "id": "span:d2500b9a60",
               "kind": "Label",
               "layout": "text",
-              "box": [41, 454.48, 232.55, 14.58],
-              "pw": [0, 0.0, 0.0, 0.0],
-              "ph": [0, 0.0, 0.0, 0.0],
+              "box": [41, 454.48, 797, 29.16],
+              "pw": [0, 0.0, 94, 0.0],
+              "ph": [0, 0.0, 0, 0.0],
               "tokens": {
                "text": "Text"
               },
               "text": {
-               "key": "227cce036a",
-               "src": "Disable notifications about available updates.",
-               "en": "Disable notifications about available updates.",
+               "key": "d2500b9a60",
+               "src": "Disable any log related features completely until I turn them back on again (Import Characters automatically, Status markers, Dotlan current system action and full Character Selection Screen support).",
+               "en": "Disable any log related features completely until I turn them back on again (Import Characters automatically, Status markers, Dotlan current system action and full Character Selection Screen support).",
                "sample": false,
                "role": "Body",
                "lineHeight": 14.59,
                "lines": [
-                [41, 453.48, 273.55, 469.48]
+                [41, 453.48, 831.13, 469.48],
+                [41, 468.06, 269.06, 484.06]
                ],
-               "maxContent": 232.55,
+               "maxContent": 1021.38,
                "ellipsis": false,
                "whiteSpace": "normal",
                "align": "start",
                "flex": false,
                "runs": [],
-               "mode": "line",
+               "mode": "reflow",
                "font": {
                 "px": 11.67,
                 "weight": 400,
                 "family": "Segoe UI"
                },
-               "locale": "Windowless.t.227cce036a",
+               "locale": "Windowless.t.d2500b9a60",
                "anchor": "left"
               },
-              "growth": "right"
+              "growth": "down"
              }
             ]
            },
            {
             "name": "ck#1",
-            "id": "ck@227cce036a",
+            "id": "ck@d2500b9a60",
             "kind": "CheckBox",
             "layout": "row",
-            "box": [22, 477.06, 816, 29.16],
+            "box": [22, 491.64, 816, 14.58],
             "pw": [0, 0.0, 94, 0.0],
             "ph": [0, 0.0, 0, 0.0],
             "style": "Glyph",
@@ -7348,7 +7349,7 @@
               "id": "g#1",
               "kind": "Box",
               "layout": "row",
-              "box": [22, 478.06, 13, 13],
+              "box": [22, 492.64, 13, 13],
               "pw": [0, 0.0, 0, 0],
               "ph": [0, 0.0, 0, 0],
               "row": ".ck .g",
@@ -7367,43 +7368,42 @@
               "drawnBy": "ck#1"
              },
              {
-              "name": "span:d2500b9a60",
-              "id": "span:d2500b9a60",
+              "name": "span:227cce036a",
+              "id": "span:227cce036a",
               "kind": "Label",
               "layout": "text",
-              "box": [41, 477.06, 797, 29.16],
-              "pw": [0, 0.0, 94, 0.0],
-              "ph": [0, 0.0, 0, 0.0],
+              "box": [41, 491.64, 232.55, 14.58],
+              "pw": [0, 0.0, 0.0, 0.0],
+              "ph": [0, 0.0, 0.0, 0.0],
               "tokens": {
                "text": "Text"
               },
               "text": {
-               "key": "d2500b9a60",
-               "src": "Disable any log related features completely until I turn them back on again (Import Characters automatically, Status markers, Dotlan current system action and full Character Selection Screen support).",
-               "en": "Disable any log related features completely until I turn them back on again (Import Characters automatically, Status markers, Dotlan current system action and full Character Selection Screen support).",
+               "key": "227cce036a",
+               "src": "Disable notifications about available updates.",
+               "en": "Disable notifications about available updates.",
                "sample": false,
                "role": "Body",
                "lineHeight": 14.59,
                "lines": [
-                [41, 476.06, 831.13, 492.06],
-                [41, 490.64, 269.06, 506.64]
+                [41, 490.64, 273.55, 506.64]
                ],
-               "maxContent": 1021.38,
+               "maxContent": 232.55,
                "ellipsis": false,
                "whiteSpace": "normal",
                "align": "start",
                "flex": false,
                "runs": [],
-               "mode": "reflow",
+               "mode": "line",
                "font": {
                 "px": 11.67,
                 "weight": 400,
                 "family": "Segoe UI"
                },
-               "locale": "Windowless.t.d2500b9a60",
+               "locale": "Windowless.t.227cce036a",
                "anchor": "left"
               },
-              "growth": "down"
+              "growth": "right"
              }
             ]
            }
