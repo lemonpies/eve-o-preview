@@ -216,10 +216,18 @@ namespace EveOPreview.Presenters
 				this.View.ShowFooter(FooterLine.None);
 			}
 
-			// To the system tray or the taskbar, as Minimize decides; never on the start whose setup wizard opens over the window
+			// To the system tray, or minimized on the taskbar; never on the start whose setup wizard opens over the window. Minimize alone does
+			// not reach the tray here: the window has no handle yet, so no resize comes that would hide it, and Application.Run shows it
 			if (this._configuration.StartMinimized && !this.FirstRunWizardDue)
 			{
-				this.View.Minimize();
+				if (this._configuration.MinimizeToTray)
+				{
+					this.View.StartInTray();
+				}
+				else
+				{
+					this.View.Minimize();
+				}
 			}
 
 			this._mediator.Send(new StartService());

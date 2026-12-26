@@ -69,6 +69,8 @@ namespace EveOPreview.View
 		void SetThumbnailSizeLimitations(Size minimumSize, Size maximumSize);
 
 		void Minimize();
+		// The start with Start minimized and Minimize to system tray on: the window's first show is left out, its handle made all the same
+		void StartInTray();
 
 		void RefreshZoomSettings();
 
