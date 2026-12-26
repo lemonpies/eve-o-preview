@@ -16,7 +16,7 @@ namespace EveOPreview.Configuration
 			// The Preferences card
 			Register(new SettingControlEntry("Language", "cmb@89b86ab0e6", SettingControls.SetupPageName, SettingLevel.Normal, "en-US", c => c.Language, (c, v) => c.Language = (string)v,
 				labelLocaleKey: "Windowless.t.89b86ab0e6", searchWordsKey: "GeneralTabPage.LanguageCombo"));
-			Register(new SettingControlEntry("DarkMode", "seg@a797e30923", SettingControls.SetupPageName, SettingLevel.Normal, AppTheme.Dark, c => AppTheme.Dark, (c, v) => { },
+			Register(new SettingControlEntry("DarkMode", "seg@a797e30923", SettingControls.SetupPageName, SettingLevel.Normal, AppTheme.FollowWindows, c => AppTheme.FollowWindows, (c, v) => { },
 				labelLocaleKey: "Windowless.t.a797e30923"));
 			Register(new SettingControlEntry("MinimizeToTray", "ck#0", SettingControls.SetupPageName, SettingLevel.Normal, defaults.MinimizeToTray, c => c.MinimizeToTray, (c, v) => c.MinimizeToTray = (bool)v,
 				labelLocaleKey: "Windowless.t.a4bde3cfa1", searchWordsKey: "GeneralTabPage.MinimizeToTrayCheckBox"));

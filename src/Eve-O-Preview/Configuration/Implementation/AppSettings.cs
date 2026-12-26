@@ -41,7 +41,7 @@ namespace EveOPreview.Configuration
 			[JsonProperty(AppVersionStamp.KeyName, Order = AppVersionStamp.KeyOrder)]
 			public string AppVersion { get; set; }
 			[JsonConverter(typeof(LenientEnumConverter))]
-			public AppTheme Theme { get; set; } = AppTheme.Dark;
+			public AppTheme Theme { get; set; } = AppTheme.FollowWindows;
 			public bool TellLoginScreensApart { get; set; }
 			public bool LauncherBackfillDone { get; set; }
 			public bool CheckForUpdates { get; set; } = true;
@@ -85,7 +85,7 @@ namespace EveOPreview.Configuration
 			public IDictionary<string, JToken> UnknownKeys { get; set; }
 		}
 
-		// A value of one of the file's enums that this version doesn't know (a newer EVE-O wrote it) reads as the default (null
+		// A value of one of the file's enums that this version doesn't know (a newer EVE-O wrote it) reads as the setting's default (null
 		// for an optional one), instead of making the whole file unreadable
 		private sealed class LenientEnumConverter : StringEnumConverter
 		{
@@ -99,7 +99,7 @@ namespace EveOPreview.Configuration
 				// fails as before
 				catch (JsonSerializationException) when (reader.TokenType == JsonToken.String)
 				{
-					return (Nullable.GetUnderlyingType(objectType) != null) ? null : Activator.CreateInstance(objectType);
+					return (Nullable.GetUnderlyingType(objectType) != null) ? null : existingValue ?? Activator.CreateInstance(objectType);
 				}
 			}
 		}
@@ -110,10 +110,10 @@ namespace EveOPreview.Configuration
 		// The version that created the file: the running one for settings that start new, what the file said for one read
 		private string _createdByVersion = AppVersionStamp.Current;
 
-		private AppTheme _theme = AppTheme.Dark;
+		private AppTheme _theme = AppTheme.FollowWindows;
 		private bool _themeSet;
 
-		// The app-wide color theme (Dark by default, Light, Follow Windows)
+		// The app-wide color theme (OS default, the default: Windows' own app mode; Light; Dark)
 		public AppTheme Theme
 		{
 			get => this._theme;

@@ -1367,37 +1367,37 @@ all-pages-text-box-selected-text/dialog-rename-profile-3a-dark-theme-368-px-focu
 07-setup/dialog-eve-o-preview-files-and-logs-zip-made	zh-CN	580	458	
 07-setup/dialog-eve-o-preview-files-and-logs-zip-failed	zh-CN	580	458	
 07-setup/dialog-eve-o-preview-files-and-logs	de-DE	586	458	
-07-setup/dialog-eve-o-preview-files-and-logs-snapshot-written	de-DE	586	471	
+07-setup/dialog-eve-o-preview-files-and-logs-snapshot-written	de-DE	586	458	
 07-setup/dialog-eve-o-preview-files-and-logs-snapshot-failed	de-DE	586	458	
 07-setup/dialog-eve-o-preview-files-and-logs-zip-made	de-DE	586	458	
 07-setup/dialog-eve-o-preview-files-and-logs-zip-failed	de-DE	586	458	
 07-setup/dialog-eve-o-preview-files-and-logs	es-ES	592	471	07-setup dialog-eve-o-preview-files-and-logs +13 px tall ("App settings folder:" +13.4 px, "Diagnostic logs:" +13.4 px)
-07-setup/dialog-eve-o-preview-files-and-logs-snapshot-written	es-ES	592	485	07-setup dialog-eve-o-preview-files-and-logs +13 px tall ("App settings folder:" +13.4 px, "Diagnostic logs:" +13.4 px)
+07-setup/dialog-eve-o-preview-files-and-logs-snapshot-written	es-ES	592	471	07-setup dialog-eve-o-preview-files-and-logs +13 px tall ("App settings folder:" +13.4 px, "Diagnostic logs:" +13.4 px)
 07-setup/dialog-eve-o-preview-files-and-logs-snapshot-failed	es-ES	592	471	07-setup dialog-eve-o-preview-files-and-logs +13 px tall ("App settings folder:" +13.4 px, "Diagnostic logs:" +13.4 px)
 07-setup/dialog-eve-o-preview-files-and-logs-zip-made	es-ES	592	485	07-setup dialog-eve-o-preview-files-and-logs +13 px tall ("App settings folder:" +13.4 px, "Diagnostic logs:" +13.4 px)
 07-setup/dialog-eve-o-preview-files-and-logs-zip-failed	es-ES	592	471	07-setup dialog-eve-o-preview-files-and-logs +13 px tall ("App settings folder:" +13.4 px, "Diagnostic logs:" +13.4 px)
 07-setup/dialog-eve-o-preview-files-and-logs	fr-FR	599	471	07-setup dialog-eve-o-preview-files-and-logs +13 px tall ("App settings folder:" +13.4 px, "Open folder" +13.4 px)
-07-setup/dialog-eve-o-preview-files-and-logs-snapshot-written	fr-FR	599	485	07-setup dialog-eve-o-preview-files-and-logs +13 px tall ("App settings folder:" +13.4 px, "Open folder" +13.4 px)
+07-setup/dialog-eve-o-preview-files-and-logs-snapshot-written	fr-FR	599	471	07-setup dialog-eve-o-preview-files-and-logs +13 px tall ("App settings folder:" +13.4 px, "Open folder" +13.4 px)
 07-setup/dialog-eve-o-preview-files-and-logs-snapshot-failed	fr-FR	599	471	07-setup dialog-eve-o-preview-files-and-logs +13 px tall ("App settings folder:" +13.4 px, "Open folder" +13.4 px)
 07-setup/dialog-eve-o-preview-files-and-logs-zip-made	fr-FR	599	471	07-setup dialog-eve-o-preview-files-and-logs +13 px tall ("App settings folder:" +13.4 px, "Open folder" +13.4 px)
 07-setup/dialog-eve-o-preview-files-and-logs-zip-failed	fr-FR	599	471	07-setup dialog-eve-o-preview-files-and-logs +13 px tall ("App settings folder:" +13.4 px, "Open folder" +13.4 px)
 07-setup/dialog-eve-o-preview-files-and-logs	ru-RU	585	471	07-setup dialog-eve-o-preview-files-and-logs +13 px tall ("App settings folder:" +13.4 px, "Diagnostic logs:" +13.4 px)
-07-setup/dialog-eve-o-preview-files-and-logs-snapshot-written	ru-RU	585	485	07-setup dialog-eve-o-preview-files-and-logs +13 px tall ("App settings folder:" +13.4 px, "Diagnostic logs:" +13.4 px)
+07-setup/dialog-eve-o-preview-files-and-logs-snapshot-written	ru-RU	585	471	07-setup dialog-eve-o-preview-files-and-logs +13 px tall ("App settings folder:" +13.4 px, "Diagnostic logs:" +13.4 px)
 07-setup/dialog-eve-o-preview-files-and-logs-snapshot-failed	ru-RU	585	471	07-setup dialog-eve-o-preview-files-and-logs +13 px tall ("App settings folder:" +13.4 px, "Diagnostic logs:" +13.4 px)
 07-setup/dialog-eve-o-preview-files-and-logs-zip-made	ru-RU	585	471	07-setup dialog-eve-o-preview-files-and-logs +13 px tall ("App settings folder:" +13.4 px, "Diagnostic logs:" +13.4 px)
 07-setup/dialog-eve-o-preview-files-and-logs-zip-failed	ru-RU	585	471	07-setup dialog-eve-o-preview-files-and-logs +13 px tall ("App settings folder:" +13.4 px, "Diagnostic logs:" +13.4 px)
 07-setup/dialog-eve-o-preview-files-and-logs	pl-PL	590	458	
-07-setup/dialog-eve-o-preview-files-and-logs-snapshot-written	pl-PL	590	471	
+07-setup/dialog-eve-o-preview-files-and-logs-snapshot-written	pl-PL	590	458	
 07-setup/dialog-eve-o-preview-files-and-logs-snapshot-failed	pl-PL	590	458	
 07-setup/dialog-eve-o-preview-files-and-logs-zip-made	pl-PL	590	471	
 07-setup/dialog-eve-o-preview-files-and-logs-zip-failed	pl-PL	590	458	
 07-setup/dialog-eve-o-preview-files-and-logs	nl-NL	580	458	
-07-setup/dialog-eve-o-preview-files-and-logs-snapshot-written	nl-NL	580	471	
+07-setup/dialog-eve-o-preview-files-and-logs-snapshot-written	nl-NL	580	458	
 07-setup/dialog-eve-o-preview-files-and-logs-snapshot-failed	nl-NL	580	458	
 07-setup/dialog-eve-o-preview-files-and-logs-zip-made	nl-NL	580	471	
 07-setup/dialog-eve-o-preview-files-and-logs-zip-failed	nl-NL	580	458	
 07-setup/dialog-eve-o-preview-files-and-logs	sv-SE	597	458	07-setup dialog-eve-o-preview-files-and-logs +17 px wide ("App settings folder:" +16.4 px, "Storage folders" +5.2 px)
-07-setup/dialog-eve-o-preview-files-and-logs-snapshot-written	sv-SE	597	471	07-setup dialog-eve-o-preview-files-and-logs +17 px wide ("App settings folder:" +16.4 px, "Storage folders" +5.2 px)
+07-setup/dialog-eve-o-preview-files-and-logs-snapshot-written	sv-SE	597	458	07-setup dialog-eve-o-preview-files-and-logs +17 px wide ("App settings folder:" +16.4 px, "Storage folders" +5.2 px)
 07-setup/dialog-eve-o-preview-files-and-logs-snapshot-failed	sv-SE	597	458	07-setup dialog-eve-o-preview-files-and-logs +17 px wide ("App settings folder:" +16.4 px, "Storage folders" +5.2 px)
 07-setup/dialog-eve-o-preview-files-and-logs-zip-made	sv-SE	597	458	07-setup dialog-eve-o-preview-files-and-logs +17 px wide ("App settings folder:" +16.4 px, "Storage folders" +5.2 px)
 07-setup/dialog-eve-o-preview-files-and-logs-zip-failed	sv-SE	597	458	07-setup dialog-eve-o-preview-files-and-logs +17 px wide ("App settings folder:" +16.4 px, "Storage folders" +5.2 px)
@@ -1412,34 +1412,34 @@ all-pages-text-box-selected-text/dialog-rename-profile-3a-dark-theme-368-px-focu
 07-setup/dialog-eve-o-preview-files-and-logs-zip-made	fi-FI	580	471	
 07-setup/dialog-eve-o-preview-files-and-logs-zip-failed	fi-FI	580	458	
 07-setup/dialog-eve-o-preview-files-and-logs	nb-NO	580	458	
-07-setup/dialog-eve-o-preview-files-and-logs-snapshot-written	nb-NO	580	471	
+07-setup/dialog-eve-o-preview-files-and-logs-snapshot-written	nb-NO	580	458	
 07-setup/dialog-eve-o-preview-files-and-logs-snapshot-failed	nb-NO	580	458	
 07-setup/dialog-eve-o-preview-files-and-logs-zip-made	nb-NO	580	471	
 07-setup/dialog-eve-o-preview-files-and-logs-zip-failed	nb-NO	580	458	
-07-setup-wizard-empty-characters-and-collect-diagnostics/dialog-collect-diagnostics	en-US	368	284	
-07-setup-wizard-empty-characters-and-collect-diagnostics/dialog-collect-diagnostics-dark-368-307-px	en-US	368	307	
-07-setup-wizard-empty-characters-and-collect-diagnostics/dialog-collect-diagnostics	zh-CN	368	284	
-07-setup-wizard-empty-characters-and-collect-diagnostics/dialog-collect-diagnostics-dark-368-307-px	zh-CN	368	307	
-07-setup-wizard-empty-characters-and-collect-diagnostics/dialog-collect-diagnostics	de-DE	368	300	07-setup-wizard-empty-characters-and-collect-diagnostics dialog-collect-diagnostics-dark-368-307-px +16 px tall ("Character names are left out of the profile, not out of the logs." +15.8 px)
-07-setup-wizard-empty-characters-and-collect-diagnostics/dialog-collect-diagnostics-dark-368-307-px	de-DE	368	323	07-setup-wizard-empty-characters-and-collect-diagnostics dialog-collect-diagnostics-dark-368-307-px +16 px tall ("Character names are left out of the profile, not out of the logs." +15.8 px)
-07-setup-wizard-empty-characters-and-collect-diagnostics/dialog-collect-diagnostics	es-ES	369	284	
-07-setup-wizard-empty-characters-and-collect-diagnostics/dialog-collect-diagnostics-dark-368-307-px	es-ES	369	307	
-07-setup-wizard-empty-characters-and-collect-diagnostics/dialog-collect-diagnostics	fr-FR	368	284	
-07-setup-wizard-empty-characters-and-collect-diagnostics/dialog-collect-diagnostics-dark-368-307-px	fr-FR	368	307	
-07-setup-wizard-empty-characters-and-collect-diagnostics/dialog-collect-diagnostics	ru-RU	368	300	07-setup-wizard-empty-characters-and-collect-diagnostics dialog-collect-diagnostics-dark-368-307-px +16 px tall ("Character names are left out of the profile, not out of the logs." +15.8 px)
-07-setup-wizard-empty-characters-and-collect-diagnostics/dialog-collect-diagnostics-dark-368-307-px	ru-RU	368	323	07-setup-wizard-empty-characters-and-collect-diagnostics dialog-collect-diagnostics-dark-368-307-px +16 px tall ("Character names are left out of the profile, not out of the logs." +15.8 px)
-07-setup-wizard-empty-characters-and-collect-diagnostics/dialog-collect-diagnostics	pl-PL	368	284	
-07-setup-wizard-empty-characters-and-collect-diagnostics/dialog-collect-diagnostics-dark-368-307-px	pl-PL	368	307	
-07-setup-wizard-empty-characters-and-collect-diagnostics/dialog-collect-diagnostics	nl-NL	368	300	07-setup-wizard-empty-characters-and-collect-diagnostics dialog-collect-diagnostics-dark-368-307-px +16 px tall ("Character names are left out of the profile, not out of the logs." +15.8 px)
-07-setup-wizard-empty-characters-and-collect-diagnostics/dialog-collect-diagnostics-dark-368-307-px	nl-NL	368	323	07-setup-wizard-empty-characters-and-collect-diagnostics dialog-collect-diagnostics-dark-368-307-px +16 px tall ("Character names are left out of the profile, not out of the logs." +15.8 px)
-07-setup-wizard-empty-characters-and-collect-diagnostics/dialog-collect-diagnostics	sv-SE	368	284	
-07-setup-wizard-empty-characters-and-collect-diagnostics/dialog-collect-diagnostics-dark-368-307-px	sv-SE	368	307	
-07-setup-wizard-empty-characters-and-collect-diagnostics/dialog-collect-diagnostics	da-DK	368	284	
-07-setup-wizard-empty-characters-and-collect-diagnostics/dialog-collect-diagnostics-dark-368-307-px	da-DK	368	307	
-07-setup-wizard-empty-characters-and-collect-diagnostics/dialog-collect-diagnostics	fi-FI	368	284	
-07-setup-wizard-empty-characters-and-collect-diagnostics/dialog-collect-diagnostics-dark-368-307-px	fi-FI	368	307	
-07-setup-wizard-empty-characters-and-collect-diagnostics/dialog-collect-diagnostics	nb-NO	368	284	
-07-setup-wizard-empty-characters-and-collect-diagnostics/dialog-collect-diagnostics-dark-368-307-px	nb-NO	368	307	
+07-setup-wizard-empty-characters-and-collect-diagnostics/dialog-collect-diagnostics	en-US	368	268	
+07-setup-wizard-empty-characters-and-collect-diagnostics/dialog-collect-diagnostics-dark-368-307-px	en-US	368	292	
+07-setup-wizard-empty-characters-and-collect-diagnostics/dialog-collect-diagnostics	zh-CN	368	268	
+07-setup-wizard-empty-characters-and-collect-diagnostics/dialog-collect-diagnostics-dark-368-307-px	zh-CN	368	292	
+07-setup-wizard-empty-characters-and-collect-diagnostics/dialog-collect-diagnostics	de-DE	368	283	07-setup-wizard-empty-characters-and-collect-diagnostics dialog-collect-diagnostics-dark-368-307-px +15 px tall ("Character names are left out of the profile, not out of the logs." +15.8 px)
+07-setup-wizard-empty-characters-and-collect-diagnostics/dialog-collect-diagnostics-dark-368-307-px	de-DE	368	307	07-setup-wizard-empty-characters-and-collect-diagnostics dialog-collect-diagnostics-dark-368-307-px +15 px tall ("Character names are left out of the profile, not out of the logs." +15.8 px)
+07-setup-wizard-empty-characters-and-collect-diagnostics/dialog-collect-diagnostics	es-ES	369	268	
+07-setup-wizard-empty-characters-and-collect-diagnostics/dialog-collect-diagnostics-dark-368-307-px	es-ES	369	292	
+07-setup-wizard-empty-characters-and-collect-diagnostics/dialog-collect-diagnostics	fr-FR	368	284	07-setup-wizard-empty-characters-and-collect-diagnostics dialog-collect-diagnostics +16 px tall ("The zip holds character names, window titles and labels." +15.8 px)
+07-setup-wizard-empty-characters-and-collect-diagnostics/dialog-collect-diagnostics-dark-368-307-px	fr-FR	368	308	07-setup-wizard-empty-characters-and-collect-diagnostics dialog-collect-diagnostics +16 px tall ("The zip holds character names, window titles and labels." +15.8 px)
+07-setup-wizard-empty-characters-and-collect-diagnostics/dialog-collect-diagnostics	ru-RU	373	283	07-setup-wizard-empty-characters-and-collect-diagnostics dialog-collect-diagnostics-dark-368-307-px +15 px tall ("Character names are left out of the profile, not out of the logs." +15.8 px, "The zip holds character names, window titles and labels." +15.8 px)
+07-setup-wizard-empty-characters-and-collect-diagnostics/dialog-collect-diagnostics-dark-368-307-px	ru-RU	373	307	07-setup-wizard-empty-characters-and-collect-diagnostics dialog-collect-diagnostics-dark-368-307-px +15 px tall ("Character names are left out of the profile, not out of the logs." +15.8 px, "The zip holds character names, window titles and labels." +15.8 px)
+07-setup-wizard-empty-characters-and-collect-diagnostics/dialog-collect-diagnostics	pl-PL	368	268	
+07-setup-wizard-empty-characters-and-collect-diagnostics/dialog-collect-diagnostics-dark-368-307-px	pl-PL	368	292	
+07-setup-wizard-empty-characters-and-collect-diagnostics/dialog-collect-diagnostics	nl-NL	368	283	07-setup-wizard-empty-characters-and-collect-diagnostics dialog-collect-diagnostics-dark-368-307-px +15 px tall ("Character names are left out of the profile, not out of the logs." +15.8 px)
+07-setup-wizard-empty-characters-and-collect-diagnostics/dialog-collect-diagnostics-dark-368-307-px	nl-NL	368	307	07-setup-wizard-empty-characters-and-collect-diagnostics dialog-collect-diagnostics-dark-368-307-px +15 px tall ("Character names are left out of the profile, not out of the logs." +15.8 px)
+07-setup-wizard-empty-characters-and-collect-diagnostics/dialog-collect-diagnostics	sv-SE	368	268	
+07-setup-wizard-empty-characters-and-collect-diagnostics/dialog-collect-diagnostics-dark-368-307-px	sv-SE	368	292	
+07-setup-wizard-empty-characters-and-collect-diagnostics/dialog-collect-diagnostics	da-DK	368	268	
+07-setup-wizard-empty-characters-and-collect-diagnostics/dialog-collect-diagnostics-dark-368-307-px	da-DK	368	292	
+07-setup-wizard-empty-characters-and-collect-diagnostics/dialog-collect-diagnostics	fi-FI	368	284	07-setup-wizard-empty-characters-and-collect-diagnostics dialog-collect-diagnostics +16 px tall ("The zip holds character names, window titles and labels." +15.8 px)
+07-setup-wizard-empty-characters-and-collect-diagnostics/dialog-collect-diagnostics-dark-368-307-px	fi-FI	368	308	07-setup-wizard-empty-characters-and-collect-diagnostics dialog-collect-diagnostics +16 px tall ("The zip holds character names, window titles and labels." +15.8 px)
+07-setup-wizard-empty-characters-and-collect-diagnostics/dialog-collect-diagnostics	nb-NO	368	268	
+07-setup-wizard-empty-characters-and-collect-diagnostics/dialog-collect-diagnostics-dark-368-307-px	nb-NO	368	292	
 07-setup-wizard-states/dialog-delete-existing-settings	en-US	368	104	
 07-setup-wizard-states/dialog-delete-existing-settings	zh-CN	368	104	
 07-setup-wizard-states/dialog-delete-existing-settings	de-DE	368	104	

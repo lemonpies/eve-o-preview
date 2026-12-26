@@ -77,6 +77,8 @@ namespace EveOPreview.View.Windowless
 		private DialogResult _cancel = DialogResult.Cancel;
 		private bool _hostsView;
 		private Form _besideOwner;
+		// The window ShowOver stands the dialog at the top of (TopWithOwner), until it is on screen; null: none
+		private Form _topOwner;
 		// The code-made title bar and footer; null once a view is hosted, which draws its own
 		private BoxElement _titleBar;
 		private BoxElement _footer;
@@ -271,10 +273,24 @@ namespace EveOPreview.View.Windowless
 		[ThreadStatic]
 		private static int _openModal;
 
+		/// <summary>
+		/// ShowOver stands the dialog at its owner's top, centred across it (PlaceAtTop), in place of in its middle: 03's More settings, which
+		/// grows down as its sections open. Every other dialog opens centred
+		/// </summary>
+		internal bool TopWithOwner { get; set; }
+
 		/// <summary>Shows the dialog modally over its owner window and gives its answer (Answer); a page shows every engine dialog through here.</summary>
 		public DialogResult ShowOver(IWin32Window owner)
 		{
 			this.StayOverTopMostOwner(owner);
+			if (this.TopWithOwner && owner is Form top)
+			{
+				this._topOwner = top;
+				this.StartPosition = FormStartPosition.Manual;
+				this.LayoutDialog();
+				this.StandAtOwnersTop();
+			}
+
 			Func<DialogWindow, IWin32Window, DialogResult> hook = DialogWindow.ShowHook;
 			DialogWindow._openModal++;
 			try
@@ -340,6 +356,7 @@ namespace EveOPreview.View.Windowless
 		protected override void OnShown(EventArgs e)
 		{
 			base.OnShown(e);
+			this._topOwner = null;
 			if (!this.TopMost)
 			{
 				this.TopMost = true;
@@ -354,6 +371,22 @@ namespace EveOPreview.View.Windowless
 		{
 			int x = owner.Right + (int)Math.Round(BesideGap * scale, MidpointRounding.AwayFromZero);
 			return MonitorClamping.Within(new Point(x, owner.Top), size, workArea);
+		}
+
+		/// <summary>Where a window of a size stands at its owner's top (TopWithOwner): centred across it, their tops level, kept inside a work area.</summary>
+		public static Point PlaceAtTop(Rectangle owner, Size size, Rectangle workArea)
+		{
+			return MonitorClamping.Within(new Point(owner.Left + ((owner.Width - size.Width) / 2), owner.Top), size, workArea);
+		}
+
+		// The dialog at its size now stands at its owner's top while it opens (TopWithOwner); nothing once it is on screen, where the player may
+		// have moved it
+		private void StandAtOwnersTop()
+		{
+			if (this._topOwner != null)
+			{
+				this.Location = DialogWindow.PlaceAtTop(this._topOwner.Bounds, this.Size, Screen.FromControl(this._topOwner).WorkingArea);
+			}
 		}
 
 		// hid: a dialog shown beside it closes with it
@@ -442,6 +475,9 @@ namespace EveOPreview.View.Windowless
 			{
 				this.Location = new Point(centre.X - (this.Width / 2), centre.Y - (this.Height / 2));
 			}
+
+			// one still opening takes its place at its owner's top at the size of this scale
+			this.StandAtOwnersTop();
 		}
 
 		/// <summary>
@@ -640,6 +676,7 @@ namespace EveOPreview.View.Windowless
 		protected override void OnLoad(EventArgs e)
 		{
 			this.LayoutDialog();
+			this.StandAtOwnersTop();
 			base.OnLoad(e);
 			this.TakeFirstFocus();
 		}

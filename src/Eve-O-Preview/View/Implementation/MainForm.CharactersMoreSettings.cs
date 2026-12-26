@@ -68,6 +68,8 @@ namespace EveOPreview.View
 			using (DialogWindow dialog = new DialogWindow(string.Empty, DialogKind.Message, Windowless.IconName.Gear))
 			{
 				dialog.DialogCanvas.Language = LocalizationExtensions.CurrentLanguage;
+				// At the top of the window it opens over, not in its middle: its sections grow it down
+				dialog.TopWithOwner = true;
 				this._moreSettingsDialog = dialog;
 				try
 				{

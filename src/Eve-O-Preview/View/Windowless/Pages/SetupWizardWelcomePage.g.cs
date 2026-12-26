@@ -18,6 +18,8 @@ namespace EveOPreview.View.Windowless.Pages
 
 		private readonly SegmentedElement _themeSegmented;
 
+		private readonly SegmentedElement _animationSegmented;
+
 		private readonly CheckBoxElement _disableUpdatesCheckBox;
 
 		private readonly CheckBoxElement _disableGameLogCheckBox;
@@ -32,10 +34,12 @@ namespace EveOPreview.View.Windowless.Pages
 			this.Built = PageFromData.Build(canvas, view, this._texts);
 			this._languageDropDown = this.Find<DropDownElement>("cmb@89b86ab0e6");
 			this._themeSegmented = this.Find<SegmentedElement>("seg@a797e30923");
+			this._animationSegmented = this.Find<SegmentedElement>("seg@62afd21e88");
 			this._disableUpdatesCheckBox = this.Find<CheckBoxElement>("ck@d2500b9a60");
 			this._disableGameLogCheckBox = this.Find<CheckBoxElement>("ck@227cce036a");
 			this._languageDropDown.SelectionChanged += (sender, e) => this.Raise(() => this.LanguageChanged?.Invoke(this._languageDropDown.SelectedIndex));
 			this._themeSegmented.SelectionChanged += (sender, e) => this.Raise(() => this.ThemeChanged?.Invoke(this._themeSegmented.SelectedIndex));
+			this._animationSegmented.SelectionChanged += (sender, e) => this.Raise(() => this.AnimationChanged?.Invoke(this._animationSegmented.SelectedIndex));
 			this._disableUpdatesCheckBox.CheckedChanged += (sender, e) => this.Raise(() => this.DisableUpdatesChanged?.Invoke(this._disableUpdatesCheckBox.Checked));
 			this._disableGameLogCheckBox.CheckedChanged += (sender, e) => this.Raise(() => this.DisableGameLogChanged?.Invoke(this._disableGameLogCheckBox.Checked));
 			this.Bound();
@@ -55,6 +59,9 @@ namespace EveOPreview.View.Windowless.Pages
 
 		/// <summary>seg@a797e30923 its value changed by the user.</summary>
 		internal Action<int> ThemeChanged { get; set; }
+
+		/// <summary>seg@62afd21e88 its value changed by the user.</summary>
+		internal Action<int> AnimationChanged { get; set; }
 
 		/// <summary>ck@d2500b9a60 its value changed by the user.</summary>
 		internal Action<bool> DisableUpdatesChanged { get; set; }

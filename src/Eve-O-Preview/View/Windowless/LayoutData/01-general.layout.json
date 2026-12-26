@@ -2,7 +2,7 @@
  "format": 1,
  "page": "01-general",
  "source": "01-general-redesign.html",
- "sha256": "28d0225a2672aee43a1f282dafb65644d8a1a6279742fc4946646e676068eda8",
+ "sha256": "f34fe2ba040bd7ff4a836ef02ddbc64b6c32baae072531e621fdf4eaf282e9a4",
  "edge": "Edge 159.0.0.0",
  "readings": ["D1", "D2", "D3"],
  "views": [
@@ -24493,7 +24493,6 @@
                  "fill": "GeneralFvSpawnSlotBack",
                  "border": "GeneralFvSpawnSlotBorder"
                 },
-                "borderStyle": "dashed",
                 "children": [
                  {
                   "name": "svg#1",

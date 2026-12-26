@@ -83,7 +83,7 @@ namespace EveOPreview.View
 			this.FollowWindowsTheme();
 		}
 
-		// "Follow Windows" picks up Windows' app mode as it changes, and every theme high contrast as it is turned on or off: the window is
+		// "OS default" picks up Windows' app mode as it changes, and every theme high contrast as it is turned on or off: the window is
 		// themed again as for a theme picked on the Setup page (the palette, the colour mode, the window remade). Nothing happens while the
 		// theme in effect stays the same (Dark or Light picked, Windows' app mode changed)
 		internal void FollowWindowsTheme()

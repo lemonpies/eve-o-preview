@@ -763,6 +763,10 @@ namespace EveOPreview.View.Windowless
 			return data.Layout == "trow" && data.Classes == null && data.Id != null && PageFromData.Tag(data) != "tr";
 		}
 
+		// A step of the setup wizard's bar, which draws nothing while it is neither done nor the one shown: an element all the same, so the wizard
+		// can make a step reached before a click away (SetupWizardWindow.BindStepBar)
+		private static bool IsWizardStep(ElementData data) => PageFromData.HasClass(data, "wstep");
+
 		// A layout box: drawn only where it fills or borders (a card, a bar, the window); a box that draws nothing is no element of its own,
 		// unless it is drawn see-through (02's marker slots at 30 %): its element draws its children on one layer at its opacity
 		private static Element Box(ElementData data)
@@ -774,7 +778,8 @@ namespace EveOPreview.View.Windowless
 			// A collapsed table is one: it paints its cells' borders over them (TakeCollapsedBorders)
 			bool glyph = data.Glyph != null && data.Icon == null;
 			if (fill == null && border == null && data.Shadow == null && data.BorderSides == null && !root && !scrolls && data.Text == null
-				&& data.Opacity == null && !data.Collapse && !glyph && !PageFromData.IsNamedRow(data))
+				&& data.Opacity == null && !data.Collapse && !glyph && !PageFromData.IsNamedRow(data)
+				&& !PageFromData.IsWizardStep(data))
 			{
 				return null;
 			}
