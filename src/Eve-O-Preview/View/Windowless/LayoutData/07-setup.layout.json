@@ -2,7 +2,7 @@
  "format": 1,
  "page": "07-setup",
  "source": "07-setup-redesign.html",
- "sha256": "6dc3ce9d8a58bae5df8f79d955c50cc87affa2967e4a462009d7cee2c8b0b76d",
+ "sha256": "b7abaa16b402a8be9ffb69382192141d8ed5fcc6024b97b87b69977bd750e1b2",
  "edge": "Edge 159.0.0.0",
  "readings": ["D1", "D2", "D3"],
  "views": [
@@ -20394,6 +20394,9 @@
                  },
                  {
                   "part": "btn.ico-add"
+                 },
+                 {
+                  "part": "btn.ico-add/svg"
                  }
                 ]
                },
@@ -20415,6 +20418,9 @@
                  },
                  {
                   "part": "btn.ico-add"
+                 },
+                 {
+                  "part": "btn.ico-add/svg"
                  }
                 ]
                },
@@ -20436,6 +20442,9 @@
                  },
                  {
                   "part": "btn.ico-add"
+                 },
+                 {
+                  "part": "btn.ico-add/svg"
                  }
                 ]
                },
@@ -20458,6 +20467,9 @@
                  },
                  {
                   "part": "btn.ico-add"
+                 },
+                 {
+                  "part": "btn.ico-add/svg"
                  }
                 ]
                }
@@ -20481,6 +20493,10 @@
                },
                {
                 "part": "btn.ico-add",
+                "in": [5, 6, 7, 8]
+               },
+               {
+                "part": "btn.ico-add/svg",
                 "in": [5, 6, 7, 8]
                },
                {
@@ -21153,7 +21169,7 @@
                     "name": "btn.ico-add#0",
                     "id": "btn.ico-add#0",
                     "kind": "Button",
-                    "layout": "icon",
+                    "layout": "row",
                     "box": [807, 311.25, 18, 16],
                     "pw": [94, 0.0, 0, 0],
                     "ph": [0, 0.0, 0, 0],
@@ -21163,17 +21179,34 @@
                     "border": [1, 1, 1, 1],
                     "gap": [5, 5],
                     "radius": [4, 4, 4, 4],
+                    "justify": "center",
+                    "align": "center",
                     "specW": "18px",
                     "specH": "16px",
-                    "glyph": "+",
-                    "glyphPx": 12,
-                    "glyphBold": true,
                     "tokens": {
                      "fill": "RowSelectedBack",
-                     "border": "DialogIconBorder",
-                     "text": "TabBadgeSelectedText"
+                     "border": "DialogIconBorder"
                     },
-                    "interactive": true
+                    "interactive": true,
+                    "children": [
+                     {
+                      "name": "svg#9",
+                      "id": "svg#9",
+                      "kind": "Icon",
+                      "layout": "icon",
+                      "box": [812, 315.25, 8, 8],
+                      "pw": [94, 0.0, 0, 0],
+                      "ph": [0, 0.0, 0, 0],
+                      "specW": "8px",
+                      "specH": "8px",
+                      "clip": true,
+                      "icon": "Plus",
+                      "tokens": {
+                       "text": "TabBadgeSelectedText"
+                      },
+                      "drawnBy": "btn.ico-add#0"
+                     }
+                    ]
                    }
                   ]
                  },
@@ -21279,7 +21312,7 @@
                     "name": "btn.ico-add#1",
                     "id": "btn.ico-add#1",
                     "kind": "Button",
-                    "layout": "icon",
+                    "layout": "row",
                     "box": [807, 333.25, 18, 16],
                     "pw": [94, 0.0, 0, 0],
                     "ph": [0, 0.0, 0, 0],
@@ -21289,17 +21322,34 @@
                     "border": [1, 1, 1, 1],
                     "gap": [5, 5],
                     "radius": [4, 4, 4, 4],
+                    "justify": "center",
+                    "align": "center",
                     "specW": "18px",
                     "specH": "16px",
-                    "glyph": "+",
-                    "glyphPx": 12,
-                    "glyphBold": true,
                     "tokens": {
                      "fill": "RowSelectedBack",
-                     "border": "DialogIconBorder",
-                     "text": "TabBadgeSelectedText"
+                     "border": "DialogIconBorder"
                     },
-                    "interactive": true
+                    "interactive": true,
+                    "children": [
+                     {
+                      "name": "svg#10",
+                      "id": "svg#10",
+                      "kind": "Icon",
+                      "layout": "icon",
+                      "box": [812, 337.25, 8, 8],
+                      "pw": [94, 0.0, 0, 0],
+                      "ph": [0, 0.0, 0, 0],
+                      "specW": "8px",
+                      "specH": "8px",
+                      "clip": true,
+                      "icon": "Plus",
+                      "tokens": {
+                       "text": "TabBadgeSelectedText"
+                      },
+                      "drawnBy": "btn.ico-add#1"
+                     }
+                    ]
                    }
                   ]
                  },
@@ -21405,7 +21455,7 @@
                     "name": "btn.ico-add#2",
                     "id": "btn.ico-add#2",
                     "kind": "Button",
-                    "layout": "icon",
+                    "layout": "row",
                     "box": [807, 355.25, 18, 16],
                     "pw": [94, 0.0, 0, 0],
                     "ph": [0, 0.0, 0, 0],
@@ -21415,17 +21465,34 @@
                     "border": [1, 1, 1, 1],
                     "gap": [5, 5],
                     "radius": [4, 4, 4, 4],
+                    "justify": "center",
+                    "align": "center",
                     "specW": "18px",
                     "specH": "16px",
-                    "glyph": "+",
-                    "glyphPx": 12,
-                    "glyphBold": true,
                     "tokens": {
                      "fill": "RowSelectedBack",
-                     "border": "DialogIconBorder",
-                     "text": "TabBadgeSelectedText"
+                     "border": "DialogIconBorder"
                     },
-                    "interactive": true
+                    "interactive": true,
+                    "children": [
+                     {
+                      "name": "svg#11",
+                      "id": "svg#11",
+                      "kind": "Icon",
+                      "layout": "icon",
+                      "box": [812, 359.25, 8, 8],
+                      "pw": [94, 0.0, 0, 0],
+                      "ph": [0, 0.0, 0, 0],
+                      "specW": "8px",
+                      "specH": "8px",
+                      "clip": true,
+                      "icon": "Plus",
+                      "tokens": {
+                       "text": "TabBadgeSelectedText"
+                      },
+                      "drawnBy": "btn.ico-add#2"
+                     }
+                    ]
                    }
                   ]
                  },
@@ -21600,7 +21667,7 @@
                     "name": "btn.ico-add#3",
                     "id": "btn.ico-add#3",
                     "kind": "Button",
-                    "layout": "icon",
+                    "layout": "row",
                     "box": [807, 395.25, 18, 16],
                     "pw": [94, 0.0, 0, 0],
                     "ph": [0, 0.0, 0, 0],
@@ -21610,17 +21677,34 @@
                     "border": [1, 1, 1, 1],
                     "gap": [5, 5],
                     "radius": [4, 4, 4, 4],
+                    "justify": "center",
+                    "align": "center",
                     "specW": "18px",
                     "specH": "16px",
-                    "glyph": "+",
-                    "glyphPx": 12,
-                    "glyphBold": true,
                     "tokens": {
                      "fill": "RowSelectedBack",
-                     "border": "DialogIconBorder",
-                     "text": "TabBadgeSelectedText"
+                     "border": "DialogIconBorder"
                     },
-                    "interactive": true
+                    "interactive": true,
+                    "children": [
+                     {
+                      "name": "svg#12",
+                      "id": "svg#12",
+                      "kind": "Icon",
+                      "layout": "icon",
+                      "box": [812, 399.25, 8, 8],
+                      "pw": [94, 0.0, 0, 0],
+                      "ph": [0, 0.0, 0, 0],
+                      "specW": "8px",
+                      "specH": "8px",
+                      "clip": true,
+                      "icon": "Plus",
+                      "tokens": {
+                       "text": "TabBadgeSelectedText"
+                      },
+                      "drawnBy": "btn.ico-add#3"
+                     }
+                    ]
                    }
                   ]
                  },
@@ -21727,7 +21811,7 @@
                     "name": "btn.ico-add#4",
                     "id": "btn.ico-add#4",
                     "kind": "Button",
-                    "layout": "icon",
+                    "layout": "row",
                     "box": [807, 417.25, 18, 16],
                     "pw": [94, 0.0, 0, 0],
                     "ph": [0, 0.0, 0, 0],
@@ -21737,17 +21821,34 @@
                     "border": [1, 1, 1, 1],
                     "gap": [5, 5],
                     "radius": [4, 4, 4, 4],
+                    "justify": "center",
+                    "align": "center",
                     "specW": "18px",
                     "specH": "16px",
-                    "glyph": "+",
-                    "glyphPx": 12,
-                    "glyphBold": true,
                     "tokens": {
                      "fill": "RowSelectedBack",
-                     "border": "DialogIconBorder",
-                     "text": "TabBadgeSelectedText"
+                     "border": "DialogIconBorder"
                     },
-                    "interactive": true
+                    "interactive": true,
+                    "children": [
+                     {
+                      "name": "svg#13",
+                      "id": "svg#13",
+                      "kind": "Icon",
+                      "layout": "icon",
+                      "box": [812, 421.25, 8, 8],
+                      "pw": [94, 0.0, 0, 0],
+                      "ph": [0, 0.0, 0, 0],
+                      "specW": "8px",
+                      "specH": "8px",
+                      "clip": true,
+                      "icon": "Plus",
+                      "tokens": {
+                       "text": "TabBadgeSelectedText"
+                      },
+                      "drawnBy": "btn.ico-add#4"
+                     }
+                    ]
                    }
                   ]
                  }
@@ -26733,46 +26834,6 @@
                "anchor": "left"
               },
               "growth": "right"
-             },
-             {
-              "name": "chdr-meta:d9e0acd063",
-              "id": "chdr-meta:d9e0acd063",
-              "kind": "Label",
-              "layout": "text",
-              "box": [372.06, 135.03, 90.94, 12.27],
-              "pw": [0.0, 0.0, 0.0, 0.0],
-              "ph": [0.0, 0.0, 0.0, 0.0],
-              "row": ".chdr-meta",
-              "cls": "chdr-meta",
-              "tokens": {
-               "text": "HeaderMeta"
-              },
-              "text": {
-               "key": "d9e0acd063",
-               "src": "Whole client scaled",
-               "en": "Whole client scaled",
-               "sample": false,
-               "role": "Small",
-               "lineHeight": 12.27,
-               "lines": [
-                [372.06, 133.03, 463, 148.03]
-               ],
-               "maxContent": 90.94,
-               "ellipsis": false,
-               "whiteSpace": "nowrap",
-               "align": "start",
-               "flex": false,
-               "runs": [],
-               "mode": "line",
-               "font": {
-                "px": 10.67,
-                "weight": 400,
-                "family": "Segoe UI"
-               },
-               "locale": "Windowless.t.d9e0acd063",
-               "anchor": "right"
-              },
-              "growth": "right"
              }
             ]
            },
@@ -27197,96 +27258,13 @@
                   ]
                  },
                  {
-                  "name": "span",
-                  "id": "span",
-                  "kind": "Label",
-                  "layout": "icon",
-                  "box": [141, 219.45, 7.98, 13.42],
-                  "pw": [0, 0.0, 0.0, 0.0],
-                  "ph": [0, 0.0, 0.0, 0.0],
-                  "icon": "Cross",
-                  "tokens": {
-                   "text": "PreviewsFrowText"
-                  }
-                 },
-                 {
-                  "name": "num#1",
-                  "id": "num#1",
-                  "kind": "NumberBox",
-                  "layout": "row",
-                  "box": [156.98, 215.17, 58, 22],
-                  "pw": [0.0, 0.0, 0, 0],
-                  "ph": [0.0, 0.0, 0, 0],
-                  "style": "Wide",
-                  "cls": "num",
-                  "border": [1, 1, 1, 1],
-                  "radius": [5, 5, 5, 5],
-                  "justify": "normal",
-                  "align": "stretch",
-                  "specW": "58px",
-                  "specH": "22px",
-                  "clip": true,
-                  "tokens": {
-                   "fill": "InputBack",
-                   "border": "InputBorder"
-                  },
-                  "interactive": true,
-                  "children": [
-                   {
-                    "name": "nv#1",
-                    "id": "nv#1",
-                    "kind": "Label",
-                    "layout": "text",
-                    "box": [157.98, 216.17, 56, 20],
-                    "pw": [0.0, 0.0, 0, 0],
-                    "ph": [0.0, 0.0, 0, 0],
-                    "row": ".num .nv",
-                    "cls": "nv",
-                    "pad": [0, 6, 0, 6],
-                    "justify": "flow-end",
-                    "align": "center",
-                    "grow": 1,
-                    "tokens": {
-                     "text": "InputText"
-                    },
-                    "drawnBy": "num#1",
-                    "text": {
-                     "key": null,
-                     "src": "216",
-                     "en": "216",
-                     "sample": true,
-                     "role": "Body",
-                     "lineHeight": 13.42,
-                     "lines": [
-                      [189.11, 217.45, 207.98, 233.45]
-                     ],
-                     "maxContent": 30.88,
-                     "ellipsis": false,
-                     "whiteSpace": "normal",
-                     "align": "start",
-                     "flex": true,
-                     "runs": [],
-                     "mode": "reflow",
-                     "sampleBy": "slot value",
-                     "font": {
-                      "px": 11.67,
-                      "weight": 400,
-                      "family": "Segoe UI"
-                     },
-                     "anchor": "left"
-                    },
-                    "growth": "down"
-                   }
-                  ]
-                 },
-                 {
                   "name": "btn.ico",
                   "id": "btn.ico",
                   "kind": "Button",
                   "layout": "row",
-                  "box": [222.98, 215.17, 24, 22],
-                  "pw": [0.0, 0.0, 0, 0],
-                  "ph": [0.0, 0.0, 0, 0],
+                  "box": [141, 215.17, 24, 22],
+                  "pw": [0, 0.0, 0, 0],
+                  "ph": [0, 0.0, 0, 0],
                   "row": ".btn",
                   "style": "Normal",
                   "cls": "btn ico",
@@ -27308,9 +27286,9 @@
                     "id": "svg#2",
                     "kind": "Icon",
                     "layout": "icon",
-                    "box": [228.98, 220.17, 12, 12],
-                    "pw": [0.0, 0.0, 0, 0],
-                    "ph": [0.0, 0.0, 0, 0],
+                    "box": [147, 220.17, 12, 12],
+                    "pw": [0, 0.0, 0, 0],
+                    "ph": [0, 0.0, 0, 0],
                     "specW": "12px",
                     "specH": "12px",
                     "clip": true,
@@ -27319,6 +27297,76 @@
                      "text": "ButtonText"
                     },
                     "drawnBy": "btn.ico"
+                   }
+                  ]
+                 },
+                 {
+                  "name": "num#1",
+                  "id": "num#1",
+                  "kind": "NumberBox",
+                  "layout": "row",
+                  "box": [173, 215.17, 58, 22],
+                  "pw": [0, 0.0, 0, 0],
+                  "ph": [0, 0.0, 0, 0],
+                  "style": "Wide",
+                  "cls": "num",
+                  "border": [1, 1, 1, 1],
+                  "radius": [5, 5, 5, 5],
+                  "justify": "normal",
+                  "align": "stretch",
+                  "specW": "58px",
+                  "specH": "22px",
+                  "clip": true,
+                  "tokens": {
+                   "fill": "InputBack",
+                   "border": "InputBorder"
+                  },
+                  "interactive": true,
+                  "children": [
+                   {
+                    "name": "nv#1",
+                    "id": "nv#1",
+                    "kind": "Label",
+                    "layout": "text",
+                    "box": [174, 216.17, 56, 20],
+                    "pw": [0, 0.0, 0, 0],
+                    "ph": [0, 0.0, 0, 0],
+                    "row": ".num .nv",
+                    "cls": "nv",
+                    "pad": [0, 6, 0, 6],
+                    "justify": "flow-end",
+                    "align": "center",
+                    "grow": 1,
+                    "tokens": {
+                     "text": "InputText"
+                    },
+                    "drawnBy": "num#1",
+                    "text": {
+                     "key": null,
+                     "src": "216",
+                     "en": "216",
+                     "sample": true,
+                     "role": "Body",
+                     "lineHeight": 13.42,
+                     "lines": [
+                      [205.13, 217.45, 224, 233.45]
+                     ],
+                     "maxContent": 30.88,
+                     "ellipsis": false,
+                     "whiteSpace": "normal",
+                     "align": "start",
+                     "flex": true,
+                     "runs": [],
+                     "mode": "reflow",
+                     "sampleBy": "slot value",
+                     "font": {
+                      "px": 11.67,
+                      "weight": 400,
+                      "family": "Segoe UI"
+                     },
+                     "anchor": "left"
+                    },
+                    "growth": "down"
                    }
                   ]
                  }

@@ -377,6 +377,13 @@ namespace EveOPreview.View.Windowless
 			}
 
 			context.Box(this.Bounds, this.PaintRadius, fill, border);
+			// the "+" of an add button (04's and 07's .btn.ico-add): in the button's middle at every scale
+			if (this.Icon == IconName.Plus && string.IsNullOrEmpty(this.Text))
+			{
+				DrawnPlus.Paint(context, this.Bounds, text);
+				return;
+			}
+
 			if (this.Glyph != null)
 			{
 				context.GlyphText(this.Glyph, this.GlyphPx, this.GlyphBold, text, this.Bounds);

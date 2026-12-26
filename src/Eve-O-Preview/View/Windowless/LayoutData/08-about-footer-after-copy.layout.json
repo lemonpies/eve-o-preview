@@ -2,7 +2,7 @@
  "format": 1,
  "page": "08-about-footer-after-copy",
  "source": "08-about-footer-after-copy.html",
- "sha256": "4a3e8edf53e15db98058f9989eabd3bcbdc5baa1ee1383ac44d763241c734a97",
+ "sha256": "bcfca77703a46533ecd40fb50de9a20052f9b2161ce75f36ed80ace9aaeee0ba",
  "edge": "Edge 159.0.0.0",
  "readings": ["D1", "D2", "D3"],
  "views": [

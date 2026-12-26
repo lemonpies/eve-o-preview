@@ -2,7 +2,7 @@
  "format": 1,
  "page": "08-about",
  "source": "08-about-redesign.html",
- "sha256": "1045e28edf0419c95a692eb7c3145300cdd678537ac83e8b6f128d9a29406e9f",
+ "sha256": "6c9f3d23f0475a6dff0c629b45520b25f20b0f764bb272985a9e333868b56410",
  "edge": "Edge 159.0.0.0",
  "readings": ["D1", "D2", "D3"],
  "views": [

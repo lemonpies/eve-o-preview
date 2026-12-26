@@ -2,7 +2,7 @@
  "format": 1,
  "page": "04-cycle-groups-groups-list-duplicate-and-move",
  "source": "04-cycle-groups-groups-list-duplicate-and-move.html",
- "sha256": "b1db6e1c53a3a344543f9887e11d437dd0a053b1fbbe8c95292d015ce157e0e6",
+ "sha256": "a4332b61a435b9ee8eb4d3dfaeda77e9032ce742fa420fc542e75f39e62431ff",
  "edge": "Edge 159.0.0.0",
  "readings": ["D1", "D2", "D3"],
  "views": [
@@ -6384,6 +6384,9 @@
                    },
                    {
                     "part": "btn.ico-add"
+                   },
+                   {
+                    "part": "btn.ico-add/svg"
                    }
                   ]
                  },
@@ -6405,6 +6408,9 @@
                    },
                    {
                     "part": "btn.ico-add"
+                   },
+                   {
+                    "part": "btn.ico-add/svg"
                    }
                   ]
                  },
@@ -6426,6 +6432,9 @@
                    },
                    {
                     "part": "btn.ico-add"
+                   },
+                   {
+                    "part": "btn.ico-add/svg"
                    }
                   ]
                  },
@@ -6448,6 +6457,9 @@
                    },
                    {
                     "part": "btn.ico-add"
+                   },
+                   {
+                    "part": "btn.ico-add/svg"
                    }
                   ]
                  }
@@ -6471,6 +6483,10 @@
                  },
                  {
                   "part": "btn.ico-add",
+                  "in": [5, 6, 7, 8]
+                 },
+                 {
+                  "part": "btn.ico-add/svg",
                   "in": [5, 6, 7, 8]
                  },
                  {
@@ -7137,7 +7153,7 @@
                       "name": "btn.ico-add#0",
                       "id": "btn.ico-add#0",
                       "kind": "Button",
-                      "layout": "icon",
+                      "layout": "row",
                       "box": [874, 278.42, 20, 18],
                       "pw": [94, 0.0, 0, 0],
                       "ph": [0, 0.0, 0, 0],
@@ -7146,17 +7162,34 @@
                       "border": [1, 1, 1, 1],
                       "gap": [4, 4],
                       "radius": [4, 4, 4, 4],
+                      "justify": "center",
+                      "align": "center",
                       "specW": "20px",
                       "specH": "18px",
-                      "glyph": "+",
-                      "glyphPx": 12,
-                      "glyphBold": true,
                       "tokens": {
                        "fill": "RowSelectedBack",
-                       "border": "DialogIconBorder",
-                       "text": "CycleGroupsSrcRowBtnIcoAddText"
+                       "border": "DialogIconBorder"
                       },
-                      "interactive": true
+                      "interactive": true,
+                      "children": [
+                       {
+                        "name": "svg#20",
+                        "id": "svg#20",
+                        "kind": "Icon",
+                        "layout": "icon",
+                        "box": [880, 283.42, 8, 8],
+                        "pw": [94, 0.0, 0, 0],
+                        "ph": [0, 0.0, 0, 0],
+                        "specW": "8px",
+                        "specH": "8px",
+                        "clip": true,
+                        "icon": "Plus",
+                        "tokens": {
+                         "text": "CycleGroupsSrcRowBtnIcoAddText"
+                        },
+                        "drawnBy": "btn.ico-add#0"
+                       }
+                      ]
                      }
                     ]
                    },
@@ -7260,7 +7293,7 @@
                       "name": "btn.ico-add#1",
                       "id": "btn.ico-add#1",
                       "kind": "Button",
-                      "layout": "icon",
+                      "layout": "row",
                       "box": [874, 303.42, 20, 18],
                       "pw": [94, 0.0, 0, 0],
                       "ph": [0, 0.0, 0, 0],
@@ -7269,17 +7302,34 @@
                       "border": [1, 1, 1, 1],
                       "gap": [4, 4],
                       "radius": [4, 4, 4, 4],
+                      "justify": "center",
+                      "align": "center",
                       "specW": "20px",
                       "specH": "18px",
-                      "glyph": "+",
-                      "glyphPx": 12,
-                      "glyphBold": true,
                       "tokens": {
                        "fill": "RowSelectedBack",
-                       "border": "DialogIconBorder",
-                       "text": "CycleGroupsSrcRowBtnIcoAddText"
+                       "border": "DialogIconBorder"
                       },
-                      "interactive": true
+                      "interactive": true,
+                      "children": [
+                       {
+                        "name": "svg#21",
+                        "id": "svg#21",
+                        "kind": "Icon",
+                        "layout": "icon",
+                        "box": [880, 308.42, 8, 8],
+                        "pw": [94, 0.0, 0, 0],
+                        "ph": [0, 0.0, 0, 0],
+                        "specW": "8px",
+                        "specH": "8px",
+                        "clip": true,
+                        "icon": "Plus",
+                        "tokens": {
+                         "text": "CycleGroupsSrcRowBtnIcoAddText"
+                        },
+                        "drawnBy": "btn.ico-add#1"
+                       }
+                      ]
                      }
                     ]
                    },
@@ -7383,7 +7433,7 @@
                       "name": "btn.ico-add#2",
                       "id": "btn.ico-add#2",
                       "kind": "Button",
-                      "layout": "icon",
+                      "layout": "row",
                       "box": [874, 328.42, 20, 18],
                       "pw": [94, 0.0, 0, 0],
                       "ph": [0, 0.0, 0, 0],
@@ -7392,17 +7442,34 @@
                       "border": [1, 1, 1, 1],
                       "gap": [4, 4],
                       "radius": [4, 4, 4, 4],
+                      "justify": "center",
+                      "align": "center",
                       "specW": "20px",
                       "specH": "18px",
-                      "glyph": "+",
-                      "glyphPx": 12,
-                      "glyphBold": true,
                       "tokens": {
                        "fill": "RowSelectedBack",
-                       "border": "DialogIconBorder",
-                       "text": "CycleGroupsSrcRowBtnIcoAddText"
+                       "border": "DialogIconBorder"
                       },
-                      "interactive": true
+                      "interactive": true,
+                      "children": [
+                       {
+                        "name": "svg#22",
+                        "id": "svg#22",
+                        "kind": "Icon",
+                        "layout": "icon",
+                        "box": [880, 333.42, 8, 8],
+                        "pw": [94, 0.0, 0, 0],
+                        "ph": [0, 0.0, 0, 0],
+                        "specW": "8px",
+                        "specH": "8px",
+                        "clip": true,
+                        "icon": "Plus",
+                        "tokens": {
+                         "text": "CycleGroupsSrcRowBtnIcoAddText"
+                        },
+                        "drawnBy": "btn.ico-add#2"
+                       }
+                      ]
                      }
                     ]
                    },
@@ -7576,7 +7643,7 @@
                       "name": "btn.ico-add#3",
                       "id": "btn.ico-add#3",
                       "kind": "Button",
-                      "layout": "icon",
+                      "layout": "row",
                       "box": [874, 373.42, 20, 18],
                       "pw": [94, 0.0, 0, 0],
                       "ph": [0, 0.0, 0, 0],
@@ -7585,17 +7652,34 @@
                       "border": [1, 1, 1, 1],
                       "gap": [4, 4],
                       "radius": [4, 4, 4, 4],
+                      "justify": "center",
+                      "align": "center",
                       "specW": "20px",
                       "specH": "18px",
-                      "glyph": "+",
-                      "glyphPx": 12,
-                      "glyphBold": true,
                       "tokens": {
                        "fill": "RowSelectedBack",
-                       "border": "DialogIconBorder",
-                       "text": "CycleGroupsSrcRowBtnIcoAddText"
+                       "border": "DialogIconBorder"
                       },
-                      "interactive": true
+                      "interactive": true,
+                      "children": [
+                       {
+                        "name": "svg#23",
+                        "id": "svg#23",
+                        "kind": "Icon",
+                        "layout": "icon",
+                        "box": [880, 378.42, 8, 8],
+                        "pw": [94, 0.0, 0, 0],
+                        "ph": [0, 0.0, 0, 0],
+                        "specW": "8px",
+                        "specH": "8px",
+                        "clip": true,
+                        "icon": "Plus",
+                        "tokens": {
+                         "text": "CycleGroupsSrcRowBtnIcoAddText"
+                        },
+                        "drawnBy": "btn.ico-add#3"
+                       }
+                      ]
                      }
                     ]
                    },
@@ -7700,7 +7784,7 @@
                       "name": "btn.ico-add#4",
                       "id": "btn.ico-add#4",
                       "kind": "Button",
-                      "layout": "icon",
+                      "layout": "row",
                       "box": [874, 398.42, 20, 18],
                       "pw": [94, 0.0, 0, 0],
                       "ph": [0, 0.0, 0, 0],
@@ -7709,17 +7793,34 @@
                       "border": [1, 1, 1, 1],
                       "gap": [4, 4],
                       "radius": [4, 4, 4, 4],
+                      "justify": "center",
+                      "align": "center",
                       "specW": "20px",
                       "specH": "18px",
-                      "glyph": "+",
-                      "glyphPx": 12,
-                      "glyphBold": true,
                       "tokens": {
                        "fill": "RowSelectedBack",
-                       "border": "DialogIconBorder",
-                       "text": "CycleGroupsSrcRowBtnIcoAddText"
+                       "border": "DialogIconBorder"
                       },
-                      "interactive": true
+                      "interactive": true,
+                      "children": [
+                       {
+                        "name": "svg#24",
+                        "id": "svg#24",
+                        "kind": "Icon",
+                        "layout": "icon",
+                        "box": [880, 403.42, 8, 8],
+                        "pw": [94, 0.0, 0, 0],
+                        "ph": [0, 0.0, 0, 0],
+                        "specW": "8px",
+                        "specH": "8px",
+                        "clip": true,
+                        "icon": "Plus",
+                        "tokens": {
+                         "text": "CycleGroupsSrcRowBtnIcoAddText"
+                        },
+                        "drawnBy": "btn.ico-add#4"
+                       }
+                      ]
                      }
                     ]
                    }
@@ -25173,6 +25274,9 @@
                    },
                    {
                     "part": "btn.ico-add"
+                   },
+                   {
+                    "part": "btn.ico-add/svg"
                    }
                   ]
                  },
@@ -25198,6 +25302,9 @@
                    },
                    {
                     "part": "btn.ico-add"
+                   },
+                   {
+                    "part": "btn.ico-add/svg"
                    }
                   ]
                  },
@@ -25223,6 +25330,9 @@
                    },
                    {
                     "part": "btn.ico-add"
+                   },
+                   {
+                    "part": "btn.ico-add/svg"
                    }
                   ]
                  },
@@ -25245,6 +25355,9 @@
                    },
                    {
                     "part": "btn.ico-add"
+                   },
+                   {
+                    "part": "btn.ico-add/svg"
                    }
                   ]
                  },
@@ -25267,6 +25380,9 @@
                    },
                    {
                     "part": "btn.ico-add"
+                   },
+                   {
+                    "part": "btn.ico-add/svg"
                    }
                   ]
                  }
@@ -25302,6 +25418,10 @@
                  },
                  {
                   "part": "btn.ico-add",
+                  "in": [5, 6, 7, 8, 9]
+                 },
+                 {
+                  "part": "btn.ico-add/svg",
                   "in": [5, 6, 7, 8, 9]
                  },
                  {
@@ -26280,7 +26400,7 @@
                       "name": "btn.ico-add#0",
                       "id": "btn.ico-add#0",
                       "kind": "Button",
-                      "layout": "icon",
+                      "layout": "row",
                       "box": [1168, 278.42, 20, 18],
                       "pw": [0, 0.0, 0, 0],
                       "ph": [0, 0.0, 0, 0],
@@ -26289,17 +26409,34 @@
                       "border": [1, 1, 1, 1],
                       "gap": [4, 4],
                       "radius": [4, 4, 4, 4],
+                      "justify": "center",
+                      "align": "center",
                       "specW": "20px",
                       "specH": "18px",
-                      "glyph": "+",
-                      "glyphPx": 12,
-                      "glyphBold": true,
                       "tokens": {
                        "fill": "RowSelectedBack",
-                       "border": "DialogIconBorder",
-                       "text": "CycleGroupsSrcRowBtnIcoAddText"
+                       "border": "DialogIconBorder"
                       },
-                      "interactive": true
+                      "interactive": true,
+                      "children": [
+                       {
+                        "name": "svg#20",
+                        "id": "svg#20",
+                        "kind": "Icon",
+                        "layout": "icon",
+                        "box": [1174, 283.42, 8, 8],
+                        "pw": [0, 0.0, 0, 0],
+                        "ph": [0, 0.0, 0, 0],
+                        "specW": "8px",
+                        "specH": "8px",
+                        "clip": true,
+                        "icon": "Plus",
+                        "tokens": {
+                         "text": "CycleGroupsSrcRowBtnIcoAddText"
+                        },
+                        "drawnBy": "btn.ico-add#0"
+                       }
+                      ]
                      }
                     ]
                    },
@@ -26455,7 +26592,7 @@
                       "name": "btn.ico-add#1",
                       "id": "btn.ico-add#1",
                       "kind": "Button",
-                      "layout": "icon",
+                      "layout": "row",
                       "box": [1168, 303.42, 20, 18],
                       "pw": [0, 0.0, 0, 0],
                       "ph": [0, 0.0, 0, 0],
@@ -26464,17 +26601,34 @@
                       "border": [1, 1, 1, 1],
                       "gap": [4, 4],
                       "radius": [4, 4, 4, 4],
+                      "justify": "center",
+                      "align": "center",
                       "specW": "20px",
                       "specH": "18px",
-                      "glyph": "+",
-                      "glyphPx": 12,
-                      "glyphBold": true,
                       "tokens": {
                        "fill": "RowSelectedBack",
-                       "border": "DialogIconBorder",
-                       "text": "CycleGroupsSrcRowBtnIcoAddText"
+                       "border": "DialogIconBorder"
                       },
-                      "interactive": true
+                      "interactive": true,
+                      "children": [
+                       {
+                        "name": "svg#21",
+                        "id": "svg#21",
+                        "kind": "Icon",
+                        "layout": "icon",
+                        "box": [1174, 308.42, 8, 8],
+                        "pw": [0, 0.0, 0, 0],
+                        "ph": [0, 0.0, 0, 0],
+                        "specW": "8px",
+                        "specH": "8px",
+                        "clip": true,
+                        "icon": "Plus",
+                        "tokens": {
+                         "text": "CycleGroupsSrcRowBtnIcoAddText"
+                        },
+                        "drawnBy": "btn.ico-add#1"
+                       }
+                      ]
                      }
                     ]
                    },
@@ -26630,7 +26784,7 @@
                       "name": "btn.ico-add#2",
                       "id": "btn.ico-add#2",
                       "kind": "Button",
-                      "layout": "icon",
+                      "layout": "row",
                       "box": [1168, 328.42, 20, 18],
                       "pw": [0, 0.0, 0, 0],
                       "ph": [0, 0.0, 0, 0],
@@ -26639,17 +26793,34 @@
                       "border": [1, 1, 1, 1],
                       "gap": [4, 4],
                       "radius": [4, 4, 4, 4],
+                      "justify": "center",
+                      "align": "center",
                       "specW": "20px",
                       "specH": "18px",
-                      "glyph": "+",
-                      "glyphPx": 12,
-                      "glyphBold": true,
                       "tokens": {
                        "fill": "RowSelectedBack",
-                       "border": "DialogIconBorder",
-                       "text": "CycleGroupsSrcRowBtnIcoAddText"
+                       "border": "DialogIconBorder"
                       },
-                      "interactive": true
+                      "interactive": true,
+                      "children": [
+                       {
+                        "name": "svg#22",
+                        "id": "svg#22",
+                        "kind": "Icon",
+                        "layout": "icon",
+                        "box": [1174, 333.42, 8, 8],
+                        "pw": [0, 0.0, 0, 0],
+                        "ph": [0, 0.0, 0, 0],
+                        "specW": "8px",
+                        "specH": "8px",
+                        "clip": true,
+                        "icon": "Plus",
+                        "tokens": {
+                         "text": "CycleGroupsSrcRowBtnIcoAddText"
+                        },
+                        "drawnBy": "btn.ico-add#2"
+                       }
+                      ]
                      }
                     ]
                    },
@@ -26854,7 +27025,7 @@
                       "name": "btn.ico-add#3",
                       "id": "btn.ico-add#3",
                       "kind": "Button",
-                      "layout": "icon",
+                      "layout": "row",
                       "box": [1168, 373.42, 20, 18],
                       "pw": [0, 0.0, 0, 0],
                       "ph": [0, 0.0, 0, 0],
@@ -26863,17 +27034,34 @@
                       "border": [1, 1, 1, 1],
                       "gap": [4, 4],
                       "radius": [4, 4, 4, 4],
+                      "justify": "center",
+                      "align": "center",
                       "specW": "20px",
                       "specH": "18px",
-                      "glyph": "+",
-                      "glyphPx": 12,
-                      "glyphBold": true,
                       "tokens": {
                        "fill": "RowSelectedBack",
-                       "border": "DialogIconBorder",
-                       "text": "CycleGroupsSrcRowBtnIcoAddText"
+                       "border": "DialogIconBorder"
                       },
-                      "interactive": true
+                      "interactive": true,
+                      "children": [
+                       {
+                        "name": "svg#23",
+                        "id": "svg#23",
+                        "kind": "Icon",
+                        "layout": "icon",
+                        "box": [1174, 378.42, 8, 8],
+                        "pw": [0, 0.0, 0, 0],
+                        "ph": [0, 0.0, 0, 0],
+                        "specW": "8px",
+                        "specH": "8px",
+                        "clip": true,
+                        "icon": "Plus",
+                        "tokens": {
+                         "text": "CycleGroupsSrcRowBtnIcoAddText"
+                        },
+                        "drawnBy": "btn.ico-add#3"
+                       }
+                      ]
                      }
                     ]
                    },
@@ -27009,7 +27197,7 @@
                       "name": "btn.ico-add#4",
                       "id": "btn.ico-add#4",
                       "kind": "Button",
-                      "layout": "icon",
+                      "layout": "row",
                       "box": [1168, 398.42, 20, 18],
                       "pw": [0, 0.0, 0, 0],
                       "ph": [0, 0.0, 0, 0],
@@ -27018,17 +27206,34 @@
                       "border": [1, 1, 1, 1],
                       "gap": [4, 4],
                       "radius": [4, 4, 4, 4],
+                      "justify": "center",
+                      "align": "center",
                       "specW": "20px",
                       "specH": "18px",
-                      "glyph": "+",
-                      "glyphPx": 12,
-                      "glyphBold": true,
                       "tokens": {
                        "fill": "RowSelectedBack",
-                       "border": "DialogIconBorder",
-                       "text": "CycleGroupsSrcRowBtnIcoAddText"
+                       "border": "DialogIconBorder"
                       },
-                      "interactive": true
+                      "interactive": true,
+                      "children": [
+                       {
+                        "name": "svg#24",
+                        "id": "svg#24",
+                        "kind": "Icon",
+                        "layout": "icon",
+                        "box": [1174, 403.42, 8, 8],
+                        "pw": [0, 0.0, 0, 0],
+                        "ph": [0, 0.0, 0, 0],
+                        "specW": "8px",
+                        "specH": "8px",
+                        "clip": true,
+                        "icon": "Plus",
+                        "tokens": {
+                         "text": "CycleGroupsSrcRowBtnIcoAddText"
+                        },
+                        "drawnBy": "btn.ico-add#4"
+                       }
+                      ]
                      }
                     ]
                    }

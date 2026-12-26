@@ -172,6 +172,13 @@ namespace EveOPreview.View.Windowless.Pages
 			});
 		}
 
+		/// <summary>Shows whether width and height keep their ratio: the button between them draws the closed chain, or the open one.</summary>
+		internal void SetRatioLink(bool linked)
+		{
+			this._ratioLockButton.Icon = linked ? IconName.Lock : IconName.Unlock;
+			this._ratioLockButton.Invalidate();
+		}
+
 		/// <summary>Chooses a drop-down's row by its index, without raising its Action.</summary>
 		internal void SetChoice(string key, int index)
 		{
