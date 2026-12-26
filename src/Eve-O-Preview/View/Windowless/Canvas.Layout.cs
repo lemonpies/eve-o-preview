@@ -110,6 +110,12 @@ namespace EveOPreview.View.Windowless
 		internal bool LaysOutAtOwnSize { get; set; }
 
 		/// <summary>
+		/// The height in logical px the screen has for the window of a canvas laid out at its own size, asked at each pass, or null while it is
+		/// on none (DialogWindow): where that is less than the ceiling, a body that scrolls past the ceiling scrolls past it
+		/// </summary>
+		internal Func<float?> RoomOnScreen { get; set; }
+
+		/// <summary>
 		/// The window the canvas lays a view out for, by its name in window-sizes.tsv ("settings", "page/view"; E8), or null. Set, each layout
 		/// chooses its texts' forms at the width it lays out at (LayoutPass.ChooseForms: a second line where the solver would take one) in place
 		/// of LayoutForms, and a view laid out at its own size takes the table's width for the language
@@ -541,7 +547,9 @@ namespace EveOPreview.View.Windowless
 				}
 
 				// Its height as the solver gives it: a body that scrolls past the ceiling stops the window there (review F1)
-				height = pass.WindowHeight(width, LayoutPass.CeilingHeight);
+				// and where the screen has less room than the ceiling, there
+				pass.Ceiling = Math.Min(LayoutPass.CeilingHeight, this.RoomOnScreen?.Invoke() ?? LayoutPass.CeilingHeight);
+				height = pass.WindowHeight(width, pass.Ceiling);
 			}
 			else
 			{

@@ -464,7 +464,31 @@ namespace EveOPreview.View.Windowless
 			this._box.RestoreCaptureTimeLimit((null, true));
 		}
 
-		// The focus comes back from the "×": no capture starts
+		/// <summary>
+		/// The box takes the focus from the box it stands for now (a table row made again: TableRows.CarryOver), its capture as it stood there:
+		/// one that waited waits on to the same time, one that was over stays over. The focus alone would start a new capture nobody asked for
+		/// </summary>
+		internal void TakeFocusFrom(KeyBoxElement was)
+		{
+			if (!was._toldFocus)
+			{
+				// The focus was still on its way to the old box (the box it left committed a text, which made the rows again): it asks for a key
+				this.Canvas?.FocusElement(this, false);
+				return;
+			}
+
+			// Read first: the old box ends its wait as the focus leaves it. A box that took its key captures no more
+			(long? Deadline, bool EndedAtTimeLimit) state = was.Capturing ? was._box.CaptureTimeLimitState : (null, true);
+			this._quietFocus = true;
+			this.Canvas?.FocusElement(this, false);
+			this._quietFocus = false;
+			this._box.RestoreCaptureTimeLimit(state);
+		}
+
+		// The box has the focus and was told so
+		private bool _toldFocus;
+
+		// The focus comes back from the "×", or from the row's old box: no capture starts
 		private bool _quietFocus;
 
 		internal override void JoinedCanvas(Canvas canvas)
@@ -501,6 +525,7 @@ namespace EveOPreview.View.Windowless
 		// (HotkeyInputControl.StartCaptureTimeLimit: nothing while the box hasn't the focus)
 		public override void FocusChanged(bool focused)
 		{
+			this._toldFocus = focused;
 			if (focused && !this._quietFocus)
 			{
 				this._box.StartCaptureTimeLimit();
@@ -521,6 +546,43 @@ namespace EveOPreview.View.Windowless
 			}
 
 			this._box.HandleMouseButton(button);
+		}
+
+		/// <summary>
+		/// The wheel over the box while it captures is the key it takes, and scrolls nothing: Windows gives the wheel to the window under the
+		/// pointer, the canvas, never to the hidden box (HotkeyInputControl.IsRecordingWheel). The rest of that turn scrolls nothing either,
+		/// until the pointer leaves the box; a box that doesn't capture leaves the wheel to the page
+		/// </summary>
+		public override bool Wheel(int delta) => this.TakeWheel(delta, HotkeyText.WheelUp, HotkeyText.WheelDown);
+
+		/// <summary>The wheel tilted over the box (positive: right), as Wheel.</summary>
+		internal bool Tilt(int delta) => this.TakeWheel(delta, HotkeyText.WheelRight, HotkeyText.WheelLeft);
+
+		private bool TakeWheel(int delta, Keys positive, Keys negative)
+		{
+			if (!this.Capturing)
+			{
+				return this._wheelTaken;
+			}
+
+			if (delta != 0)
+			{
+				this._wheelTaken = true;
+				this._box.HandleWheel(delta > 0 ? positive : negative);
+			}
+
+			return true;
+		}
+
+		// The wheel was taken as the key and the pointer has stayed on the box since
+		private bool _wheelTaken;
+
+		internal override void HoverChanged(bool hovered)
+		{
+			if (!hovered)
+			{
+				this._wheelTaken = false;
+			}
 		}
 
 		public override void Paint(PaintContext context)

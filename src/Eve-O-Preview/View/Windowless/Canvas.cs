@@ -409,8 +409,8 @@ namespace EveOPreview.View.Windowless
 		/// <summary>The live focusable elements in reading order (the document's, Element.InReadingOrder): the Tab stops.</summary>
 		public IReadOnlyList<Element> TabStops => this._root.InReadingOrder().Skip(1).Where(e => e.Focusable && e.IsLive).ToList();
 
-		/// <summary>Gives an element the keyboard focus (null: none); the real focus goes to its hidden control, or to the canvas.</summary>
-		public void FocusElement(Element element)
+		/// <summary>Gives an element the keyboard focus (null: none), scrolled into view; the real focus goes to its hidden control, or to the canvas.</summary>
+		public void FocusElement(Element element, bool intoView = true)
 		{
 			if (element != null && (!element.Focusable || !element.IsLive || element.Canvas != this))
 			{
@@ -451,7 +451,7 @@ namespace EveOPreview.View.Windowless
 				element?.FocusChanged(true);
 				old?.Invalidate();
 				element?.Invalidate();
-				for (Element walk = element?.Parent; walk != null; walk = walk.Parent)
+				for (Element walk = intoView ? element?.Parent : null; walk != null; walk = walk.Parent)
 				{
 					walk.ShowDescendant(element);
 				}
@@ -807,7 +807,7 @@ namespace EveOPreview.View.Windowless
 		/// <summary>The element whose popup (a list or a menu) is open, or null.</summary>
 		public Element OpenPopupOwner => this._openPopup?.Anchor;
 
-		/// <summary>The scale the window (UseScale) or a test gave the canvas, if one did: a popup takes its owner's.</summary>
+		/// <summary>The scale the window (UseScale) or a test gave the canvas, if one did (a test reads it); null: its window's DPI's.</summary>
 		internal float? GivenScale => this._givenScale;
 
 		internal void PopupOpened(IPopupOwner owner)

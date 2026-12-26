@@ -506,6 +506,7 @@ namespace EveOPreview.View.Windowless.Pages
 			TextFieldElement box = this.States.Built.Elements.Values.OfType<TextFieldElement>().FirstOrDefault(e => !(e is NumberBoxElement));
 			if (box != null)
 			{
+				box.ValueChanged += (sender, e) => this.PathEdited(box);
 				// Enter reads the typed path (the canvas hands Enter to the field: Elements.TextField EnterPressed), the dialog stays
 				box.EnterPressed = () =>
 				{
@@ -527,6 +528,23 @@ namespace EveOPreview.View.Windowless.Pages
 			this.BindWholeProfile();
 			this.WireClick(BrowseRow, () => this.FileChosen?.Invoke(null));
 			this.WireClick(BringInRow, () => this.FileBringInClicked?.Invoke(this.FileTicked, this._wholeProfile));
+		}
+
+		// The path edited and not read yet: the file read before is no longer the one named, so its characters and its preview go and Import waits
+		// for a file (Enter reads the path, Browse… another)
+		private void PathEdited(TextFieldElement box)
+		{
+			string typed = box.TextValue ?? string.Empty;
+			if (this._quiet || typed == this._path)
+			{
+				return;
+			}
+
+			this._path = typed;
+			if (this._fileRows.Count > 0 || this._report != null)
+			{
+				this.ShowFile(typed, null, null);
+			}
 		}
 
 		// ------------------------------------------------------------------ 4c Enter manually (A5)

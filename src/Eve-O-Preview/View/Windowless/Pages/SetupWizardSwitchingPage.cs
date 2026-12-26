@@ -105,18 +105,11 @@ namespace EveOPreview.View.Windowless.Pages
 			this._chosenLook = (chosen.Fill, chosen.Border);
 			this._otherLook = (other.Fill, other.Border);
 
-			// the two radios stand in two choice cards, so the engine makes each a group of its own (its parent box): the one chosen unselects
-			// the other, as one group would (an unselected radio raises nothing)
-			this._minimizeRadio.SelectedChanged += (sender, e) =>
-			{
-				this._keepOpenRadio.Selected = false;
-				this.ShowStates();
-			};
-			this._keepOpenRadio.SelectedChanged += (sender, e) =>
-			{
-				this._minimizeRadio.Selected = false;
-				this.ShowStates();
-			};
+			// the two radios stand in two choice cards, so the engine makes each a group of its own (its parent box): one group here, so the one
+			// chosen unselects the other, the arrow keys go between them and they are one Tab stop
+			this._keepOpenRadio.Group = this._minimizeRadio.Group;
+			this._minimizeRadio.SelectedChanged += (sender, e) => this.ShowStates();
+			this._keepOpenRadio.SelectedChanged += (sender, e) => this.ShowStates();
 			this._raiseActiveCheckBox.CheckedChanged += (sender, e) => this.ShowStates();
 
 			// the four key boxes and Keys… buttons named, and the boxes' lines put under their rows, as the General page's own

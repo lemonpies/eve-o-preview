@@ -287,11 +287,9 @@ namespace EveOPreview.View.Windowless
 				Background = Token.PopupShadow,
 			};
 			this._canvas.DisableSelect();
+			// Its owner's scale, as an open list's (DropDownPopup): the rows wrap and the window is sized at it
 			float scale = from?.EngineScale ?? 1f;
-			if (from?.GivenScale is float given)
-			{
-				this._canvas.UseScale(given);
-			}
+			this._canvas.UseScale(scale);
 
 			this.Controls.Add(this._canvas);
 			float width = box.Bounds.Width;
@@ -425,14 +423,16 @@ namespace EveOPreview.View.Windowless
 			public int Index { get; }
 
 			// The list reads a row's height many times per layout (its content, whether it scrolls, each row's place): the text is wrapped once
-			// for each width and language (performance review W6)
+			// for each width, scale and language (performance review W6), measured at the scale Paint wraps it at: measured at 100 %, a text that
+			// just fills its row could count a line more or less than Paint draws
 			public float HeightAt(float width)
 			{
-				if (width != this._heightWidth || this.Language != this._heightLanguage || this.Text != this._heightText)
+				float scale = this._popup._canvas.EngineScale;
+				if (width != this._heightWidth || scale != this._heightScale || this.Language != this._heightLanguage || this.Text != this._heightText)
 				{
-					int lines = Math.Max(1, MockupText.Wrap(this.Text, EngineFonts.Get(FontRole.Body, 1f, this.Language), Math.Max(1f, width - PadLeft - PadRight)).Count);
+					int lines = Math.Max(1, MockupText.Wrap(this.Text, EngineFonts.Get(FontRole.Body, scale, this.Language), Math.Max(1f, width - PadLeft - PadRight) * scale).Count);
 					this._height = (2f * PadTop) + (lines * EngineFonts.SizePx(FontRole.Body) * LineHeight) + 1f;
-					(this._heightWidth, this._heightLanguage, this._heightText) = (width, this.Language, this.Text);
+					(this._heightWidth, this._heightScale, this._heightLanguage, this._heightText) = (width, scale, this.Language, this.Text);
 				}
 
 				return this._height;
@@ -440,6 +440,7 @@ namespace EveOPreview.View.Windowless
 
 			private float _height;
 			private float _heightWidth = float.NaN;
+			private float _heightScale;
 			private string _heightLanguage;
 			private string _heightText;
 

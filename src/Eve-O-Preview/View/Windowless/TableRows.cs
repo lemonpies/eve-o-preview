@@ -664,12 +664,13 @@ namespace EveOPreview.View.Windowless
 		}
 
 		// A row made again for another look (TemplateOf) takes the old row's controls' state, control by control of each kind in order: a tick,
-		// a text box's text and caret, a key, a drop-down's items and choice; and the focus where one of them had it
+		// a text box's text and caret, a key, a drop-down's items and choice; and the focus where the row (KeyboardSelect) or one of them had it,
+		// without scrolling: the new row has no place yet, and nobody moved the focus
 		private void CarryOver(Element from, Element to)
 		{
 			List<Element> now = TableRows.Below(to).ToList();
 			Element focused = this._states.Canvas.FocusedElement;
-			Element focusTo = null;
+			Element focusTo = ReferenceEquals(focused, from) ? to : null;
 			foreach (IGrouping<Type, Element> kind in TableRows.Below(from).GroupBy(e => e.GetType()))
 			{
 				List<Element> made = now.Where(e => e.GetType() == kind.Key).ToList();
@@ -683,9 +684,13 @@ namespace EveOPreview.View.Windowless
 				}
 			}
 
-			if (focusTo != null)
+			if (focusTo is KeyBoxElement key)
 			{
-				this._states.Canvas.FocusElement(focusTo);
+				key.TakeFocusFrom((KeyBoxElement)focused);
+			}
+			else if (focusTo != null)
+			{
+				this._states.Canvas.FocusElement(focusTo, false);
 			}
 		}
 

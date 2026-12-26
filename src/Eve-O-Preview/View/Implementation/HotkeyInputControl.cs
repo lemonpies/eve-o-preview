@@ -337,9 +337,10 @@ namespace EveOPreview.View
 			}
 		}
 
-		// Windows hands the wheel to the control that has the focus, wherever the pointer is: it is recorded only
-		// while the pointer is over the box, and anywhere else it scrolls as usual (also while the box isn't capturing
-		// since the time limit)
+		// With "Scroll inactive windows when hovering over them" off, Windows hands the wheel to the control that has the focus,
+		// wherever the pointer is: it is recorded only while the pointer is over the box, and anywhere else it scrolls as usual (also
+		// while the box isn't capturing since the time limit). With it on (Windows' default) the window under the pointer gets the
+		// wheel: never this box, whose window region is empty behind a drawn key box, but the canvas (KeyBoxElement.Wheel and Tilt)
 		private bool IsRecordingWheel()
 		{
 			return this.Focused && !this._endedAtTimeLimit && this.ClientRectangle.Contains(this.PointToClient(Control.MousePosition));
@@ -381,7 +382,8 @@ namespace EveOPreview.View
 			base.WndProc(ref m);
 		}
 
-		private void HandleWheel(Keys wheel)
+		// The wheel turned or tilted over the capturing box (the windowless key box hands the canvas's here too)
+		internal void HandleWheel(Keys wheel)
 		{
 			this.StopCaptureTimeLimit();
 			if (!IsWinHeld())

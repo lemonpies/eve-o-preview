@@ -177,7 +177,8 @@ namespace EveOPreview.View.Windowless
 
 		public RadioStyle Style { get; }
 
-		public string Group { get; }
+		/// <summary>The group's name; a page whose radios stand in a box each gives them one name (07's Step 4).</summary>
+		public string Group { get; internal set; }
 
 		/// <summary>The label in bold (07's choice cards draw it in &lt;b&gt;).</summary>
 		public bool Bold { get; set; }

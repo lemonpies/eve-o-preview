@@ -77,11 +77,9 @@ namespace EveOPreview.View.Windowless
 				Background = Token.PopupShadow,
 			};
 			this._canvas.DisableSelect();
+			// Its owner's scale, whether its window gave it or its monitor's DPI did, as a tooltip's (TooltipWindow): the window is sized at it
 			float scale = from?.EngineScale ?? 1f;
-			if (from?.GivenScale is float given)
-			{
-				this._canvas.UseScale(given);
-			}
+			this._canvas.UseScale(scale);
 			this.Controls.Add(this._canvas);
 			IReadOnlyList<DropDownItem> items = owner.PopupItems;
 			float width = owner.PopupWidth;

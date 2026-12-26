@@ -223,7 +223,7 @@ namespace EveOPreview.View.Windowless.Pages
 		/// <summary>The capture of the Hotkey cell that has the focus is over (KeyBoxElement.EndCapture): its key was taken.</summary>
 		internal void EndHotkeyCapture()
 		{
-			(this.Canvas.FocusedElement as KeyBoxElement)?.EndCapture();
+			this.Canvas.EndKeyCapture();
 		}
 
 		/// <summary>The titles whose key another program holds: their cells' refused look (.hk-cell.reg-err) and the line under the table (d73c85b6a1).</summary>

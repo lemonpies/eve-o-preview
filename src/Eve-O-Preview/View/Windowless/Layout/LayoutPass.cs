@@ -324,7 +324,10 @@ namespace EveOPreview.View.Windowless.Layout
 
 		// The least height a view is arranged at: its need; where a body scrolls past the ceiling and the need is past it, the ceiling (never
 		// below the least the window can hold): below the ceiling such a window grows as any other (review R1)
-		private float LeastHeight => this.Root.GivesWayAtCeiling ? Math.Min(this.Root.NeedH, Math.Max(this.Root.MinH, LayoutPass.CeilingHeight)) : this.Root.NeedH;
+		private float LeastHeight => this.Root.GivesWayAtCeiling ? Math.Min(this.Root.NeedH, Math.Max(this.Root.MinH, this.Ceiling)) : this.Root.NeedH;
+
+		/// <summary>The window's most height where a body scrolls past it: the ceiling, or less on a screen with less room (Canvas.RoomOnScreen).</summary>
+		public float Ceiling { get; set; } = LayoutPass.CeilingHeight;
 
 		/// <summary>The window is being arranged below the height it needs, its flex: 1 lists giving the difference up (E8).</summary>
 		internal bool Yielding { get; private set; }

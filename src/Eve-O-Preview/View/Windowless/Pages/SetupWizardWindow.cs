@@ -317,7 +317,7 @@ namespace EveOPreview.View.Windowless.Pages
 			if (height > this.Dialog.ClientSize.Height)
 			{
 				this._grown = true;
-				this.Dialog.ClientSize = new Size(this.Dialog.ClientSize.Width, height);
+				this.Dialog.ResizeOnScreen(() => this.Dialog.ClientSize = new Size(this.Dialog.ClientSize.Width, height));
 			}
 
 			if (this.Shown == Step.Switching && laid.Height > LayoutPass.CeilingHeight + 0.5f)
@@ -464,7 +464,11 @@ namespace EveOPreview.View.Windowless.Pages
 			if (skip)
 			{
 				this.Left?.Invoke();
+				return;
 			}
+
+			// The question closing gave the focus back to a key box it was asked over, which started a capture with no time limit
+			this.Canvas.EndKeyCapture();
 		}
 
 		/// <summary>Back: the step before (Step 6 to Step 5's first tab while Status markers is unticked: W23).</summary>

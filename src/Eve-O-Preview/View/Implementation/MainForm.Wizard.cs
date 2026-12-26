@@ -233,10 +233,13 @@ namespace EveOPreview.View
 			}
 		}
 
-		// A step goes: its page is let go (a number typed and not yet taken is taken first), its refusal lines with it
+		// A step goes: its page is let go (a number, label or group name typed and not yet taken is taken first: a pill of the step bar takes no
+		// focus, so a click on it leaves the box as it is), its refusal lines with it
 		private void WizardStepLeaving(SetupWizardWindow.Step step)
 		{
 			(this._wizard?.Canvas.FocusedElement as NumberBoxElement)?.Commit();
+			this._wizardCharacters?.CommitActiveLabel();
+			this._wizardGroups?.CommitActiveName();
 			this._wizardCharacters?.Detach();
 			this._wizardGroups?.ClearRefusals();
 			this._wizardGroups?.Detach();

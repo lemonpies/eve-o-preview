@@ -78,7 +78,11 @@ namespace EveOPreview.View.Windowless
 		{
 			if (m.Msg != WM_PAINT)
 			{
-				base.WndProc(ref m);
+				if (!this.TakeTilt(ref m))
+				{
+					base.WndProc(ref m);
+				}
+
 				return;
 			}
 

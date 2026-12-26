@@ -460,10 +460,14 @@ namespace EveOPreview.View.Windowless.Pages
 				SetNumber(sides[1], settings.MinimumSize.Height, settings.MaximumSize.Height, size.Height);
 			}
 
-			IconElement lockIcon = sizeLine?.Descendants().Select(d => this.Built.Elements.TryGetValue(d.Key, out Element made) ? made as IconElement : null).FirstOrDefault(e => e != null);
-			if (lockIcon != null)
+			// The ratio link between them, the line's one button: the closed chain on the accent as drawn, or the open one on a plain button, as
+			// page 02 draws it (the line's icon is the "×" between the two numbers)
+			ButtonElement link = this.InLine<ButtonElement>(sizeLine).FirstOrDefault();
+			if (link != null)
 			{
-				lockIcon.Icon = settings.RatioLocked ? IconName.Lock : IconName.Unlock;
+				link.Icon = settings.RatioLocked ? IconName.Lock : IconName.Unlock;
+				link.Style = settings.RatioLocked ? ButtonStyle.Primary : ButtonStyle.Normal;
+				link.Invalidate();
 			}
 
 			this.ShowOverrideLine(sizeLine, settings.Size.HasValue);

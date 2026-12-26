@@ -287,6 +287,12 @@ namespace EveOPreview.View.Windowless
 			{
 				this._topOwner = top;
 				this.StartPosition = FormStartPosition.Manual;
+				// Its sections opened before it shows (a search hit in one): laid out again where the screen it opens on hasn't the room
+				if (this._hostsView && this.RoomOnScreen() < this._canvas.LayoutResult?.Size.Height)
+				{
+					this._canvas.LayOut();
+				}
+
 				this.LayoutDialog();
 				this.StandAtOwnersTop();
 			}
@@ -389,6 +395,41 @@ namespace EveOPreview.View.Windowless
 			}
 		}
 
+		/// <summary>Test seam: the work area of the screen the dialog stands on, as if it were shown there; null: the shown dialog's own.</summary>
+		internal Func<Rectangle> WorkAreaSeam { get; set; }
+
+		// The work area of the screen the shown dialog stands on; null while it isn't shown
+		private Rectangle? ShownWorkArea => this.WorkAreaSeam != null ? this.WorkAreaSeam()
+			: this.Visible ? Screen.FromControl(this).WorkingArea : (Rectangle?)null;
+
+		// The height that screen has for the window (its owner's screen while it opens at its top), in logical px
+		private float? RoomOnScreen()
+		{
+			Rectangle? area = this.ShownWorkArea ?? (this._topOwner != null ? Screen.FromControl(this._topOwner).WorkingArea : (Rectangle?)null);
+			return area?.Height / this._canvas.EngineScale;
+		}
+
+		// The scale the window was last placed at; null before it loaded
+		private float? _placedScale;
+
+		/// <summary>
+		/// The shown dialog takes another size: one that grows past the work area of the screen it stands on moves back inside it (03's More
+		/// settings, whose sections open downwards; the wizard's message lines). Not while its scale changes, which places it itself
+		/// (CanvasScaleChanged)
+		/// </summary>
+		internal void ResizeOnScreen(Action resize)
+		{
+			// Its screen before it grows: grown at a screen's edge, it can lie for the larger part on the next one
+			Rectangle? area = this.ShownWorkArea;
+			Size was = this.Size;
+			resize();
+			bool grown = this.Width > was.Width || this.Height > was.Height;
+			if (area.HasValue && grown && (this._placedScale ?? this._canvas.EngineScale) == this._canvas.EngineScale)
+			{
+				this.Location = MonitorClamping.Within(this.Location, this.Size, area.Value);
+			}
+		}
+
 		// hid: a dialog shown beside it closes with it
 		private void OwnerVisibleChanged(object sender, EventArgs e)
 		{
@@ -478,6 +519,7 @@ namespace EveOPreview.View.Windowless
 
 			// one still opening takes its place at its owner's top at the size of this scale
 			this.StandAtOwnersTop();
+			this._placedScale = this._canvas.EngineScale;
 		}
 
 		/// <summary>
@@ -596,7 +638,7 @@ namespace EveOPreview.View.Windowless
 		{
 			if (this._hostsView)
 			{
-				this.LayoutDialog();
+				this.ResizeOnScreen(this.LayoutDialog);
 			}
 		}
 
@@ -621,6 +663,7 @@ namespace EveOPreview.View.Windowless
 			this._canvas.Background = Token.DialogBorder;
 			// The dialog takes the view's own size (06's New 368 x 110), never the form's first one
 			this._canvas.LaysOutAtOwnSize = true;
+			this._canvas.RoomOnScreen = this.RoomOnScreen;
 			this._canvas.LayoutWindow = window;
 		}
 
@@ -677,6 +720,7 @@ namespace EveOPreview.View.Windowless
 		{
 			this.LayoutDialog();
 			this.StandAtOwnersTop();
+			this._placedScale = this._canvas.EngineScale;
 			base.OnLoad(e);
 			this.TakeFirstFocus();
 		}

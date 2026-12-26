@@ -24,6 +24,16 @@ namespace EveOPreview.View.Windowless
 		/// </summary>
 		internal bool TestWindowFocused { get; set; }
 
+		/// <summary>
+		/// The capture of the key box that has the focus is over (KeyBoxElement.EndCapture): called after a dialog over the page closed. The
+		/// window gives the focus back to the box's hidden control, which starts a capture nobody asked for, with no time limit, or does so
+		/// yet (HotkeyInputControl.OnGotFocus)
+		/// </summary>
+		internal void EndKeyCapture()
+		{
+			(this._focused as KeyBoxElement)?.EndCapture();
+		}
+
 		// A held Enter repeats its key-down (bit 30 of lParam: it was down before): it acts once, as a held Space does, so it never presses
 		// button after button
 		protected override bool ProcessCmdKey(ref Message msg, Keys keyData)

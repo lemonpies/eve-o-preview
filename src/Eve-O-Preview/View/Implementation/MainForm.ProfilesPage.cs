@@ -224,6 +224,8 @@ namespace EveOPreview.View
 
 			EngineMessages.Show(EngineMessages.BuildMessage(ProfilesPage.Row(title, language), ProfilesPage.Row(text, language, args),
 				ProfilesPage.Row("9ce3bd4224", language), Windowless.IconName.MenuProfiles), this);
+			// A message about the page's Hotkey box (a key used elsewhere): its key was taken, so its capture stays over
+			this._profilesCanvas?.EndKeyCapture();
 		}
 
 		// Export: Windows' save dialog with the file-type list's approved row (06 B20, FD8); no title or file name is approved, so none is set

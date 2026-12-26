@@ -361,6 +361,20 @@ namespace EveOPreview.View.Windowless
 			return false;
 		}
 
+		/// <summary>The wheel tilted over a logical point (positive: right): the key box under it takes it while it captures; nothing else scrolls sideways.</summary>
+		internal bool PointerTilt(PointF point, int delta)
+		{
+			for (Element walk = this.HitTest(point); walk != null; walk = walk.Parent)
+			{
+				if (walk is KeyBoxElement { IsLive: true } key)
+				{
+					return key.Tilt(delta);
+				}
+			}
+
+			return false;
+		}
+
 		/// <summary>The pointer left the canvas.</summary>
 		public void PointerLeave()
 		{
@@ -433,6 +447,28 @@ namespace EveOPreview.View.Windowless
 			{
 				handled.Handled = true;
 			}
+		}
+
+		private const int WM_MOUSEHWHEEL = 0x020E;
+
+		// WinForms has no event for the tilt; its message holds the pointer's place in screen px, as the wheel's does. Answering TRUE keeps some
+		// mouse drivers repeating a held tilt (HotkeyInputControl.WndProc). True where a key box took it
+		private bool TakeTilt(ref Message m)
+		{
+			if (m.Msg != WM_MOUSEHWHEEL)
+			{
+				return false;
+			}
+
+			long at = m.LParam.ToInt64();
+			Point screen = new Point((short)(at & 0xFFFF), (short)((at >> 16) & 0xFFFF));
+			if (!this.PointerTilt(this.ToLogical(this.PointToClient(screen)), (short)((m.WParam.ToInt64() >> 16) & 0xFFFF)))
+			{
+				return false;
+			}
+
+			m.Result = (IntPtr)1;
+			return true;
 		}
 
 		// A capture lost mid-press (another window took the mouse) ends the press, a drag goes back and the window stops moving
