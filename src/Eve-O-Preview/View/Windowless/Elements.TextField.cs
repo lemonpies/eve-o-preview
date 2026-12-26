@@ -417,8 +417,8 @@ namespace EveOPreview.View.Windowless
 		private int CaretIndex => this.CaretAtStart || this._box.SelectionLength == 0 ? this._box.SelectionStart : this._box.SelectionStart + this._box.SelectionLength;
 
 		/// <summary>
-		/// The caret's bounds in device px (1 x 12, 1 px after the text before the caret, at the text's start while the empty box has the live focus (its
-		/// placeholder hidden; else after the placeholder), with a selection at its moving end), or empty while none shows
+		/// The caret's bounds in device px (1 x 12, 1 px after the text before the caret, with a selection at its moving end; in an empty box after the
+		/// placeholder while that shows, at the text's start while the live focus hides it), or empty while none shows
 		/// </summary>
 		internal Rectangle CaretBounds(bool focused)
 		{
@@ -428,8 +428,9 @@ namespace EveOPreview.View.Windowless
 			}
 
 			float scale = this.Scale;
-			// An empty box with the live focus has its caret at the text's start; a picture of the drawn focused state keeps the placeholder's end
-			float before = this._box.TextLength == 0 && !this.HasSystemFocus
+			// An empty box with the live focus has its caret at the text's start, its placeholder hidden; a box that keeps its placeholder then (the top
+			// bar's search: "The 1 px caret follows the prompt placeholder") and a picture of the drawn focused state have it at the placeholder's end
+			float before = this._box.TextLength == 0 && (!this.HasSystemFocus || this.PlaceholderWhileFocused)
 				? this.Measure(this.Placeholder)
 				: this.Measure(this._box.Text.Substring(0, Math.Min(this.CaretIndex, this._box.TextLength)));
 			int x = (int)Math.Round(this.TextOrigin() + before, MidpointRounding.AwayFromZero) + PaintContext.ToDevice(CaretGap, scale);

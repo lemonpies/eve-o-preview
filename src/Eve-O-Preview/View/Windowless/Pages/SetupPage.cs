@@ -30,8 +30,8 @@ namespace EveOPreview.View.Windowless.Pages
 		// 07-setup and 07-setup-page-row-states draw it (excerpt-1 and excerpt-2 Off, excerpt-3 On)
 		private const string DebugValueRun = "dbg-on";
 
-		// "Default" (S25)
-		private const string DefaultStorageRow = "808d7dca8a";
+		// "Default" (S25), as "Default (AppData)" says it in every language; the profile's name "Default" is another word in Polish and Spanish
+		private const string DefaultStorageLocale = "Common.DefaultWord";
 
 		// The size texts (S26): "{0} KB" below a megabyte, whole numbers; "{0} MB" from there, one decimal
 		internal const string KilobytesRow = "49102c787f";
@@ -147,7 +147,7 @@ namespace EveOPreview.View.Windowless.Pages
 		internal void ShowStorage(Configuration.StorageLocationSource source)
 		{
 			this.SetStorage(source == Configuration.StorageLocationSource.DefaultAppData
-				? SetupPage.Plain(DefaultStorageRow, this.Canvas.Language)
+				? TextAlternates.Text(new TextAlternate { Locale = DefaultStorageLocale }, this.Canvas.Language, string.Empty)
 				: SetupPage.StorageText(source, this.Canvas.Language));
 		}
 
