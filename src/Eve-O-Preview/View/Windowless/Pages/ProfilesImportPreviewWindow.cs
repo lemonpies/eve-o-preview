@@ -43,9 +43,6 @@ namespace EveOPreview.View.Windowless.Pages
 		private const string SourcePick = "dialog-import-configuration-17-import-automatically-several-files-fo-dark-660-546-px";
 		private const string SourceCut = "dialog-import-configuration-19-long-source-path-cut-with-and-hovered-dark-660-546-px";
 
-		// The tabs' labels (Summary, Unchanged ({0}), Changed ({0}), Not imported ({0})), each drawn as "tab:" or "tab.sel:" + its row
-		private static readonly string[] TabRows = { "12b71c3e0f", "e2438f0d42", "f564d78e1b", "e4280aab9b" };
-
 		// The footer hints by how many lines show (IP44-IP46): the drawn nodes of a state with that many, filled in order
 		private static readonly string[][] HintNodes =
 		{
@@ -369,7 +366,7 @@ namespace EveOPreview.View.Windowless.Pages
 				this.SetTexts(language);
 				(string basis, List<ViewBlock> blocks) = this.StateOf(cut);
 				this.States.ShowView(basis, blocks.ToArray());
-				this.ImportedSettings.SetRows(this.RowsOfTab(language));
+				this.ImportedSettings.SetRows(ProfilesImportPreviewRows.RowsOfTab(this._tab, this._shown, this.EnabledSections, language));
 				if (this.IsSeveral)
 				{
 					this.Profiles.SetRows(this._report.AvailableProfiles.Select(p => new TableRow(p, null, p)));
@@ -487,17 +484,7 @@ namespace EveOPreview.View.Windowless.Pages
 				cutLine.NamePart = this._report.SourcePath;
 			}
 
-			string[] counts =
-			{
-				null, this._shown.KeptCount.ToString(CultureInfo.InvariantCulture), this._shown.ChangedCount.ToString(CultureInfo.InvariantCulture),
-				this._shown.DroppedCount.ToString(CultureInfo.InvariantCulture)
-			};
-			for (int i = 0; i < ProfilesImportPreviewWindow.TabRows.Length; i++)
-			{
-				string text = counts[i] == null ? ProfilesPage.Row(ProfilesImportPreviewWindow.TabRows[i], language) : ProfilesPage.Row(ProfilesImportPreviewWindow.TabRows[i], language, counts[i]);
-				this.Canvas.SetNodeText("tab:" + ProfilesImportPreviewWindow.TabRows[i], text);
-				this.Canvas.SetNodeText("tab.sel:" + ProfilesImportPreviewWindow.TabRows[i], text);
-			}
+			ProfilesImportPreviewRows.SetTabTexts(this.Canvas, this._shown, language);
 
 			List<string> hints = this.HintLines();
 			string[] nodes = ProfilesImportPreviewWindow.HintNodes[hints.Count - 1];
@@ -511,21 +498,6 @@ namespace EveOPreview.View.Windowless.Pages
 			{
 				this.Canvas.SetNodeText("kmsg.err:720827bd73", broken);
 				this.Canvas.SetNodeText("kmsg.err:59cc38c327", broken);
-			}
-		}
-
-		private List<TableRow> RowsOfTab(string language)
-		{
-			switch (this._tab)
-			{
-				case 1:
-					return ProfilesImportPreviewRows.UnchangedRows(this._shown, language);
-				case 2:
-					return ProfilesImportPreviewRows.ChangedRows(this._shown, language);
-				case 3:
-					return ProfilesImportPreviewRows.NotImportedRows(this._shown, language);
-				default:
-					return ProfilesImportPreviewRows.SummaryRows(ProfilesImportPreviewRows.Summary(this._shown, this.EnabledSections), language);
 			}
 		}
 

@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Windows.Forms;
 using EveOPreview.Configuration;
+using EveOPreview.Configuration.Import;
 
 namespace EveOPreview.View
 {
@@ -109,9 +110,10 @@ namespace EveOPreview.View
 		// Import from config file: a file picked with Browse… or a path typed; the presenter reads its characters and
 		// shows them (ShowCharacterFile), or says it can't be read (ShowCharacterFileUnreadable)
 		Action<string> CharacterFileChosen { get; set; }
-		// Its Bring in: the ticked titles, and whether their saved labels, hotkeys and per-character settings come with them
+		// Its Bring in: the ticked titles, or (true) the whole file into the active profile, its characters and everything else it holds
 		Action<IReadOnlyList<string>, bool> CharacterFileBringInRequested { get; set; }
-		void ShowCharacterFile(string path, IReadOnlyList<CharacterFileEntry> rows);
+		// report: what a whole import of it brings and leaves out (null: no file read)
+		void ShowCharacterFile(string path, IReadOnlyList<CharacterFileEntry> rows, ProfileImportReport report);
 		// line: the line the file stopped being readable at, where known
 		void ShowCharacterFileUnreadable(int? line);
 		// The question before characters already on the page take a file's settings: true to overwrite them

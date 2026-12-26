@@ -34,11 +34,18 @@ namespace EveOPreview.Presenters
 				&& string.Equals((known ?? string.Empty).Trim(), name, StringComparison.OrdinalIgnoreCase)).ToList();
 		}
 
+		// How many imported rows are this title: those by id, and the one a configuration file brought in by name
+		private int ImportedRowsOf(string title)
+		{
+			bool byName = this._configurationStorage.AppSettings?.IsImportedCharacterName(KnownCharacters.NameOfTitle(title)) ?? false;
+			return this.ImportedEntriesOf(title).Count + (byName ? 1 : 0);
+		}
+
 		// A row is offered for Forget when its client is not open and there is something to forget. An entry of another program's window
 		// is offered open or not: its Forget takes the entry away, as the Other programs tab's untick does for an open window
 		private bool CanForgetTitle(string title, bool isOpen, bool hasSettings, bool added)
 		{
-			return (this.ApplicationEntryOf(title).Entry != null) || (!isOpen && (hasSettings || added || (this.ImportedEntriesOf(title).Count > 0)));
+			return (this.ApplicationEntryOf(title).Entry != null) || (!isOpen && (hasSettings || added || (this.ImportedRowsOf(title) > 0)));
 		}
 
 		private void ForgetCharacter(string title)
@@ -65,7 +72,7 @@ namespace EveOPreview.Presenters
 			}
 
 			ClientRemoval counted = profile.CountClientSettings(title);
-			int importedRows = this.ImportedEntriesOf(title).Count;
+			int importedRows = this.ImportedRowsOf(title);
 			if (!counted.Any && (importedRows == 0))
 			{
 				// No setting is saved, so nothing is lost and nothing is asked: a row added with "+ Add character…" just goes, and with

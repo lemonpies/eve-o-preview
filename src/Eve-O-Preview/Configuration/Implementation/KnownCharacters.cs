@@ -115,9 +115,10 @@ namespace EveOPreview.Configuration
 				? appSettings.LauncherIdentity.Accounts().SelectMany(account => account.Characters)
 				: Enumerable.Empty<string>();
 			// (d) The characters the user imported (the app-wide ImportedCharacters of the character import, plan 4.7, step 12): ids
-			// and tenants, named by the identity store; one without a name there isn't a row (every setting is keyed by the title)
+			// and tenants, named by the identity store; one without a name there isn't a row (every setting is keyed by the title).
+			// Those brought in from a configuration file are kept by name
 			IEnumerable<string> importedNames = (appSettings != null)
-				? appSettings.ImportedCharacters.Select(entry => appSettings.LauncherIdentity.TryGetCharacterName(entry.Tenant, entry.Id, out string name) ? name : null)
+				? appSettings.ImportedCharacters.Select(entry => appSettings.LauncherIdentity.TryGetCharacterName(entry.Tenant, entry.Id, out string name) ? name : null).Concat(appSettings.ImportedCharacterNames)
 				: Enumerable.Empty<string>();
 
 			// The login-screen preset's keys are names, compared in any case (entry 19); every other setting keys a title exactly

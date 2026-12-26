@@ -57,7 +57,9 @@ namespace EveOPreview.View.Windowless.Layout
 				item.MinBefore = items.Count > 0 ? gap : 0f;
 				item.FreeBefore = Math.Max(0f, before - item.MinBefore);
 				item.Spacer = child.Data.Grow > 0 && child.Children.Count == 0 && child.Data.Text == null && child.Data.Icon == null;
-				bool flexible = !item.Spacer && child.Data.Grow > 0;
+				// Down, a body that scrolls past the ceiling holds no spare height, drawn with flex: 1 too: its content's height is its need, so a
+				// second line in it makes the window taller, and it gives height up only in a window at the ceiling (Shrink)
+				bool flexible = !item.Spacer && child.Data.Grow > 0 && (horizontal || !(child is ScrollBodyNode));
 				item.Least = item.Spacer ? 0f : (flexible ? Math.Min(child.Need(horizontal), child.Min(horizontal)) : child.Need(horizontal));
 				item.Spare = flexible ? Math.Max(0f, item.Floor - item.Least) : 0f;
 				item.Shrink = horizontal

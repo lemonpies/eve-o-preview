@@ -710,6 +710,8 @@ namespace EveOPreview.View.Windowless
 			// 07-setup-redesign.html
 			[Token.SetupWstepWstepHalfLBack] = (Color.FromArgb(255, 56, 60, 68), Color.FromArgb(255, 200, 206, 214)),
 			// 00-shared-states-and-pickers.html
+			[Token.SharedStatesAndPickersCbBoxBorder] = (Color.FromArgb(255, 140, 140, 140), Color.FromArgb(255, 140, 140, 140)),
+			// 00-shared-states-and-pickers.html
 			[Token.SharedStatesAndPickersMsBodyBtnBack] = (Color.FromArgb(255, 245, 245, 245), Color.FromArgb(255, 245, 245, 245)),
 			// 00-shared-states-and-pickers.html
 			[Token.SharedStatesAndPickersMsBodyBtnBorder] = (Color.FromArgb(255, 188, 188, 188), Color.FromArgb(255, 188, 188, 188)),

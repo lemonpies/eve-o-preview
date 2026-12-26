@@ -96,6 +96,8 @@ namespace EveOPreview.Configuration
 		bool DeleteProfile(string name);
 		bool SwitchProfile(string name);
 		void ResetActiveProfileToDefaults();
+		// Another configuration in the place of the active profile's, saved: a file imported into the profile
+		void ReplaceActiveProfile(IThumbnailConfiguration configuration);
 		bool ExportProfile(string destinationPath);
 		string ImportProfile(string sourcePath);
 		string ImportProfile(string sourcePath, IThumbnailConfiguration configuration, string targetProfileName);

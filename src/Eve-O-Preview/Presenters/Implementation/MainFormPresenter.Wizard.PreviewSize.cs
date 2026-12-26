@@ -70,6 +70,7 @@ namespace EveOPreview.Presenters
 
 			bool fresh = this._configurationStorage.ProfileCreatedFromDefaultsAtStart
 				&& !this._wizardFoundUsed
+				&& !this._wholeFileBroughtIn
 				&& !this._wizardPreviewSizeTouched
 				&& (source.Size == PreviewShapes.DefaultSize)
 				&& !source.Locked;

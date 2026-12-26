@@ -52,14 +52,7 @@ namespace EveOPreview.Presenters
 		// before that, and no profile is made active here. The callers tell the player what happened
 		private ProfileImportOutcome ImportProfilesFrom(string path)
 		{
-			// The player's app-wide answers now, so the preview shows which of them the import's Permissions section changes
-			AppSettings app = this._configurationStorage.AppSettings;
-			Dictionary<string, bool> currentPermissions = new Dictionary<string, bool>(StringComparer.Ordinal)
-			{
-				{ nameof(AppSettings.CheckForUpdates), app.CheckForUpdates },
-				{ nameof(AppSettings.DisableGameLogFeatures), app.DisableGameLogFeatures }
-			};
-			ProfileImportReport report = ProfileImportReader.Read(path, currentPermissions);
+			ProfileImportReport report = this.ReadImport(path);
 			if (!report.IsValidProfile)
 			{
 				ProfileImportLog.WriteRefusal(path, report.RefusalReason);
@@ -75,23 +68,10 @@ namespace EveOPreview.Presenters
 				return new ProfileImportOutcome(ProfileImportStatus.Cancelled);
 			}
 
-			// the player refused the game log features and this configuration's answers allow them (the reader drops an allowing answer):
-			// asked before anything is applied, in the words of every other door. Going back applies nothing; going on takes the imported
-			// answer of the game log features (the refusal lifted, the name lookup with them) with the rest below. An import that leaves
-			// the refusal alone, or that only refuses where the player allowed, asks nothing
-			Dictionary<string, bool> permissions = new Dictionary<string, bool>(report.PermissionsToApply(choice.EnabledSections), StringComparer.Ordinal);
-			Dictionary<string, bool> allowing = MainFormPresenter.AllowingGameLogAnswersOf(report, choice.EnabledSections);
-			if (allowing.ContainsKey(nameof(AppSettings.DisableGameLogFeatures)))
+			Dictionary<string, bool> permissions = this.PermissionsToImport(report, choice.EnabledSections);
+			if (permissions == null)
 			{
-				if (!this.AskGameLogFeaturesBack())
-				{
-					return new ProfileImportOutcome(ProfileImportStatus.Cancelled);
-				}
-
-				foreach (KeyValuePair<string, bool> answer in allowing)
-				{
-					permissions[answer.Key] = answer.Value;
-				}
+				return new ProfileImportOutcome(ProfileImportStatus.Cancelled);
 			}
 
 			List<string> importedNames = new List<string>();
@@ -148,6 +128,42 @@ namespace EveOPreview.Presenters
 
 			this.ApplyImportedPermissions(permissions);
 			return new ProfileImportOutcome(ProfileImportStatus.Imported, importedNames, notSavedNames);
+		}
+
+		// A file read for an import with the player's app-wide answers now, so its preview shows which of them the Permissions section changes
+		private ProfileImportReport ReadImport(string path)
+		{
+			AppSettings app = this._configurationStorage.AppSettings;
+			return ProfileImportReader.Read(path, new Dictionary<string, bool>(StringComparer.Ordinal)
+			{
+				{ nameof(AppSettings.CheckForUpdates), app.CheckForUpdates },
+				{ nameof(AppSettings.DisableGameLogFeatures), app.DisableGameLogFeatures }
+			});
+		}
+
+		// The app-wide answers an import brings, or null where the player goes back.
+		// the player refused the game log features and this configuration's answers allow them (the reader drops an allowing answer):
+		// asked before anything is applied, in the words of every other door. Going back applies nothing; going on takes the imported
+		// answer of the game log features (the refusal lifted, the name lookup with them) with the rest. An import that leaves
+		// the refusal alone, or that only refuses where the player allowed, asks nothing
+		private Dictionary<string, bool> PermissionsToImport(ProfileImportReport report, ISet<ProfileImportSection> enabledSections)
+		{
+			Dictionary<string, bool> permissions = new Dictionary<string, bool>(report.PermissionsToApply(enabledSections), StringComparer.Ordinal);
+			Dictionary<string, bool> allowing = MainFormPresenter.AllowingGameLogAnswersOf(report, enabledSections);
+			if (allowing.ContainsKey(nameof(AppSettings.DisableGameLogFeatures)))
+			{
+				if (!this.AskGameLogFeaturesBack())
+				{
+					return null;
+				}
+
+				foreach (KeyValuePair<string, bool> answer in allowing)
+				{
+					permissions[answer.Key] = answer.Value;
+				}
+			}
+
+			return permissions;
 		}
 
 		// The allowing answer of the game log features the reader dropped (the refusal lifted), while the Permissions section is

@@ -2,7 +2,7 @@
  "format": 1,
  "page": "03-characters",
  "source": "03-characters-redesign.html",
- "sha256": "bf9a946c194aa6f775bf609baac7d98619a101bec1cc3714e451fa989dc70913",
+ "sha256": "8f51b5ba8127f23933ba3479adc090bc2804ba1a496eddef78a5a8be4022d012",
  "edge": "Edge 159.0.0.0",
  "readings": ["D1", "D2", "D3"],
  "views": [
@@ -28165,53 +28165,50 @@
         "interactive": true,
         "children": [
          {
-          "name": "box.on",
+          "name": "box",
           "id": "box",
-          "kind": "Label",
-          "layout": "icon",
+          "kind": "Box",
+          "layout": "row",
           "box": [9, 298, 13, 13],
           "pw": [0, 0, 0, 0],
           "ph": [0, 112, 0, 0],
-          "row": ".cb .box.on",
-          "state": "Checked",
-          "cls": "box on",
+          "row": ".cb .box",
+          "cls": "box",
           "border": [1, 1, 1, 1],
           "margin": [1, 6, 0, 0],
           "radius": [3, 3, 3, 3],
+          "justify": "center",
+          "align": "center",
           "specW": "13px",
           "specH": "13px",
-          "glyph": "✓",
-          "glyphPx": 9,
-          "glyphBold": true,
           "tokens": {
-           "fill": "AccordionOpenArrow",
-           "border": "DialogIconBorder",
-           "text": "FilledCheckTick"
+           "fill": "InputBack",
+           "border": "FilledCheckBorder"
           },
           "drawnBy": "cb"
          },
          {
-          "name": "span:80f98f0100",
-          "id": "span:80f98f0100",
+          "name": "span:b60fa57f52",
+          "id": "span:b60fa57f52",
           "kind": "Label",
           "layout": "text",
-          "box": [28, 297, 309.25, 13.42],
+          "box": [28, 297, 287.34, 13.42],
           "pw": [0, 0, 0.0, 0.0],
           "ph": [0, 112, 0.0, 0.0],
           "tokens": {
            "text": "InputText"
           },
           "text": {
-           "key": "80f98f0100",
-           "src": "Also import saved labels, hotkeys and per-character settings",
-           "en": "Also import saved labels, hotkeys and per-character settings",
+           "key": "b60fa57f52",
+           "src": "Also import the rest of my profile besides my characters",
+           "en": "Also import the rest of my profile besides my characters",
            "sample": false,
            "role": "Body",
            "lineHeight": 13.42,
            "lines": [
-            [28, 295, 337.25, 311]
+            [28, 295, 315.34, 311]
            ],
-           "maxContent": 309.25,
+           "maxContent": 287.34,
            "ellipsis": false,
            "whiteSpace": "normal",
            "align": "start",
@@ -28223,7 +28220,7 @@
             "weight": 400,
             "family": "Segoe UI"
            },
-           "locale": "Windowless.t.80f98f0100",
+           "locale": "Windowless.t.b60fa57f52",
            "anchor": "left"
           },
           "growth": "right"

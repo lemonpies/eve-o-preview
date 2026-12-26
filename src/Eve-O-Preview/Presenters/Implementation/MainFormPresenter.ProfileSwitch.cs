@@ -186,21 +186,31 @@ namespace EveOPreview.Presenters
 				this._saveFailureNoticed = false;
 			}
 
-			if (switched && !MainFormPresenter.SameSizes(beforePerClientSizes, this._configuration.PerClientThumbnailSize))
+			if (switched)
 			{
-				// A preview that had a size of its own in the profile left and has none in this one is set to the global size by the
-				// size pass only; the layout pass keeps the size it has. So the pass runs, though the global size may be the same
-				this._perClientSizesSwitched = true;
-			}
-			if (switched && (beforeSize != this._configuration.ThumbnailSize))
-			{
-				this._lastConfiguredThumbnailSize = beforeSize;
+				this.NoteSizesBefore(beforeSize, beforePerClientSizes);
 			}
 
 			MainFormPresenter.LogProfileSwitch(name, source, switched
 				? (unsavedLeft ? "made, but the changes of the profile left could not be saved" : "made")
 				: "not made, the cause is in the row before");
 			return switched;
+		}
+
+		// The sizes before another configuration took the live one's place: UpdatePreviewSettings runs the size pass where they differ
+		private void NoteSizesBefore(Size size, Dictionary<string, Size> perClientSizes)
+		{
+			if (!MainFormPresenter.SameSizes(perClientSizes, this._configuration.PerClientThumbnailSize))
+			{
+				// A preview that had a size of its own before and has none now is set to the global size by the
+				// size pass only; the layout pass keeps the size it has. So the pass runs, though the global size may be the same
+				this._perClientSizesSwitched = true;
+			}
+
+			if (size != this._configuration.ThumbnailSize)
+			{
+				this._lastConfiguredThumbnailSize = size;
+			}
 		}
 
 		private static void LogProfileSwitch(string name, string source, string outcome)
