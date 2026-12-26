@@ -8,10 +8,10 @@ using EveOPreview.View.Windowless.Layout;
 
 namespace EveOPreview.View.Windowless.Pages
 {
-	// The Import cycle groups window's own rules: the tab, each tab's rows and their ticks, the count line, Bring in, and the drawn view they
+	// The Import cycle groups window's own rules: the tab, each tab's rows and their ticks, the count line, Import, and the drawn view they
 	// make. The launcher tab reads nothing until Scan Launcher (B13); the config file tab reads the path in its box when the focus leaves it or
-	// on Browse… (B24). Bring in hands the ticked rows to the presenter and the window stays open, the rows brought in showing "already exists"
-	// (B19); only Bring in is ever greyed, while no row is ticked
+	// on Browse… (B24). Import hands the ticked rows to the presenter and the window stays open, the rows brought in showing "already exists"
+	// (B19); only Import is ever greyed, while no row is ticked
 	internal sealed partial class CycleGroupsImportWindow
 	{
 		// The Characters cell names every character of a group of up to three, else the first two and "+ {N-2} more" (B16, lt:198)
@@ -55,14 +55,14 @@ namespace EveOPreview.View.Windowless.Pages
 		/// <summary>Browse…: the path Windows' open dialog gives, or null.</summary>
 		internal Func<string> BrowseRequested { get; set; }
 
-		/// <summary>Bring in: the presenter adds the ticked rows (a tab's, in the table's order) and answers the keys it left off.</summary>
+		/// <summary>Import: the presenter adds the ticked rows (a tab's, in the table's order) and answers the keys it left off.</summary>
 		internal Func<CycleGroupsImportTab, IReadOnlyList<CycleGroupImportRow>, IReadOnlyList<CycleGroupKeyLeftOff>> BringInRequested { get; set; }
 
 		/// <summary>Whether a cycle group has a name now (a row shows "already exists").</summary>
 		internal Func<string, bool> NameInUse { get; set; }
 
 		/// <summary>
-		/// Whether another profile was loaded since the window opened: Scan Launcher, the path and Bring in then do nothing, the window left
+		/// Whether another profile was loaded since the window opened: Scan Launcher, the path and Import then do nothing, the window left
 		/// as it is
 		/// </summary>
 		internal Func<bool> ProfileChanged { get; set; }
@@ -78,7 +78,7 @@ namespace EveOPreview.View.Windowless.Pages
 		/// <summary>The rows of the tab shown that are ticked, in the table's order.</summary>
 		internal IReadOnlyList<CycleGroupImportRow> TickedRows => this.ShownRows.Where((row, i) => this._ticked.Contains(this.KeyOf(i))).ToList();
 
-		/// <summary>Whether Bring in can be pressed: a row of the tab shown is ticked.</summary>
+		/// <summary>Whether Import can be pressed: a row of the tab shown is ticked.</summary>
 		internal bool CanBringIn => this.TickedRows.Count > 0;
 
 		/// <summary>The drawn view the window shows now ("page/view").</summary>
@@ -90,7 +90,7 @@ namespace EveOPreview.View.Windowless.Pages
 		/// </summary>
 		internal string PicturedView { get; set; }
 
-		/// <summary>The keys the last Bring in left off, as the lines under the table say them (B28), at most five holders and "+ {0} more".</summary>
+		/// <summary>The keys the last Import left off, as the lines under the table say them (B28), at most five holders and "+ {0} more".</summary>
 		internal IReadOnlyList<string> KeyLines { get; private set; } = Array.Empty<string>();
 
 		/// <summary>
@@ -113,7 +113,7 @@ namespace EveOPreview.View.Windowless.Pages
 			this.Refresh();
 		}
 
-		// The page's rules once its elements are found: the tabs, Scan Launcher, the path box, Browse…, Bring in and the ticks
+		// The page's rules once its elements are found: the tabs, Scan Launcher, the path box, Browse…, Import and the ticks
 		private void Bound()
 		{
 			this._tabs.SelectionChanged += (sender, e) => this.Raise(this.TabChosen);
@@ -125,7 +125,7 @@ namespace EveOPreview.View.Windowless.Pages
 			this.Canvas.LayoutDone += (sender, e) => this.WireTicks();
 		}
 
-		// Enter in the path box reads the path; elsewhere it presses Bring in while it can be pressed, and the window stays open
+		// Enter in the path box reads the path; elsewhere it presses Import while it can be pressed, and the window stays open
 		private void TakeEnter()
 		{
 			this.Canvas.AcceptAction = () =>
@@ -269,7 +269,7 @@ namespace EveOPreview.View.Windowless.Pages
 		// The shown tab's rows' keys start with it: each tab's ticks are its own
 		private string TabPrefix => this._tab == CycleGroupsImportTab.Launcher ? "launch" : "file";
 
-		/// <summary>Shows the state the model makes: its view, its rows and their texts, the count line and Bring in.</summary>
+		/// <summary>Shows the state the model makes: its view, its rows and their texts, the count line and Import.</summary>
 		internal void Refresh()
 		{
 			string language = this._language;
@@ -413,7 +413,7 @@ namespace EveOPreview.View.Windowless.Pages
 				: ProfilesPage.Row(ids == 1 ? CycleGroupsImportWindow.NewOneIdRow : CycleGroupsImportWindow.NewIdsRow, language, count, ids.ToString(CultureInfo.InvariantCulture));
 		}
 
-		// The lines under the table for the keys Bring in left off (B28,:272-273): one per holder, "Hotkeys that are already used by {1} were
+		// The lines under the table for the keys Import left off (B28,:272-273): one per holder, "Hotkeys that are already used by {1} were
 		// not imported: {0}.", at most five, then "+ {0} more"
 		internal static IReadOnlyList<string> LinesOf(IReadOnlyList<CycleGroupKeyLeftOff> leftOff, string language)
 		{

@@ -9,8 +9,8 @@ namespace EveOPreview.View.Windowless.Pages
 	/// The Import cycle groups window (04's windows 2a and 2b): the drawn window the cycle groups' import buttons open, whose drawn views are
 	/// its states. Its two records are the window's two tabs (04-cycle-groups-import: part-import-launcher and part-import-file) and the
 	/// launcher tab with the launcher table's companion drawing (04-cycle-groups-import-launcher-table: dialog-import-cycle-groups). The
-	/// window's own rules, the tab, the rows and their ticks, the count line and Bring in, are in CycleGroupsImportWindow.Behaviour.cs; the
-	/// window reads and saves nothing itself: Scan Launcher, the path and Bring in go to the presenter through the window's actions
+	/// window's own rules, the tab, the rows and their ticks, the count line and Import, are in CycleGroupsImportWindow.Behaviour.cs; the
+	/// window reads and saves nothing itself: Scan Launcher, the path and Import go to the presenter through the window's actions
 	/// </summary>
 	internal sealed partial class CycleGroupsImportWindow
 	{
@@ -30,7 +30,7 @@ namespace EveOPreview.View.Windowless.Pages
 		private const string PathId = "tb";
 		private const string BrowseId = "btn:c1b20f5242";
 		private const string FileCountId = "hint:84f3e4019c";
-		private const string BringInId = "btn.pri:8dab7b74b9";
+		private const string BringInId = "btn.pri:d6fbc9d2bd";
 		private const string CloseId = "btn:bbfa773e5a";
 
 		// The window's title (row 1accc83e0d), the title of its Windows form too
@@ -97,7 +97,7 @@ namespace EveOPreview.View.Windowless.Pages
 		private readonly Element _tableFrame;
 
 		/// <summary>
-		/// The window as a modal dialog in a language: Close and the "×" close it (Esc too); Bring in never closes it. The caller fills it,
+		/// The window as a modal dialog in a language: Close and the "×" close it (Esc too); Import never closes it. The caller fills it,
 		/// shows it (DialogWindow.ShowOver) and disposes the dialog
 		/// </summary>
 		internal static CycleGroupsImportWindow Open(string language)

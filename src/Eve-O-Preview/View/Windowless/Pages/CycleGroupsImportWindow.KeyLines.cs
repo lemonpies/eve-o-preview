@@ -7,7 +7,7 @@ using EveOPreview.View.Windowless.Layout;
 namespace EveOPreview.View.Windowless.Pages
 {
 	/// <summary>
-	/// The lines under the table for the keys Bring in left off (B28; nd C11; no record draws them): on both tabs, under the table and above
+	/// The lines under the table for the keys Import left off (B28; nd C11; no record draws them): on both tabs, under the table and above
 	/// the footer, in the 06 import preview's footer hint-line look (its .footer-hints column and .hint line, 06-profiles-import-preview),
 	/// one line per holder, at most five, then one muted "+ {0} more" line in the look of this window's own muted hint (lt's .hint.mut). The
 	/// table keeps its height and the body its 8 px bottom padding (.3): the first line grows the window by the 8 px above it and its

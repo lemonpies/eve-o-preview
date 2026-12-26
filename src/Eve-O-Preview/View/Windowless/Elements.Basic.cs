@@ -493,6 +493,13 @@ namespace EveOPreview.View.Windowless
 
 		public override void Paint(PaintContext context)
 		{
+			if (this.DrawnAs != null)
+			{
+				this.DrawnAs.Bounds = this.Bounds;
+				this.DrawnAs.Paint(context);
+				return;
+			}
+
 			HashSet<string> chips = this.ChipRuns();
 			// A table cell's text of a row the pointer is on or presses, where the row takes the pointer for its tick: the row's hover or pressed fill
 			this.PaintLook(context, this.BoxFill.HasValue ? TableRowElement.CellFill(this) ?? this.BoxFill : null, this.BoxBorder, this.BoxDashed, this.LiveInk, this.Outline, this.BoxSides, chips == null ? null : LabelElement.Only(this.LayoutLines, run => !chips.Contains(run.Element)));

@@ -13,7 +13,7 @@ namespace EveOPreview.Presenters
 	// Cycle groups window's "Add from launcher…" on its launcher tab. The launcher tab reads the launcher's logs only on Scan Launcher (B13),
 	// asking the game-log question first while the features are refused (B14); every launch group is listed, one a cycle group has the name of
 	// as "already exists" (B15), and a character EVE-O knows no name of by its id (B16, B18). The config file tab reads the file it is given,
-	// read only (ProfileImportReader.ReadCycleGroups), and lists its cycle groups (B25). Bring in adds the ticked rows beside the groups there
+	// read only (ProfileImportReader.ReadCycleGroups), and lists its cycle groups (B25). Import adds the ticked rows beside the groups there
 	// are and the window stays open (B19): a taken name comes in as "Name (2)" (B20, 16), a file group's key something else holds is left off
 	// and the window says by whom (B28), a launch group comes in with no keys, and the first group that came in is the one the page selects
 	// (B71). No closing message (B21, C11)
@@ -29,7 +29,7 @@ namespace EveOPreview.Presenters
 		}
 
 		// The profile loads counted when the window opened (_profileLoads): another profile loaded while it is open (a switch hotkey, the
-		// configuration file reloaded) makes Scan Launcher, the path and Bring in do nothing, as the question this window replaces did (EVE-O's
+		// configuration file reloaded) makes Scan Launcher, the path and Import do nothing, as the question this window replaces did (EVE-O's
 		// MainFormPresenter.LaunchGroups.cs:360-363)
 		private int _importProfileLoads;
 

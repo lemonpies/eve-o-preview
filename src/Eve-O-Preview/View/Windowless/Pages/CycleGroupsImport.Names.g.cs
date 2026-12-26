@@ -22,7 +22,7 @@ namespace EveOPreview.View.Windowless.Pages
 			/// <summary>CheckBox in part-import-launcher</summary>
 			internal const string CellCb = "cell-cb";
 			/// <summary>Button in part-import-launcher</summary>
-			internal const string BtnPriBringIn = "btn.pri:8dab7b74b9";
+			internal const string BtnPriImport = "btn.pri:d6fbc9d2bd";
 			/// <summary>Button in part-import-launcher</summary>
 			internal const string BtnClose = "btn:bbfa773e5a";
 			/// <summary>TextField in part-import-file</summary>
