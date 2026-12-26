@@ -110,7 +110,7 @@ namespace EveOPreview.UI.Hotkeys
 				{
 					MouseHotkeyHook._gate = new MouseButtonGate();
 					MouseHotkeyHook._threadId = 0;
-					MouseHotkeyHook._thread = new Thread(MouseHotkeyHook.Run) { IsBackground = true, Priority = ThreadPriority.AboveNormal, Name = "MouseHotkeyHook" };
+					MouseHotkeyHook._thread = new Thread(MouseHotkeyHook.Run) { IsBackground = true, Priority = ThreadPriority.Highest, Name = "MouseHotkeyHook" };
 					MouseHotkeyHook._thread.Start();
 				}
 			}
