@@ -52,13 +52,13 @@ on the official EVE Image Server.
 Data tables: Services/Implementation/Intel/ in the program's source folder
 (built into the program), made from the EVE Online Static Data Export (SDE),
 release 20261120T165826Z
-https://sde.evetech.net/tranquility/20261120T165826Z/
+https://developers.eveonline.com/static-data
 
   DotlanSystems.txt
     The names of the solar systems, constellations and regions, from
     mapSolarSystems.jsonl, mapConstellations.jsonl and mapRegions.jsonl
   WormholeClasses.txt
-    The wormhole class of each wormhole region, from the same release
+    The wormhole class of the wormhole regions, from the same release
 
 -------------------------------------------------------------------------------
 LightInject 7.0.1
