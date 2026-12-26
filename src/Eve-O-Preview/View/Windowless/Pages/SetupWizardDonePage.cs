@@ -27,8 +27,8 @@ namespace EveOPreview.View.Windowless.Pages
 		private const string NoneRow = "6eef664840";
 		private const string MoreRow = "c10e72a394";
 
-		// The theme names in AppTheme's order: Dark, Light, Follow Windows
-		private static readonly string[] ThemeRows = { "ae1ef01432", "a36ef8aba2", "3b8e54a628" };
+		// The theme names in AppTheme's order: Dark, Light, OS default (FollowWindows)
+		private static readonly string[] ThemeRows = { "ae1ef01432", "a36ef8aba2", "f46e8f1cd5" };
 
 		// A group's line by its count (many, one) and keys (both, forward only, backward only, none): b5f99fafef and its seven twins
 		private static readonly string[,] GroupRows =

@@ -2,7 +2,7 @@
  "format": 1,
  "page": "07-setup-page-row-states",
  "source": "07-setup-page-row-states.html",
- "sha256": "00c5f0b43f0984f8fbcb4b34f850012b68cde5ea35938496dd6e136152eb8574",
+ "sha256": "65d691365e44571fa022f27f3c20c19af0653a15428521825aa914be671605f9",
  "edge": "Edge 159.0.0.0",
  "readings": ["D1", "D2", "D3"],
  "views": [
@@ -4773,7 +4773,7 @@
                       "id": "seg@a797e30923",
                       "kind": "Segmented",
                       "layout": "row",
-                      "box": [634, 145.5, 200.78, 22],
+                      "box": [634, 145.5, 170.84, 22],
                       "pw": [94, 0.0, 0.0, 0],
                       "ph": [0, 0.0, 0.0, 0],
                       "style": "Inline",
@@ -4792,13 +4792,103 @@
                       "interactive": true,
                       "children": [
                        {
+                        "name": "opt:f46e8f1cd5",
+                        "id": "opt:f46e8f1cd5",
+                        "kind": "Label",
+                        "layout": "text",
+                        "box": [636, 147.5, 74.16, 18],
+                        "pw": [94, 0.0, 0.0, 0],
+                        "ph": [0, 0.0, 0.0, 0],
+                        "cls": "opt",
+                        "pad": [0, 9, 0, 9],
+                        "border": [1, 1, 1, 1],
+                        "radius": [3, 3, 3, 3],
+                        "justify": "center",
+                        "align": "center",
+                        "tokens": {
+                         "text": "InlineSegmentText"
+                        },
+                        "drawnBy": "seg#0",
+                        "text": {
+                         "key": "f46e8f1cd5",
+                         "src": "OS default",
+                         "en": "OS default",
+                         "sample": false,
+                         "role": "Body",
+                         "lineHeight": 13.42,
+                         "lines": [
+                          [646, 147.78, 700.16, 163.78]
+                         ],
+                         "maxContent": 74.16,
+                         "ellipsis": false,
+                         "whiteSpace": "nowrap",
+                         "align": "start",
+                         "flex": true,
+                         "runs": [],
+                         "mode": "line",
+                         "font": {
+                          "px": 11.67,
+                          "weight": 400,
+                          "family": "Segoe UI"
+                         },
+                         "locale": "Windowless.t.f46e8f1cd5",
+                         "anchor": "left"
+                        },
+                        "growth": "right"
+                       },
+                       {
+                        "name": "opt:a36ef8aba2",
+                        "id": "opt:a36ef8aba2",
+                        "kind": "Label",
+                        "layout": "text",
+                        "box": [711.16, 147.5, 45.77, 18],
+                        "pw": [94.0, 0.0, 0.0, 0],
+                        "ph": [0.0, 0.0, 0.0, 0],
+                        "cls": "opt",
+                        "pad": [0, 9, 0, 9],
+                        "border": [1, 1, 1, 1],
+                        "radius": [3, 3, 3, 3],
+                        "justify": "center",
+                        "align": "center",
+                        "tokens": {
+                         "text": "InlineSegmentText"
+                        },
+                        "drawnBy": "seg#0",
+                        "text": {
+                         "key": "a36ef8aba2",
+                         "src": "Light",
+                         "en": "Light",
+                         "sample": false,
+                         "role": "Body",
+                         "lineHeight": 13.42,
+                         "lines": [
+                          [721.16, 147.78, 746.92, 163.78]
+                         ],
+                         "maxContent": 45.77,
+                         "ellipsis": false,
+                         "whiteSpace": "nowrap",
+                         "align": "start",
+                         "flex": true,
+                         "runs": [],
+                         "mode": "line",
+                         "font": {
+                          "px": 11.67,
+                          "weight": 400,
+                          "family": "Segoe UI"
+                         },
+                         "locale": "Windowless.t.a36ef8aba2",
+                         "anchor": "left"
+                        },
+                        "growth": "right"
+                       },
+                       {
                         "name": "opt.sel:ae1ef01432",
                         "id": "opt:ae1ef01432",
                         "kind": "Label",
                         "layout": "text",
-                        "box": [636, 147.5, 44.92, 18],
-                        "pw": [94, 0.0, 0.0, 0],
-                        "ph": [0, 0.0, 0.0, 0],
+                        "box": [757.92, 147.5, 44.92, 18],
+                        "pw": [94.0, 0.0, 0.0, 0],
+                        "ph": [0.0, 0.0, 0.0, 0],
                         "state": "Selected",
                         "cls": "opt sel",
                         "pad": [0, 9, 0, 9],
@@ -4820,7 +4910,7 @@
                          "role": "BodyBold",
                          "lineHeight": 13.42,
                          "lines": [
-                          [646, 147.78, 670.92, 163.78]
+                          [767.92, 147.78, 792.84, 163.78]
                          ],
                          "maxContent": 44.92,
                          "ellipsis": false,
@@ -4835,96 +4925,6 @@
                           "family": "Segoe UI"
                          },
                          "locale": "Windowless.t.ae1ef01432",
-                         "anchor": "left"
-                        },
-                        "growth": "right"
-                       },
-                       {
-                        "name": "opt:a36ef8aba2",
-                        "id": "opt:a36ef8aba2",
-                        "kind": "Label",
-                        "layout": "text",
-                        "box": [681.92, 147.5, 45.77, 18],
-                        "pw": [94.0, 0.0, 0.0, 0],
-                        "ph": [0.0, 0.0, 0.0, 0],
-                        "cls": "opt",
-                        "pad": [0, 9, 0, 9],
-                        "border": [1, 1, 1, 1],
-                        "radius": [3, 3, 3, 3],
-                        "justify": "center",
-                        "align": "center",
-                        "tokens": {
-                         "text": "InlineSegmentText"
-                        },
-                        "drawnBy": "seg#0",
-                        "text": {
-                         "key": "a36ef8aba2",
-                         "src": "Light",
-                         "en": "Light",
-                         "sample": false,
-                         "role": "Body",
-                         "lineHeight": 13.42,
-                         "lines": [
-                          [691.92, 147.78, 717.69, 163.78]
-                         ],
-                         "maxContent": 45.77,
-                         "ellipsis": false,
-                         "whiteSpace": "nowrap",
-                         "align": "start",
-                         "flex": true,
-                         "runs": [],
-                         "mode": "line",
-                         "font": {
-                          "px": 11.67,
-                          "weight": 400,
-                          "family": "Segoe UI"
-                         },
-                         "locale": "Windowless.t.a36ef8aba2",
-                         "anchor": "left"
-                        },
-                        "growth": "right"
-                       },
-                       {
-                        "name": "opt:3b8e54a628",
-                        "id": "opt:3b8e54a628",
-                        "kind": "Label",
-                        "layout": "text",
-                        "box": [728.69, 147.5, 104.09, 18],
-                        "pw": [94.0, 0.0, 0.0, 0],
-                        "ph": [0.0, 0.0, 0.0, 0],
-                        "cls": "opt",
-                        "pad": [0, 9, 0, 9],
-                        "border": [1, 1, 1, 1],
-                        "radius": [3, 3, 3, 3],
-                        "justify": "center",
-                        "align": "center",
-                        "tokens": {
-                         "text": "InlineSegmentText"
-                        },
-                        "drawnBy": "seg#0",
-                        "text": {
-                         "key": "3b8e54a628",
-                         "src": "Follow Windows",
-                         "en": "Follow Windows",
-                         "sample": false,
-                         "role": "Body",
-                         "lineHeight": 13.42,
-                         "lines": [
-                          [738.69, 147.78, 822.78, 163.78]
-                         ],
-                         "maxContent": 104.09,
-                         "ellipsis": false,
-                         "whiteSpace": "nowrap",
-                         "align": "start",
-                         "flex": true,
-                         "runs": [],
-                         "mode": "line",
-                         "font": {
-                          "px": 11.67,
-                          "weight": 400,
-                          "family": "Segoe UI"
-                         },
-                         "locale": "Windowless.t.3b8e54a628",
                          "anchor": "left"
                         },
                         "growth": "right"
@@ -8334,7 +8334,7 @@
                       "id": "seg@a797e30923",
                       "kind": "Segmented",
                       "layout": "row",
-                      "box": [634, 145.5, 200.88, 22],
+                      "box": [634, 145.5, 170.94, 22],
                       "pw": [94, 0.0, 0.0, 0],
                       "ph": [0, 0.0, 0.0, 0],
                       "style": "Inline",
@@ -8353,11 +8353,11 @@
                       "interactive": true,
                       "children": [
                        {
-                        "name": "opt:ae1ef01432",
-                        "id": "opt:ae1ef01432",
+                        "name": "opt:f46e8f1cd5",
+                        "id": "opt:f46e8f1cd5",
                         "kind": "Label",
                         "layout": "text",
-                        "box": [636, 147.5, 43.98, 18],
+                        "box": [636, 147.5, 74.16, 18],
                         "pw": [94, 0.0, 0.0, 0],
                         "ph": [0, 0.0, 0.0, 0],
                         "cls": "opt",
@@ -8371,16 +8371,16 @@
                         },
                         "drawnBy": "seg#0",
                         "text": {
-                         "key": "ae1ef01432",
-                         "src": "Dark",
-                         "en": "Dark",
+                         "key": "f46e8f1cd5",
+                         "src": "OS default",
+                         "en": "OS default",
                          "sample": false,
                          "role": "Body",
                          "lineHeight": 13.42,
                          "lines": [
-                          [646, 147.78, 669.98, 163.78]
+                          [646, 147.78, 700.16, 163.78]
                          ],
-                         "maxContent": 43.98,
+                         "maxContent": 74.16,
                          "ellipsis": false,
                          "whiteSpace": "nowrap",
                          "align": "start",
@@ -8392,7 +8392,7 @@
                           "weight": 400,
                           "family": "Segoe UI"
                          },
-                         "locale": "Windowless.t.ae1ef01432",
+                         "locale": "Windowless.t.f46e8f1cd5",
                          "anchor": "left"
                         },
                         "growth": "right"
@@ -8402,7 +8402,7 @@
                         "id": "opt:a36ef8aba2",
                         "kind": "Label",
                         "layout": "text",
-                        "box": [680.98, 147.5, 46.8, 18],
+                        "box": [711.16, 147.5, 46.8, 18],
                         "pw": [94.0, 0.0, 0.0, 0],
                         "ph": [0.0, 0.0, 0.0, 0],
                         "state": "Selected",
@@ -8426,7 +8426,7 @@
                          "role": "BodyBold",
                          "lineHeight": 13.42,
                          "lines": [
-                          [690.98, 147.78, 717.78, 163.78]
+                          [721.16, 147.78, 747.95, 163.78]
                          ],
                          "maxContent": 46.8,
                          "ellipsis": false,
@@ -8446,11 +8446,11 @@
                         "growth": "right"
                        },
                        {
-                        "name": "opt:3b8e54a628",
-                        "id": "opt:3b8e54a628",
+                        "name": "opt:ae1ef01432",
+                        "id": "opt:ae1ef01432",
                         "kind": "Label",
                         "layout": "text",
-                        "box": [728.78, 147.5, 104.09, 18],
+                        "box": [758.95, 147.5, 43.98, 18],
                         "pw": [94.0, 0.0, 0.0, 0],
                         "ph": [0.0, 0.0, 0.0, 0],
                         "cls": "opt",
@@ -8464,16 +8464,16 @@
                         },
                         "drawnBy": "seg#0",
                         "text": {
-                         "key": "3b8e54a628",
-                         "src": "Follow Windows",
-                         "en": "Follow Windows",
+                         "key": "ae1ef01432",
+                         "src": "Dark",
+                         "en": "Dark",
                          "sample": false,
                          "role": "Body",
                          "lineHeight": 13.42,
                          "lines": [
-                          [738.78, 147.78, 822.88, 163.78]
+                          [768.95, 147.78, 792.94, 163.78]
                          ],
-                         "maxContent": 104.09,
+                         "maxContent": 43.98,
                          "ellipsis": false,
                          "whiteSpace": "nowrap",
                          "align": "start",
@@ -8485,7 +8485,7 @@
                           "weight": 400,
                           "family": "Segoe UI"
                          },
-                         "locale": "Windowless.t.3b8e54a628",
+                         "locale": "Windowless.t.ae1ef01432",
                          "anchor": "left"
                         },
                         "growth": "right"
@@ -11893,7 +11893,7 @@
                       "id": "seg@a797e30923",
                       "kind": "Segmented",
                       "layout": "row",
-                      "box": [716, 145.5, 200.78, 22],
+                      "box": [716, 145.5, 170.84, 22],
                       "pw": [0, 0.0, 0.0, 0],
                       "ph": [0, 0.0, 0.0, 0],
                       "style": "Inline",
@@ -11912,13 +11912,103 @@
                       "interactive": true,
                       "children": [
                        {
+                        "name": "opt:f46e8f1cd5",
+                        "id": "opt:f46e8f1cd5",
+                        "kind": "Label",
+                        "layout": "text",
+                        "box": [718, 147.5, 74.16, 18],
+                        "pw": [0, 0.0, 0.0, 0],
+                        "ph": [0, 0.0, 0.0, 0],
+                        "cls": "opt",
+                        "pad": [0, 9, 0, 9],
+                        "border": [1, 1, 1, 1],
+                        "radius": [3, 3, 3, 3],
+                        "justify": "center",
+                        "align": "center",
+                        "tokens": {
+                         "text": "InlineSegmentText"
+                        },
+                        "drawnBy": "seg#0",
+                        "text": {
+                         "key": "f46e8f1cd5",
+                         "src": "OS default",
+                         "en": "OS default",
+                         "sample": false,
+                         "role": "Body",
+                         "lineHeight": 13.42,
+                         "lines": [
+                          [728, 147.78, 782.16, 163.78]
+                         ],
+                         "maxContent": 74.16,
+                         "ellipsis": false,
+                         "whiteSpace": "nowrap",
+                         "align": "start",
+                         "flex": true,
+                         "runs": [],
+                         "mode": "line",
+                         "font": {
+                          "px": 11.67,
+                          "weight": 400,
+                          "family": "Segoe UI"
+                         },
+                         "locale": "Windowless.t.f46e8f1cd5",
+                         "anchor": "left"
+                        },
+                        "growth": "right"
+                       },
+                       {
+                        "name": "opt:a36ef8aba2",
+                        "id": "opt:a36ef8aba2",
+                        "kind": "Label",
+                        "layout": "text",
+                        "box": [793.16, 147.5, 45.77, 18],
+                        "pw": [0.0, 0.0, 0.0, 0],
+                        "ph": [0.0, 0.0, 0.0, 0],
+                        "cls": "opt",
+                        "pad": [0, 9, 0, 9],
+                        "border": [1, 1, 1, 1],
+                        "radius": [3, 3, 3, 3],
+                        "justify": "center",
+                        "align": "center",
+                        "tokens": {
+                         "text": "InlineSegmentText"
+                        },
+                        "drawnBy": "seg#0",
+                        "text": {
+                         "key": "a36ef8aba2",
+                         "src": "Light",
+                         "en": "Light",
+                         "sample": false,
+                         "role": "Body",
+                         "lineHeight": 13.42,
+                         "lines": [
+                          [803.16, 147.78, 828.92, 163.78]
+                         ],
+                         "maxContent": 45.77,
+                         "ellipsis": false,
+                         "whiteSpace": "nowrap",
+                         "align": "start",
+                         "flex": true,
+                         "runs": [],
+                         "mode": "line",
+                         "font": {
+                          "px": 11.67,
+                          "weight": 400,
+                          "family": "Segoe UI"
+                         },
+                         "locale": "Windowless.t.a36ef8aba2",
+                         "anchor": "left"
+                        },
+                        "growth": "right"
+                       },
+                       {
                         "name": "opt.sel:ae1ef01432",
                         "id": "opt:ae1ef01432",
                         "kind": "Label",
                         "layout": "text",
-                        "box": [718, 147.5, 44.92, 18],
-                        "pw": [0, 0.0, 0.0, 0],
-                        "ph": [0, 0.0, 0.0, 0],
+                        "box": [839.92, 147.5, 44.92, 18],
+                        "pw": [0.0, 0.0, 0.0, 0],
+                        "ph": [0.0, 0.0, 0.0, 0],
                         "state": "Selected",
                         "cls": "opt sel",
                         "pad": [0, 9, 0, 9],
@@ -11940,7 +12030,7 @@
                          "role": "BodyBold",
                          "lineHeight": 13.42,
                          "lines": [
-                          [728, 147.78, 752.92, 163.78]
+                          [849.92, 147.78, 874.84, 163.78]
                          ],
                          "maxContent": 44.92,
                          "ellipsis": false,
@@ -11955,96 +12045,6 @@
                           "family": "Segoe UI"
                          },
                          "locale": "Windowless.t.ae1ef01432",
-                         "anchor": "left"
-                        },
-                        "growth": "right"
-                       },
-                       {
-                        "name": "opt:a36ef8aba2",
-                        "id": "opt:a36ef8aba2",
-                        "kind": "Label",
-                        "layout": "text",
-                        "box": [763.92, 147.5, 45.77, 18],
-                        "pw": [0.0, 0.0, 0.0, 0],
-                        "ph": [0.0, 0.0, 0.0, 0],
-                        "cls": "opt",
-                        "pad": [0, 9, 0, 9],
-                        "border": [1, 1, 1, 1],
-                        "radius": [3, 3, 3, 3],
-                        "justify": "center",
-                        "align": "center",
-                        "tokens": {
-                         "text": "InlineSegmentText"
-                        },
-                        "drawnBy": "seg#0",
-                        "text": {
-                         "key": "a36ef8aba2",
-                         "src": "Light",
-                         "en": "Light",
-                         "sample": false,
-                         "role": "Body",
-                         "lineHeight": 13.42,
-                         "lines": [
-                          [773.92, 147.78, 799.69, 163.78]
-                         ],
-                         "maxContent": 45.77,
-                         "ellipsis": false,
-                         "whiteSpace": "nowrap",
-                         "align": "start",
-                         "flex": true,
-                         "runs": [],
-                         "mode": "line",
-                         "font": {
-                          "px": 11.67,
-                          "weight": 400,
-                          "family": "Segoe UI"
-                         },
-                         "locale": "Windowless.t.a36ef8aba2",
-                         "anchor": "left"
-                        },
-                        "growth": "right"
-                       },
-                       {
-                        "name": "opt:3b8e54a628",
-                        "id": "opt:3b8e54a628",
-                        "kind": "Label",
-                        "layout": "text",
-                        "box": [810.69, 147.5, 104.09, 18],
-                        "pw": [0.0, 0.0, 0.0, 0],
-                        "ph": [0.0, 0.0, 0.0, 0],
-                        "cls": "opt",
-                        "pad": [0, 9, 0, 9],
-                        "border": [1, 1, 1, 1],
-                        "radius": [3, 3, 3, 3],
-                        "justify": "center",
-                        "align": "center",
-                        "tokens": {
-                         "text": "InlineSegmentText"
-                        },
-                        "drawnBy": "seg#0",
-                        "text": {
-                         "key": "3b8e54a628",
-                         "src": "Follow Windows",
-                         "en": "Follow Windows",
-                         "sample": false,
-                         "role": "Body",
-                         "lineHeight": 13.42,
-                         "lines": [
-                          [820.69, 147.78, 904.78, 163.78]
-                         ],
-                         "maxContent": 104.09,
-                         "ellipsis": false,
-                         "whiteSpace": "nowrap",
-                         "align": "start",
-                         "flex": true,
-                         "runs": [],
-                         "mode": "line",
-                         "font": {
-                          "px": 11.67,
-                          "weight": 400,
-                          "family": "Segoe UI"
-                         },
-                         "locale": "Windowless.t.3b8e54a628",
                          "anchor": "left"
                         },
                         "growth": "right"
@@ -15452,7 +15452,7 @@
                       "id": "seg@a797e30923",
                       "kind": "Segmented",
                       "layout": "row",
-                      "box": [716, 145.5, 200.88, 22],
+                      "box": [716, 145.5, 170.94, 22],
                       "pw": [0, 0.0, 0.0, 0],
                       "ph": [0, 0.0, 0.0, 0],
                       "style": "Inline",
@@ -15471,11 +15471,11 @@
                       "interactive": true,
                       "children": [
                        {
-                        "name": "opt:ae1ef01432",
-                        "id": "opt:ae1ef01432",
+                        "name": "opt:f46e8f1cd5",
+                        "id": "opt:f46e8f1cd5",
                         "kind": "Label",
                         "layout": "text",
-                        "box": [718, 147.5, 43.98, 18],
+                        "box": [718, 147.5, 74.16, 18],
                         "pw": [0, 0.0, 0.0, 0],
                         "ph": [0, 0.0, 0.0, 0],
                         "cls": "opt",
@@ -15489,16 +15489,16 @@
                         },
                         "drawnBy": "seg#0",
                         "text": {
-                         "key": "ae1ef01432",
-                         "src": "Dark",
-                         "en": "Dark",
+                         "key": "f46e8f1cd5",
+                         "src": "OS default",
+                         "en": "OS default",
                          "sample": false,
                          "role": "Body",
                          "lineHeight": 13.42,
                          "lines": [
-                          [728, 147.78, 751.98, 163.78]
+                          [728, 147.78, 782.16, 163.78]
                          ],
-                         "maxContent": 43.98,
+                         "maxContent": 74.16,
                          "ellipsis": false,
                          "whiteSpace": "nowrap",
                          "align": "start",
@@ -15510,7 +15510,7 @@
                           "weight": 400,
                           "family": "Segoe UI"
                          },
-                         "locale": "Windowless.t.ae1ef01432",
+                         "locale": "Windowless.t.f46e8f1cd5",
                          "anchor": "left"
                         },
                         "growth": "right"
@@ -15520,7 +15520,7 @@
                         "id": "opt:a36ef8aba2",
                         "kind": "Label",
                         "layout": "text",
-                        "box": [762.98, 147.5, 46.8, 18],
+                        "box": [793.16, 147.5, 46.8, 18],
                         "pw": [0.0, 0.0, 0.0, 0],
                         "ph": [0.0, 0.0, 0.0, 0],
                         "state": "Selected",
@@ -15544,7 +15544,7 @@
                          "role": "BodyBold",
                          "lineHeight": 13.42,
                          "lines": [
-                          [772.98, 147.78, 799.78, 163.78]
+                          [803.16, 147.78, 829.95, 163.78]
                          ],
                          "maxContent": 46.8,
                          "ellipsis": false,
@@ -15564,11 +15564,11 @@
                         "growth": "right"
                        },
                        {
-                        "name": "opt:3b8e54a628",
-                        "id": "opt:3b8e54a628",
+                        "name": "opt:ae1ef01432",
+                        "id": "opt:ae1ef01432",
                         "kind": "Label",
                         "layout": "text",
-                        "box": [810.78, 147.5, 104.09, 18],
+                        "box": [840.95, 147.5, 43.98, 18],
                         "pw": [0.0, 0.0, 0.0, 0],
                         "ph": [0.0, 0.0, 0.0, 0],
                         "cls": "opt",
@@ -15582,16 +15582,16 @@
                         },
                         "drawnBy": "seg#0",
                         "text": {
-                         "key": "3b8e54a628",
-                         "src": "Follow Windows",
-                         "en": "Follow Windows",
+                         "key": "ae1ef01432",
+                         "src": "Dark",
+                         "en": "Dark",
                          "sample": false,
                          "role": "Body",
                          "lineHeight": 13.42,
                          "lines": [
-                          [820.78, 147.78, 904.88, 163.78]
+                          [850.95, 147.78, 874.94, 163.78]
                          ],
-                         "maxContent": 104.09,
+                         "maxContent": 43.98,
                          "ellipsis": false,
                          "whiteSpace": "nowrap",
                          "align": "start",
@@ -15603,7 +15603,7 @@
                           "weight": 400,
                           "family": "Segoe UI"
                          },
-                         "locale": "Windowless.t.3b8e54a628",
+                         "locale": "Windowless.t.ae1ef01432",
                          "anchor": "left"
                         },
                         "growth": "right"

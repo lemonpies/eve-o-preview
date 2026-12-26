@@ -54,7 +54,7 @@ namespace EveOPreview.View.Windowless.Pages
 		private const string NotMadeYetRow = "f6b73eecea";
 
 		// The result lines (C2): a snapshot written or not, a zip made or not
-		internal const string SnapshotWrittenRow = "148102be99";
+		internal const string SnapshotWrittenRow = "09cd5a3cec";
 		internal const string SnapshotFailedRow = "27261eccad";
 		internal const string ZipMadeRow = "90fd1cc927";
 		internal const string ZipFailedRow = "9ff1f00f84";

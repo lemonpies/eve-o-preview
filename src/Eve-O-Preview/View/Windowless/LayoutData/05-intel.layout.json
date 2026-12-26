@@ -2,7 +2,7 @@
  "format": 1,
  "page": "05-intel",
  "source": "05-intel-redesign.html",
- "sha256": "62ef7468066b8f7be827a43d2e527bb536f266fb8f0263a072a080438408a067",
+ "sha256": "3069f16d70124c06dde1fcfec1c35d01084401b545253b6057835f05e71b182a",
  "edge": "Edge 159.0.0.0",
  "readings": ["D1", "D2", "D3"],
  "views": [
@@ -1619,7 +1619,6 @@
                      "fill": "GeneralFvSpawnSlotBack",
                      "border": "GeneralFvSpawnSlotBorder"
                     },
-                    "borderStyle": "dashed",
                     "children": [
                      {
                       "name": "svg#10",
@@ -3044,7 +3043,6 @@
                      "fill": "GeneralFvSpawnSlotBack",
                      "border": "GeneralFvSpawnSlotBorder"
                     },
-                    "borderStyle": "dashed",
                     "children": [
                      {
                       "name": "svg#12",
@@ -7725,7 +7723,6 @@
                      "fill": "GeneralFvSpawnSlotBack",
                      "border": "GeneralFvSpawnSlotBorder"
                     },
-                    "borderStyle": "dashed",
                     "children": [
                      {
                       "name": "svg#10",
@@ -9149,7 +9146,6 @@
                      "fill": "GeneralFvSpawnSlotBack",
                      "border": "GeneralFvSpawnSlotBorder"
                     },
-                    "borderStyle": "dashed",
                     "children": [
                      {
                       "name": "svg#12",

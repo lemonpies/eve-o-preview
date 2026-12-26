@@ -120,7 +120,7 @@ namespace EveOPreview.View
 					this._setupView?.FocusSearchHit(SetupPage.LanguageList);
 				}
 			});
-			page.ThemeChanged = index => this.RunAfterClick(() => this.ThemeEdited((AppTheme)index));
+			page.ThemeChanged = index => this.RunAfterClick(() => this.ThemeEdited(SetupPage.Themes[index]));
 			page.MinimizeToTrayChanged = on => this.MinimizeToTray = on;
 			page.StartMinimizedChanged = on => this.StartMinimized = on;
 			page.MinimizeInsteadOfClosingChanged = on => this.MinimizeInsteadOfClosing = on;
@@ -130,12 +130,15 @@ namespace EveOPreview.View
 				this._captionOnClientsStyle = SetupPage.CaptionBarStyles[index];
 				this.OptionChanged_Handler(page, EventArgs.Empty);
 			};
-			page.AnimationChanged = index =>
-			{
-				this._windowsAnimationStyle = SetupPage.AnimationStyles[index];
-				this.OptionChanged_Handler(page, EventArgs.Empty);
-			};
+			page.AnimationChanged = this.AnimationEdited;
 			page.FilesAndLogsClicked = () => this.RunAfterClick(() => this.ShowFilesAndLogsWindow());
+		}
+
+		// Animation picked on the page or on the setup wizard's Step 1 (the same setting): kept, both shown with it, and reported to the presenter
+		private void AnimationEdited(int index)
+		{
+			this.WindowsAnimationStyle = SetupPage.AnimationStyles[index];
+			this.OptionChanged_Handler(this, EventArgs.Empty);
 		}
 
 		// Check for updates ticked or unticked: on the page, or inverted by the setup wizard's Step 1 "Disable notifications about available
@@ -165,7 +168,7 @@ namespace EveOPreview.View
 					page.LanguageValue = language;
 				}
 
-				page.ThemeValue = (int)this._currentTheme;
+				page.ThemeValue = SetupPage.Themes.ToList().IndexOf(this._currentTheme);
 				page.MinimizeToTrayValue = this._minimizeToTray;
 				page.StartMinimizedValue = this._startMinimized;
 				page.MinimizeInsteadOfClosingValue = this._minimizeInsteadOfClosing;

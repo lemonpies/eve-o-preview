@@ -14,7 +14,7 @@ namespace EveOPreview.View.Windowless.Pages
 	/// (CharactersPage, CycleGroupsPage, PreviewsPage and PreviewsMarkersPage, IntelPage: BuildAlso), Steps 1, 4 and 7 and the found screen
 	/// classes of their own; the settings window binds each as it shows (StepShown) with the page's own handlers. The footer is the window's:
 	/// Back and Next walk the steps (Step 5's two tabs are two of them: W23), Skip setup, Esc and the title bar's close ask Skip setup? first
-	/// (C7), Finish ends the wizard; on the found screen Close and the close decide nothing
+	/// (C7), Finish ends the wizard; a click on a step of the bar at the top that was reached before goes to it; on the found screen Close and the close decide nothing
 	/// </summary>
 	internal sealed class SetupWizardWindow
 	{
@@ -29,6 +29,10 @@ namespace EveOPreview.View.Windowless.Pages
 		internal const string CloseButton = "btn:bbfa773e5a";
 		internal const string CloseX = "ms-x";
 		private const string TitleBar = "ms-top";
+
+		/// <summary>The bar of the seven steps at the top of every step, and the step each of its pills stands for (Step 5's two tabs share one).</summary>
+		internal const string StepBar = "wiz-steps";
+		internal static readonly IReadOnlyList<Step> StepPills = new[] { Step.Welcome, Step.Characters, Step.CycleGroups, Step.Switching, Step.PreviewSettings, Step.LoginIntel, Step.Done };
 
 		/// <summary>Step 6's Character Selection Screen support box (07-setup wizard-7), the step's own beside the Intel page's cards.</summary>
 		internal const string LoginBox = "ck@a29b2ee2b1";
@@ -57,6 +61,9 @@ namespace EveOPreview.View.Windowless.Pages
 		}
 
 		private readonly bool _found;
+
+		// The furthest step shown while the wizard is open: the bar goes back to every step up to it, and forward to it again
+		private Step _highestReached;
 
 		// The window is taller than its size in the language, for a message line under a key box (FitHeight)
 		private bool _grown;
@@ -166,6 +173,7 @@ namespace EveOPreview.View.Windowless.Pages
 			ViewStates.Release(canvas);
 			this.RestHeight();
 			this.Shown = step;
+			this._highestReached = step > this._highestReached ? step : this._highestReached;
 			this.Page = SetupWizardWindow.BuildStep(canvas, step);
 			this.Built = SetupWizardWindow.BuiltOf(this.Page);
 			this.BindChrome();
@@ -354,11 +362,42 @@ namespace EveOPreview.View.Windowless.Pages
 				close.ScreenReaderName = SetupPage.Filled(CloseNameRow, this.Canvas.Language);
 			}
 
+			this.BindStepBar();
 			this.Bind(SkipButton, this.AskSkip);
 			this.Bind(BackButton, this.Back);
 			this.Bind(NextButton, this.Next);
 			this.Bind(FinishButton, () => this.Finished?.Invoke());
 			this.Bind(CloseButton, () => this.Left?.Invoke());
+		}
+
+		// The bar's pills: each step reached before, but the one shown, is a click away; one not reached yet does nothing. The bar's
+		// look stays the drawing's. The found screen has no bar
+		private void BindStepBar()
+		{
+			if (!this.Built.Elements.TryGetValue(StepBar, out Element bar))
+			{
+				return;
+			}
+
+			Step shown = this.Shown == Step.StatusMarkers ? Step.PreviewSettings : this.Shown;
+			foreach ((Element pill, Step step) in bar.Children.Zip(StepPills))
+			{
+				if (pill is BoxElement box && step != shown && step <= this._highestReached)
+				{
+					box.ClickAction = () => this.JumpTo(step);
+				}
+			}
+		}
+
+		// A step reached before, by its pill. Forward leaves the step shown as Next does (Step 5's suggested size is written: W24), back as Back does
+		private void JumpTo(Step step)
+		{
+			if (step > this.Shown)
+			{
+				this.NextClicked?.Invoke(this.Shown);
+			}
+
+			this.ShowStep(step);
 		}
 
 		private void Bind(string key, Action act)

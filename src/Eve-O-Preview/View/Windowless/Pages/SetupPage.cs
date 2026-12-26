@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using System.Text.RegularExpressions;
+using EveOPreview.Configuration;
 using EveOPreview.View.Windowless.Layout;
 
 namespace EveOPreview.View.Windowless.Pages
@@ -45,6 +46,9 @@ namespace EveOPreview.View.Windowless.Pages
 
 		/// <summary>Each language in its own name, the same in every language (00:3248-3255 draws the first eight).</summary>
 		internal static readonly IReadOnlyList<string> LanguageNames = new[] { "English", "Deutsch", "Русский", "中文（简体）", "Français", "Español", "Polski", "Nederlands", "Svenska", "Dansk", "Suomi", "Norsk" };
+
+		/// <summary>The theme each Theme option stands for, in the drawn order (the Setup page's bar and the setup wizard's Step 1): OS default, Light, Dark.</summary>
+		internal static readonly IReadOnlyList<AppTheme> Themes = new[] { AppTheme.FollowWindows, AppTheme.Light, AppTheme.Dark };
 
 		/// <summary>The style each Caption bar option stands for: Shown (Windows' own), Hidden (for the EVE windows only).</summary>
 		internal static readonly IReadOnlyList<ViewCaptionBarStyle> CaptionBarStyles = new[] { ViewCaptionBarStyle.DoNothing, ViewCaptionBarStyle.ForceNoCaptionBar };

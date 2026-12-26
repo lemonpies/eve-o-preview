@@ -119,6 +119,14 @@ namespace EveOPreview.View.Windowless
 
 		public override bool MovesWindow => this.MovesWindowOnDrag;
 
+		/// <summary>What a click on the box does (a reached step of the setup wizard's bar): a button with a hand cursor, no Tab stop; null: none.</summary>
+		internal Action ClickAction { get; set; }
+		public override bool TakesPointer => this.ClickAction != null || base.TakesPointer;
+		internal override Cursor PointerCursor => this.ClickAction != null ? Cursors.Hand : null;
+		protected override bool NamedByContent => this.ClickAction != null;
+		public override void Click(PointF point) => this.ClickAction?.Invoke();
+		public override void Activate() => this.ClickAction?.Invoke();
+
 		/// <summary>A body that scrolls past the ceiling: its children are painted inside it only.</summary>
 		public bool Clips { get; set; }
 
@@ -146,7 +154,7 @@ namespace EveOPreview.View.Windowless
 		internal override bool ClipsInsideHairline => this.Border.HasValue || (this.Sides?.Any(s => s?.Width > 0f) ?? false)
 			|| (this.CollapsedBorders?.Any(b => ReferenceEquals(b.Element, this) && b.Sides.Any(s => s?.Width > 0f)) ?? false);
 
-		public override AccessibleRole Role => this.TextInk.HasValue ? AccessibleRole.StaticText : AccessibleRole.Grouping;
+		public override AccessibleRole Role => this.ClickAction != null ? AccessibleRole.PushButton : this.TextInk.HasValue ? AccessibleRole.StaticText : AccessibleRole.Grouping;
 
 		public override void Paint(PaintContext context)
 		{

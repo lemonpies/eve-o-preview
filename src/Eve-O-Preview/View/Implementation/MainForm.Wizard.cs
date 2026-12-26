@@ -151,7 +151,7 @@ namespace EveOPreview.View
 		// Step 1 shows the preferences the window keeps while it shows
 		private void ShowWelcomeValues()
 		{
-			this._wizardWelcome?.ShowValues(this.ShownLanguage, this._currentTheme, this._checkForUpdates, this._wizardState?.DisableGameLogFeatures ?? false);
+			this._wizardWelcome?.ShowValues(this.ShownLanguage, this._currentTheme, this._windowsAnimationStyle, this._checkForUpdates, this._wizardState?.DisableGameLogFeatures ?? false);
 		}
 
 		// A step was built: its page is bound with the window's binders and shows what the window keeps
@@ -259,7 +259,7 @@ namespace EveOPreview.View
 		}
 
 		// Step 1: the language and theme apply at once (the wizard in the language at its size: C9), the update box is Check for updates
-		// inverted (C6), the game log box the refusal (the EULA's opt-out: unticked out of the box, as stored on every opening)
+		// inverted (C6), Animation the Setup page's own, the game log box the refusal (the EULA's opt-out: unticked out of the box, as stored on every opening)
 		private void BindWizardWelcome(SetupWizardWelcomePage page)
 		{
 			page.LanguageChanged = index => this.RunAfterClick(() => this.KeepingWizardFocus(() =>
@@ -269,10 +269,11 @@ namespace EveOPreview.View
 			}));
 			page.ThemeChanged = index => this.RunAfterClick(() => this.KeepingWizardFocus(() =>
 			{
-				this.WizardThemeChosen?.Invoke((AppTheme)index);
+				this.WizardThemeChosen?.Invoke(SetupPage.Themes[index]);
 				// the step drawn again in the theme's palette
 				this._wizard?.ShowStep(this._wizard.Shown);
 			}));
+			page.AnimationChanged = this.AnimationEdited;
 			page.DisableUpdatesChanged = disabled => this.CheckForUpdatesEdited(!disabled);
 			page.DisableGameLogChanged = disabled =>
 			{
