@@ -1,6 +1,6 @@
 # EVE-O-Preview privacy notice
 
-Last updated: 25 December 2026. Applies to version 9.0.0.
+Last updated: 26 December 2026. Applies to version 9.0.0.
 
 ### Does EVE-O-Preview ask users to log in anywhere, or does it gather data on its users?
 
@@ -46,6 +46,10 @@ Links you click, such as the GitHub link on the About page or the page of a new 
 |---|---|---|
 | App settings, with your characters and accounts: `EVE-O-Preview.app-settings` | `%APPDATA%\EVE-O Preview` | `%APPDATA%\EVE-O Preview` |
 | Profiles: one `.json` file per profile, and `EVE-O-Preview.profile-hotkeys` | `%APPDATA%\EVE-O Preview\Profiles` | `Profiles` folder beside the program |
+| Open clients: `EVE-O-Preview.client-record` | `%APPDATA%\EVE-O Preview\Profiles` | `Profiles` folder beside the program |
+| Process IDs and start times of the EVE clients whose CPU priority it raised: `EVE-O-Preview-priority.ledger` | `%APPDATA%\EVE-O Preview` | Beside the program |
+| Windows' minimize animation setting, only while EVE-O-Preview has it turned off: `EVE-O-Preview-animation.marker` | `%APPDATA%\EVE-O Preview` | Beside the program |
+| Your choice of portable storage, only if you made it: `EVE-O-Preview.portable` | Not used | Beside the program |
 | Debug logs and snapshots | `%APPDATA%\EVE-O Preview\logs` | `logs` folder beside the program |
 | Crash file: `EVE-O-Preview.log` | `%APPDATA%\EVE-O Preview` | Beside the program, or `%APPDATA%\EVE-O Preview` if that folder can't be written |
 
@@ -53,7 +57,7 @@ Older versions kept everything, character names included, in one `EVE-O-Preview.
 
 1: Profiles: character names, labels, hotkeys, cycle groups, the layout of your previews, and any folder or picture you chose.
 
-2: App settings: character IDs with their names, account IDs, names you gave accounts, which characters belong to which account, the character last played on an account and the date it was last seen.
+2: App settings: character IDs with their names, account IDs, which characters belong to which account, the character last played on an account and the date it was last seen.
 
 3: Open clients: a small file beside your profiles notes which character each EVE client window had, with its process ID and, when known, its start time, so EVE-O-Preview recognises it after a restart.
 
@@ -93,7 +97,7 @@ Older versions kept everything, character names included, in one `EVE-O-Preview.
 
 8: What Forget does not reach: settings saved for a character in other profiles, logs, crash files or zips made earlier, and the copy EVE-O-Preview keeps of a settings file that was damaged. For an account, its characters' settings in your profiles stay too.
 
-9: Everything: close EVE-O-Preview and delete the folder `%APPDATA%\EVE-O Preview`. With portable storage, also delete the `Profiles` and `logs` folders and `EVE-O-Preview.log` beside the program and, if present, an older version's `EVE-O-Preview.json` or `EVE-O Preview.json` there, which can hold character names too. Delete zips and import reports you saved elsewhere yourself.
+9: Everything: close EVE-O-Preview and delete the folder `%APPDATA%\EVE-O Preview`. With portable storage, also delete the `Profiles` folder (it holds `EVE-O-Preview.client-record`), the `logs` folder, `EVE-O-Preview.log`, `EVE-O-Preview.portable`, `EVE-O-Preview-priority.ledger` and `EVE-O-Preview-animation.marker` beside the program and, if present, an older version's `EVE-O-Preview.json` or `EVE-O Preview.json` there, which can hold character names too. Delete zips and import reports you saved elsewhere yourself.
 
 ### Changes and contact
 

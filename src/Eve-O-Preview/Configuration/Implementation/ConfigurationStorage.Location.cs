@@ -67,6 +67,7 @@ namespace EveOPreview.Configuration.Implementation
 		/// <summary>
 		/// Decides at start-up where configuration lives, and records it in StorageSource.
 		/// 1. --userappdata: AppData.
+		///    A copy the Microsoft Store installed: AppData as the automatic fallback, as its folder can't be written.
 		/// 2. Portable (the marker file next to the exe, or profiles already in Profiles next to the exe, which an
 		///    earlier EVE-O made): next to the exe, as before. If that folder cannot be created or written to, AppData is used
 		///    instead; when the AppData Profiles folder does not exist yet, the *.json profiles next to the exe are copied
@@ -94,6 +95,14 @@ namespace EveOPreview.Configuration.Implementation
 			string baseDir = exeDirectory ?? GetExeDirectory();
 			string exeProfilesDir = Path.Combine(baseDir, PROFILES_FOLDER_NAME);
 			string appDataProfilesDir = appDataProfilesDirectory ?? Path.Combine(GetAppDataDirectory(), CONFIG_FOLDER_NAME, PROFILES_FOLDER_NAME);
+
+			// Nothing is tried or looked for in a package's folder: Windows lets no program write there, so it holds no profiles, and the
+			// wizard's Step 7 shows its portable box greyed as for any other exe folder that can't be written
+			if (IsPackageFolder(baseDir))
+			{
+				StorageSource = StorageLocationSource.AutomaticAppDataFallback;
+				return true;
+			}
 
 			if (IsLinuxPlatform)
 			{
@@ -181,6 +190,11 @@ namespace EveOPreview.Configuration.Implementation
 		// and leave the AppData ones behind: the caller asks the user) or cannot be written
 		internal static PortableResult TryEnablePortable(string exeDirectory, string appDataProfilesDirectory, bool replace = false)
 		{
+			if (IsPackageFolder(exeDirectory))
+			{
+				return PortableResult.ExeFolderNotWritable;
+			}
+
 			string exeProfilesDir = Path.Combine(exeDirectory, PROFILES_FOLDER_NAME);
 			bool profilesFolderExisted = Directory.Exists(exeProfilesDir);
 			if (!IsFolderUsable(exeProfilesDir))
