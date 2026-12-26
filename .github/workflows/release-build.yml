@@ -69,9 +69,6 @@ jobs:
           FOLDER: publish/${{ matrix.target }}
           ZIP: Release-${{ steps.version.outputs.version }}-${{ matrix.target }}.zip
         run: |
-          foreach ($name in "LICENSE", "THIRD-PARTY-NOTICES.txt") {
-            if (-not (Test-Path "$env:FOLDER/$name")) { throw "The build has no $name" }
-          }
           Get-ChildItem $env:FOLDER -File | Where-Object Extension -ne ".pdb" | Compress-Archive -DestinationPath $env:ZIP
 
       - name: Keep the zip

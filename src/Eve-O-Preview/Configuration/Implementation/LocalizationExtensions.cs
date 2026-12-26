@@ -18,7 +18,11 @@ namespace EveOPreview.Configuration.Implementation
 		private static List<string> _availableLanguages = new List<string>();
 		private static string _currentLanguage = "en-US";
 		private const string LOCALIZATION_FILENAME = "EVE-O-Preview.locale";
+		// The locale's name in the assembly: Eve-O-Preview.csproj embeds EVE-O-Preview.locale under it
+		private const string EMBEDDED_LOCALE_NAME = "EveOPreview.EVE-O-Preview.locale";
 		private static string _localeFilePath = Path.Combine(AppContext.BaseDirectory, LOCALIZATION_FILENAME);
+		// A path given to Reload is read as it is: the embedded texts never stand in for a file it doesn't find
+		private static bool _localePathGiven;
 		private static readonly HashSet<string> FormatErrorsLogged = new HashSet<string>();
 		// A read of the locale file that another program holds for a moment (a scanner) is tried again
 		private const int READ_RETRIES = 3;
@@ -36,12 +40,13 @@ namespace EveOPreview.Configuration.Implementation
 				if (!string.IsNullOrEmpty(path))
 				{
 					_localeFilePath = path;
+					_localePathGiven = true;
 				}
 
-				_availableLanguages = ReadAvailableLanguages(_localeFilePath);
+				_availableLanguages = LoadAvailableLanguages();
 				var map = new Dictionary<string, FrozenDictionary<string, string>>(StringComparer.OrdinalIgnoreCase);
 
-				var en = ReadSingleLanguage(_localeFilePath, "en-US");
+				var en = LoadSingleLanguage("en-US");
 				if (en != null)
 				{
 					map["en-US"] = en.ToFrozenDictionary(StringComparer.Ordinal);
@@ -49,7 +54,7 @@ namespace EveOPreview.Configuration.Implementation
 
 				if (!string.Equals(_currentLanguage, "en-US", StringComparison.OrdinalIgnoreCase))
 				{
-					var curr = ReadSingleLanguage(_localeFilePath, _currentLanguage);
+					var curr = LoadSingleLanguage(_currentLanguage);
 					if (curr != null)
 					{
 						map[_currentLanguage] = curr.ToFrozenDictionary(StringComparer.Ordinal);
@@ -62,6 +67,37 @@ namespace EveOPreview.Configuration.Implementation
 
 				_localizations = map.ToFrozenDictionary(StringComparer.OrdinalIgnoreCase);
 			}
+		}
+
+		// The texts are the ones embedded in the program, unless a player put a locale file beside it
+		private static bool ReadsEmbeddedLocale => !_localePathGiven && !File.Exists(_localeFilePath);
+
+		private static List<string> LoadAvailableLanguages()
+		{
+			if (!ReadsEmbeddedLocale)
+			{
+				return ReadAvailableLanguages(_localeFilePath);
+			}
+
+			using Stream stream = OpenEmbeddedLocale();
+			return ReadAvailableLanguages(stream);
+		}
+
+		private static Dictionary<string, string> LoadSingleLanguage(string language)
+		{
+			if (!ReadsEmbeddedLocale)
+			{
+				return ReadSingleLanguage(_localeFilePath, language);
+			}
+
+			using Stream stream = OpenEmbeddedLocale();
+			return ReadSingleLanguage(stream, language);
+		}
+
+		private static Stream OpenEmbeddedLocale()
+		{
+			return typeof(LocalizationExtensions).Assembly.GetManifestResourceStream(EMBEDDED_LOCALE_NAME)
+				?? throw new InvalidOperationException(EMBEDDED_LOCALE_NAME + " is not embedded");
 		}
 
 		internal static Dictionary<string, Dictionary<string, string>> ReadLocalizations(string path)
@@ -97,6 +133,50 @@ namespace EveOPreview.Configuration.Implementation
 			return localizations;
 		}
 
+		internal static List<string> ReadAvailableLanguages(Stream stream)
+		{
+			List<string> languages = new List<string>();
+			using var reader = new StreamReader(stream);
+			ListLanguages(reader, languages);
+			return languages;
+		}
+
+		internal static Dictionary<string, string> ReadSingleLanguage(Stream stream, string language)
+		{
+			using var reader = new StreamReader(stream);
+			return FindLanguage(reader, language);
+		}
+
+		// Fills the caller's list, so the languages before a cut or a mistake in the text stay in it when the read throws
+		private static void ListLanguages(TextReader reader, List<string> languages)
+		{
+			using var jsonReader = new JsonTextReader(reader);
+			while (jsonReader.Read())
+			{
+				if (jsonReader.TokenType == JsonToken.PropertyName && jsonReader.Depth == 1)
+				{
+					languages.Add((string)jsonReader.Value);
+				}
+			}
+		}
+
+		private static Dictionary<string, string> FindLanguage(TextReader reader, string language)
+		{
+			using var jsonReader = new JsonTextReader(reader);
+			var serializer = new JsonSerializer();
+			while (jsonReader.Read())
+			{
+				if (jsonReader.TokenType == JsonToken.PropertyName && jsonReader.Depth == 1 &&
+					string.Equals((string)jsonReader.Value, language, StringComparison.OrdinalIgnoreCase))
+				{
+					jsonReader.Read(); // move to StartObject
+					return serializer.Deserialize<Dictionary<string, string>>(jsonReader);
+				}
+			}
+
+			return null;
+		}
+
 		internal static List<string> ReadAvailableLanguages(string path)
 		{
 			List<string> languages = new List<string>();
@@ -111,15 +191,7 @@ namespace EveOPreview.Configuration.Implementation
 				{
 					languages.Clear();
 					using var fileReader = File.OpenText(path);
-					using var jsonReader = new JsonTextReader(fileReader);
-					while (jsonReader.Read())
-					{
-						if (jsonReader.TokenType == JsonToken.PropertyName && jsonReader.Depth == 1)
-						{
-							languages.Add((string)jsonReader.Value);
-						}
-					}
-
+					ListLanguages(fileReader, languages);
 					return languages;
 				}
 				// Held by another program for a moment: read again after a short wait
@@ -148,19 +220,7 @@ namespace EveOPreview.Configuration.Implementation
 				try
 				{
 					using var fileReader = File.OpenText(path);
-					using var jsonReader = new JsonTextReader(fileReader);
-					var serializer = new JsonSerializer();
-					while (jsonReader.Read())
-					{
-						if (jsonReader.TokenType == JsonToken.PropertyName && jsonReader.Depth == 1 &&
-							string.Equals((string)jsonReader.Value, language, StringComparison.OrdinalIgnoreCase))
-						{
-							jsonReader.Read(); // move to StartObject
-							return serializer.Deserialize<Dictionary<string, string>>(jsonReader);
-						}
-					}
-
-					return null;
+					return FindLanguage(fileReader, language);
 				}
 				// Held by another program for a moment: read again after a short wait
 				catch (IOException) when (attempt < READ_RETRIES)
@@ -190,7 +250,7 @@ namespace EveOPreview.Configuration.Implementation
 				if (string.IsNullOrEmpty(languageCode) || string.Equals(languageCode, "en-US", StringComparison.OrdinalIgnoreCase))
 				{
 					_currentLanguage = "en-US";
-					var en = ReadSingleLanguage(_localeFilePath, "en-US");
+					var en = LoadSingleLanguage("en-US");
 					var map = new Dictionary<string, FrozenDictionary<string, string>>(StringComparer.OrdinalIgnoreCase);
 					if (en != null)
 					{
@@ -204,7 +264,7 @@ namespace EveOPreview.Configuration.Implementation
 				if (matched == null)
 				{
 					_currentLanguage = "en-US";
-					var en = ReadSingleLanguage(_localeFilePath, "en-US");
+					var en = LoadSingleLanguage("en-US");
 					var map = new Dictionary<string, FrozenDictionary<string, string>>(StringComparer.OrdinalIgnoreCase);
 					if (en != null)
 					{
@@ -215,8 +275,8 @@ namespace EveOPreview.Configuration.Implementation
 				}
 
 				_currentLanguage = matched;
-				var enDict = ReadSingleLanguage(_localeFilePath, "en-US");
-				var activeDict = ReadSingleLanguage(_localeFilePath, matched);
+				var enDict = LoadSingleLanguage("en-US");
+				var activeDict = LoadSingleLanguage(matched);
 
 				var newMap = new Dictionary<string, FrozenDictionary<string, string>>(StringComparer.OrdinalIgnoreCase);
 				if (enDict != null)

@@ -61,13 +61,12 @@
     </PackageReference>
   </ItemGroup>
   <ItemGroup>
-    <None Update="EVE-O-Preview.locale">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </None>
-    <!-- The licence goes out beside the exe (its terms ask for the notice with every copy) -->
-    <None Include="..\..\LICENSE" Link="LICENSE" CopyToPublishDirectory="PreserveNewest" />
-    <!-- The notices of the packages and runtimes that ship in the zips, beside the licence -->
-    <None Update="THIRD-PARTY-NOTICES.txt" CopyToPublishDirectory="PreserveNewest" />
+    <!-- The program's texts, read by LocalizationExtensions under this name; an EVE-O-Preview.locale beside the exe wins over them -->
+    <EmbeddedResource Include="EVE-O-Preview.locale" LogicalName="EveOPreview.EVE-O-Preview.locale" />
+    <!-- The licence goes out inside the exe (its terms ask for the notice with every copy) -->
+    <EmbeddedResource Include="..\..\LICENSE" Link="LICENSE" LogicalName="EveOPreview.LICENSE" />
+    <!-- The notices of the packages and runtimes that ship in the exe, with the licence -->
+    <EmbeddedResource Include="THIRD-PARTY-NOTICES.txt" LogicalName="EveOPreview.THIRD-PARTY-NOTICES.txt" />
   </ItemGroup>
   <ItemGroup>
     <!-- The Dotlan button's system table, read by DotlanRegions under this name -->
