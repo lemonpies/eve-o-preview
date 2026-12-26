@@ -291,7 +291,7 @@ namespace EveOPreview.Configuration.Implementation
 			foreach (KeyValuePair<string, string> alias in aliases ?? new Dictionary<string, string>())
 			{
 				string label = (alias.Value ?? string.Empty).Trim();
-				if (string.IsNullOrEmpty(alias.Key) || (label.Length == 0))
+				if (string.IsNullOrEmpty(alias.Key) || (label.Length == 0) || KnownCharacters.IsExample(alias.Key))
 				{
 					continue;
 				}
