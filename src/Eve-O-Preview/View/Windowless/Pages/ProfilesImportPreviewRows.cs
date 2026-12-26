@@ -257,6 +257,37 @@ namespace EveOPreview.View.Windowless.Pages
 				: ProfilesImportPreviewRows.SettingName(key));
 		}
 
+		// The tabs' labels (Summary, Unchanged ({0}), Changed ({0}), Not imported ({0})), each drawn as "tab:" or "tab.sel:" + its row
+		private static readonly string[] TabRows = { "12b71c3e0f", "e2438f0d42", "f564d78e1b", "e4280aab9b" };
+
+		/// <summary>The four tabs' labels with a report's counts, on the canvas that draws them; null: no report yet, counts of 0.</summary>
+		internal static void SetTabTexts(Canvas canvas, ProfileImportReport report, string language)
+		{
+			int?[] counts = { null, report?.KeptCount ?? 0, report?.ChangedCount ?? 0, report?.DroppedCount ?? 0 };
+			for (int i = 0; i < TabRows.Length; i++)
+			{
+				string text = counts[i].HasValue ? ProfilesPage.Row(TabRows[i], language, counts[i].Value.ToString(CultureInfo.InvariantCulture)) : ProfilesPage.Row(TabRows[i], language);
+				canvas.SetNodeText("tab:" + TabRows[i], text);
+				canvas.SetNodeText("tab.sel:" + TabRows[i], text);
+			}
+		}
+
+		/// <summary>A tab's rows: 0 Summary (of the sections switched on; null: every one), 1 Unchanged, 2 Changed, 3 Not imported.</summary>
+		internal static List<TableRow> RowsOfTab(int tab, ProfileImportReport report, ISet<ProfileImportSection> enabled, string language)
+		{
+			switch (tab)
+			{
+				case 1:
+					return ProfilesImportPreviewRows.UnchangedRows(report, language);
+				case 2:
+					return ProfilesImportPreviewRows.ChangedRows(report, language);
+				case 3:
+					return ProfilesImportPreviewRows.NotImportedRows(report, language);
+				default:
+					return ProfilesImportPreviewRows.SummaryRows(ProfilesImportPreviewRows.Summary(report, enabled), language);
+			}
+		}
+
 		/// <summary>The Unchanged tab's rows: Section, Setting (the file's key), Value.</summary>
 		internal static List<TableRow> UnchangedRows(ProfileImportReport report, string language)
 		{

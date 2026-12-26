@@ -690,6 +690,7 @@ namespace EveOPreview.View.Windowless
 		SetupWstepWnBorder,
 		SetupWstepWnText,
 		SetupWstepWstepHalfLBack,
+		SharedStatesAndPickersCbBoxBorder,
 		SharedStatesAndPickersMsBodyBtnBack,
 		SharedStatesAndPickersMsBodyBtnBorder,
 		SharedStatesAndPickersMsBodyHintImpIntroSubText,

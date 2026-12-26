@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Windows.Forms;
 using EveOPreview.Configuration;
+using EveOPreview.Configuration.Import;
 using EveOPreview.Configuration.Implementation;
 using EveOPreview.UI.Hotkeys;
 using EveOPreview.View.Windowless;
@@ -112,7 +113,11 @@ namespace EveOPreview.View
 							this.CharacterFileChosen?.Invoke(chosen);
 						}
 					};
-					dialog.FileBringInClicked = (titles, alsoSettings) => this.CharacterFileBringInRequested?.Invoke(titles, alsoSettings);
+					dialog.FileBringInClicked = (titles, wholeProfile) =>
+					{
+						this.CharacterFileBringInRequested?.Invoke(titles, wholeProfile);
+						this.FollowProfileLanguage(dialog);
+					};
 					dialog.NameAdded = name => this.CharacterAddRequested?.Invoke(name);
 					// Over the modal window up, never over itself (ModalWindowToOpenOver knows it as open now)
 					dialog.Dialog.ShowOver(this.ModalWindowToOpenOver(dialog.Dialog) ?? this);
@@ -123,6 +128,19 @@ namespace EveOPreview.View
 					this.CharacterImportClosed?.Invoke();
 				}
 			}
+		}
+
+		// A whole file brought in may set another language: the window is in it already, the open dialog and the wizard under it follow
+		private void FollowProfileLanguage(CharactersAddCharacterDialog dialog)
+		{
+			string language = LocalizationExtensions.CurrentLanguage;
+			if (string.Equals(dialog.Canvas.Language, language, StringComparison.OrdinalIgnoreCase))
+			{
+				return;
+			}
+
+			this._wizard?.SetLanguage(language);
+			dialog.SetLanguage(language);
 		}
 
 		public void SetCharacterImport(CharacterImportState state)
@@ -144,12 +162,12 @@ namespace EveOPreview.View
 			}
 		}
 
-		/// <summary>4b's file read: its path and its characters.</summary>
-		public void ShowCharacterFile(string path, IReadOnlyList<CharacterFileEntry> rows)
+		/// <summary>4b's file read: its path, its characters, and what a whole import of it brings.</summary>
+		public void ShowCharacterFile(string path, IReadOnlyList<CharacterFileEntry> rows, ProfileImportReport report)
 		{
 			string language = LocalizationExtensions.CurrentLanguage;
 			this._addCharacter?.ShowFile(path, (rows ?? Array.Empty<CharacterFileEntry>())
-				.Select(r => new CharacterFileRow(r.Title, MainForm.NameOf(r.Title), MainForm.SavedInWords(r, language), r.OnThePage, !r.OnThePage)).ToList());
+				.Select(r => new CharacterFileRow(r.Title, MainForm.NameOf(r.Title), MainForm.SavedInWords(r, language), r.OnThePage, !r.OnThePage)).ToList(), report);
 		}
 
 		// The rows 4b's "Saved in file" names a file's settings by: the table's columns, Hotkey with its key, and the More settings window's sections

@@ -277,9 +277,16 @@ namespace EveOPreview.Configuration.Implementation
 		// Resets the active profile's live configuration to factory defaults and saves it. The language stays: it is how the window reads
 		public void ResetActiveProfileToDefaults()
 		{
-			string defaults = JsonConvert.SerializeObject(this.NewDefaultConfigurationInCurrentLanguage(), Formatting.Indented);
-			ThumbnailConfiguration loaded = ParseProfile(defaults);
-			// A reset is no new file: the profile keeps the version that created it (none when it predates the stamp)
+			this.ReplaceActiveProfile(this.NewDefaultConfigurationInCurrentLanguage());
+		}
+
+		// Puts another configuration in the place of the active profile's live one and saves it (a reset, or a file imported into the profile)
+		public void ReplaceActiveProfile(IThumbnailConfiguration configuration)
+		{
+			ThumbnailConfiguration loaded = ParseProfile(JsonConvert.SerializeObject(configuration, Formatting.Indented));
+			// As a profile loaded from its file (ApplyParsed): no example characters
+			loaded.RemoveExampleCharacters();
+			// This is no new file: the profile keeps the version that created it (none when it predates the stamp)
 			if (this._thumbnailConfiguration is ThumbnailConfiguration live)
 			{
 				loaded.CreatedByVersion = live.CreatedByVersion;

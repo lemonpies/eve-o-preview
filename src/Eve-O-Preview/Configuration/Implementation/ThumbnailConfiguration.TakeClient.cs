@@ -5,35 +5,32 @@ using System.Linq;
 
 namespace EveOPreview.Configuration.Implementation
 {
-	// Add character's Import from config file brings a character's settings in from another configuration: every per-client entry the
-	// other holds for the title is written here, setting by setting, the preview places in each layout included. The cycle groups, the
-	// cycle exclusions, the login-screen preset and the client window places are not taken (their own imports and the windows bring them)
+	// Add character's Import from config file puts a whole configuration in the place of the active profile's. The characters and applications
+	// of the profile that the file has nothing for stay on the page as they are: what the profile keeps for each is taken over here, every
+	// per-client entry of the title, setting by setting, the preview places in each layout included
 	sealed partial class ThumbnailConfiguration
 	{
-		// What goes before the title's settings are taken: the named settings' entries of it. Its own preview layout stays; only
-		// its places in the other layouts go (TakeClientSettings replaces the layout when the other configuration has one)
-		internal void RemoveForTake(IEnumerable<ClientSettingEntry> settings, string title)
+		// Every title the profile holds and this configuration doesn't, with its settings, and every application of the profile's list this
+		// one's lacks, with its record. A title this configuration has any setting for is as this configuration has it
+		internal void KeepClientsOf(ThumbnailConfiguration profile)
 		{
-			foreach (ClientSettingEntry setting in settings)
+			foreach (string title in profile.GetClientSettingTitles().Where(title => !this.HasAnyClientSetting(title)).ToList())
 			{
-				if (setting.Name == nameof(this.PerClientLayout))
+				this.TakeClientSettings(profile, title);
+			}
+
+			foreach (string program in profile.GetExecutablesToPreview().Where(this.AddExecutableToPreview))
+			{
+				OtherProgramConfiguration record = profile.GetOtherProgram(program);
+				if (record != null)
 				{
-					ClientKeyRemove.RemovePlaces(this.PerClientLayout, title, true);
-				}
-				else
-				{
-					setting.Remove(title, true);
+					(this.OtherPrograms ??= new List<OtherProgramConfiguration>()).Add(record);
 				}
 			}
 		}
 
-		internal void TakeClientSettings(ThumbnailConfiguration from, string title)
+		private void TakeClientSettings(ThumbnailConfiguration from, string title)
 		{
-			if ((from == null) || string.IsNullOrEmpty(title))
-			{
-				return;
-			}
-
 			ThumbnailConfiguration.Take(from.ClientHotkey, this.ClientHotkey ??= new Dictionary<string, string>(), title);
 			ThumbnailConfiguration.Take(from.DisableThumbnail, this.DisableThumbnail ??= new Dictionary<string, bool>(), title);
 			ThumbnailConfiguration.Take(from.FlatLayout, this.FlatLayout ??= new Dictionary<string, Point>(), title);
@@ -63,6 +60,10 @@ namespace EveOPreview.Configuration.Implementation
 			ThumbnailConfiguration.Take(from.PerClientHideDamageMeter, this.PerClientHideDamageMeter, title);
 			ThumbnailConfiguration.Take(from.PerClientHideWormholeClass, this.PerClientHideWormholeClass, title);
 			ThumbnailConfiguration.Take(from.PerClientRefusedBleeds, this.PerClientRefusedBleeds, title);
+			ThumbnailConfiguration.Take(from.ClientLayout, this.ClientLayout ??= new Dictionary<string, ClientLayout>(), title);
+			ThumbnailConfiguration.Take(from.CycleGroupExclusions, this.CycleGroupExclusions, title);
+			(this.LoginScreenCharacters ??= new List<string>()).AddRange((from.LoginScreenCharacters ?? new List<string>())
+				.Where(name => ClientKeyRemove.RemoveName(new List<string> { name }, KnownCharacters.NameOfTitle(title), false) > 0));
 		}
 
 		// The other's entry of the title, when it has one; a list is copied, so the two configurations never share it

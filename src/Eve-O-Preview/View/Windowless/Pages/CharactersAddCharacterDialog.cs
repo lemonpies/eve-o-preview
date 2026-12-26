@@ -4,6 +4,7 @@ using System.Globalization;
 using System.Linq;
 using System.Windows.Forms;
 using EveOPreview.Configuration;
+using EveOPreview.Configuration.Import;
 using EveOPreview.Services.Implementation;
 using EveOPreview.View.Windowless.Layout;
 
@@ -36,10 +37,11 @@ namespace EveOPreview.View.Windowless.Pages
 	/// <summary>
 	/// The Add character dialog (A1-A8): one 560 px window with three tabs, each its drawn view of the page record at its own height (C4: one width
 	/// per language over the three, each tab's drawn height): 4a Import automatically (the EVE folder scanned, the characters found, a nameless
-	/// one taking a typed name), 4b Import from config file (a file's characters, its settings brought in with them where asked), 4c Enter
-	/// manually. Each tab is hosted as its own state when it is chosen; the dialog keeps what its tabs show and gives it back
+	/// one taking a typed name), 4b Import from config file (a file's characters; with its box ticked the whole file, in a window of its own size:
+	/// CharactersAddCharacterDialog.FullProfile.cs), 4c Enter manually. Each tab is hosted as its own state when it is chosen; the dialog keeps what
+	/// its tabs show and gives it back
 	/// </summary>
-	internal sealed class CharactersAddCharacterDialog : IDisposable
+	internal sealed partial class CharactersAddCharacterDialog : IDisposable
 	{
 		internal const string AutomaticView = "dialog-add-character";
 		internal const string FileView = "dialog-add-character-4b-add-character-import-from-config-file";
@@ -72,13 +74,12 @@ namespace EveOPreview.View.Windowless.Pages
 		internal const string NewRow = "c2a6b03f19";
 		internal const string NoNameRow = "4ea26d69d5";
 
-		private readonly string _language;
+		private string _language;
 		private readonly LayoutTexts _texts;
 		private readonly HashSet<Element> _wired = new HashSet<Element>();
 		private CharacterImportState _automatic = new CharacterImportState();
 		private IReadOnlyList<CharacterFileRow> _fileRows = Array.Empty<CharacterFileRow>();
 		private string _path = string.Empty;
-		private bool _alsoSettings = true;
 		private string _typedName = string.Empty;
 		// A nameless row's name as typed, the dialog's own until Enter or Bring in; and those the store would not take
 		private readonly Dictionary<string, string> _typedNames = new Dictionary<string, string>();
@@ -113,7 +114,7 @@ namespace EveOPreview.View.Windowless.Pages
 		/// <summary>The tab shown now: 0 Import automatically, 1 Import from config file, 2 Enter manually.</summary>
 		internal int Tab { get; private set; }
 
-		/// <summary>The states of the tab shown now (its one drawn view).</summary>
+		/// <summary>The states of the tab shown now (its one drawn view; 4b ticked: the import preview's tabs).</summary>
 		internal ViewStates States { get; private set; }
 
 		internal Canvas Canvas => this.Dialog.DialogCanvas;
@@ -133,7 +134,7 @@ namespace EveOPreview.View.Windowless.Pages
 		/// <summary>4b's Browse… clicked, or a path typed and Enter pressed (null: ask for the file).</summary>
 		internal Action<string> FileChosen { get; set; }
 
-		/// <summary>4b's Bring in: the ticked titles and whether their saved settings come with them.</summary>
+		/// <summary>4b's Bring in: the ticked titles, and whether the whole file comes in with them.</summary>
 		internal Action<IReadOnlyList<string>, bool> FileBringInClicked { get; set; }
 
 		/// <summary>4c's Add (or Enter in its box): the name typed.</summary>
@@ -151,11 +152,12 @@ namespace EveOPreview.View.Windowless.Pages
 		internal void ShowTab(int tab)
 		{
 			this.Tab = Math.Max(0, Math.Min(TabViews.Length - 1, tab));
-			ViewData view = CharactersPage.Data.View(TabViews[this.Tab]);
 			// The control with the keyboard goes with the old tab's view: the same one of the new view takes it, else its strip
 			Element focused = this.Canvas.FocusedElement;
 			this._wired.Clear();
-			this.States = this.Dialog.HostStates(new[] { view }, view.Name, this._texts, CharactersPage.DataName);
+			this.States = this.ShowsWholeProfile
+				? this.Dialog.HostStates(FullProfileViews.Select(LayoutData.Load(FullProfileDataName).View).ToList(), this.FullProfileView, this._texts, FullProfileDataName)
+				: this.Dialog.HostStates(new[] { CharactersPage.Data.View(TabViews[this.Tab]) }, TabViews[this.Tab], this._texts, CharactersPage.DataName);
 			ButtonElement close = this.ButtonOf(CloseRow);
 			ButtonElement closeX = (ButtonElement)this.States.Built.Elements.Values.First(e => e is ButtonElement && e.Name.StartsWith("ms-x", StringComparison.Ordinal));
 			closeX.ScreenReaderName = this.Row(CloseRow);
@@ -168,19 +170,11 @@ namespace EveOPreview.View.Windowless.Pages
 				{
 					// The tab is hosted again once the click that chose it is handled: its strip is the old state's
 					int chosen = tabs.SelectedIndex;
-					Action show = () =>
+					this.AfterClick(() =>
 					{
 						this.ShowTab(chosen);
 						this.TabChosen?.Invoke(chosen);
-					};
-					if (this.Dialog.IsHandleCreated)
-					{
-						this.Dialog.BeginInvoke(show);
-					}
-					else
-					{
-						show();
-					}
+					});
 				}
 			};
 
@@ -193,7 +187,7 @@ namespace EveOPreview.View.Windowless.Pages
 					break;
 				case 1:
 					this.BindFile();
-					this.ShowFile(this._path, this._fileRows);
+					this.ShowFile(this._path, this._fileRows, this._report);
 					break;
 				default:
 					this.BindManual();
@@ -439,11 +433,12 @@ namespace EveOPreview.View.Windowless.Pages
 
 		// ------------------------------------------------------------------ 4b Import from config file (A4)
 
-		/// <summary>4b's file and its characters (the path box keeps a typed path), the footer counted.</summary>
-		internal void ShowFile(string path, IReadOnlyList<CharacterFileRow> rows)
+		/// <summary>4b's file and its characters (the path box keeps a typed path), the footer counted; report: what a whole import of it brings.</summary>
+		internal void ShowFile(string path, IReadOnlyList<CharacterFileRow> rows, ProfileImportReport report)
 		{
 			this._path = path ?? string.Empty;
 			this._fileRows = rows ?? Array.Empty<CharacterFileRow>();
+			this._report = report;
 			if (this.Tab != 1)
 			{
 				return;
@@ -453,6 +448,12 @@ namespace EveOPreview.View.Windowless.Pages
 			if (box != null && box.TextValue != this._path)
 			{
 				this.Quietly(() => box.TextValue = this._path);
+			}
+
+			if (this.ShowsWholeProfile)
+			{
+				this.ShowWholeProfile();
+				return;
 			}
 
 			this.Quietly(() => this.Table.SetRows(this._fileRows.Select(r => new TableRow(r.Title, null, r.Name, string.Join(", ", r.SavedIn), null)
@@ -523,15 +524,9 @@ namespace EveOPreview.View.Windowless.Pages
 				};
 			}
 
-			CheckBoxElement also = this.States.Find("cb") as CheckBoxElement;
-			if (also != null)
-			{
-				this.Quietly(() => also.Checked = this._alsoSettings);
-				also.CheckedChanged += (sender, e) => this._alsoSettings = also.Checked;
-			}
-
+			this.BindWholeProfile();
 			this.WireClick(BrowseRow, () => this.FileChosen?.Invoke(null));
-			this.WireClick(BringInRow, () => this.FileBringInClicked?.Invoke(this.FileTicked, this._alsoSettings));
+			this.WireClick(BringInRow, () => this.FileBringInClicked?.Invoke(this.FileTicked, this._wholeProfile));
 		}
 
 		// ------------------------------------------------------------------ 4c Enter manually (A5)
@@ -581,6 +576,19 @@ namespace EveOPreview.View.Windowless.Pages
 		internal string TypedName => this._typedName;
 
 		// ------------------------------------------------------------------ helpers
+
+		// Once the click that is handled now is over: what it hosts takes the place of the elements it came from
+		private void AfterClick(Action act)
+		{
+			if (this.Dialog.IsHandleCreated)
+			{
+				this.Dialog.BeginInvoke(act);
+			}
+			else
+			{
+				act();
+			}
+		}
 
 		private ButtonElement ButtonOf(string row)
 		{
