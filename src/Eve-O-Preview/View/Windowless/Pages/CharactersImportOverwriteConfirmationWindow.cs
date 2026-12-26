@@ -20,7 +20,7 @@ namespace EveOPreview.View.Windowless.Pages
 		/// <summary>The names the table shows before its "+ {0} more" row.</summary>
 		internal const int NamesShown = 5;
 
-		private const string OneMessageRow = "8a2d601204";
+		private const string OneMessageRow = "eb56a8671e";
 		private const string ManyMessageRow = "f30954fe25";
 		private const string OverwriteAllRow = "22400069ef";
 		private const string MoreRow = "9b448c2524";
