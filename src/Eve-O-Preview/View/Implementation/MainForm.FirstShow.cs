@@ -10,12 +10,13 @@ namespace EveOPreview.View
 		// The gate of the window's first show; a test reads and sets its fields
 		internal FirstShowGate FirstShow => this._firstShow ??= new FirstShowGate(this);
 
-		// The first show asked for is the start's own (Application.Run shows its main form), and the window starts in the system tray
-		private bool _startsInTray;
+		// The first show asked for is the start's own (Application.Run shows its main form), and the window starts in the system tray: true from
+		// the presenter's start until that show, which is left out. A test reads it
+		internal bool StartsInTray { get; private set; }
 
 		public void StartInTray()
 		{
-			this._startsInTray = true;
+			this.StartsInTray = true;
 		}
 
 		protected override void SetVisibleCore(bool value)
@@ -23,9 +24,9 @@ namespace EveOPreview.View
 			// The start in the system tray: the window stays hidden, off the taskbar, and builds nothing, but has its handle: a second start's
 			// restore message (WndProc), the end of the Windows session and a close all come to it. Its first show is then the one that opens it
 			// from the tray, below
-			if (value && this._startsInTray)
+			if (value && this.StartsInTray)
 			{
-				this._startsInTray = false;
+				this.StartsInTray = false;
 				_ = this.Handle;
 				return;
 			}
