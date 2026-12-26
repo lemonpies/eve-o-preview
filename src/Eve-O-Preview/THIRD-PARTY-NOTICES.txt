@@ -117,7 +117,9 @@ SOFTWARE.
 (included in the self-contained Linux build)
 https://github.com/dotnet/runtime
 https://github.com/dotnet/winforms
-The notices of the code the .NET runtime itself includes:
+The notices of the code the .NET runtime itself includes are in the file
+DOTNET-RUNTIME-THIRD-PARTY-NOTICES.txt of the Linux release, copied from the
+runtime package the release is built with. The newest version of that file:
 https://github.com/dotnet/runtime/blob/main/THIRD-PARTY-NOTICES.TXT
 
 The MIT License (MIT)

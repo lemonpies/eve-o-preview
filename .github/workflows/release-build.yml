@@ -63,6 +63,27 @@ jobs:
           --self-contained ${{ matrix.self-contained }} -p:EVEOTARGET=${{ matrix.target }} -warnaserror
           -o publish/${{ matrix.target }}
 
+      # The Linux build holds the .NET runtime, whose licence asks for the notices of the code inside it: the file of the exact runtime
+      # package the publish used, which its restore names in project.assets.json. The Windows build holds no runtime
+      - name: Add the .NET runtime's notices
+        if: matrix.target == 'Linux'
+        shell: pwsh
+        env:
+          FOLDER: publish/${{ matrix.target }}
+        run: |
+          $ErrorActionPreference = "Stop"
+          $pack = "Microsoft.NETCore.App.Runtime.win-x64"
+          $assets = Get-Content src/Eve-O-Preview/obj/project.assets.json -Raw | ConvertFrom-Json
+          $version = @($assets.project.frameworks.PSObject.Properties.Value.downloadDependencies | Where-Object name -eq $pack)[0].version
+          if ($version -notmatch "^\[([^,]+), \1\]$") { throw "The runtime package's version could not be read: '$version'" }
+          $version = $Matches[1]
+          $notices = $assets.packageFolders.PSObject.Properties.Name |
+            ForEach-Object { Join-Path $_ "$($pack.ToLowerInvariant())/$version/THIRD-PARTY-NOTICES.TXT" } |
+            Where-Object { Test-Path $_ } | Select-Object -First 1
+          if (-not $notices) { throw "$pack $version holds no THIRD-PARTY-NOTICES.TXT" }
+          Copy-Item $notices (Join-Path $env:FOLDER "DOTNET-RUNTIME-THIRD-PARTY-NOTICES.txt")
+          Write-Host "The notices of $pack $version"
+
       - name: Zip
         shell: pwsh
         env:

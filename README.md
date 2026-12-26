@@ -161,8 +161,8 @@ The tray icon's menu has **Profiles**, **Hide all previews**, **Hotkeys on**, **
 
 * bringing it to the front, resizing, moving, minimizing and restoring it
 * turning the Windows title bar and border around it on or off, if configured by the user
-* setting its CPU priority and core affinity, if configured by the user
-* looking up character names at CCP's ESI, only if enabled by the user (it sends character ids)
+* setting its CPU priority (on by default, configurable) and core affinity, if configured by the user
+* looking up character names at CCP's ESI, unless disabled by the user (it sends character ids)
 
 **Under any conditions you should NOT use Eve-O-Preview for any actions that break EULA or ToS of EVE Online.** If a feature or a combination of features could be used that way, treat it as a bug and open an issue on this repository.
 
@@ -195,7 +195,7 @@ The Linux build is a self-contained Windows executable for Wine. Changes by vers
 
 ## License & credits
 
-Released under the [MIT License](LICENSE).
+Released under the [MIT License](LICENSE), except the EVE Online materials named in the notice below.
 
 - **Created by:** StinkRay
 - **Previous maintainers:** Aura Asuna, Phrynohyas Tig-Rah, Makari Aeron, StinkRay, Devilen, Dal Shooth, Izakbar
@@ -204,8 +204,10 @@ Released under the [MIT License](LICENSE).
 - **Forum thread:** <placeholder> 
 - **Original repositories:** https://bitbucket.org/ulph/eve-o-preview-git and https://github.com/Proopai/eve-o-preview
 
-## CCP Copyright Notice
+## EVE Online copyright and trademark notice
 
-The status markers show symbols of EVE Online items, taken from CCP's image server and used under CCP's developer license for non-commercial applications (https://developers.eveonline.com/license-agreement). These EVE assets remain the property of Fenris Creations (the owner of EVE Online, formerly CCP hf.), and the notice below applies to them.
+© 2014 CCP hf. All rights reserved. "EVE", "EVE Online", "CCP", and all related logos and images are trademarks or registered trademarks of CCP hf. CCP hf. now operates as Fenris Creations hf. All other trademarks are the property of their respective owners.
 
-EVE Online and the EVE logo are the registered trademarks of Fenris Creations. All rights are reserved worldwide. All other trademarks are the property of their respective owners. EVE Online, the EVE logo, EVE and all associated logos and designs are the intellectual property of Fenris Creations. All artwork, screenshots, characters, vehicles, storylines, world facts or other recognizable features of the intellectual property relating to these trademarks are likewise the intellectual property of Fenris Creations. Fenris Creations has granted permission to Eve-O-Preview to use EVE Online and all associated logos and designs for promotional and information purposes but does not endorse, and is not in any way affiliated with, Eve-O-Preview. Fenris Creations is in no way responsible for the content on or functioning of this program, nor can it be liable for any damage arising from the use of this program.
+Five of the status markers (warp scramble, warp disruption, neutralizer, nosferatu and ECM jam) show icons of EVE Online items, and the solar system and wormhole class tables are made from EVE Online's static data. EVE-O-Preview is a free, non-commercial application that uses these materials under the [EVE Online Developer License Agreement](https://developers.eveonline.com/license-agreement). They are not covered by the MIT License; [THIRD-PARTY-NOTICES.txt](src/Eve-O-Preview/THIRD-PARTY-NOTICES.txt) lists each one and its source.
+
+Fenris Creations hf. does not endorse, and is not in any way affiliated with, EVE-O-Preview. Fenris Creations hf. is in no way responsible for the content on or functioning of this program, nor can it be liable for any damage arising from the use of this program.

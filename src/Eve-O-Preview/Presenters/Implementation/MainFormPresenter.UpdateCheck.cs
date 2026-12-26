@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using EveOPreview.Configuration;
+using EveOPreview.Configuration.Implementation;
 using EveOPreview.Services;
 using EveOPreview.Services.Implementation;
 using EveOPreview.Services.Implementation.UpdateCheck;
@@ -13,7 +14,8 @@ namespace EveOPreview.Presenters
 	// (OnRunStarting, then OnStartUpdateCheckDue: after the setup wizard, on a start that opens it), asks every source at once on the
 	// thread pool and never holds the start up. A newer version in hand within UpdateCheckRun.Window of that moment shows the notice;
 	// otherwise nothing shows this session and the next start tries again. It looks at nothing of EVE: the five seconds are the whole
-	// test. Every answer, with no time limit, keeps the source field a file named for the next start. A build for the test suite never asks
+	// test. Every answer, with no time limit, keeps the source field a file named for the next start. A build for the test suite never asks,
+	// and neither does a copy the Microsoft Store installed: the Store updates it, and the notice would send the player to GitHub's zip
 	public partial class MainFormPresenter
 	{
 		// The sources a check asks (test seam). Null until OnRunStarting, which only MainForm.Show reaches and no test does, so a test
@@ -64,14 +66,15 @@ namespace EveOPreview.Presenters
 			// And the Dotlan button's
 			this.StartDotlanButton(suiteBuild);
 
-			if ((this.UpdateSourceList == null) && !suiteBuild)
+			bool asksForUpdates = !suiteBuild && !ConfigurationStorage.IsStoreCopy();
+			if ((this.UpdateSourceList == null) && asksForUpdates)
 			{
 				this.UpdateSourceList = () => HttpUpdateSource.For(Services.Implementation.UpdateCheck.UpdateSources.Addresses(this._configurationStorage.AppSettings.UpdateSource));
 			}
 
 			// The start's check is asked for once the profile has loaded (OnStartUpdateCheckDue), and only then is it known whether the setup
-			// wizard opens. A suite build never has one pending, so nothing asks it, whichever sources a test hands
-			if (!suiteBuild)
+			// wizard opens. A suite build or a Store copy never has one pending, so nothing asks it, whichever sources a test hands
+			if (asksForUpdates)
 			{
 				this._startUpdateCheckPending = true;
 				this._uiThread.Post(this.OnStartUpdateCheckDue);
