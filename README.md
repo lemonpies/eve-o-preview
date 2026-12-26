@@ -151,10 +151,10 @@ The tray icon's menu has **Profiles**, **Hide all previews**, **Hotkeys on**, **
 
 ## What Eve-O-Preview does NOT do
 
-**The program does NOT:**
+**This program does NOT:**
 
-* modify EVE Online interface
-* display modified EVE Online interface
+* modify EVE Online processes or its interface in any way
+* display cropped parts of EVE Online clients
 * broadcast any keyboard or mouse events
 
 **This program interacts with EVE Online only by:**
