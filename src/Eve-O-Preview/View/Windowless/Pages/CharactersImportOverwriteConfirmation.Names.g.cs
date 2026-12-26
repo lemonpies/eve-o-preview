@@ -22,8 +22,8 @@ namespace EveOPreview.View.Windowless.Pages
 		/// <summary>The slot rows' text keys</summary>
 		internal static class Slots
 		{
-			/// <summary>the row "“Ashfall Minerva” is already on the Characters page. Bringing them in from this file will replace their saved label, hotkey and per-character settings. This cannot be undone."</summary>
-			internal const string AshfallMinervaIsAlreadyOnTheCharactersPageBringingThemInFromThisFileWillReplaceTheirSavedLabelHotkeyAndPerCharacterSettingsThisCannotBeUndone = "8a2d601204";
+			/// <summary>the row "“Ashfall Minerva” is already on the Characters page. Importing them from this file will replace their saved label, hotkey and per-character settings. This cannot be undone."</summary>
+			internal const string AshfallMinervaIsAlreadyOnTheCharactersPageImportingThemFromThisFileWillReplaceTheirSavedLabelHotkeyAndPerCharacterSettingsThisCannotBeUndone = "eb56a8671e";
 			/// <summary>the row "3 ticked characters are already on the Characters page:"</summary>
 			internal const string N3TickedCharactersAreAlreadyOnTheCharactersPage = "f30954fe25";
 			/// <summary>the row "Overwrite all 3"</summary>

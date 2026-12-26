@@ -2,7 +2,7 @@
  "format": 1,
  "page": "03-characters-import-overwrite-confirmation",
  "source": "03-characters-import-overwrite-confirmation.html",
- "sha256": "e5ed0f3e74267d59066fd5920f83687477ac603c98998b3ac297a8521364e22d",
+ "sha256": "4bd3921b38a6903a6f1535d87534afc46e6e3aa51a1626f553f9c964c2ad5dca",
  "edge": "Edge 159.0.0.0",
  "readings": ["D1", "D2", "D3"],
  "views": [
@@ -19,7 +19,7 @@
     "kind": "Box",
     "layout": "column",
     "box": [0, 0, 368, 135.25],
-    "pw": [0, 0, 94, 0.0],
+    "pw": [0, 0, 94, -15.75],
     "ph": [0, 0, 0, 111.75],
     "row": ".mswin",
     "cls": "mswin",
@@ -174,7 +174,7 @@
       "kind": "Box",
       "layout": "column",
       "box": [1, 33, 366, 67.25],
-      "pw": [0, 0, 94, 0.0],
+      "pw": [0, 0, 94, -15.75],
       "ph": [0, 0, 0, 0.0],
       "scrollPastCeiling": true,
       "cls": "ms-body",
@@ -184,12 +184,12 @@
       "align": "normal",
       "children": [
        {
-        "name": "dlg-msg:8a2d601204",
-        "id": "dlg-msg:8a2d601204",
+        "name": "dlg-msg:eb56a8671e",
+        "id": "dlg-msg:eb56a8671e",
         "kind": "Label",
         "layout": "text",
         "box": [11, 43, 346, 47.25],
-        "pw": [0, 0, 94, 0.0],
+        "pw": [0, 0, 94, -15.75],
         "ph": [0, 0, 0, 0.0],
         "row": ".dlg-msg",
         "cls": "dlg-msg",
@@ -197,18 +197,18 @@
          "text": "DialogMessage"
         },
         "text": {
-         "key": "8a2d601204",
-         "src": "“Ashfall Minerva” is already on the Characters page. Bringing them in from this file will replace their saved label, hotkey and per-character settings. This cannot be undone.",
-         "en": "“Ashfall Minerva” is already on the Characters page. Bringing them in from this file will replace their saved label, hotkey and per-character settings. This cannot be undone.",
+         "key": "eb56a8671e",
+         "src": "“Ashfall Minerva” is already on the Characters page. Importing them from this file will replace their saved label, hotkey and per-character settings. This cannot be undone.",
+         "en": "“Ashfall Minerva” is already on the Characters page. Importing them from this file will replace their saved label, hotkey and per-character settings. This cannot be undone.",
          "sample": false,
          "role": "Body",
          "lineHeight": 15.75,
          "lines": [
-          [11, 42, 352.34, 58],
-          [11, 57.75, 324.27, 73.75],
+          [11, 42, 330.25, 58],
+          [11, 57.75, 341.55, 73.75],
           [11, 73.5, 228.11, 89.5]
          ],
-         "maxContent": 874.92,
+         "maxContent": 870.11,
          "ellipsis": false,
          "whiteSpace": "normal",
          "align": "start",
@@ -227,7 +227,7 @@
           "weight": 400,
           "family": "Segoe UI"
          },
-         "locale": "Windowless.t.8a2d601204",
+         "locale": "Windowless.t.eb56a8671e",
          "anchor": "left"
         },
         "growth": "down"
@@ -240,7 +240,7 @@
       "kind": "Box",
       "layout": "row",
       "box": [1, 100.25, 366, 34],
-      "pw": [0, 0.0, 94, 0],
+      "pw": [0, -15.75, 94, 0],
       "ph": [0, 0.0, 0, 0],
       "row": ".ms-foot",
       "cls": "ms-foot",
@@ -261,7 +261,7 @@
         "kind": "Button",
         "layout": "text",
         "box": [224.91, 105.75, 74, 24],
-        "pw": [94.0, 0.0, 0, 0],
+        "pw": [94.0, -15.75, 0, 0],
         "ph": [0.0, 0.0, 0, 0],
         "row": ".btn.danger",
         "style": "Danger",
@@ -312,7 +312,7 @@
         "kind": "Button",
         "layout": "text",
         "box": [304.91, 105.75, 54.09, 24],
-        "pw": [94.0, 0.0, 0.0, 0],
+        "pw": [94.0, -15.75, 0.0, 0],
         "ph": [0.0, 0.0, 0.0, 0],
         "row": ".btn",
         "style": "Normal",
@@ -870,8 +870,8 @@
         ]
        },
        {
-        "name": "dlg-msg:b90bf48a75",
-        "id": "dlg-msg:b90bf48a75",
+        "name": "dlg-msg:c49395df73",
+        "id": "dlg-msg:c49395df73",
         "kind": "Label",
         "layout": "text",
         "box": [11, 176.75, 346, 31.5],
@@ -883,17 +883,17 @@
          "text": "DialogMessage"
         },
         "text": {
-         "key": "b90bf48a75",
-         "src": "Bringing them in from this file will replace their saved labels, hotkeys and per-character settings. This cannot be undone.",
-         "en": "Bringing them in from this file will replace their saved labels, hotkeys and per-character settings. This cannot be undone.",
+         "key": "c49395df73",
+         "src": "Importing them from this file will replace their saved labels, hotkeys and per-character settings. This cannot be undone.",
+         "en": "Importing them from this file will replace their saved labels, hotkeys and per-character settings. This cannot be undone.",
          "sample": false,
          "role": "Body",
          "lineHeight": 15.75,
          "lines": [
-          [11, 175.75, 320.05, 191.75],
+          [11, 175.75, 315.23, 191.75],
           [11, 191.5, 315.52, 207.5]
          ],
-         "maxContent": 616.73,
+         "maxContent": 611.94,
          "ellipsis": false,
          "whiteSpace": "normal",
          "align": "start",
@@ -905,7 +905,7 @@
           "weight": 400,
           "family": "Segoe UI"
          },
-         "locale": "Windowless.t.b90bf48a75",
+         "locale": "Windowless.t.c49395df73",
          "anchor": "left"
         },
         "growth": "down"
@@ -1734,8 +1734,8 @@
         ]
        },
        {
-        "name": "dlg-msg:b90bf48a75",
-        "id": "dlg-msg:b90bf48a75",
+        "name": "dlg-msg:c49395df73",
+        "id": "dlg-msg:c49395df73",
         "kind": "Label",
         "layout": "text",
         "box": [11, 254.75, 346, 31.5],
@@ -1747,17 +1747,17 @@
          "text": "DialogMessage"
         },
         "text": {
-         "key": "b90bf48a75",
-         "src": "Bringing them in from this file will replace their saved labels, hotkeys and per-character settings. This cannot be undone.",
-         "en": "Bringing them in from this file will replace their saved labels, hotkeys and per-character settings. This cannot be undone.",
+         "key": "c49395df73",
+         "src": "Importing them from this file will replace their saved labels, hotkeys and per-character settings. This cannot be undone.",
+         "en": "Importing them from this file will replace their saved labels, hotkeys and per-character settings. This cannot be undone.",
          "sample": false,
          "role": "Body",
          "lineHeight": 15.75,
          "lines": [
-          [11, 253.75, 320.05, 269.75],
+          [11, 253.75, 315.23, 269.75],
           [11, 269.5, 315.52, 285.5]
          ],
-         "maxContent": 616.73,
+         "maxContent": 611.94,
          "ellipsis": false,
          "whiteSpace": "normal",
          "align": "start",
@@ -1769,7 +1769,7 @@
           "weight": 400,
           "family": "Segoe UI"
          },
-         "locale": "Windowless.t.b90bf48a75",
+         "locale": "Windowless.t.c49395df73",
          "anchor": "left"
         },
         "growth": "down"
