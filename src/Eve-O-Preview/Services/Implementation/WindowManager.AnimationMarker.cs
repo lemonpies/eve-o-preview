@@ -15,8 +15,9 @@ namespace EveOPreview.Services.Implementation
 	{
 		private const string ANIMATION_MARKER_FILE_NAME = "EVE-O-Preview-animation.marker";
 
-		// Set by Program.Main only: a test process never runs Main, so a test writes no marker unless it sets a path of its own
-		internal static string AnimationMarkerPath { get; set; }
+		// Set by Program.Main only: a test process never runs Main, so a test writes no marker unless it sets a path of its own. Asked each
+		// time, so the marker follows the profiles when they move next to the exe while EVE-O runs (ConfigurationStorage.EnablePortable)
+		internal static Func<string> AnimationMarkerPath { get; set; }
 
 		// How far two reads of this Windows session's boot time may differ and still be the same boot (the clock may be set
 		// in between). A marker from an earlier boot is not acted on: a restart reads the setting from the user's profile again
@@ -31,7 +32,7 @@ namespace EveOPreview.Services.Implementation
 		// At start, before anything is minimized: puts back an animation an earlier run turned off and never put back
 		internal static void PutBackAnimationLeftOff()
 		{
-			WindowManager.PutBackAnimationLeftOff(WindowManager.AnimationMarkerPath, WindowManager.BootTimeUtc());
+			WindowManager.PutBackAnimationLeftOff(WindowManager.AnimationMarkerPath?.Invoke(), WindowManager.BootTimeUtc());
 		}
 
 		internal static void PutBackAnimationLeftOff(string markerPath, DateTime bootTimeUtc)
@@ -72,7 +73,7 @@ namespace EveOPreview.Services.Implementation
 
 		private static void WriteAnimationMarker(int settingToRestore)
 		{
-			string path = WindowManager.AnimationMarkerPath;
+			string path = WindowManager.AnimationMarkerPath?.Invoke();
 			if (string.IsNullOrEmpty(path))
 			{
 				return;
@@ -93,7 +94,7 @@ namespace EveOPreview.Services.Implementation
 
 		private static void DeleteAnimationMarker()
 		{
-			string path = WindowManager.AnimationMarkerPath;
+			string path = WindowManager.AnimationMarkerPath?.Invoke();
 			if (string.IsNullOrEmpty(path))
 			{
 				return;

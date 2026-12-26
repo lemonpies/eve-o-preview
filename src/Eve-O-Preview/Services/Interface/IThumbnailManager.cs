@@ -35,6 +35,11 @@ namespace EveOPreview.Services
 		// The other programs' settings changed: their windows are named again (see WindowIdentity)
 		void RefreshOtherPrograms();
 
+		// The launch route's ESI name lookup and a character import never ask at the same time: the route's asks nothing while paused says
+		// so, and NameLookupInFlight tells the import that a request of the route's is still on its way
+		void PauseNameLookupWhile(System.Func<bool> paused);
+		bool NameLookupInFlight { get; }
+
 		IThumbnailView GetClientByTitle(string title);
 		IThumbnailView GetClientByPointer(System.IntPtr ptr);
 		IThumbnailView GetActiveClient();

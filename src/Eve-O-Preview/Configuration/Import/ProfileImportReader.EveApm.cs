@@ -602,7 +602,7 @@ namespace EveOPreview.Configuration.Import
 			}
 
 			// EVE-APM's custom thumbnail names replaced the character's name on its thumbnail: here each becomes the character's
-			// label with its name hidden, so the preview reads the same
+			// label with its name hidden and the labels switched on, so the preview reads the same
 			Dictionary<string, string> aliases = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
 			IReadOnlyDictionary<string, string> aliasSection = reader.GetSection("thumbnailCustomNames");
 			foreach (var kvp in aliasSection)
@@ -624,6 +624,7 @@ namespace EveOPreview.Configuration.Import
 			if (aliases.Count > 0)
 			{
 				eveoRoot["PerClientLabels"] = JObject.FromObject(aliases);
+				eveoRoot["ClientLabelEnabled"] = true;
 				eveoRoot["PerClientHideName"] = JObject.FromObject(aliases.Keys.ToDictionary(client => client, client => true, StringComparer.OrdinalIgnoreCase));
 			}
 

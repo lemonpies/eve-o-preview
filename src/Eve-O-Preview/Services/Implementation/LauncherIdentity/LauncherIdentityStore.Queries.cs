@@ -68,6 +68,23 @@ namespace EveOPreview.Services.Implementation
 			return false;
 		}
 
+		// A store of its own with the names this one knows, and nothing else: no account, and no id without a name. A character import
+		// names its rows in it, so a scan teaches this store nothing (CharacterImportService)
+		public LauncherIdentityStore NamesOnly()
+		{
+			LauncherIdentityStore copy = new LauncherIdentityStore();
+			foreach (KeyValuePair<string, Tenant> tenant in this._tenants)
+			{
+				Tenant names = copy.GetTenant(tenant.Key);
+				foreach (KeyValuePair<long, CharacterRecord> character in tenant.Value.Characters.Where(pair => pair.Value.Name != null))
+				{
+					names.Characters[character.Key] = new CharacterRecord { Name = character.Value.Name, LastSeen = character.Value.LastSeen };
+				}
+			}
+
+			return copy;
+		}
+
 		// The character that last logged in on the account
 		public bool TryGetLastPlayed(string tenant, long userId, out string name)
 		{
@@ -123,6 +140,13 @@ namespace EveOPreview.Services.Implementation
 		public bool IsOnAKnownAccount(string name)
 		{
 			return this.AccountsNaming(name).Any();
+		}
+
+		// Whether any tenant knows a character of this name, on an account or not: what ForgetCharacter would take away
+		public bool IsNameKnown(string name)
+		{
+			return (name != null) && (this.IsOnAKnownAccount(name)
+				|| this._tenants.Values.Any(tenant => tenant.Characters.Values.Any(character => LauncherIdentityStore.SameName(character.Name, name))));
 		}
 
 		private IEnumerable<AccountRecord> AccountsNaming(string name)

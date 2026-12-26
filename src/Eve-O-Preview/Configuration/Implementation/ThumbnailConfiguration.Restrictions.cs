@@ -282,7 +282,8 @@ namespace EveOPreview.Configuration.Implementation
 		}
 
 		// A profile from before the Alias column went: each alias is the character's label and its name is hidden. A label
-		// the profile already has for that character stays. Once, then the old key is gone and is not written again
+		// the profile already has for that character stays. The labels are switched on with them, unless the profile says they are off:
+		// with its name hidden and its label not drawn, such a preview would say nothing. Once, then the old key is gone and is not written again
 		private void MigrateAliases()
 		{
 			Dictionary<string, string> aliases = this._legacyAliases;
@@ -297,6 +298,7 @@ namespace EveOPreview.Configuration.Implementation
 
 				this.PerClientLabels.TryAdd(alias.Key, label);
 				this.PerClientHideName[alias.Key] = true;
+				this._clientLabelEnabled ??= true;
 			}
 		}
 

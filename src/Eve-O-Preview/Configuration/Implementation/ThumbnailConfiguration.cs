@@ -566,7 +566,11 @@ namespace EveOPreview.Configuration.Implementation
 		// The Custom Label's own look: the per-character text of PerClientLabels is drawn only while this is on, in this font,
 		// colour and outline. A label set while it is off is kept, not drawn
 		[JsonProperty(Order = 2034)]
-		public bool ClientLabelEnabled { get; set; }
+		public bool ClientLabelEnabled
+		{
+			get => this._clientLabelEnabled ?? false;
+			set => this._clientLabelEnabled = value;
+		}
 		[JsonProperty(Order = 2039)]
 		public int ClientLabelOutlineSize { get; set; }
 		// Written only when off their defaults, so a profile that never touched the card keeps the keys it had before (and follows a later
@@ -575,6 +579,8 @@ namespace EveOPreview.Configuration.Implementation
 		public bool ShouldSerializeClientLabelEnabled() => this.ClientLabelEnabled;
 		public bool ShouldSerializeClientLabelOutlineSize() => this.ClientLabelOutlineSize != 1;
 
+		// null: nobody has set it, and it is off. The aliases of an older profile switch it on only then (MigrateAliases)
+		private bool? _clientLabelEnabled;
 		private Color? _clientLabelColor;
 		private Color? _clientLabelOutlineColor;
 		private Font _clientLabelFont;

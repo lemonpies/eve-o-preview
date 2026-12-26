@@ -29,6 +29,8 @@ namespace EveOPreview.Services
 		// The ESI lookup of the names of characters known by id only (allowed while the game log features are, an opt-out); null while the route is off
 		private CharacterNameLookupScheduler _nameLookup;
 		private int _nameLookupRevision;
+		// Says that a character import is asking ESI itself (PauseNameLookupWhile); null until the first import
+		private Func<bool> _nameLookupPaused;
 		// The one-time read of the launcher's older log files; null when it is done, or while the route is off
 		private LauncherBackfillRunner _backfill;
 		// The profile's login-screen preset as of the last look (see ReapplyLoginPreset)
@@ -269,6 +271,13 @@ namespace EveOPreview.Services
 			}
 		}
 
+		public void PauseNameLookupWhile(Func<bool> paused)
+		{
+			this._nameLookupPaused = paused;
+		}
+
+		public bool NameLookupInFlight => this._nameLookup?.InFlight ?? false;
+
 		// Each refresh: the ESI lookup asks if it is on and due (CharacterNameLookupScheduler); names it took make the login screens
 		// look at their account's characters again
 		private void TickNameLookup()
@@ -279,7 +288,11 @@ namespace EveOPreview.Services
 				return;
 			}
 
-			lookup.Tick();
+			if ((this._nameLookupPaused == null) || !this._nameLookupPaused())
+			{
+				lookup.Tick();
+			}
+
 			if (lookup.Revision != this._nameLookupRevision)
 			{
 				this._nameLookupRevision = lookup.Revision;

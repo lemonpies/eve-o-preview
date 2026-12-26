@@ -139,9 +139,8 @@ namespace EveOPreview.Configuration.Implementation
 			this.SystemNameLabelOutlineSize = 1;
 
 			// Off, and the character name's look, so a player who switches it on sees what the label looked like before it had its own.
-			// The colours and the font are left unset: their properties answer the defaults (Orange, Black, the default font), and an unset
-			// one is not written to the profile
-			this.ClientLabelEnabled = false;
+			// The switch, the colours and the font are left unset: their properties answer the defaults (off, Orange, Black, the default
+			// font), and an unset one is not written to the profile
 			this.ClientLabelOutlineSize = 1;
 
 			this.GameLogEnabled = true;

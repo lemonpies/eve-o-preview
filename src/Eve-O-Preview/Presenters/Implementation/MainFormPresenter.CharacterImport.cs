@@ -5,6 +5,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using EveOPreview.Configuration;
 using EveOPreview.Configuration.Implementation;
+using EveOPreview.Services;
 using EveOPreview.Services.Implementation;
 using EveOPreview.Services.Implementation.CharacterImport;
 using EveOPreview.View;
@@ -14,10 +15,10 @@ namespace EveOPreview.Presenters
 	// Character import (settings GUI plan 4.7, 4.8, step 12c). The dialog opens empty; nothing is listed until the user clicks
 	// Look (only when the user starts it, file names only). The setup wizard's Characters screen asks for Look itself when it is
 	// first shown: the player started it by ticking the way that says it lists and looks the names up, and pressing Next. Look
-	// runs the CharacterImporter (the listing seam, never a file opened) and loads the rows into a CharacterImportService on the
+	// runs the CharacterImporter (the listing seam, never a file opened) and loads the rows into a CharacterImportService beside the
 	// identity store, which names them from what the store knows and, while the app-wide ESI setting is on, from CCP's ESI through
-	// its own scheduler (2 s pacing; ids only). The ticked, named rows go to AppSettings.ImportedCharacters (ids and tenants; the
-	// names are the store's), the app settings file is saved, and the Characters page shows them (KnownCharacters.List). Ids never
+	// its own scheduler (2 s pacing; ids only). The ticked, named rows go to AppSettings.ImportedCharacters (ids and tenants) and their
+	// names to the store, which learns nothing of the other rows, the app settings file is saved, and the Characters page shows them (KnownCharacters.List). Ids never
 	// reach a log: the service logs counts only, and the presenter one row per walk (counts, cut short, the folders not listed and
 	// why).
 	public partial class MainFormPresenter
@@ -30,6 +31,8 @@ namespace EveOPreview.Presenters
 		private CharacterImportResult _characterImportFound;
 		private string _characterImportRoot = string.Empty;
 		private CancellationTokenSource _characterImportTicks;
+		// The lookups of imports that were closed or listed again: a request of theirs may still be on its way
+		private readonly List<CharacterNameLookupScheduler> _stoppedImportLookups = new List<CharacterNameLookupScheduler>();
 
 		// Test seams: the listing (null: the real folder walk, CharacterImporter.RealListing), the lookup (null: CCP's ESI,
 		// CharacterImportService.RealLookup; both set by Program.Main only, so a test without them gets an error), the clock the scheduler
@@ -147,15 +150,34 @@ namespace EveOPreview.Presenters
 			this._characterImportScanning = false;
 			this._characterImportFound = found;
 
-			this.StopCharacterImportTicks();
-			this._characterImport?.Stop();
+			this.StopCharacterImport();
 			AppSettings app = this._configurationStorage.AppSettings;
+			IThumbnailManager previews = this.Previews();
+			previews?.PauseNameLookupWhile(() => (this._characterImport != null) || this.StoppedImportRequestInFlight());
 			this._characterImport = new CharacterImportService(app.LauncherIdentity, this._characterImportFound, this.CharacterImportLookup,
-				() => this.CharacterImportClock(), this.PostToUi, this.CharacterImportLog, app.CharacterNameLookupAllowed);
+				() => this.CharacterImportClock(), this.PostToUi, this.CharacterImportLog, app.CharacterNameLookupAllowed,
+				() => (previews?.NameLookupInFlight ?? false) || this.StoppedImportRequestInFlight());
 
 			this.LockKnownImportRows();
 			this.TickCharacterImport();
 			this.ScheduleCharacterImportTick();
+		}
+
+		private void StopCharacterImport()
+		{
+			this.StopCharacterImportTicks();
+			if (this._characterImport != null)
+			{
+				this._characterImport.Stop();
+				this._stoppedImportLookups.Add(this._characterImport.Scheduler);
+				this._characterImport = null;
+			}
+		}
+
+		private bool StoppedImportRequestInFlight()
+		{
+			this._stoppedImportLookups.RemoveAll(lookup => !lookup.InFlight);
+			return this._stoppedImportLookups.Count > 0;
 		}
 
 		// The lookup's answer comes from its own thread: the service applies it on the UI thread, where the presenter lives, and
@@ -360,7 +382,7 @@ namespace EveOPreview.Presenters
 			this.PushCharacterImport();
 		}
 
-		// A name typed for a row without one: into the identity store as a looked-up name would go (CharacterImportService.SetName)
+		// A name typed for a row without one: kept with the import as a looked-up name is (CharacterImportService.SetName)
 		private void SetCharacterImportName(long id, string tenant, string name)
 		{
 			ImportCharacterRow row = this._characterImport?.Rows.FirstOrDefault(candidate => (candidate.CharacterId == id) && string.Equals(candidate.Tenant, tenant, StringComparison.OrdinalIgnoreCase));
@@ -385,7 +407,7 @@ namespace EveOPreview.Presenters
 			this.FinishCharacterImport();
 		}
 
-		// The ticked, named rows go to the app-wide imported list (the names are in the store already), both saved in the app
+		// The ticked, named rows go to the app-wide imported list and their names to the identity store, both saved in the app
 		// settings file; the dialog stays open, its rows pushed again and its lookup going on for the rows still nameless; the
 		// Characters page shows the new rows and says how many came (plan 4.8 item 6)
 		private void FinishCharacterImport()
@@ -425,9 +447,7 @@ namespace EveOPreview.Presenters
 		// The dialog closed, any way: a lookup on its way is dropped, nothing more is asked
 		private void EndCharacterImport()
 		{
-			this.StopCharacterImportTicks();
-			this._characterImport?.Stop();
-			this._characterImport = null;
+			this.StopCharacterImport();
 			this._characterImportFound = null;
 			// A walk still on its way is dropped when it answers
 			this._characterImportScanning = false;

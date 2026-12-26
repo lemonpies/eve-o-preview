@@ -23,7 +23,8 @@ namespace EveOPreview.Configuration.Implementation
 		}
 
 		// Every title the profile holds and this configuration has no setting of its own for (GetOwnClientSettings), with its settings, and every
-		// application of the profile's list this one's lacks, with its record. What this configuration says of such a title beside that (a cycle
+		// application of the profile's list, with its record where this configuration has none for it. The profile's places in the
+		// Characters page's order follow this one's. What this configuration says of such a title beside that (a cycle
 		// group it is in) stands beside what is kept; where both have an entry, the profile's stays. A title it has a setting of its own for is as this configuration has it
 		internal void KeepClientsOf(ThumbnailConfiguration profile)
 		{
@@ -33,14 +34,17 @@ namespace EveOPreview.Configuration.Implementation
 				this.TakeClientSettings(profile, title);
 			}
 
-			foreach (string program in profile.GetExecutablesToPreview().Where(this.AddExecutableToPreview))
+			foreach (string program in profile.GetExecutablesToPreview())
 			{
+				this.AddExecutableToPreview(program);
 				OtherProgramConfiguration record = profile.GetOtherProgram(program);
-				if (record != null)
+				if ((record != null) && (this.GetOtherProgram(program) == null))
 				{
-					(this.OtherPrograms ??= new List<OtherProgramConfiguration>()).Add(record);
+					(this.OtherPrograms ??= new List<OtherProgramConfiguration>()).Add(record.Clone());
 				}
 			}
+
+			this.CharacterOrder = (this.CharacterOrder ?? new List<string>()).Union(profile.CharacterOrder ?? new List<string>(), StringComparer.Ordinal).ToList();
 		}
 
 		private void TakeClientSettings(ThumbnailConfiguration from, string title)
