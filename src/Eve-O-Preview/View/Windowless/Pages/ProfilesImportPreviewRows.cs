@@ -66,7 +66,9 @@ namespace EveOPreview.View.Windowless.Pages
 			{ "converted to ActiveClientHighlightDashStyle", new[] { "ActiveClientHighlightDashStyle" } },
 			{ "converted to CycleGroup", new[] { "CycleGroups" } },
 			{ "converted to OverlayLabelAnchor", new[] { "OverlayLabelAnchor" } },
-			{ "converted to OverlayLabelFont", new[] { "OverlayLabelFont" } }
+			{ "converted to OverlayLabelFont", new[] { "OverlayLabelFont" } },
+			{ "converted to SystemNameLabelAnchor", new[] { "SystemNameLabelAnchor" } },
+			{ "converted to SystemNameLabelFont", new[] { "SystemNameLabelFont" } }
 		};
 
 		private const string OneMemberGroupDetail = "one-member group converted to client hotkey";
