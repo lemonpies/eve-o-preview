@@ -396,7 +396,7 @@ namespace EveOPreview.Presenters
 			this.PushCharacterImport();
 		}
 
-		// Bring in: refused while a ticked row has no name (the panel's button is greyed then too)
+		// Import: refused while a ticked row has no name (the panel's button is greyed then too)
 		private void BringInCharacters()
 		{
 			if ((this._characterImport == null) || !this._characterImport.CanBringIn)

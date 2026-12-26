@@ -26,7 +26,7 @@ namespace EveOPreview.View.Windowless.Pages
 			/// <summary>CheckBox in dialog-import-cycle-groups</summary>
 			internal const string CellCb1 = "cell-cb#1";
 			/// <summary>Button in dialog-import-cycle-groups</summary>
-			internal const string BtnPriBringIn = "btn.pri:8dab7b74b9";
+			internal const string BtnPriImport = "btn.pri:d6fbc9d2bd";
 			/// <summary>Button in dialog-import-cycle-groups</summary>
 			internal const string BtnClose = "btn:bbfa773e5a";
 		}

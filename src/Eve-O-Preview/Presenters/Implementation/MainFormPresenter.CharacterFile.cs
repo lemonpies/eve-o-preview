@@ -13,7 +13,7 @@ using EveOPreview.View.Windowless.Pages;
 namespace EveOPreview.Presenters
 {
 	// Add character's Import from config file (A4): a configuration file read for its characters, the titles its per-client settings hold,
-	// each with what the file keeps for it and whether it is on the page. Bring in puts the ticked titles on the page, where they stay after a
+	// each with what the file keeps for it and whether it is on the page. Import puts the ticked titles on the page, where they stay after a
 	// restart (AppSettings.ImportedCharacterNames), and changes nothing of the profile; with "Also import the rest of my profile besides my
 	// characters" ticked the whole file comes into the active profile, as Profiles, Import reads and builds one
 	// (MainFormPresenter.ProfileImport.cs), after the overwrite question for its characters already on the page (O1). The dialog stays open

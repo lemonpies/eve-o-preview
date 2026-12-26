@@ -19,7 +19,7 @@ namespace EveOPreview.Services
 	//   size. Its process stays a client for ProcessMonitor's bookkeeping too (the cache entry goes, so the window comes back
 	//   as "added" with the same handle).
 	// The same handle found again from the same process within the grace (VanishGrace.Return) takes its preview back as it
-	// was; the title is worked out again (ResolveEve), as for a title change. After the grace, when the process exited, when
+	// was; the title is worked out again (ResolveEveWindow), as for a title change. After the grace, when the process exited, when
 	// another window of the process takes its place, or when the handle belongs to another process, the window is closed as
 	// it was before the grace existed: its preview, identity entry and character are freed (FreeVanished).
 	// Another program's windows are not in this: they close at once. Every step is logged to EVE-O-Preview-windows.csv.
@@ -133,8 +133,10 @@ namespace EveOPreview.Services
 		}
 
 		// The window is back: the same handle from the same process, within its grace. The preview returns to the live ones,
-		// its hotkey is registered again, the title is taken as at a title change. The next refresh shows the preview. Its
-		// window layout is not applied again (it is not a window found for the first time)
+		// the title is taken as at a title change, and its hotkey is registered again. The next refresh shows the preview. Its
+		// window layout is not applied again (it is not a window found for the first time). Named through ResolveEveWindow, so a
+		// character left out of login screen support while its window was out of the list (SyncLoginOptOuts looks at the live
+		// previews only) is let go of here
 		private void ResumeVanished(ProcessInfo process, VanishedWindow window, List<string> viewsAdded, List<string> viewsRemoved)
 		{
 			if (!this._vanishedViews.TryGetValue(process.Handle, out IThumbnailView view))
@@ -149,17 +151,25 @@ namespace EveOPreview.Services
 			this.InvalidatePredictionsCache();
 			this.AttachViewEvents(view);
 			this.ReapplyViewSettings(view);
-			this.RegisterClientHotkey(view);
 			this.WriteWindowLog("returned", CsvLog.Cut(view.Title) + ": the same window is back after " + (int)(this._clock.UtcNow - window.Since).TotalMilliseconds + " ms; nothing forgotten");
 
-			WindowName name = this._identity.ResolveEve(process.Handle.ToInt64(), process.Id, process.Title, this._keepCharacters, out IReadOnlyList<long> released, this.StartTicksFor(process.Id));
+			WindowName name = this.ResolveEveWindow(process.Handle.ToInt64(), process.Id, process.Title, this._keepCharacters, out IReadOnlyList<long> released, this.StartTicksFor(process.Id));
 			if (process.Title != view.WindowTitle)
 			{
 				this.OnEveTitle(process.Handle, process.Title);
 			}
 
 			this.RenameReleasedClients(released, viewsAdded, viewsRemoved);
+			string titleBefore = view.Title;
 			this.ApplyEveName(view, name, process.Title, viewsAdded, viewsRemoved);
+			// Only now, by the name and the log-in state it came back with: of the characters that share a key the logged-in one has it
+			// (RegisterClientHotkey), and the state it vanished with could take the key from another window. A new name registered its own
+			// key already (RenameClientView)
+			if (view.Title == titleBefore)
+			{
+				this.RegisterClientHotkey(view);
+			}
+
 			// A window that was recreated may have lost the caption bar setting (a no-op when the style is right)
 			this.ApplyCaptionBar(view);
 		}

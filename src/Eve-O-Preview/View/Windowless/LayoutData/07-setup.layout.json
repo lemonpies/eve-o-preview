@@ -2,7 +2,7 @@
  "format": 1,
  "page": "07-setup",
  "source": "07-setup-redesign.html",
- "sha256": "b7abaa16b402a8be9ffb69382192141d8ed5fcc6024b97b87b69977bd750e1b2",
+ "sha256": "238dd3caccd4d0980554958383520d6755fe313c8738290d1d87140770391f4d",
  "edge": "Edge 159.0.0.0",
  "readings": ["D1", "D2", "D3"],
  "views": [
@@ -6935,13 +6935,13 @@
            "src": "EVE-O-Preview will never gather any of your data, has no telemetry and it will never ask you to login anywhere.{1/}Any game log related reads are strictly used for the features you chose to leave enabled and use.",
            "en": "EVE-O-Preview will never gather any of your data, has no telemetry and it will never ask you to login anywhere.Any game log related reads are strictly used for the features you chose to leave enabled and use.",
            "sample": false,
-           "role": "Body",
+           "role": "BodyBold",
            "lineHeight": 15.75,
            "lines": [
-            [22, 259.23, 591.39, 275.23],
-            [22, 274.98, 519.45, 290.98]
+            [22, 259.23, 610.25, 275.23],
+            [22, 274.98, 534.05, 290.98]
            ],
-           "maxContent": 569.39,
+           "maxContent": 588.25,
            "ellipsis": false,
            "whiteSpace": "normal",
            "align": "start",
@@ -6950,7 +6950,7 @@
            "mode": "reflow",
            "font": {
             "px": 11.67,
-            "weight": 400,
+            "weight": 600,
             "family": "Segoe UI"
            },
            "locale": "Windowless.t.95813e3ada",
@@ -6959,8 +6959,8 @@
           "growth": "down"
          },
          {
-          "name": "div:37b7754d30",
-          "id": "div:37b7754d30",
+          "name": "div:bd28c94ff7",
+          "id": "div:bd28c94ff7",
           "kind": "Label",
           "layout": "text",
           "box": [22, 305.73, 816, 31.5],
@@ -6971,17 +6971,17 @@
            "text": "SetupPrivBoxText"
           },
           "text": {
-           "key": "37b7754d30",
-           "src": "Full character selection screen support / importing Eve characters from your local PC, require character IDs to be found and read, before the public endpoint of Fenris Creations translates them into the character names these features need to show you or retain for you.",
-           "en": "Full character selection screen support / importing Eve characters from your local PC, require character IDs to be found and read, before the public endpoint of Fenris Creations translates them into the character names these features need to show you or retain for you.",
+           "key": "bd28c94ff7",
+           "src": "1. Full character selection screen support / importing Eve characters from your local PC, require character IDs to be found and read, before the public endpoint of Fenris Creations translates them into the character names these features need to show you or retain for you.",
+           "en": "1. Full character selection screen support / importing Eve characters from your local PC, require character IDs to be found and read, before the public endpoint of Fenris Creations translates them into the character names these features need to show you or retain for you.",
            "sample": false,
            "role": "Body",
            "lineHeight": 15.75,
            "lines": [
-            [22, 304.73, 816.31, 320.73],
+            [22, 304.73, 828.36, 320.73],
             [22, 320.48, 564.17, 336.48]
            ],
-           "maxContent": 1339.69,
+           "maxContent": 1351.73,
            "ellipsis": false,
            "whiteSpace": "normal",
            "align": "start",
@@ -6994,14 +6994,14 @@
             "weight": 400,
             "family": "Segoe UI"
            },
-           "locale": "Windowless.t.37b7754d30",
+           "locale": "Windowless.t.bd28c94ff7",
            "anchor": "left"
           },
           "growth": "down"
          },
          {
-          "name": "div:a7d276217e",
-          "id": "div:a7d276217e",
+          "name": "div:f7bd06e2e5",
+          "id": "div:f7bd06e2e5",
           "kind": "Label",
           "layout": "text",
           "box": [22, 343.23, 816, 15.75],
@@ -7012,16 +7012,16 @@
            "text": "SetupPrivBoxText"
           },
           "text": {
-           "key": "a7d276217e",
-           "src": "Intel and Dotlan actions send clipboard contents or current system to the right intel service provider through default browser on your activation only.",
-           "en": "Intel and Dotlan actions send clipboard contents or current system to the right intel service provider through default browser on your activation only.",
+           "key": "f7bd06e2e5",
+           "src": "2. Intel and Dotlan actions send clipboard contents or current system to the right intel service provider through default browser on your activation only.",
+           "en": "2. Intel and Dotlan actions send clipboard contents or current system to the right intel service provider through default browser on your activation only.",
            "sample": false,
            "role": "Body",
            "lineHeight": 15.75,
            "lines": [
-            [22, 342.23, 767.25, 358.23]
+            [22, 342.23, 779.3, 358.23]
            ],
-           "maxContent": 745.25,
+           "maxContent": 757.3,
            "ellipsis": false,
            "whiteSpace": "normal",
            "align": "start",
@@ -7034,14 +7034,14 @@
             "weight": 400,
             "family": "Segoe UI"
            },
-           "locale": "Windowless.t.a7d276217e",
+           "locale": "Windowless.t.f7bd06e2e5",
            "anchor": "left"
           },
           "growth": "down"
          },
          {
-          "name": "div:6f9927d86b",
-          "id": "div:6f9927d86b",
+          "name": "div:9be8a726ab",
+          "id": "div:9be8a726ab",
           "kind": "Label",
           "layout": "text",
           "box": [22, 364.98, 816, 15.75],
@@ -7052,16 +7052,16 @@
            "text": "SetupPrivBoxText"
           },
           "text": {
-           "key": "6f9927d86b",
-           "src": "Status markers read strictly what they need from logs, never edit logs and nothing ever leaves your computer.",
-           "en": "Status markers read strictly what they need from logs, never edit logs and nothing ever leaves your computer.",
+           "key": "9be8a726ab",
+           "src": "3. Status markers read strictly what they need from logs, never edit logs and nothing ever leaves your computer.",
+           "en": "3. Status markers read strictly what they need from logs, never edit logs and nothing ever leaves your computer.",
            "sample": false,
            "role": "Body",
            "lineHeight": 15.75,
            "lines": [
-            [22, 363.98, 570.47, 379.98]
+            [22, 363.98, 582.5, 379.98]
            ],
-           "maxContent": 548.47,
+           "maxContent": 560.5,
            "ellipsis": false,
            "whiteSpace": "normal",
            "align": "start",
@@ -7074,7 +7074,7 @@
             "weight": 400,
             "family": "Segoe UI"
            },
-           "locale": "Windowless.t.6f9927d86b",
+           "locale": "Windowless.t.9be8a726ab",
            "anchor": "left"
           },
           "growth": "down"
@@ -7096,12 +7096,12 @@
            "src": "If you want to completely disable all of these features now, use the opt-out below. You can always enable these features again at a later moment.",
            "en": "If you want to completely disable all of these features now, use the opt-out below. You can always enable these features again at a later moment.",
            "sample": false,
-           "role": "Body",
+           "role": "BodyBold",
            "lineHeight": 15.75,
            "lines": [
-            [22, 385.73, 767.77, 401.73]
+            [22, 385.73, 791.06, 401.73]
            ],
-           "maxContent": 745.77,
+           "maxContent": 769.06,
            "ellipsis": false,
            "whiteSpace": "normal",
            "align": "start",
@@ -7110,7 +7110,7 @@
            "mode": "reflow",
            "font": {
             "px": 11.67,
-            "weight": 400,
+            "weight": 600,
             "family": "Segoe UI"
            },
            "locale": "Windowless.t.f9ffa10233",

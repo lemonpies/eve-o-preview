@@ -154,7 +154,8 @@ namespace EveOPreview.View
 				{
 					// Ctrl changes nothing on the intel button: only the Dotlan button's Ctrl+click is a press of its own
 					Pressed = _ => this.IntelButtonPressed?.Invoke(),
-					Moved = place => this.IntelButtonMoved?.Invoke(this.DroppedFloatingButton(this._intelButtonWindow, this._intelButtonShown, place))
+					Moved = place => this.IntelButtonMoved?.Invoke(this.DroppedFloatingButton(this._intelButtonWindow, this._intelButtonShown, place)),
+					MonitorDpiTaken = () => this.FloatingButtonDpiTaken(this._intelButtonWindow, this._intelButtonShown, this._intelSlotCentre, 0)
 				};
 				this.Disposed += (s, e) => this._intelButtonWindow?.Dispose();
 			}

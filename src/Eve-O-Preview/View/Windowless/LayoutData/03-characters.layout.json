@@ -2,7 +2,7 @@
  "format": 1,
  "page": "03-characters",
  "source": "03-characters-redesign.html",
- "sha256": "3585a1937299a8e631bb7901788b3aec5c43d4405adec1d60f89bc5b3a270dd0",
+ "sha256": "30703520bf439157f3170081d4ad55d3e12b2ca9e261f0dce657fffdc6c7651e",
  "edge": "Edge 159.0.0.0",
  "readings": ["D1", "D2", "D3"],
  "views": [
@@ -26319,8 +26319,8 @@
         "align": "normal",
         "children": [
          {
-          "name": "btn.pri:8dab7b74b9",
-          "id": "btn.pri:8dab7b74b9",
+          "name": "btn.pri:d6fbc9d2bd",
+          "id": "btn.pri:d6fbc9d2bd",
           "kind": "Button",
           "layout": "text",
           "box": [411.05, 401.5, 86, 24],
@@ -26342,16 +26342,16 @@
           },
           "interactive": true,
           "text": {
-           "key": "8dab7b74b9",
-           "src": "Bring in",
-           "en": "Bring in",
+           "key": "d6fbc9d2bd",
+           "src": "Import",
+           "en": "Import",
            "sample": false,
            "role": "Body",
            "lineHeight": 13.42,
            "lines": [
-            [434.2, 404.78, 473.89, 420.78]
+            [436.61, 404.78, 471.48, 420.78]
            ],
-           "maxContent": 59.69,
+           "maxContent": 54.88,
            "ellipsis": false,
            "whiteSpace": "nowrap",
            "align": "start",
@@ -26363,7 +26363,7 @@
             "weight": 400,
             "family": "Segoe UI"
            },
-           "locale": "Windowless.t.8dab7b74b9",
+           "locale": "Windowless.t.d6fbc9d2bd",
            "anchor": "centre"
           },
           "growth": "right"
@@ -28314,8 +28314,8 @@
         "align": "normal",
         "children": [
          {
-          "name": "btn.pri:8dab7b74b9",
-          "id": "btn.pri:8dab7b74b9",
+          "name": "btn.pri:d6fbc9d2bd",
+          "id": "btn.pri:d6fbc9d2bd",
           "kind": "Button",
           "layout": "text",
           "box": [411.05, 324.5, 86, 24],
@@ -28337,16 +28337,16 @@
           },
           "interactive": true,
           "text": {
-           "key": "8dab7b74b9",
-           "src": "Bring in",
-           "en": "Bring in",
+           "key": "d6fbc9d2bd",
+           "src": "Import",
+           "en": "Import",
            "sample": false,
            "role": "Body",
            "lineHeight": 13.42,
            "lines": [
-            [434.2, 327.78, 473.89, 343.78]
+            [436.61, 327.78, 471.48, 343.78]
            ],
-           "maxContent": 59.69,
+           "maxContent": 54.88,
            "ellipsis": false,
            "whiteSpace": "nowrap",
            "align": "start",
@@ -28358,7 +28358,7 @@
             "weight": 400,
             "family": "Segoe UI"
            },
-           "locale": "Windowless.t.8dab7b74b9",
+           "locale": "Windowless.t.d6fbc9d2bd",
            "anchor": "centre"
           },
           "growth": "right"

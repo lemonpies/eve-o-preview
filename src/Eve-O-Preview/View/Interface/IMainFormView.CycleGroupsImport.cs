@@ -67,7 +67,7 @@ namespace EveOPreview.View
 
 		public bool Priority { get; private set; }
 
-		// The same row with another Exists (after Bring in, a row brought in "already exists")
+		// The same row with another Exists (after Import, a row brought in "already exists")
 		public CycleGroupImportRow WithExists(bool exists)
 		{
 			return new CycleGroupImportRow(this.Name, exists)
@@ -83,7 +83,7 @@ namespace EveOPreview.View
 	}
 
 	// What the Import cycle groups window asks the presenter while it is open: Scan Launcher's groups (null: nothing was read, the player said
-	// no to the game-log question), a path's cycle groups (why the file can't be read), Bring in (the ticked rows of a tab, in the table's
+	// no to the game-log question), a path's cycle groups (why the file can't be read), Import (the ticked rows of a tab, in the table's
 	// order; its answer the keys left off), whether a cycle group has a name now, and the path the config file tab opens with (the newest
 	// configuration found; null: an empty box)
 	public sealed class CycleGroupsImportSource
@@ -99,7 +99,7 @@ namespace EveOPreview.View
 		public string NewestPath { get; set; }
 
 		/// <summary>
-		/// Whether another profile was loaded since the window opened: Scan Launcher, the path and Bring in then do nothing, as every
+		/// Whether another profile was loaded since the window opened: Scan Launcher, the path and Import then do nothing, as every
 		/// prompt of the presenter does once the profile it was opened for is no longer the active one
 		/// </summary>
 		public Func<bool> ProfileChanged { get; set; }

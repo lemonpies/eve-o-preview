@@ -419,7 +419,8 @@ namespace EveOPreview.View
 
 		private void HotkeyPressed_Handler(object sender, HandledEventArgs e)
 		{
-			this.SetHighlight();
+			// The border is the manager's to move, once the switch is made (ThumbnailManager.UpdateHighlightAfterSwitch): set here, it stood on
+			// this preview while the pick waited for a mouse release, and stayed on it when a later pick cancelled that one
 			this.ThumbnailActivated?.Invoke(this.Id, "hotkey");
 
 			e.Handled = true;
@@ -672,16 +673,9 @@ namespace EveOPreview.View
 					this.ThumbnailDeactivated?.Invoke(this.Id, true);
 					break;
 				case MouseButtons.Left:
-					var oldWindow = this._thumbnailManager.GetActiveClient();
+					// The manager moves the border and refreshes both previews (ThumbnailManager.UpdateHighlightAfterSwitch): a switch Windows
+					// refused leaves it on the client still in front
 					this.ThumbnailActivated?.Invoke(this.Id, "thumbnail");
-					this.SetHighlight();
-					this.Refresh(false);
-
-					// Not the preview that was clicked: it is the client in front already, and its highlight stays
-					if ((oldWindow != null) && (oldWindow.Id != this.Id))
-					{
-						oldWindow.ClearBorder();
-					}
 					break;
 				// Every preview of the layout moves with this one. Ctrl + right button is free: the mouse-button hotkeys never take
 				// the left or the right button (HotkeyText.RefusalReason), and a right button with Ctrl was a single move before

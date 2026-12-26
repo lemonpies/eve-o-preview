@@ -180,7 +180,8 @@ namespace EveOPreview.View
 				{
 					ButtonIcon = Windowless.IconName.DotlanButton,
 					Pressed = ctrl => this.DotlanButtonPressed?.Invoke(ctrl),
-					Moved = place => this.DotlanButtonMoved?.Invoke(this.DroppedFloatingButton(this._dotlanButtonWindow, this._dotlanButtonShown, place))
+					Moved = place => this.DotlanButtonMoved?.Invoke(this.DroppedFloatingButton(this._dotlanButtonWindow, this._dotlanButtonShown, place)),
+					MonitorDpiTaken = () => this.FloatingButtonDpiTaken(this._dotlanButtonWindow, this._dotlanButtonShown, this._dotlanSlotCentre, 1)
 				};
 				this.Disposed += (s, e) => this._dotlanButtonWindow?.Dispose();
 			}

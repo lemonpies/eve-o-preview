@@ -26,7 +26,8 @@ namespace EveOPreview.View
 		private bool _buildingPages;
 
 		// The window's first show: the shell, and the page it opens on (the item shown, or the start page, General, for a window that opens
-		// on screen); a window started minimized (to the tray) builds its start page when it is shown (MainFormPresenter.ShowStartPage)
+		// on screen); a window started minimized builds its start page when it is restored (MainFormPresenter.ShowStartPage), and one started
+		// in the tray builds nothing until its first show (StartInTray)
 		private void EnsureShownPage()
 		{
 			if (this._shellCanvas == null)

@@ -53,7 +53,7 @@ namespace EveOPreview.View
 		private bool _dragging;
 		private bool _hovered;
 		private int _scalePercent = ThumbnailLimits.IntelButtonScalePercentDefault;
-		// The DPI the window is sized at: the monitor's it stands on once its window exists (OnHandleCreated, OnDpiChanged), or the one the
+		// The DPI the window is sized at: the monitor's it stands on once its window exists (SizeAtMonitorDpi), or the one the
 		// caller gave for where it is about to stand (SetScale with a DPI: the spawn slot's, the settings window's monitor). A window not made
 		// yet answers the system DPI, not its monitor's
 		private int _dpi;
@@ -65,6 +65,7 @@ namespace EveOPreview.View
 			this.StartPosition = FormStartPosition.Manual;
 			this.ControlBox = false;
 			this.Text = string.Empty;
+			this.ReadMonitorDpi = () => this.DeviceDpi;
 			this._dpi = this.DeviceDpi;
 			this.SetScale(ThumbnailLimits.IntelButtonScalePercentDefault);
 		}
@@ -104,22 +105,64 @@ namespace EveOPreview.View
 			return new Size(side, side);
 		}
 
-		// Windows made the window on a monitor of another DPI than the one it was sized at: it takes that monitor's size, its top-left kept
-		private void SizeAtDpi(int dpi)
+		// Test seam: the DPI of the monitor the window stands on once it is made (DeviceDpi), so a test has monitors of its own
+		internal Func<int> ReadMonitorDpi;
+
+		// The window is made: it takes the size at its monitor's DPI, its top-left kept, when it was sized at another. true: it did
+		private bool SizeAtMonitorDpi()
 		{
-			if (dpi != this._dpi)
+			int dpi = this.ReadMonitorDpi();
+			if (!this.IsHandleCreated || (dpi == this._dpi))
 			{
-				this.SetScale(this._scalePercent, dpi);
+				return false;
+			}
+
+			this.SetScale(this._scalePercent, dpi);
+			return true;
+		}
+
+		// The window put at a place by the settings window (MainForm.PlaceOnMonitor), and sized for the monitor there once it is made. The one
+		// that places it goes on by its new size, so MonitorDpiTaken is not raised
+		internal void MoveTo(Point place)
+		{
+			this._placing = true;
+			try
+			{
+				this.Location = place;
+				this.SizeAtMonitorDpi();
+			}
+			finally
+			{
+				this._placing = false;
+			}
+		}
+
+		// MoveTo runs: a DPI change Windows tells of now is this move's own
+		private bool _placing;
+
+		// The window took another DPI's size on its own: Windows made it on a monitor of another DPI than the one it was sized at, moved it to
+		// one, or that monitor's scale was changed. Its place was worked out for the size before. Not during a drag, whose end is its place
+		internal Action MonitorDpiTaken { get; set; }
+
+		private void RaiseMonitorDpiTaken()
+		{
+			if (!this._dragging)
+			{
+				this.MonitorDpiTaken?.Invoke();
 			}
 		}
 
 		// Moved onto a monitor of another DPI (a drag, or a place on another monitor): the drawn 26 pixels at that monitor's scale, its top-left
-		// kept as a drag keeps it, in place of the size Windows suggests (which would also move it)
+		// kept as a drag keeps it, in place of the size Windows suggests (which would also move it). MonitorDpiTaken comes once Windows is done
+		// with the move the message is part of, when the window answers where it stands
 		protected override void OnDpiChanged(DpiChangedEventArgs e)
 		{
 			e.Cancel = true;
 			base.OnDpiChanged(e);
-			this.SizeAtDpi(e.DeviceDpiNew);
+			if (this.SizeAtMonitorDpi() && !this._placing && !this._dragging)
+			{
+				this.BeginInvoke((Action)this.RaiseMonitorDpiTaken);
+			}
 		}
 
 		// The drawn button's size now: the window without the pressed look's row under it
@@ -209,8 +252,12 @@ namespace EveOPreview.View
 		{
 			base.OnHandleCreated(e);
 			// Made now, the window knows its monitor's DPI, which no WM_DPICHANGED tells a window made on it
-			this.SizeAtDpi(this.DeviceDpi);
+			bool resized = this.SizeAtMonitorDpi();
 			this.PushPicture();
+			if (resized)
+			{
+				this.RaiseMonitorDpiTaken();
+			}
 		}
 
 		protected override void OnSizeChanged(EventArgs e)
