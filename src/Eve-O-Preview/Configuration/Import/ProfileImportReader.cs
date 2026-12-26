@@ -284,6 +284,11 @@ namespace EveOPreview.Configuration.Import
 			// Step 5: Compare values before and after ApplyRestrictions() to record Kept vs Changed
 			CompareProperties(root, rawConfig, restrictedConfig, legacyCycleGroupsConverted, kept, changed);
 
+			// A licence key's value is never listed (the settings cut out of a broken file leave it out themselves)
+			HideLicenceKey(kept);
+			HideLicenceKey(changed);
+			HideLicenceKey(dropped);
+
 			// Step 6: Factory lambda for building final configuration based on enabled sections
 			Func<ISet<ProfileImportSection>, ThumbnailConfiguration> factory = ProfileImportHelpers.CreateFilteredConfigFactory(root);
 
@@ -315,9 +320,7 @@ namespace EveOPreview.Configuration.Import
 
 				if (!ProfileImportSections.TryGetSection(prop.Name, out _))
 				{
-					// A licence key's value is never listed
-					string value = NamesLicenceKey(prop.Name) ? null : prop.Value?.ToString(Formatting.None);
-					dropped.Add(new ProfileImportEntry(ProfileImportSection.Behaviour, prop.Name, ImportEntryKind.Dropped, value, null, "unknown", "unknown configuration key"));
+					dropped.Add(new ProfileImportEntry(ProfileImportSection.Behaviour, prop.Name, ImportEntryKind.Dropped, prop.Value?.ToString(Formatting.None), null, "unknown", "unknown configuration key"));
 					prop.Remove();
 				}
 			}

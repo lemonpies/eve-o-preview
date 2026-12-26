@@ -159,7 +159,23 @@ namespace EveOPreview.Configuration.Import
 
 		private static bool NamesLicenceKey(string text)
 		{
-			return text.Contains(LicenceKeyName, StringComparison.OrdinalIgnoreCase);
+			return text != null && text.Contains(LicenceKeyName, StringComparison.OrdinalIgnoreCase);
+		}
+
+		// Takes the licence key's value out of a report's entries: of its own, and of one that shows the text of a setting the key lies in
+		private static void HideLicenceKey(List<ProfileImportEntry> entries)
+		{
+			for (int i = 0; i < entries.Count; i++)
+			{
+				ProfileImportEntry entry = entries[i];
+				bool isLicenceKey = NamesLicenceKey(entry.Key);
+				if (isLicenceKey || NamesLicenceKey(entry.OldValue) || NamesLicenceKey(entry.NewValue))
+				{
+					string oldValue = isLicenceKey || NamesLicenceKey(entry.OldValue) ? null : entry.OldValue;
+					string newValue = isLicenceKey || NamesLicenceKey(entry.NewValue) ? null : entry.NewValue;
+					entries[i] = new ProfileImportEntry(entry.Section, entry.Key, entry.Kind, oldValue, newValue, entry.Reason, entry.Detail);
+				}
+			}
 		}
 
 		// EVE-O Plus keeps each profile in a folder of its own, all under the same file name: Profiles\<name>\EVE-O Preview.json
