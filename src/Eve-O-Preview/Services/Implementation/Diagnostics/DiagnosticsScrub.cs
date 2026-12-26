@@ -13,13 +13,13 @@ namespace EveOPreview.Services.Diagnostics
 	// The tick box of the diagnostics zip: the player who would rather not send character names. The profile's names, as the
 	// clients' titles hold them ("EVE - Name") and bare, become "Character 1", "Character 2", ... wherever a whole value or key of
 	// the file is one (the per-client settings are keyed by title, the cycle groups list names), and the app settings lose the
-	// three lists that name characters. The names are those the caller gives and those of the profile's own name lists
+	// four lists that name characters. The names are those the caller gives and those of the profile's own name lists
 	// (ProfileNameLists). The crash dump stays out of the zip (DiagnosticsZip.Plan). The logs are not changed: they are sent as EVE-O
 	// wrote them, and the tick box says so
 	static class DiagnosticsScrub
 	{
 		// The app settings' keys that hold character names or ids (AppSettings.FileData)
-		internal static readonly string[] CharacterKeys = { "LauncherIdentity", "ImportedCharacters", "GameLogOptedOutCharacters" };
+		internal static readonly string[] CharacterKeys = { "LauncherIdentity", "ImportedCharacters", "ImportedCharacterNames", "GameLogOptedOutCharacters" };
 
 		// The profile's keys that list characters by title or name without a per-client setting of their own (ThumbnailConfiguration's
 		// CharacterOrder and LoginScreenCharacters): every entry is a name to leave out, whether or not the caller knows it

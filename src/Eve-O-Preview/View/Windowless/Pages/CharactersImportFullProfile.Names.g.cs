@@ -48,6 +48,12 @@ namespace EveOPreview.View.Windowless.Pages
 			internal const string Characters2 = "75dea14005";
 			/// <summary>the row "Hotkey: F1"</summary>
 			internal const string HotkeyF1 = "7a6dc852bc";
+			/// <summary>the row "Not imported: 2."</summary>
+			internal const string NotImported22 = "d84b41333a";
+			/// <summary>the row "Could not read 1 setting: HideThumbnailsDelay (line 12)"</summary>
+			internal const string CouldNotRead1SettingHideThumbnailsDelayLine12 = "720827bd73";
+			/// <summary>the row "Could not read 5 settings: HideThumbnailsDelay (line 12), ThumbnailRefreshPeriod (line 14), MinimizeToTray (line 19) + 2 more"</summary>
+			internal const string CouldNotRead5SettingsHideThumbnailsDelayLine12ThumbnailRefreshPeriodLine14MinimizeToTrayLine192More = "59cc38c327";
 		}
 
 		/// <summary>The list entries' text keys</summary>
@@ -68,6 +74,12 @@ namespace EveOPreview.View.Windowless.Pages
 			internal const string DialogAddCharacter4NotImportedTabSelectedDark660546Px = "dialog-add-character-4-not-imported-tab-selected-dark-660-546-px";
 			/// <summary>a dialog view</summary>
 			internal const string DialogAddCharacter5ATabWithNoEntriesNotImported0Dark660546Px = "dialog-add-character-5-a-tab-with-no-entries-not-imported-0-dark-660-546-px";
+			/// <summary>a dialog view</summary>
+			internal const string DialogAddCharacter6SummaryWithNothingLeftOutDark660546Px = "dialog-add-character-6-summary-with-nothing-left-out-dark-660-546-px";
+			/// <summary>a dialog view</summary>
+			internal const string DialogAddCharacterDark660566Px = "dialog-add-character-dark-660-566-px";
+			/// <summary>a dialog view</summary>
+			internal const string DialogAddCharacter8BrokenSettingsSeveralSettingsCouldDark660566Px = "dialog-add-character-8-broken-settings-several-settings-could-dark-660-566-px";
 		}
 
 		/// <summary>The windows (a view name without its state number)</summary>
@@ -82,7 +94,13 @@ namespace EveOPreview.View.Windowless.Pages
 			/// <summary>a window</summary>
 			internal const string DialogAddCharacter5ATabWithNoEntriesNotImported0Dark660546Px = "dialog-add-character-5-a-tab-with-no-entries-not-imported-0-dark-660-546-px";
 			/// <summary>a window</summary>
+			internal const string DialogAddCharacter6SummaryWithNothingLeftOutDark660546Px = "dialog-add-character-6-summary-with-nothing-left-out-dark-660-546-px";
+			/// <summary>a window</summary>
+			internal const string DialogAddCharacter8BrokenSettingsSeveralSettingsCouldDark660566Px = "dialog-add-character-8-broken-settings-several-settings-could-dark-660-566-px";
+			/// <summary>a window</summary>
 			internal const string DialogAddCharacterDark660546Px = "dialog-add-character-dark-660-546-px";
+			/// <summary>a window</summary>
+			internal const string DialogAddCharacterDark660566Px = "dialog-add-character-dark-660-566-px";
 		}
 	}
 }

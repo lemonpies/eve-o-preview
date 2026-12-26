@@ -10,11 +10,25 @@ namespace EveOPreview.Configuration.Implementation
 	// per-client entry of the title, setting by setting, the preview places in each layout included
 	sealed partial class ThumbnailConfiguration
 	{
-		// Every title the profile holds and this configuration doesn't, with its settings, and every application of the profile's list this
-		// one's lacks, with its record. A title this configuration has any setting for is as this configuration has it
+		// What a file may say of a character beside its own settings: a cycle group it is in, its cycle exclusion, the login-screen preset, its
+		// client window's place. None of them makes it a character the file has settings for
+		private static readonly HashSet<string> NotOwnClientSettings = new HashSet<string>(StringComparer.Ordinal)
+			{ nameof(CycleGroups), nameof(CycleGroupExclusions), nameof(LoginScreenCharacters), nameof(ClientLayout) };
+
+		// The per-client settings a title of a configuration file is known by: the tab's rows, the overwrite question and KeepClientsOf all go by
+		// these, so a title whose settings are replaced is one the question names
+		internal List<ClientSettingEntry> GetOwnClientSettings()
+		{
+			return this.GetAllClientSettings().Where(setting => !ThumbnailConfiguration.NotOwnClientSettings.Contains(setting.Name)).ToList();
+		}
+
+		// Every title the profile holds and this configuration has no setting of its own for (GetOwnClientSettings), with its settings, and every
+		// application of the profile's list this one's lacks, with its record. What this configuration says of such a title beside that (a cycle
+		// group it is in) stands beside what is kept; where both have an entry, the profile's stays. A title it has a setting of its own for is as this configuration has it
 		internal void KeepClientsOf(ThumbnailConfiguration profile)
 		{
-			foreach (string title in profile.GetClientSettingTitles().Where(title => !this.HasAnyClientSetting(title)).ToList())
+			HashSet<string> own = new HashSet<string>(this.GetOwnClientSettings().SelectMany(setting => setting.Keys()), StringComparer.Ordinal);
+			foreach (string title in profile.GetClientSettingTitles().Where(title => !own.Contains(title)).ToList())
 			{
 				this.TakeClientSettings(profile, title);
 			}
@@ -62,8 +76,13 @@ namespace EveOPreview.Configuration.Implementation
 			ThumbnailConfiguration.Take(from.PerClientRefusedBleeds, this.PerClientRefusedBleeds, title);
 			ThumbnailConfiguration.Take(from.ClientLayout, this.ClientLayout ??= new Dictionary<string, ClientLayout>(), title);
 			ThumbnailConfiguration.Take(from.CycleGroupExclusions, this.CycleGroupExclusions, title);
-			(this.LoginScreenCharacters ??= new List<string>()).AddRange((from.LoginScreenCharacters ?? new List<string>())
-				.Where(name => ClientKeyRemove.RemoveName(new List<string> { name }, KnownCharacters.NameOfTitle(title), false) > 0));
+			string character = KnownCharacters.NameOfTitle(title);
+			this.LoginScreenCharacters ??= new List<string>();
+			if (ClientKeyRemove.RemoveName(this.LoginScreenCharacters, character, false) == 0)
+			{
+				this.LoginScreenCharacters.AddRange((from.LoginScreenCharacters ?? new List<string>())
+					.Where(name => ClientKeyRemove.RemoveName(new List<string> { name }, character, false) > 0));
+			}
 		}
 
 		// The other's entry of the title, when it has one; a list is copied, so the two configurations never share it

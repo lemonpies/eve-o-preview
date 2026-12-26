@@ -1,5 +1,5 @@
 using System.Collections.Generic;
-using EveOPreview.Services.Implementation;
+using System.Linq;
 
 namespace EveOPreview.Configuration
 {
@@ -7,24 +7,36 @@ namespace EveOPreview.Configuration
 	// caller saves the file
 	public sealed partial class AppSettings
 	{
-		// One Forget, on the store of these settings or of the file read late; ids takes the character ids that went
-		private delegate bool StoreForget(LauncherIdentityStore store, ICollection<(string Tenant, long Id)> ids);
+		// One Forget, on these settings or on those of the file read late; ids takes the character ids that went
+		private delegate bool StoreForget(AppSettings settings, ICollection<(string Tenant, long Id)> ids);
 
 		// What was forgotten while the file could not be read: done again on what the file turns out to hold, before that is taken in
 		// (TakeInTheFile), so the file does not bring it back. Never written
 		private readonly List<StoreForget> _forgottenWhileLocked = new List<StoreForget>();
 
-		// The character of this name, on every tenant: its ids, its name, its place on its account and its imported rows. true: to be saved
+		// The character of this name, on every tenant: its ids, its name, its place on its account, its imported rows and its imported name. true: to be saved
 		public bool ForgetCharacter(string name)
 		{
-			return !string.IsNullOrWhiteSpace(name) && this.Forget((store, ids) => store.ForgetCharacter(name, ids));
+			return !string.IsNullOrWhiteSpace(name) && this.Forget((settings, ids) =>
+				settings.LauncherIdentity.ForgetCharacter(name, ids) | settings.RemoveImportedCharacterName(name));
 		}
 
 		// The account: its id, its name, and the ids, names and imported rows of its characters (LauncherIdentityStore.ForgetAccount).
 		// true: to be saved
 		public bool ForgetAccount(string tenant, long userId)
 		{
-			return this.Forget((store, ids) => store.ForgetAccount(tenant, userId, ids));
+			return this.Forget((settings, ids) =>
+			{
+				// The names imported from a file go with the account too, unless another account still has the character
+				List<string> onAccounts = settings._importedCharacterNames.Where(settings.LauncherIdentity.IsOnAKnownAccount).ToList();
+				bool changed = settings.LauncherIdentity.ForgetAccount(tenant, userId, ids);
+				foreach (string name in onAccounts.Where(name => !settings.LauncherIdentity.IsOnAKnownAccount(name)))
+				{
+					changed |= settings.RemoveImportedCharacterName(name);
+				}
+
+				return changed;
+			});
 		}
 
 		private bool Forget(StoreForget forget)
@@ -43,7 +55,7 @@ namespace EveOPreview.Configuration
 		private bool ForgetHeld(StoreForget forget)
 		{
 			List<(string Tenant, long Id)> ids = new List<(string Tenant, long Id)>();
-			bool changed = forget(this.LauncherIdentity, ids);
+			bool changed = forget(this, ids);
 			foreach ((string tenant, long id) in ids)
 			{
 				changed |= this.RemoveImportedCharacter(id, tenant);

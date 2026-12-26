@@ -6,24 +6,19 @@ using System.Threading.Tasks;
 using EveOPreview.Configuration;
 using EveOPreview.Configuration.Implementation;
 using EveOPreview.Configuration.Import;
-using EveOPreview.Mediator.Messages;
 using EveOPreview.View;
 using EveOPreview.View.Windowless.Pages;
 
 namespace EveOPreview.Presenters
 {
 	// Add character's Import from config file (A4): a configuration file read for its characters, the titles its per-client settings hold,
-	// each with what the file keeps for it and whether it is on the page. Bring in puts the ticked titles on the page and changes nothing else;
-	// with "Also import the rest of my profile besides my characters" ticked the whole file comes into the active profile, as Profiles, Import
-	// reads and builds one (MainFormPresenter.ProfileImport.cs), after the overwrite question for its characters already on the page (O1). The
-	// dialog stays open (A6): the rows brought in show "on the page" at the next read
+	// each with what the file keeps for it and whether it is on the page. Bring in puts the ticked titles on the page, where they stay after a
+	// restart (AppSettings.ImportedCharacterNames), and changes nothing of the profile; with "Also import the rest of my profile besides my
+	// characters" ticked the whole file comes into the active profile, as Profiles, Import reads and builds one
+	// (MainFormPresenter.ProfileImport.cs), after the overwrite question for its characters already on the page (O1). The dialog stays open
+	// (A6): the rows brought in show "on the page" at the next read
 	public partial class MainFormPresenter
 	{
-		// The per-client settings the tab lists a character by: every one of the profile's but the cycle groups', the cycle exclusions, the
-		// login-screen preset and the client window places
-		private static readonly HashSet<string> NotFromCharacterFile = new HashSet<string>(StringComparer.Ordinal)
-			{ "CycleGroups", "CycleGroupExclusions", "LoginScreenCharacters", "ClientLayout" };
-
 		// The file read last: its profile's report (the default profile's, for a file that holds several), and the characters it holds
 		private string _characterFilePath;
 		private ProfileImportReport _characterFileReport;
@@ -74,22 +69,18 @@ namespace EveOPreview.Presenters
 			}
 
 			HashSet<string> onPage = new HashSet<string>(this.CurrentCharacterTitlesOrder(), StringComparer.Ordinal);
-			List<ThumbnailConfiguration.ClientSettingEntry> settings = MainFormPresenter.CharacterFileSettings(file);
+			List<ThumbnailConfiguration.ClientSettingEntry> settings = file.GetOwnClientSettings();
 			this.View.ShowCharacterFile(this._characterFilePath, MainFormPresenter.CharacterFileTitles(file).Select(title => new CharacterFileEntry(title,
 				settings.Where(setting => setting.Has(title)).Select(setting => setting.Name).ToList(), file.GetClientHotkey(title), onPage.Contains(title))).ToList(),
 				this._characterFileReport);
 		}
 
+		// The characters the file has settings of their own for (GetOwnClientSettings, which KeepClientsOf goes by too)
 		private static List<string> CharacterFileTitles(ThumbnailConfiguration file)
 		{
-			return MainFormPresenter.CharacterFileSettings(file).SelectMany(setting => setting.Keys())
+			return file.GetOwnClientSettings().SelectMany(setting => setting.Keys())
 				.Where(title => KnownCharacters.KindOf(title) == KnownCharacterKind.Character)
 				.Distinct(StringComparer.Ordinal).ToList();
-		}
-
-		private static List<ThumbnailConfiguration.ClientSettingEntry> CharacterFileSettings(ThumbnailConfiguration configuration)
-		{
-			return configuration.GetAllClientSettings().Where(setting => !MainFormPresenter.NotFromCharacterFile.Contains(setting.Name)).ToList();
 		}
 
 		private async void BringInCharacterFile(IReadOnlyList<string> titles, bool wholeProfile)
@@ -105,15 +96,19 @@ namespace EveOPreview.Presenters
 				return;
 			}
 
-			HashSet<string> onPage = new HashSet<string>(this.CurrentCharacterTitlesOrder(), StringComparer.Ordinal);
-			List<string> added = this.AddedCharacterTitles();
-			foreach (string title in titles.Where(title => !onPage.Contains(title) && !added.Contains(title, StringComparer.Ordinal)))
+			// Every ticked one is kept by name in the app settings, one on the page now too: an open client's row goes when it closes
+			AppSettings app = this._configurationStorage.AppSettings;
+			bool changed = false;
+			foreach (string title in titles)
 			{
-				added.Add(title);
+				changed |= app.AddImportedCharacterName(KnownCharacters.NameOfTitle(title));
 			}
 
-			await this._mediator.Send(new SaveConfiguration());
-			await this._mediator.Publish(new ThumbnailFrameSettingsUpdated());
+			if (changed)
+			{
+				this.SaveAppSettingsOrWarn();
+			}
+
 			this.View.ShowCharactersImported(titles.Count, titles[0]);
 			this.PushCharactersToView();
 			this.ShowCharacterFileRows();

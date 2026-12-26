@@ -488,6 +488,7 @@ namespace EveOPreview.Configuration
 				DebugModeMigrated = this.DebugModeMigrated,
 				LauncherIdentity = this.LauncherIdentity.ToData(),
 				ImportedCharacters = this._importedCharacters,
+				ImportedCharacterNames = this._importedCharacterNames,
 				SetupWizardShown = this.SetupWizardShown,
 				CharactersGroupsView = this.CharactersGroupsView,
 				UnknownKeys = this._unknownKeys
@@ -542,6 +543,8 @@ namespace EveOPreview.Configuration
 				{
 					settings.SetImportedCharacters(data.ImportedCharacters);
 				}
+
+				settings.TakeImportedCharacterNames(data.ImportedCharacterNames);
 			}
 			// Malformed or partially written JSON: keep unreadable flag so defaults are not saved over it
 			catch (JsonException ex)
@@ -718,6 +721,8 @@ namespace EveOPreview.Configuration
 			{
 				this.AddImportedCharacter(entry.Id, entry.Tenant);
 			}
+
+			this.TakeImportedCharacterNames(older.ImportedCharacterNames);
 
 			// The keys only a newer EVE-O knows, under any this session holds
 			foreach (KeyValuePair<string, JToken> pair in older._unknownKeys ?? new Dictionary<string, JToken>())
