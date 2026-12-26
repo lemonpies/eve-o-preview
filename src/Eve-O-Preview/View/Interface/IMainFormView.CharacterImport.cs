@@ -110,7 +110,7 @@ namespace EveOPreview.View
 		// Import from config file: a file picked with Browse… or a path typed; the presenter reads its characters and
 		// shows them (ShowCharacterFile), or says it can't be read (ShowCharacterFileUnreadable)
 		Action<string> CharacterFileChosen { get; set; }
-		// Its Bring in: the ticked titles, or (true) the whole file into the active profile, its characters and everything else it holds
+		// Its Import: the ticked titles, or (true) the whole file into the active profile, its characters and everything else it holds
 		Action<IReadOnlyList<string>, bool> CharacterFileBringInRequested { get; set; }
 		// report: what a whole import of it brings and leaves out (null: no file read)
 		void ShowCharacterFile(string path, IReadOnlyList<CharacterFileEntry> rows, ProfileImportReport report);
@@ -127,7 +127,7 @@ namespace EveOPreview.View
 		Action<IReadOnlyList<ImportedCharacterEntry>> CharacterImportTicksChanged { get; set; }
 		// (id, tenant, name): a name typed into the Name cell of a row without one
 		Action<long, string, string> CharacterImportNameTyped { get; set; }
-		// Bring in: the ticked, named rows go to the Characters page
+		// Import: the ticked, named rows go to the Characters page
 		Action CharacterImportBringInRequested { get; set; }
 		// The dialog closed (any way)
 		Action CharacterImportClosed { get; set; }
@@ -136,9 +136,9 @@ namespace EveOPreview.View
 		void ShowCharacterImport(CharacterImportState state);
 		// The panel's state, pushed whole; does nothing while the dialog is not open
 		void SetCharacterImport(CharacterImportState state);
-		// Closes the open import dialog (after Bring in or Continue)
+		// Closes the open import dialog (after Import or Continue)
 		void CloseCharacterImport();
-		// The Characters page after Bring in (plan 4.8 item 6): shows the page, selects the first new row and says how many were added
+		// The Characters page after Import (plan 4.8 item 6): shows the page, selects the first new row and says how many were added
 		void ShowCharactersImported(int count, string firstTitle);
 	}
 }

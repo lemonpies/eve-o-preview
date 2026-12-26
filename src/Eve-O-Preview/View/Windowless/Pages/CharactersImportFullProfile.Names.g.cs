@@ -22,7 +22,7 @@ namespace EveOPreview.View.Windowless.Pages
 			/// <summary>CheckBox in dialog-add-character</summary>
 			internal const string Cb = "cb";
 			/// <summary>Button in dialog-add-character</summary>
-			internal const string BtnPriBringIn = "btn.pri:8dab7b74b9";
+			internal const string BtnPriImport = "btn.pri:d6fbc9d2bd";
 			/// <summary>Button in dialog-add-character</summary>
 			internal const string BtnClose = "btn:bbfa773e5a";
 		}

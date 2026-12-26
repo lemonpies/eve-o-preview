@@ -370,8 +370,8 @@ namespace EveOPreview.View.Windowless.Pages
 			this.Bind(CloseButton, () => this.Left?.Invoke());
 		}
 
-		// The bar's pills: each step reached before, but the one shown, is a click away; one not reached yet does nothing. The bar's
-		// look stays the drawing's. The found screen has no bar
+		// The bar's pills: each step reached before, but the one shown, is a click away; one not reached yet does nothing. A step passed before
+		// keeps its "✓" when the player goes back; the furthest one reached is not passed yet and keeps its number. The found screen has no bar
 		private void BindStepBar()
 		{
 			if (!this.Built.Elements.TryGetValue(StepBar, out Element bar))
@@ -379,14 +379,35 @@ namespace EveOPreview.View.Windowless.Pages
 				return;
 			}
 
-			Step shown = this.Shown == Step.StatusMarkers ? Step.PreviewSettings : this.Shown;
+			Step shown = SetupWizardWindow.PillStep(this.Shown);
+			Step furthest = SetupWizardWindow.PillStep(this._highestReached);
 			foreach ((Element pill, Step step) in bar.Children.Zip(StepPills))
 			{
-				if (pill is BoxElement box && step != shown && step <= this._highestReached)
+				if (pill is BoxElement box && step != shown && step <= furthest)
 				{
 					box.ClickAction = () => this.JumpTo(step);
+					if (step > shown && step < furthest)
+					{
+						this.DrawPassed(box, step);
+					}
 				}
 			}
+		}
+
+		// The step whose pill stands for a step: Step 5's two tabs share one, so its second tab reached doesn't make Step 5 passed
+		private static Step PillStep(Step step) => step == Step.StatusMarkers ? Step.PreviewSettings : step;
+
+		// A pill the shown step's view draws as still to come, drawn as a passed one: as the last step's view, which draws every step before it
+		// passed, draws the same pill. Both draw it at one size, so only its colours and its badge change. A screen reader says it as it says
+		// a pill drawn passed: its name without its number
+		private void DrawPassed(BoxElement pill, Step step)
+		{
+			ElementData passed = SetupPage.Data.View("wizard-8").Elements.First(e => e.Key == StepBar).Children[StepPills.ToList().IndexOf(step)];
+			LabelElement[] drawn = pill.Children.OfType<LabelElement>().ToArray();
+			LabelElement name = (LabelElement)PageFromData.Create(passed.Children[1], LayoutPass.LocaleText, this.Canvas.Language);
+			drawn[0].DrawnAs = (BoxElement)PageFromData.Create(passed.Children[0], LayoutPass.LocaleText, this.Canvas.Language);
+			drawn[1].Color = name.Color;
+			pill.ScreenReaderName = name.Text;
 		}
 
 		// A step reached before, by its pill. Forward leaves the step shown as Next does (Step 5's suggested size is written: W24), back as Back does

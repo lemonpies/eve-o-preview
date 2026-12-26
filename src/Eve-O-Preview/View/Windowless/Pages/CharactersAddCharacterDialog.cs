@@ -53,7 +53,7 @@ namespace EveOPreview.View.Windowless.Pages
 		private const string TitleRow = "8aa76d4606";
 		private const string CloseRow = "bbfa773e5a";
 		private const string ScanRow = "63d9f4fca6";
-		private const string BringInRow = "8dab7b74b9";
+		private const string BringInRow = "d6fbc9d2bd";
 		private const string BrowseRow = "c1b20f5242";
 		private const string AddRow = "61cc55aa04";
 		private const string NameBoxRow = "7a735ec9f2";
@@ -81,7 +81,7 @@ namespace EveOPreview.View.Windowless.Pages
 		private IReadOnlyList<CharacterFileRow> _fileRows = Array.Empty<CharacterFileRow>();
 		private string _path = string.Empty;
 		private string _typedName = string.Empty;
-		// A nameless row's name as typed, the dialog's own until Enter or Bring in; and those the store would not take
+		// A nameless row's name as typed, the dialog's own until Enter or Import; and those the store would not take
 		private readonly Dictionary<string, string> _typedNames = new Dictionary<string, string>();
 		private readonly HashSet<string> _refusedNames = new HashSet<string>(StringComparer.Ordinal);
 		private bool _quiet;
@@ -128,13 +128,13 @@ namespace EveOPreview.View.Windowless.Pages
 		/// <summary>4a: (id, tenant, name) typed into a nameless row.</summary>
 		internal Action<long, string, string> NameTyped { get; set; }
 
-		/// <summary>4a's Bring in.</summary>
+		/// <summary>4a's Import.</summary>
 		internal Action AutomaticBringInClicked { get; set; }
 
 		/// <summary>4b's Browse… clicked, or a path typed and Enter pressed (null: ask for the file).</summary>
 		internal Action<string> FileChosen { get; set; }
 
-		/// <summary>4b's Bring in: the ticked titles, and whether the whole file comes in with them.</summary>
+		/// <summary>4b's Import: the ticked titles, and whether the whole file comes in with them.</summary>
 		internal Action<IReadOnlyList<string>, bool> FileBringInClicked { get; set; }
 
 		/// <summary>4c's Add (or Enter in its box): the name typed.</summary>
@@ -245,7 +245,7 @@ namespace EveOPreview.View.Windowless.Pages
 			}
 		}
 
-		// 4a's Bring in: live while a ticked row can come in and none lacks a name
+		// 4a's Import: live while a ticked row can come in and none lacks a name
 		private void ShowBringIn()
 		{
 			ButtonElement bringIn = this.ButtonOf(BringInRow);
@@ -287,7 +287,7 @@ namespace EveOPreview.View.Windowless.Pages
 			string key = AutomaticKey(row);
 			string name = typed.Trim();
 			this.NameTyped?.Invoke(row.Id, row.Tenant, name);
-			// a name the store refused (another character's) leaves the row nameless: Bring in greys for it
+			// a name the store refused (another character's) leaves the row nameless: Import greys for it
 			if (this._automatic.Rows.Any(r => AutomaticKey(r) == key && !r.HasName))
 			{
 				this._refusedNames.Add(key + "\n" + name);
@@ -470,7 +470,7 @@ namespace EveOPreview.View.Windowless.Pages
 				}
 
 				this.Quietly(() => tick.Checked = row.Ticked);
-				// Wired once per tick, which a later ShowFile (the rows read again after Bring in) keeps for the same title: the row is
+				// Wired once per tick, which a later ShowFile (the rows read again after Import) keeps for the same title: the row is
 				// found by its title when the tick changes, never the first ShowFile's row
 				string title = row.Title;
 				this.Wire(tick, () => tick.CheckedChanged += (sender, e) =>

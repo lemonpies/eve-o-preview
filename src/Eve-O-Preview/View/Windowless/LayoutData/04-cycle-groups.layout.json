@@ -2,7 +2,7 @@
  "format": 1,
  "page": "04-cycle-groups",
  "source": "04-cycle-groups-redesign.html",
- "sha256": "4c826dc05aea17e6021b60f91c9dab6cad09b65f7fa2f8fa074313c29a2072fd",
+ "sha256": "845ff7f09380e2341775be340c4c1324986937ee0d11ee06d7a647bde7e60d16",
  "edge": "Edge 159.0.0.0",
  "readings": ["D1", "D2", "D3"],
  "views": [

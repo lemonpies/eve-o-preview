@@ -148,7 +148,7 @@ namespace EveOPreview.View
 			this._addCharacter?.ShowAutomatic(state);
 		}
 
-		// Bring in keeps the dialog open (A6): its brought-in rows show "on the page" at the next push
+		// Import keeps the dialog open (A6): its brought-in rows show "on the page" at the next push
 		public void CloseCharacterImport()
 		{
 		}
