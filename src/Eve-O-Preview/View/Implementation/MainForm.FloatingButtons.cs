@@ -20,6 +20,9 @@ namespace EveOPreview.View
 		public Point Location { get; set; }
 
 		public int ScalePercent { get; }
+
+		// Where the window was put for that place (PlaceFloatingButton): the place itself, or the nearest one on a monitor
+		public Point PlacedAt { get; set; }
 	}
 
 	// where the floating intel and Dotlan buttons stand, the B9 and looks2 s5-C2 (option A). Reset positions, and switching a button on while
@@ -48,11 +51,51 @@ namespace EveOPreview.View
 			{
 				window.SetScale(ThumbnailLimits.IntelButtonScalePercentDefault, this.DeviceDpi);
 				window.Location = IntelButtonPlacement.CentredOn(slotCentre.Value, window.DrawnSize);
+				shown.PlacedAt = window.Location;
 				return;
 			}
 
 			window.SetScale(shown.ScalePercent);
-			window.Location = IntelButtonPlacement.Place(shown.Location, window.DrawnSize, workAreas, primary, unplacedSlot);
+			MainForm.PlaceOnMonitor(window, shown.Location, workAreas, primary, unplacedSlot);
+			shown.PlacedAt = window.Location;
+		}
+
+		// The window put at a saved place, moved onto the nearest monitor at the size it has there. Its size is known only once it stands on a
+		// monitor (each has its own DPI), so it goes first onto the one the place is on: moved off the place for the size it had on the monitor
+		// it came from, it would stay off a place it fits at, or reach past the work area at one it no longer fits at
+		private static void PlaceOnMonitor(IntelButtonForm window, Point saved, List<Rectangle> workAreas, Rectangle primary, int unplacedSlot)
+		{
+			Rectangle home = workAreas.Find(area => area.Contains(saved));
+			if (!home.IsEmpty)
+			{
+				window.MoveTo(IntelButtonPlacement.Place(saved, window.DrawnSize, new[] { home }, home));
+			}
+
+			Size size = window.DrawnSize;
+			Point place = IntelButtonPlacement.Place(saved, size, workAreas, primary, unplacedSlot);
+			window.MoveTo(place);
+			if (window.DrawnSize != size)
+			{
+				// That was another monitor's (the place is on none, or most of the button is on the next one): it stays on it, at its new size
+				Rectangle area = workAreas.Find(candidate => candidate.Contains(place));
+				area = area.IsEmpty ? primary : area;
+				window.MoveTo(IntelButtonPlacement.Place(saved, window.DrawnSize, new[] { area }, area, unplacedSlot));
+			}
+		}
+
+		// The window took another DPI's size on its own (IntelButtonForm.MonitorDpiTaken). Still where it was put: put there again, its saved
+		// place kept where the button fits at it now. Moved by Windows since (a monitor unplugged): kept whole on the monitor it stands on, not
+		// sent back to a place that may be gone
+		private void FloatingButtonDpiTaken(IntelButtonForm window, FloatingButtonShown shown, Point? slotCentre, int unplacedSlot)
+		{
+			if (window.Location == shown.PlacedAt)
+			{
+				this.PlaceFloatingButton(window, shown, slotCentre, unplacedSlot);
+				return;
+			}
+
+			(List<Rectangle> workAreas, Rectangle primary) = this.ReadMonitors();
+			MainForm.PlaceOnMonitor(window, window.Location, workAreas, primary, unplacedSlot);
 		}
 
 		// Where a drag ended, as it is saved: a window at its own size, where it is; one dragged off the slot takes its own size about its
@@ -69,6 +112,7 @@ namespace EveOPreview.View
 			}
 
 			shown.Location = place;
+			shown.PlacedAt = place;
 			return place;
 		}
 
