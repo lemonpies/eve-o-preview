@@ -33,7 +33,8 @@ namespace EveOPreview.Services.Implementation
 	{
 		public const string DefaultFileName = "EVE-O-Preview-priority.ledger";
 
-		private readonly string _path;
+		// Changed only by MoveTo, under both locks
+		private string _path;
 		private readonly Dictionary<int, PriorityLedgerEntry> _entries = new Dictionary<int, PriorityLedgerEntry>();
 		private readonly Lock _sync = new Lock();
 		private readonly Lock _writeSync = new Lock();
@@ -63,6 +64,69 @@ namespace EveOPreview.Services.Implementation
 			this._path = !string.IsNullOrWhiteSpace(path)
 				? (Path.IsPathRooted(path) ? path : Path.Combine(AppContext.BaseDirectory, path))
 				: PriorityLedger.DefaultPath();
+			if (string.IsNullOrWhiteSpace(path))
+			{
+				PriorityLedger.DefaultPathChanged += this.MoveToDefaultPath;
+			}
+		}
+
+		// The ledgers made without a path of their own (the running EVE-O's one), told when DefaultPath gives another folder
+		private static event Action DefaultPathChanged;
+
+		// The profiles moved next to the exe while EVE-O runs (ConfigurationStorage.EnablePortable): the next start reads the ledger there
+		internal static void FollowDefaultPath()
+		{
+			PriorityLedger.DefaultPathChanged?.Invoke();
+		}
+
+		private void MoveToDefaultPath()
+		{
+			this.MoveTo(PriorityLedger.DefaultPath());
+		}
+
+		// The rows go to the new file at once; the old file goes once they are there. A write that fails leaves the old file, and the next
+		// save writes the new one
+		internal void MoveTo(string path)
+		{
+			string old;
+			lock (this._writeSync)
+			{
+				// Rows of the old file not read yet come along; while it can't be read it stays where it is, with them in it
+				bool read = this.MergeAfterFailedLoad();
+				lock (this._sync)
+				{
+					if (string.Equals(this._path, path, StringComparison.OrdinalIgnoreCase))
+					{
+						return;
+					}
+
+					old = read ? this._path : null;
+					this._path = path;
+					this._loadFailed = false;
+					this._removedSinceFailedLoad.Clear();
+					this._clearedSinceFailedLoad = false;
+					this._dirtyVersion++;
+				}
+			}
+
+			this.Save();
+			lock (this._writeSync)
+			{
+				if ((old == null) || this._saveFailing)
+				{
+					return;
+				}
+
+				try
+				{
+					File.Delete(old);
+				}
+				// Held by another program, or a folder that refuses it: its rows are in the new file, and a run that reads the old one prunes them
+				catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
+				{
+					this.Report("ledger left in the old folder: " + ex.GetType().Name);
+				}
+			}
 		}
 
 		// The folder of the crash dump and the logs: beside the exe for a portable copy, else the settings' folder in app data, which
@@ -454,6 +518,7 @@ namespace EveOPreview.Services.Implementation
 
 		public void Dispose()
 		{
+			PriorityLedger.DefaultPathChanged -= this.MoveToDefaultPath;
 			this.CancelDebounce();
 		}
 

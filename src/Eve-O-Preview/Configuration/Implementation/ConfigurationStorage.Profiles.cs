@@ -274,15 +274,26 @@ namespace EveOPreview.Configuration.Implementation
 			return true;
 		}
 
-		// Resets the active profile's live configuration to factory defaults and saves it. The language stays: it is how the window reads
-		public void ResetActiveProfileToDefaults()
+		// Resets the active profile's live configuration to factory defaults and saves it. The language stays: it is how the window reads.
+		// false: as for ReplaceActiveProfile
+		public bool ResetActiveProfileToDefaults()
 		{
-			this.ReplaceActiveProfile(this.NewDefaultConfigurationInCurrentLanguage());
+			return this.ReplaceActiveProfile(this.NewDefaultConfigurationInCurrentLanguage());
 		}
 
-		// Puts another configuration in the place of the active profile's live one and saves it (a reset, or a file imported into the profile)
-		public void ReplaceActiveProfile(IThumbnailConfiguration configuration)
+		// Puts another configuration in the place of the active profile's live one and saves it (a reset, or a file imported into the profile).
+		// false: saving is held (the profile was unreadable at the start, or its file has a change from outside or can't be read now), so
+		// nothing was replaced: the live settings would say one thing and the file another, and the reload of that change would undo it
+		public bool ReplaceActiveProfile(IThumbnailConfiguration configuration)
 		{
+			ProfileFileState state = this.CheckProfileFile();
+			if (this._activeProfileUnreadableAtStart || (state != ProfileFileState.Same))
+			{
+				LogRow("note", $"profile {this._activeProfileName} not replaced: saving it is held");
+				this.RereadHeldEdit(state);
+				return false;
+			}
+
 			ThumbnailConfiguration loaded = ParseProfile(JsonConvert.SerializeObject(configuration, Formatting.Indented));
 			// As a profile loaded from its file (ApplyParsed): no example characters
 			loaded.RemoveExampleCharacters();
@@ -294,6 +305,7 @@ namespace EveOPreview.Configuration.Implementation
 
 			CopyProfileData(loaded, this._thumbnailConfiguration);
 			this.Save(true);
+			return true;
 		}
 
 		// Writes the current live configuration to an arbitrary file the user picked.

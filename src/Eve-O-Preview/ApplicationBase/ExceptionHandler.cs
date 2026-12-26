@@ -139,7 +139,8 @@ namespace EveOPreview
 		internal static string CrashBlock(Exception exception, DateTime now, CrashRing ring)
 		{
 			String exceptionMessage = exception != null ? exception.ToString() : "Unknown exception";
-			string block = ExceptionHandler.CrashHeader(exception, now) + Environment.NewLine + exceptionMessage + Environment.NewLine;
+			// A message or a stack line can name a file under the user's folder, and with it the Windows user (the ring's lines are hidden by CsvLog)
+			string block = UserProfilePath.Hide(ExceptionHandler.CrashHeader(exception, now) + Environment.NewLine + exceptionMessage + Environment.NewLine);
 			try
 			{
 				return block + ExceptionHandler.RecentEvents(ring);

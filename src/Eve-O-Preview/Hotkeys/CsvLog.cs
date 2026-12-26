@@ -22,7 +22,8 @@ namespace EveOPreview.UI.Hotkeys
 		internal static Func<bool> DebugModeOn { get; set; }
 
 		// Where a log named without a folder goes: logs\ in the folder that takes the crash dump (Program.Main sets it from
-		// ConfigurationStorage.LogsDirectory once it knows whether the profiles are in app data). Read when a log writes its first line
+		// ConfigurationStorage.LogsDirectory once it knows whether the profiles are in app data, and ConfigurationStorage.EnablePortable when
+		// they move next to the exe). A log that is being written goes on in the new folder from its next line (FollowFolder)
 		internal static string Folder { get; set; } = Path.Combine(AppContext.BaseDirectory, DiagnosticLogs.FolderName);
 
 		// The block that opens a run in a log file (LogSessionHeader.Build: rows that start with "#"), asked for once per log, on its
@@ -50,6 +51,8 @@ namespace EveOPreview.UI.Hotkeys
 		private readonly Action<string> _append;
 		// Set when the writer starts (the first line written in debug mode), never before: the folder is known then, and is made only then
 		private string _path;
+		// The folder _path was made from
+		private string _folder;
 		private object _fileLock;
 		// The file's full path (the key of BlocksWritten), this run's block text (null: none) and whether this log is done with it:
 		// written, or another log of the file wrote it. Set by the writer thread, which is also the only one to read them
@@ -138,9 +141,7 @@ namespace EveOPreview.UI.Hotkeys
 
 				try
 				{
-					this._path = Path.IsPathRooted(this._fileName) ? this._fileName : Path.Combine(CsvLog.Folder, this._fileName);
-					this._blockKey = Path.GetFullPath(this._path);
-					this._fileLock = CsvLog.FileLocks.GetOrAdd(this._blockKey, _ => new object());
+					this.TakePath(CsvLog.Folder);
 				}
 				// An invalid or too long folder (ArgumentException, NotSupportedException, PathTooLongException from GetFullPath): the
 				// line is dropped and the next one after RetryAfter tries again, as with a folder that can't be written
@@ -156,6 +157,41 @@ namespace EveOPreview.UI.Hotkeys
 			}
 		}
 
+		private void TakePath(string folder)
+		{
+			string path = Path.IsPathRooted(this._fileName) ? this._fileName : Path.Combine(folder, this._fileName);
+			string key = Path.GetFullPath(path);
+			this._path = path;
+			this._folder = folder;
+			this._blockKey = key;
+			this._fileLock = CsvLog.FileLocks.GetOrAdd(key, _ => new object());
+		}
+
+		// On the writer thread, before a line: the logs folder changed since the last one, so the file there is this log's now, with this
+		// run's block and the start-up check of its own. true: it did
+		private bool FollowFolder()
+		{
+			string folder = CsvLog.Folder;
+			if (string.Equals(folder, this._folder, StringComparison.Ordinal) || Path.IsPathRooted(this._fileName))
+			{
+				return false;
+			}
+
+			try
+			{
+				this.TakePath(folder);
+			}
+			// A folder name Windows refuses, as in EnsureWriter: the log stays in the folder it has, and asks no more for this one
+			catch (Exception ex) when (ex is ArgumentException || ex is NotSupportedException || ex is IOException)
+			{
+				this._folder = folder;
+				return false;
+			}
+
+			this._blockDone = false;
+			return true;
+		}
+
 		private void RunWriter()
 		{
 			// A start-up check that fails (a file another program holds, a folder that can't be written) pauses the log like a
@@ -166,6 +202,11 @@ namespace EveOPreview.UI.Hotkeys
 
 			foreach (string line in this._lines.GetConsumingEnumerable())
 			{
+				if (this.FollowFolder())
+				{
+					capped = false;
+				}
+
 				// Queued before a write failed: dropped, not tried one by one
 				if (this.IsWritingStopped)
 				{

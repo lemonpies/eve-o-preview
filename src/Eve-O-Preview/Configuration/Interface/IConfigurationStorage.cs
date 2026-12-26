@@ -95,9 +95,10 @@ namespace EveOPreview.Configuration
 		bool RenameProfile(string oldName, string newName);
 		bool DeleteProfile(string name);
 		bool SwitchProfile(string name);
-		void ResetActiveProfileToDefaults();
+		// false, here and for ReplaceActiveProfile: saving the active profile is held (ActiveProfileUnreadableAtStart, HasUnappliedEdit), and nothing changed
+		bool ResetActiveProfileToDefaults();
 		// Another configuration in the place of the active profile's, saved: a file imported into the profile
-		void ReplaceActiveProfile(IThumbnailConfiguration configuration);
+		bool ReplaceActiveProfile(IThumbnailConfiguration configuration);
 		bool ExportProfile(string destinationPath);
 		string ImportProfile(string sourcePath);
 		string ImportProfile(string sourcePath, IThumbnailConfiguration configuration, string targetProfileName);

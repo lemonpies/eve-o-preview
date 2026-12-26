@@ -423,12 +423,25 @@ namespace EveOPreview.Presenters
 				return;
 			}
 
+			if (!this._configurationStorage.ResetActiveProfileToDefaults())
+			{
+				this.ShowSavingHeld();
+				return;
+			}
+
 			this.CancelPendingSizeSave();
 			this.CancelPendingCoalescedSave();
-			this._configurationStorage.ResetActiveProfileToDefaults();
 			await this.ApplyConfigurationToUi();
 			this.RefreshProfilesView();
 			this.ShowProfilesPageHotkeysTaken(this._configurationStorage.ActiveProfileName, this._configuration);
+		}
+
+		// The profile could not be replaced because saving it is held: the status says which, as it does for a held or failed save. A file
+		// another program holds at this moment is not saved; an edit not applied, or a profile unreadable at the start, pauses saving
+		private void ShowSavingHeld()
+		{
+			bool locked = !this._configurationStorage.ActiveProfileUnreadableAtStart && (this._configurationStorage.CheckProfileFile() == ProfileFileState.Unreadable);
+			this.View.ShowFooter(locked ? FooterLine.NotSaved : FooterLine.SavingPaused);
 		}
 
 		private void ChangeTheme(AppTheme theme)

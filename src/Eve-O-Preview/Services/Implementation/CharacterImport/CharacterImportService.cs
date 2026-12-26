@@ -9,18 +9,19 @@ namespace EveOPreview.Services.Implementation.CharacterImport
 	/// Non-UI character import service (step 12b).
 	/// Coordinates character identity resolution and persistence between discovered rows,
 	/// the identity store, ESI name lookup, and app settings.
+	/// The rows are named in a staging store that starts with the names the live one knows; the live store only learns
+	/// the rows that are brought in (BringIn), so a scan that is closed, or a row left unticked, leaves nothing in the app settings.
 	/// </summary>
 	public sealed class CharacterImportService
 	{
-		private readonly LauncherIdentityStore _store;
+		private readonly LauncherIdentityStore _live;
+		private readonly LauncherIdentityStore _staging;
 		private readonly ICharacterNameLookup _lookup;
 		private readonly Func<DateTime> _utcNow;
 		private readonly Action<Action> _postToUi;
 		private readonly Action<string> _log;
 		private readonly List<ImportCharacterRow> _rows = new List<ImportCharacterRow>();
 		private readonly CharacterNameLookupScheduler _scheduler;
-		private readonly bool _ownsScheduler;
-		private readonly TimeSpan _previousInterval;
 		private bool _lookUpCharacterNames;
 		private bool _stopped;
 
@@ -29,16 +30,17 @@ namespace EveOPreview.Services.Implementation.CharacterImport
 		internal static Func<ICharacterNameLookup> RealLookup { get; set; }
 
 		public CharacterImportService(
-			LauncherIdentityStore store,
+			LauncherIdentityStore live,
 			IEnumerable<DiscoveredCharacter> discoveredCharacters = null,
 			ICharacterNameLookup lookup = null,
 			Func<DateTime> utcNow = null,
 			Action<Action> postToUi = null,
 			Action<string> log = null,
 			bool lookUpCharacterNames = false,
-			CharacterNameLookupScheduler sharedScheduler = null)
+			Func<bool> otherLookupInFlight = null)
 		{
-			this._store = store ?? throw new ArgumentNullException(nameof(store));
+			this._live = live ?? throw new ArgumentNullException(nameof(live));
+			this._staging = live.NamesOnly();
 			this._lookup = lookup ?? CharacterImportService.RealLookup?.Invoke()
 				?? throw new InvalidOperationException("No name lookup: EVE-O's start provides CCP's ESI, a test passes its own");
 			this._utcNow = utcNow ?? (() => DateTime.UtcNow);
@@ -46,35 +48,25 @@ namespace EveOPreview.Services.Implementation.CharacterImport
 			this._log = log;
 			this._lookUpCharacterNames = lookUpCharacterNames;
 
-			if (sharedScheduler != null)
+			Action<Action> wrappedPostToUi = action =>
 			{
-				this._scheduler = sharedScheduler;
-				this._ownsScheduler = false;
-				this._previousInterval = sharedScheduler.CurrentMinInterval;
-				sharedScheduler.SetMinInterval(TimeSpan.FromSeconds(2));
-			}
-			else
-			{
-				Action<Action> wrappedPostToUi = action =>
+				this._postToUi(() =>
 				{
-					this._postToUi(() =>
-					{
-						action();
-						this.SyncNamesFromStore();
-					});
-				};
+					action();
+					this.SyncNamesFromStore();
+				});
+			};
 
-				this._ownsScheduler = true;
-				this._previousInterval = CharacterNameLookupScheduler.MinInterval;
-				this._scheduler = new CharacterNameLookupScheduler(
-					this._store,
-					this._lookup,
-					this._utcNow,
-					wrappedPostToUi,
-					(eventName, detail) => this._log?.Invoke($"{eventName}: {detail}"),
-					() => this.NameLookupAllowed,
-					TimeSpan.FromSeconds(2));
-			}
+			// otherLookupInFlight: a request of another lookup is on its way (the launch route's, or an import's closed since). This one
+			// waits for its answer, which may name the same ids: they are never asked for twice at a time
+			this._scheduler = new CharacterNameLookupScheduler(
+				this._staging,
+				this._lookup,
+				this._utcNow,
+				wrappedPostToUi,
+				(eventName, detail) => this._log?.Invoke($"{eventName}: {detail}"),
+				() => this.NameLookupAllowed && ((otherLookupInFlight == null) || !otherLookupInFlight()),
+				TimeSpan.FromSeconds(2));
 
 			if (discoveredCharacters != null)
 			{
@@ -155,7 +147,7 @@ namespace EveOPreview.Services.Implementation.CharacterImport
 				}
 
 				string name = null;
-				if (!string.IsNullOrWhiteSpace(effectiveTenant) && this._store.TryGetCharacterName(effectiveTenant, discovered.CharacterId, out string existingName))
+				if (!string.IsNullOrWhiteSpace(effectiveTenant) && this._staging.TryGetCharacterName(effectiveTenant, discovered.CharacterId, out string existingName))
 				{
 					name = existingName;
 				}
@@ -166,12 +158,12 @@ namespace EveOPreview.Services.Implementation.CharacterImport
 
 			if (tranquilityIds.Count > 0)
 			{
-				this._store.AddUnnamed(DiscoveredCharacter.TenantTranquility, tranquilityIds);
+				this._staging.AddUnnamed(DiscoveredCharacter.TenantTranquility, tranquilityIds);
 			}
 
 			foreach (KeyValuePair<string, List<long>> pair in unknownTenantIds)
 			{
-				this._store.AddUnnamed(pair.Key, pair.Value);
+				this._staging.AddUnnamed(pair.Key, pair.Value);
 			}
 
 			this.SyncNamesFromStore();
@@ -202,6 +194,8 @@ namespace EveOPreview.Services.Implementation.CharacterImport
 				return;
 			}
 
+			// First the names the live store learned since (a client's title, the launch route's own lookup): they are not asked for again
+			this.SyncNamesFromStore();
 			if (this.NameLookupAllowed)
 			{
 				this._scheduler.Tick();
@@ -213,15 +207,7 @@ namespace EveOPreview.Services.Implementation.CharacterImport
 		public void Stop()
 		{
 			this._stopped = true;
-			if (this._ownsScheduler)
-			{
-				this._scheduler.Stop();
-			}
-			else
-			{
-				this._scheduler.SetMinInterval(this._previousInterval);
-			}
-
+			this._scheduler.Stop();
 			this._log?.Invoke("Import: name lookup stopped");
 		}
 
@@ -238,7 +224,7 @@ namespace EveOPreview.Services.Implementation.CharacterImport
 			}
 
 			string trimmedName = name.Trim();
-			if (!this._store.LearnLookedUpName(row.Tenant, row.CharacterId, trimmedName, this._utcNow().Date))
+			if (!this._staging.LearnLookedUpName(row.Tenant, row.CharacterId, trimmedName, this._utcNow().Date))
 			{
 				return false;
 			}
@@ -255,9 +241,15 @@ namespace EveOPreview.Services.Implementation.CharacterImport
 			{
 				if (!row.HasName && !string.IsNullOrWhiteSpace(row.Tenant))
 				{
-					if (this._store.TryGetCharacterName(row.Tenant, row.CharacterId, out string name) && !string.IsNullOrWhiteSpace(name))
+					if (this._staging.TryGetCharacterName(row.Tenant, row.CharacterId, out string name))
 					{
 						row.Name = name;
+						changed = true;
+					}
+					else if (this._live.TryGetCharacterName(row.Tenant, row.CharacterId, out string learned))
+					{
+						this._staging.LearnLookedUpName(row.Tenant, row.CharacterId, learned, this._utcNow().Date);
+						row.Name = learned;
 						changed = true;
 					}
 				}
@@ -283,15 +275,18 @@ namespace EveOPreview.Services.Implementation.CharacterImport
 			int count = 0;
 			foreach (ImportCharacterRow row in this._rows.Where(r => r.IsTicked && r.HasName))
 			{
+				// The one place the live store learns of a scan. It refuses a name another id was given since the scan (names are unique in
+				// EVE): the row then has no name of its own there, and an imported id without a name is no row of the Characters page
+				if (!this._live.TryGetCharacterName(row.Tenant, row.CharacterId, out string _)
+					&& !this._live.LearnLookedUpName(row.Tenant, row.CharacterId, row.Name, this._utcNow().Date))
+				{
+					continue;
+				}
+
 				if (settings.AddImportedCharacter(row.CharacterId, row.Tenant))
 				{
 					count++;
 				}
-			}
-
-			if (!this._ownsScheduler)
-			{
-				this._scheduler.SetMinInterval(this._previousInterval);
 			}
 
 			this._log?.Invoke($"Import: brought in {count} characters");

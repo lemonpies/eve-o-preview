@@ -70,7 +70,7 @@ namespace EveOPreview
 			// Windows' minimize animation, if an earlier run ended while it had it off, goes back before anything minimizes. After
 			// DecideUseAppdata, which says which folder the marker is in. Here only, after the single-instance check: a second start
 			// never touches the running copy's marker
-			Services.Implementation.WindowManager.AnimationMarkerPath = Services.Implementation.WindowManager.DefaultAnimationMarkerPath();
+			Services.Implementation.WindowManager.AnimationMarkerPath = Services.Implementation.WindowManager.DefaultAnimationMarkerPath;
 			Services.Implementation.WindowManager.PutBackAnimationLeftOff();
 
 			Program.InitializeWinForms();

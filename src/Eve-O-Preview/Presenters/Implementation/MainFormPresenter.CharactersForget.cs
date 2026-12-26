@@ -34,6 +34,18 @@ namespace EveOPreview.Presenters
 				&& string.Equals((known ?? string.Empty).Trim(), name, StringComparison.OrdinalIgnoreCase)).ToList();
 		}
 
+		// Whether the launcher identity store names the character (its title or its account taught it), whatever else is known of it
+		private bool IsLauncherCharacter(string title)
+		{
+			return this._configurationStorage.AppSettings?.LauncherIdentity.IsNameKnown(KnownCharacters.NameOfTitle(title)) ?? false;
+		}
+
+		// Whether a client of this title is open. In any case, as a known name joins an open client's row (KnownCharacters.List)
+		private bool IsClientOpen(string title)
+		{
+			return this.OpenClientTitles().Contains(title, StringComparer.OrdinalIgnoreCase);
+		}
+
 		// How many imported rows are this title: those by id, and the one a configuration file brought in by name
 		private int ImportedRowsOf(string title)
 		{
@@ -45,7 +57,8 @@ namespace EveOPreview.Presenters
 		// is offered open or not: its Forget takes the entry away, as the Other programs tab's untick does for an open window
 		private bool CanForgetTitle(string title, bool isOpen, bool hasSettings, bool added)
 		{
-			return (this.ApplicationEntryOf(title).Entry != null) || (!isOpen && (hasSettings || added || (this.ImportedRowsOf(title) > 0)));
+			return (this.ApplicationEntryOf(title).Entry != null)
+				|| (!isOpen && !this.IsClientOpen(title) && (hasSettings || added || (this.ImportedRowsOf(title) > 0) || this.IsLauncherCharacter(title)));
 		}
 
 		private void ForgetCharacter(string title)
@@ -64,7 +77,7 @@ namespace EveOPreview.Presenters
 				return;
 			}
 
-			if (this.OpenClientTitles().Contains(title, StringComparer.Ordinal))
+			if (this.IsClientOpen(title))
 			{
 				// The panel offers no Forget for an open client; the client opened since the rows were pushed
 				this.PushCharactersToView();
@@ -75,9 +88,10 @@ namespace EveOPreview.Presenters
 			int importedRows = this.ImportedRowsOf(title);
 			if (!counted.Any && (importedRows == 0))
 			{
-				// No setting is saved, so nothing is lost and nothing is asked: a row added with "+ Add character…" just goes, and with
-				// it the ids and the name the identity store may have of the character
-				if (this.AddedCharacterTitles().RemoveAll(added => string.Equals(added, title, StringComparison.Ordinal)) > 0)
+				// No setting is saved, so nothing is lost and nothing is asked: a row added with "+ Add character…", or one only the
+				// launcher's log named, just goes, and with it the ids and the name the identity store may have of the character
+				bool wasAdded = this.AddedCharacterTitles().RemoveAll(added => string.Equals(added, title, StringComparison.Ordinal)) > 0;
+				if (wasAdded || this.IsLauncherCharacter(title))
 				{
 					this.ForgetInAppSettings(new[] { title });
 					this.PushCharactersToView();
@@ -101,7 +115,7 @@ namespace EveOPreview.Presenters
 			}
 
 			// The client may have opened while the question was open
-			ClientRemoval forgotten = profile.ForgetClient(title, this.OpenClientTitles().Contains(title, StringComparer.Ordinal));
+			ClientRemoval forgotten = profile.ForgetClient(title, this.IsClientOpen(title));
 			if (forgotten.Refused)
 			{
 				this.PushCharactersToView();

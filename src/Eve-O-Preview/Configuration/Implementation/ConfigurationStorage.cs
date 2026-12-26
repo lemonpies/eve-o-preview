@@ -374,17 +374,7 @@ namespace EveOPreview.Configuration.Implementation
 		{
 			string filename = this.GetProfilePath(this._activeProfileName);
 			ProfileFileState state = this._activeProfileUnreadableAtStart ? ProfileFileState.Same : this.CheckProfileFile();
-			// An edit the watcher did not report (it broke, or its folder was renamed away) would hold every save from here on
-			if (state == ProfileFileState.Edited)
-			{
-				Timer timer = _debounceTimer;
-				FileSystemWatcher watcher = _watcher;
-				if (this.RereadUnappliedEdit(timer))
-				{
-					this._uiThread.Post(() => this.ReplaceWatcher(watcher, timer));
-				}
-			}
-
+			this.RereadHeldEdit(state);
 			if (this._activeProfileUnreadableAtStart || (state != ProfileFileState.Same))
 			{
 				// A held save says so once, until a save goes through again
@@ -454,6 +444,22 @@ namespace EveOPreview.Configuration.Implementation
 					// The write is atomic (WriteFileAtomic), so the file is as it was
 					_lastWrittenHash = previousHash;
 				}
+			}
+		}
+
+		// An edit the watcher did not report (it broke, or its folder was renamed away) would hold every save from here on
+		private void RereadHeldEdit(ProfileFileState state)
+		{
+			if (state != ProfileFileState.Edited)
+			{
+				return;
+			}
+
+			Timer timer = _debounceTimer;
+			FileSystemWatcher watcher = _watcher;
+			if (this.RereadUnappliedEdit(timer))
+			{
+				this._uiThread.Post(() => this.ReplaceWatcher(watcher, timer));
 			}
 		}
 

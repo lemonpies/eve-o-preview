@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Drawing;
 using System.Linq;
 using System.Threading.Tasks;
+using System.Windows.Forms;
 using EveOPreview.Configuration;
 using EveOPreview.Configuration.Implementation;
 using EveOPreview.Configuration.Import;
@@ -78,9 +79,13 @@ namespace EveOPreview.Presenters
 		// The characters the file has settings of their own for (GetOwnClientSettings, which KeepClientsOf goes by too)
 		private static List<string> CharacterFileTitles(ThumbnailConfiguration file)
 		{
-			return file.GetOwnClientSettings().SelectMany(setting => setting.Keys())
-				.Where(title => KnownCharacters.KindOf(title) == KnownCharacterKind.Character)
-				.Distinct(StringComparer.Ordinal).ToList();
+			return MainFormPresenter.OwnTitles(file).Where(title => KnownCharacters.KindOf(title) == KnownCharacterKind.Character).ToList();
+		}
+
+		// Every title the file has settings of its own for, an application's and the login screens' too
+		private static List<string> OwnTitles(ThumbnailConfiguration file)
+		{
+			return file.GetOwnClientSettings().SelectMany(setting => setting.Keys()).Distinct(StringComparer.Ordinal).ToList();
 		}
 
 		private async void BringInCharacterFile(IReadOnlyList<string> titles, bool wholeProfile)
@@ -116,7 +121,8 @@ namespace EveOPreview.Presenters
 
 		// The whole file into the active profile: every section the tab's preview lists, as the profile import builds it (a setting the file
 		// does not hold has its default). What the page has and the file has nothing for stays: a character's or an application's settings
-		// (KeepClientsOf), and a cycle group whose name the file has none of. Everything that shows the profile is pushed again, the setup
+		// (KeepClientsOf), and its cycle groups (KeepCycleGroups), all put together before the one save. While saving is held nothing changes,
+		// and the status says so. Everything that shows the profile is pushed again, the setup
 		// wizard's next steps with it, as after a profile switch
 		private async Task BringInWholeCharacterFile()
 		{
@@ -128,7 +134,9 @@ namespace EveOPreview.Presenters
 
 			List<string> titles = MainFormPresenter.CharacterFileTitles(this._characterFile);
 			HashSet<string> onPage = new HashSet<string>(this.CurrentCharacterTitlesOrder(), StringComparer.Ordinal);
-			List<string> overwritten = titles.Where(onPage.Contains).ToList();
+			// Every title whose settings the file's replace, not only the characters the tab lists or the page shows
+			HashSet<string> replaced = new HashSet<string>(onPage.Concat(MainFormPresenter.OwnTitles(profile)), StringComparer.Ordinal);
+			List<string> overwritten = MainFormPresenter.OwnTitles(this._characterFile).Where(replaced.Contains).ToList();
 			if ((overwritten.Count > 0) && !this.View.PromptOverwriteCharacters(overwritten))
 			{
 				return;
@@ -140,12 +148,9 @@ namespace EveOPreview.Presenters
 				return;
 			}
 
-			this.CancelPendingSizeSave();
-			this.CancelPendingCoalescedSave();
 			Size size = profile.ThumbnailSize;
 			Dictionary<string, Size> perClientSizes = new Dictionary<string, Size>(profile.PerClientThumbnailSize);
 			this.NoteCycleGroups(MainFormPresenter.CycleGroupsChangedElsewhere);
-			List<CycleGroupConfiguration> groups = this.CycleGroups;
 
 			ThumbnailConfiguration imported = report.CreateConfiguration(null);
 			// The profile keeps its colour where the file names none
@@ -155,15 +160,35 @@ namespace EveOPreview.Presenters
 			}
 
 			imported.KeepClientsOf(profile);
-			this._configurationStorage.ReplaceActiveProfile(imported);
-			this.KeepCycleGroups(groups);
+			this.KeepCycleGroups(imported, this.CycleGroups);
+			// The player's refusal of the game log features stands over what the file has on, unless the import's own question lifted it
+			AppSettings app = this._configurationStorage.AppSettings;
+			if (permissions.TryGetValue(nameof(AppSettings.DisableGameLogFeatures), out bool refused) ? refused : app.DisableGameLogFeatures)
+			{
+				MainFormPresenter.TurnGameLogFeaturesOff(imported);
+			}
+
+			if (!this._configurationStorage.ReplaceActiveProfile(imported))
+			{
+				ProfileImportLog.WriteFailure(this._characterFilePath, this._configurationStorage.ActiveProfileName, "saving the profile is held");
+				this.ShowSavingHeld();
+				return;
+			}
+
+			this.CancelPendingSizeSave();
+			this.CancelPendingCoalescedSave();
 			this.NoteCycleGroups("import: a whole configuration file brought into the profile");
-			this._configurationStorage.Save();
 			this._wholeFileBroughtIn = true;
 			ProfileImportLog.Write(this._characterFilePath, this._configurationStorage.ActiveProfileName, report.KeptCount, report.ChangedCount, report.DroppedCount,
 				"imported into the active profile");
 
 			this.ApplyImportedPermissions(permissions);
+			if (app.DisableGameLogFeatures)
+			{
+				// The settings are off already: the Dotlan hotkeys and the cards follow
+				this.SwitchGameLogFeaturesOff();
+			}
+
 			this.NoteSizesBefore(size, perClientSizes);
 			await this.ApplyConfigurationToUi();
 			this.RefreshProfilesView();
@@ -173,21 +198,36 @@ namespace EveOPreview.Presenters
 			this.ShowProfilesPageHotkeysTaken(this._configurationStorage.ActiveProfileName, this._configuration);
 		}
 
-		// The groups the profile had whose names the file has none of, beside the file's, as the cycle groups' own import adds groups: a key the
-		// file's settings hold is left off, and the file's priority group stays the one
-		private void KeepCycleGroups(IReadOnlyList<CycleGroupConfiguration> before)
+		// The profile's groups beside the file's, as the cycle groups' own import adds groups: one whose name the file has too is renamed, a key
+		// the file's settings hold is left off, and the file's priority group stays the one. A group the file has just as it is (its own export
+		// brought back) is that group, not a second one
+		private void KeepCycleGroups(ThumbnailConfiguration imported, IReadOnlyList<CycleGroupConfiguration> before)
 		{
-			List<CycleGroupConfiguration> now = this.CycleGroups;
-			List<CycleGroupConfiguration> kept = before.Where(group => !now.Any(other => string.Equals(other.Name, group.Name, StringComparison.OrdinalIgnoreCase))).ToList();
-			if (now.Any(group => group.KeepPlace))
-			{
-				foreach (CycleGroupConfiguration group in kept)
+			List<CycleGroupConfiguration> groups = imported.CycleGroups ??= new List<CycleGroupConfiguration>();
+			bool filesPriority = groups.Any(group => group.KeepPlace);
+			List<CycleGroupConfiguration> kept = before.Where(group => !groups.Any(other => MainFormPresenter.IsSameGroup(other, group)))
+				.Select(group => new CycleGroupConfiguration
 				{
-					group.KeepPlace = false;
-				}
-			}
+					Name = group.Name,
+					ClientsOrder = group.ClientsOrder,
+					ForwardHotkeys = group.ForwardHotkeys,
+					BackwardHotkeys = group.BackwardHotkeys,
+					KeepPlace = group.KeepPlace && !filesPriority
+				}).ToList();
+			ProfileImportCycleGroups.AddBeside(groups, kept, keyText =>
+			{
+				Keys key = imported.StringToKey(keyText);
+				return (key != Keys.None) && ((this.ProfileHotkeyHolder(key) != null) || MainFormPresenter.HotkeySlotsOf(imported).Any(slot => slot.Key == key));
+			});
+		}
 
-			ProfileImportCycleGroups.AddBeside(now, kept, this.ImportedCycleGroupKeyIsTaken);
+		private static bool IsSameGroup(CycleGroupConfiguration one, CycleGroupConfiguration other)
+		{
+			Dictionary<string, int> members = one.ClientsOrder ?? new Dictionary<string, int>(), others = other.ClientsOrder ?? new Dictionary<string, int>();
+			return string.Equals(one.Name, other.Name, StringComparison.OrdinalIgnoreCase)
+				&& (members.Count == others.Count) && members.All(member => others.TryGetValue(member.Key, out int place) && (place == member.Value))
+				&& (one.ForwardHotkeys ?? new List<string>()).SequenceEqual(other.ForwardHotkeys ?? new List<string>(), StringComparer.OrdinalIgnoreCase)
+				&& (one.BackwardHotkeys ?? new List<string>()).SequenceEqual(other.BackwardHotkeys ?? new List<string>(), StringComparer.OrdinalIgnoreCase);
 		}
 	}
 }

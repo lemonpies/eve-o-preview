@@ -67,6 +67,7 @@ namespace EveOPreview.Configuration.Implementation
 		/// <summary>
 		/// Decides at start-up where configuration lives, and records it in StorageSource.
 		/// 1. --userappdata: AppData.
+		///    A copy the Microsoft Store installed: AppData as the automatic fallback, as its folder can't be written.
 		/// 2. Portable (the marker file next to the exe, or profiles already in Profiles next to the exe, which an
 		///    earlier EVE-O made): next to the exe, as before. If that folder cannot be created or written to, AppData is used
 		///    instead; when the AppData Profiles folder does not exist yet, the *.json profiles next to the exe are copied
@@ -94,6 +95,14 @@ namespace EveOPreview.Configuration.Implementation
 			string baseDir = exeDirectory ?? GetExeDirectory();
 			string exeProfilesDir = Path.Combine(baseDir, PROFILES_FOLDER_NAME);
 			string appDataProfilesDir = appDataProfilesDirectory ?? Path.Combine(GetAppDataDirectory(), CONFIG_FOLDER_NAME, PROFILES_FOLDER_NAME);
+
+			// Nothing is tried or looked for in a package's folder: Windows lets no program write there, so it holds no profiles, and the
+			// wizard's Step 7 shows its portable box greyed as for any other exe folder that can't be written
+			if (IsPackageFolder(baseDir))
+			{
+				StorageSource = StorageLocationSource.AutomaticAppDataFallback;
+				return true;
+			}
 
 			if (IsLinuxPlatform)
 			{
@@ -181,6 +190,11 @@ namespace EveOPreview.Configuration.Implementation
 		// and leave the AppData ones behind: the caller asks the user) or cannot be written
 		internal static PortableResult TryEnablePortable(string exeDirectory, string appDataProfilesDirectory, bool replace = false)
 		{
+			if (IsPackageFolder(exeDirectory))
+			{
+				return PortableResult.ExeFolderNotWritable;
+			}
+
 			string exeProfilesDir = Path.Combine(exeDirectory, PROFILES_FOLDER_NAME);
 			bool profilesFolderExisted = Directory.Exists(exeProfilesDir);
 			if (!IsFolderUsable(exeProfilesDir))
@@ -190,8 +204,9 @@ namespace EveOPreview.Configuration.Implementation
 
 			// Any EVE-O file counts, not only *.json: a stale pointer, profile-hotkeys or client record there would win over the
 			// copy from AppData at the next start (CopyProfileFiles never overwrites). The player's yes to the wizard's question
-			// (replace) deletes them first, which can't be undone: one that stays refuses the copy as a failed one
+			// (replace) moves them into a folder of their own first, deleted once the copy is made: whatever fails before puts them back
 			List<string> present = ExeProfileFiles(exeProfilesDir);
+			string backupDir = null;
 			if (present.Count > 0)
 			{
 				if (!replace)
@@ -199,21 +214,16 @@ namespace EveOPreview.Configuration.Implementation
 					return PortableResult.ExeFolderHasProfiles;
 				}
 
-				foreach (string path in present)
+				backupDir = Path.Combine(exeProfilesDir, REPLACED_FOLDER_PREFIX + Guid.NewGuid().ToString("N"));
+				if (!TryMoveToBackup(present, backupDir))
 				{
-					try
-					{
-						File.Delete(path);
-					}
-					// Held open or refused: nothing more is touched, and the caller says the copy failed
-					catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException || ex is SecurityException)
-					{
-						return PortableResult.CopyFailed;
-					}
+					RestoreBackup(backupDir, exeProfilesDir);
+					return PortableResult.CopyFailed;
 				}
 			}
 
 			string markerPath = Path.Combine(exeDirectory, PORTABLE_MARKER_NAME);
+			bool markerExisted = File.Exists(markerPath);
 			try
 			{
 				File.WriteAllText(markerPath, "EVE-O Preview keeps its profiles in the Profiles folder next to this file.");
@@ -221,6 +231,7 @@ namespace EveOPreview.Configuration.Implementation
 			// The exe folder refused the marker: the opt-out is not made, and the caller says so
 			catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException || ex is SecurityException)
 			{
+				RestoreBackup(backupDir, exeProfilesDir);
 				return PortableResult.ExeFolderNotWritable;
 			}
 
@@ -229,27 +240,96 @@ namespace EveOPreview.Configuration.Implementation
 			List<string> copied = new List<string>();
 			if (TryCopyProfileFilesForOptOut(appDataProfilesDirectory, exeProfilesDir, copied))
 			{
+				DeleteBackup(backupDir);
 				return PortableResult.Done;
 			}
 
-			foreach (string path in copied.Append(markerPath))
+			foreach (string path in markerExisted ? copied : copied.Append(markerPath))
 			{
 				TryDeleteFile(path);
 			}
 
+			RestoreBackup(backupDir, exeProfilesDir);
+
 			if (!profilesFolderExisted)
 			{
-				try
-				{
-					Directory.Delete(exeProfilesDir, false);
-				}
-				// Not empty or not removable: the folder stays, empty of what this call put there
-				catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException || ex is SecurityException)
-				{
-				}
+				TryDeleteEmptyFolder(exeProfilesDir);
 			}
 
 			return PortableResult.CopyFailed;
+		}
+
+		// The folder in Profiles that holds the replaced files until the copy is made. No scan of a Profiles folder looks inside its folders
+		internal const string REPLACED_FOLDER_PREFIX = "replaced-";
+
+		private static bool TryMoveToBackup(List<string> files, string backupDir)
+		{
+			try
+			{
+				Directory.CreateDirectory(backupDir);
+				foreach (string path in files)
+				{
+					File.Move(path, Path.Combine(backupDir, Path.GetFileName(path)));
+				}
+
+				return true;
+			}
+			// A file held open or refused: the caller puts back those moved before it, and says the copy failed
+			catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException || ex is SecurityException)
+			{
+				return false;
+			}
+		}
+
+		// backupDir: null when nothing was replaced. The folder goes only once it is empty: a file that can't be put back stays in it
+		private static void RestoreBackup(string backupDir, string exeProfilesDir)
+		{
+			if ((backupDir == null) || !Directory.Exists(backupDir))
+			{
+				return;
+			}
+
+			foreach (string path in Directory.GetFiles(backupDir))
+			{
+				try
+				{
+					File.Move(path, Path.Combine(exeProfilesDir, Path.GetFileName(path)));
+				}
+				// Held by a scanner, or a file of its name appeared meanwhile: the player's file stays in the backup folder, which the row names
+				catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException || ex is SecurityException)
+				{
+					LogRow("error", $"{path} could not be put back in {exeProfilesDir}: {ex.GetType().Name}: {ex.Message}");
+				}
+			}
+
+			TryDeleteEmptyFolder(backupDir);
+		}
+
+		private static void DeleteBackup(string backupDir)
+		{
+			if (backupDir == null)
+			{
+				return;
+			}
+
+			foreach (string path in Directory.GetFiles(backupDir))
+			{
+				TryDeleteFile(path);
+			}
+
+			TryDeleteEmptyFolder(backupDir);
+		}
+
+		private static void TryDeleteEmptyFolder(string folder)
+		{
+			try
+			{
+				Directory.Delete(folder, false);
+			}
+			// Not empty or not removable: the folder stays, with what could not be moved or deleted
+			catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException || ex is SecurityException)
+			{
+			}
 		}
 
 		// As CopyProfileFiles, but a failure is reported, and the files this call created are listed in copied (a file already
@@ -340,6 +420,7 @@ namespace EveOPreview.Configuration.Implementation
 			{
 				Program.UseAppdata = false;
 				StorageSource = StorageLocationSource.ApplicationDirectory;
+				FollowDiagnosticsDirectory();
 				// The live state goes to the exe copy (it can differ from the AppData file just copied), then the watcher follows
 				this.Save(true);
 				this.WriteActiveProfilePointer(this._activeProfileName);
@@ -354,6 +435,14 @@ namespace EveOPreview.Configuration.Implementation
 			}
 
 			return result;
+		}
+
+		// The crash dump and the animation marker ask DiagnosticsDirectory each time they are written. The logs and the priority ledger were
+		// given their place at the start: they go to the new folder now, where the next start looks for them
+		private static void FollowDiagnosticsDirectory()
+		{
+			EveOPreview.UI.Hotkeys.CsvLog.Folder = LogsDirectory();
+			EveOPreview.Services.Implementation.PriorityLedger.FollowDefaultPath();
 		}
 
 		// The folder exists or can be made, and a file can be written in it and removed again. Creating it is how the

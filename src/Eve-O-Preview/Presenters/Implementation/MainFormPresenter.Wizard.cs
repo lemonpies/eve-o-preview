@@ -251,10 +251,7 @@ namespace EveOPreview.Presenters
 		// and Dotlan button go off, the Dotlan hotkeys with them, and their cards show it. The caller saves the profile
 		private void SwitchGameLogFeaturesOff()
 		{
-			this._configuration.GameLogEnabled = false;
-			this._configuration.GameLogSystemName = false;
-			this._configuration.GameLogDamageMeterEnabled = false;
-			this._configuration.DotlanButtonEnabled = false;
+			MainFormPresenter.TurnGameLogFeaturesOff(this._configuration);
 			// The Dotlan button off takes its hotkeys with it
 			this.SyncDotlanHotkeys();
 			using (this.PushingToView())
@@ -262,6 +259,14 @@ namespace EveOPreview.Presenters
 				this.PushGameLogToView();
 				this.PushDotlanButtonToView();
 			}
+		}
+
+		private static void TurnGameLogFeaturesOff(IThumbnailConfiguration configuration)
+		{
+			configuration.GameLogEnabled = false;
+			configuration.GameLogSystemName = false;
+			configuration.GameLogDamageMeterEnabled = false;
+			configuration.DotlanButtonEnabled = false;
 		}
 
 		// Step 1's language: through the window's Language setting (View.Language), as a pick on the Setup page goes. It saves the profile
