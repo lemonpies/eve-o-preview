@@ -601,8 +601,9 @@ namespace EveOPreview.Configuration.Import
 				eveoRoot["PerClientActiveClientHighlightColor"] = JObject.FromObject(perClientHighlight);
 			}
 
-			// EVE-APM's custom thumbnail names replaced the character's name on its thumbnail: here each becomes the character's
-			// label with its name hidden and the labels switched on, so the preview reads the same
+			// EVE-APM's custom thumbnail names replaced the character's name on its thumbnail, as the aliases of an older EVE-O did: written
+			// as those, each becomes the character's label with its name hidden and the labels switched on (MigrateAliases). One key of the
+			// per-character section, so the labels are on whenever the names are taken, also with "Colours and overlay" left out
 			Dictionary<string, string> aliases = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
 			IReadOnlyDictionary<string, string> aliasSection = reader.GetSection("thumbnailCustomNames");
 			foreach (var kvp in aliasSection)
@@ -623,9 +624,7 @@ namespace EveOPreview.Configuration.Import
 			}
 			if (aliases.Count > 0)
 			{
-				eveoRoot["PerClientLabels"] = JObject.FromObject(aliases);
-				eveoRoot["ClientLabelEnabled"] = true;
-				eveoRoot["PerClientHideName"] = JObject.FromObject(aliases.Keys.ToDictionary(client => client, client => true, StringComparer.OrdinalIgnoreCase));
+				eveoRoot["PerClientAliases"] = JObject.FromObject(aliases);
 			}
 
 			// 8. Hotkeys
