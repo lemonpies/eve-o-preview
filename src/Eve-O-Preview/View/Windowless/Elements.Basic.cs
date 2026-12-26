@@ -124,7 +124,7 @@ namespace EveOPreview.View.Windowless
 		public override bool TakesPointer => this.ClickAction != null || base.TakesPointer;
 		internal override Cursor PointerCursor => this.ClickAction != null ? Cursors.Hand : null;
 		protected override bool NamedByContent => this.ClickAction != null;
-		public override void Click(PointF point) => this.Activate();
+		public override void Click(PointF point) => this.ClickAction?.Invoke();
 		public override void Activate() => this.ClickAction?.Invoke();
 
 		/// <summary>A body that scrolls past the ceiling: its children are painted inside it only.</summary>
