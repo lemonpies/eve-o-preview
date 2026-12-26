@@ -331,7 +331,7 @@ namespace EveOPreview.Configuration.Implementation
 			}
 		}
 
-		// Imports an external config file as a NEW profile (named from the file, de-duplicated).
+		// Imports an external config file as a NEW profile (named by ProfileImportReader.ProfileNameOf, de-duplicated).
 		// Uses tolerant reader so only EVE-O's own keys are saved; source file is never modified.
 		public string ImportProfile(string sourcePath)
 		{
@@ -344,7 +344,7 @@ namespace EveOPreview.Configuration.Implementation
 
 			string baseName = !string.IsNullOrEmpty(report.DefaultProfileName)
 				? report.DefaultProfileName
-				: Path.GetFileNameWithoutExtension(sourcePath);
+				: ProfileImportReader.ProfileNameOf(sourcePath);
 			if (!IsValidProfileName(baseName))
 			{
 				baseName = "Imported";

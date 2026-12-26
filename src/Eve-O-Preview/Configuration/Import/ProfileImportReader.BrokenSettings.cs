@@ -96,9 +96,17 @@ namespace EveOPreview.Configuration.Import
 
 		private static ProfileImportEntry BrokenEntry(string json, TopLevelProperty property, int line)
 		{
+			string source = json.Substring(property.Start, property.End - property.Start);
+			// A licence key is never listed: not as the broken setting, and not where a missing quote or comma made it part of another's text
+			if (NamesLicenceKey(source))
+			{
+				string shownName = NamesLicenceKey(property.Name) ? LicenceKeyName : property.Name;
+				return new ProfileImportEntry(ProfileImportSection.Behaviour, shownName, ImportEntryKind.Dropped, null, null, "broken", BrokenDetailPrefix + line);
+			}
+
 			string key = string.IsNullOrEmpty(property.Name) ? "?" : property.Name;
 			ProfileImportSection section = ProfileImportSections.TryGetSection(key, out ProfileImportSection known) ? known : ProfileImportSection.Behaviour;
-			string text = Regex.Replace(json.Substring(property.Start, property.End - property.Start), @"\s+", " ");
+			string text = Regex.Replace(source, @"\s+", " ");
 			if (text.Length > BrokenTextMaxLength)
 			{
 				text = text.Substring(0, BrokenTextMaxLength - 1) + "…";

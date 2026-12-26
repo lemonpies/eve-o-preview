@@ -315,7 +315,9 @@ namespace EveOPreview.Configuration.Import
 
 				if (!ProfileImportSections.TryGetSection(prop.Name, out _))
 				{
-					dropped.Add(new ProfileImportEntry(ProfileImportSection.Behaviour, prop.Name, ImportEntryKind.Dropped, prop.Value?.ToString(Formatting.None), null, "unknown", "unknown configuration key"));
+					// A licence key's value is never listed
+					string value = NamesLicenceKey(prop.Name) ? null : prop.Value?.ToString(Formatting.None);
+					dropped.Add(new ProfileImportEntry(ProfileImportSection.Behaviour, prop.Name, ImportEntryKind.Dropped, value, null, "unknown", "unknown configuration key"));
 					prop.Remove();
 				}
 			}

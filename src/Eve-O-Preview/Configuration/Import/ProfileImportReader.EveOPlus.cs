@@ -2,6 +2,7 @@ using EveOPreview.Configuration.Implementation;
 using System;
 using System.Collections.Generic;
 using System.Drawing;
+using System.IO;
 using System.Linq;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
@@ -94,14 +95,11 @@ namespace EveOPreview.Configuration.Import
 				root.Remove("TitleFontSettings");
 
 				string family = fontObj["FontFamily"]?.ToString() ?? fontObj["Name"]?.ToString() ?? "Microsoft Sans Serif";
+				// EVE-O Plus draws its label with the size in pixels; EVE-O's label font has it in points
 				float size = ProfileImportHelpers.DefaultImportedFontSize;
-				if (ProfileImportHelpers.TryReadFontSize(fontObj["FontSize"], out float fs))
+				if (ProfileImportHelpers.TryReadPixelFontSize(fontObj["FontSize"], out float points) || ProfileImportHelpers.TryReadPixelFontSize(fontObj["Size"], out points))
 				{
-					size = fs;
-				}
-				else if (ProfileImportHelpers.TryReadFontSize(fontObj["Size"], out fs))
-				{
-					size = fs;
+					size = points;
 				}
 
 				FontStyle style = FontStyle.Bold;
@@ -130,122 +128,174 @@ namespace EveOPreview.Configuration.Import
 					root["OverlayLabelOutlineColor"] = outlineColor;
 				}
 
-				if (fontObj["OutlineThickness"] != null && int.TryParse(fontObj["OutlineThickness"].ToString(), out int ot))
+				// EVE-O Plus draws the outline as a line of this width along the letters' edge and fills the letters over its inner half; EVE-O adds
+				// its size outside the letters. So half the width is what shows (3 becomes 2), at least 1 for an outline that was there, 0 for none
+				if (TryReadValue(fontObj["OutlineWidth"], out float outlineWidth) && float.IsFinite(outlineWidth))
 				{
-					root["OverlayLabelOutlineSize"] = ot;
-				}
-				else if (fontObj["OutlineSize"] != null && int.TryParse(fontObj["OutlineSize"].ToString(), out ot))
-				{
-					root["OverlayLabelOutlineSize"] = ot;
+					double half = Math.Round(outlineWidth / 2.0, MidpointRounding.AwayFromZero);
+					root["OverlayLabelOutlineSize"] = outlineWidth <= 0 ? 0 : (int)Math.Clamp(half, 1, ThumbnailLimits.OverlayLabelOutlineSizeMax);
 				}
 
 				changed.Add(new ProfileImportEntry(ProfileImportSection.ColorsAndOverlay, "TitleFontSettings", ImportEntryKind.Changed, fontSettingsTok.ToString(Formatting.None), "OverlayLabelFont/Color/Outline", "converted", "converted TitleFontSettings into OverlayLabelFont, OverlayLabelColor and outline settings"));
 			}
 
-			// 6. CycleGroups conversion (including ClientHk - X one-member groups to ClientHotkey)
-			if (root.TryGetValue("CycleGroups", out JToken groupsTok) && groupsTok is JArray groupsArr)
+			// 6. CycleGroups conversion (a "ClientHk - X" group of one member and one key becomes that client's hotkey)
+			ConvertEveOPlusCycleGroups(root, changed, dropped);
+
+			// 7. MaintainThumbnailAspectRatio (10.1.0.34 on): the same switch as LockThumbnailSizeRatio
+			if (TryReadProperty(root, "MaintainThumbnailAspectRatio", ProfileImportSection.Previews, dropped, out bool keepsRatio))
 			{
-				JArray newCycleGroups = new JArray();
-				foreach (JToken item in groupsArr)
-				{
-					if (item is JObject gObj)
-					{
-						string desc = gObj["Description"]?.ToString() ?? gObj["Name"]?.ToString();
-						bool isClientHk = desc != null && desc.StartsWith("ClientHk - ", StringComparison.OrdinalIgnoreCase);
-
-						if (isClientHk)
-						{
-							string charName = null;
-							if (gObj["ClientsOrder"] is JObject coObj && coObj.Properties().Any())
-							{
-								charName = coObj.Properties().First().Value?.ToString();
-							}
-
-							if (string.IsNullOrWhiteSpace(charName) && desc.Length > "ClientHk - ".Length)
-							{
-								charName = desc.Substring("ClientHk - ".Length).Trim();
-							}
-
-							if (!string.IsNullOrWhiteSpace(charName))
-							{
-								if (!ProfileImportHelpers.IsEveLoginScreenTitle(charName))
-								{
-									charName = ProfileImportHelpers.NormalizeClientTitle(charName);
-								}
-
-								string hotkey = null;
-								if (gObj["ForwardHotkeys"] is JArray fwd && fwd.Count > 0)
-								{
-									hotkey = fwd[0]?.ToString();
-								}
-								else if (gObj["BackwardHotkeys"] is JArray bwd && bwd.Count > 0)
-								{
-									hotkey = bwd[0]?.ToString();
-								}
-
-								if (!string.IsNullOrWhiteSpace(hotkey))
-								{
-									JObject clientHk = root["ClientHotkey"] as JObject;
-									if (clientHk == null)
-									{
-										clientHk = new JObject();
-										root["ClientHotkey"] = clientHk;
-									}
-									clientHk[charName] = hotkey;
-								}
-
-								changed.Add(new ProfileImportEntry(ProfileImportSection.CycleAndHotkeys, $"CycleGroups[{desc}]", ImportEntryKind.Changed, desc, $"ClientHotkey[{charName}] = {hotkey}", "converted", "one-member group converted to client hotkey"));
-							}
-						}
-						else
-						{
-							string name = desc ?? "Group";
-							gObj["Name"] = name;
-							gObj.Remove("Description");
-
-							if (gObj["ClientsOrder"] is JObject oldOrder)
-							{
-								JObject newOrder = new JObject();
-								foreach (JProperty p in oldOrder.Properties())
-								{
-									string pilot = p.Value?.ToString() ?? "";
-									if (!string.IsNullOrWhiteSpace(pilot))
-									{
-										if (!ProfileImportHelpers.IsEveLoginScreenTitle(pilot))
-										{
-											pilot = ProfileImportHelpers.NormalizeClientTitle(pilot);
-										}
-										int orderVal = int.TryParse(p.Name, out int ord) ? ord : 1;
-										newOrder[pilot] = orderVal;
-									}
-								}
-								gObj["ClientsOrder"] = newOrder;
-							}
-
-							gObj.Remove("SkipStyle");
-							gObj.Remove("CycleSkipStyle");
-
-							if (gObj["ClientsOrder"] is JObject finalOrder && finalOrder.Count > 0)
-							{
-								newCycleGroups.Add(gObj);
-								changed.Add(new ProfileImportEntry(ProfileImportSection.CycleAndHotkeys, $"CycleGroups[{name}]", ImportEntryKind.Changed, desc, name, "converted", "converted Description to Name and ClientsOrder to title-to-order"));
-							}
-							else
-							{
-								dropped.Add(new ProfileImportEntry(ProfileImportSection.CycleAndHotkeys, $"CycleGroups[{name}]", ImportEntryKind.Dropped, desc, null, "empty cycle group dropped", "empty cycle group dropped"));
-							}
-						}
-					}
-				}
-
-				root["CycleGroups"] = newCycleGroups;
+				root["LockThumbnailSizeRatio"] = keepsRatio;
+				changed.Add(new ProfileImportEntry(ProfileImportSection.Previews, "MaintainThumbnailAspectRatio", ImportEntryKind.Changed, keepsRatio.ToString(), keepsRatio.ToString(), "renamed", "renamed to LockThumbnailSizeRatio"));
 			}
+			root.Remove("MaintainThumbnailAspectRatio");
 
-			// 7. Ensure ConfigVersion matches EVE-O (avoiding ConfigVersion < 2 legacy migration)
+			// 8. Ensure ConfigVersion matches EVE-O (avoiding ConfigVersion < 2 legacy migration)
 			root["ConfigVersion"] = 2;
 		}
 
-		private static void DropEveOPlusNoEquivalent(JObject root, string key, ProfileImportSection section, List<ProfileImportEntry> dropped, string detail = "feature not supported in EVE-O Preview")
+		// The setting EVE-O Plus 6.2.7 to 7.0.6 kept its licence key in. EVE-O takes nothing from it, and no report shows its value
+		private const string LicenceKeyName = "PremiumLicenseKey";
+
+		private static bool NamesLicenceKey(string text)
+		{
+			return text.Contains(LicenceKeyName, StringComparison.OrdinalIgnoreCase);
+		}
+
+		// EVE-O Plus keeps each profile in a folder of its own, all under the same file name: Profiles\<name>\EVE-O Preview.json
+		private const string EveOPlusProfileFileName = ConfigurationStorage.LEGACY_SPACE_CONFIG_FILE_NAME;
+
+		// The EVE-O Plus profiles of a Profiles folder, one folder down and no deeper. At most MaxFolderJsonFiles folders are looked into
+		private static IEnumerable<string> EveOPlusProfileFiles(string profilesFolder)
+		{
+			return Directory.EnumerateDirectories(profilesFolder).Take(MaxFolderJsonFiles)
+				.OrderBy(folder => folder, StringComparer.OrdinalIgnoreCase)
+				.Select(folder => Path.Combine(folder, EveOPlusProfileFileName))
+				.Where(File.Exists);
+		}
+
+		private static bool IsProfilesFolder(string directoryPath)
+		{
+			return string.Equals(Path.GetFileName(Path.TrimEndingDirectorySeparator(directoryPath)), ConfigurationStorage.PROFILES_FOLDER_NAME, StringComparison.OrdinalIgnoreCase);
+		}
+
+		// The name of the profile a file holds: its folder's for an EVE-O Plus profile (Profiles\<name>\EVE-O Preview.json), else the file's own
+		internal static string ProfileNameOf(string sourcePath)
+		{
+			string folder = Path.GetDirectoryName(sourcePath);
+			string parent = string.IsNullOrEmpty(folder) ? null : Path.GetDirectoryName(folder);
+			bool isEveOPlusProfile = !string.IsNullOrEmpty(parent) && IsProfilesFolder(parent)
+				&& string.Equals(Path.GetFileName(sourcePath), EveOPlusProfileFileName, StringComparison.OrdinalIgnoreCase);
+			return isEveOPlusProfile ? Path.GetFileName(folder) : Path.GetFileNameWithoutExtension(sourcePath);
+		}
+
+		// The start of the name EVE-O Plus gave the groups it made from its older character hotkeys, one group per key: "ClientHk - A, B"
+		// for a key that A and B share
+		private const string EveOPlusClientHotkeyGroupPrefix = "ClientHk - ";
+
+		// EVE-O Plus's cycle groups in EVE-O's shape: Description becomes Name, and the order-to-title members become title-to-order. A
+		// character hotkey group becomes that character's own hotkey only when nothing is lost by it (TryConvertToClientHotkey)
+		private static void ConvertEveOPlusCycleGroups(JObject root, List<ProfileImportEntry> changed, List<ProfileImportEntry> dropped)
+		{
+			if (!(root["CycleGroups"] is JArray groups))
+			{
+				return;
+			}
+
+			JArray converted = new JArray();
+			foreach (JObject group in groups.OfType<JObject>())
+			{
+				string description = group["Description"]?.ToString() ?? group["Name"]?.ToString();
+				string name = description ?? "Group";
+				group["Name"] = name;
+				group.Remove("Description");
+				group.Remove("SkipStyle");
+				group.Remove("CycleSkipStyle");
+
+				// Whether the group's keys also go through the clients at the login screen (10.1.0.34 on). A group that had it off loses nothing
+				if (TryReadValue(group["IncludeLoginClients"], out bool includesLoginClients) && includesLoginClients)
+				{
+					dropped.Add(new ProfileImportEntry(ProfileImportSection.CycleAndHotkeys, $"CycleGroups[{name}].IncludeLoginClients", ImportEntryKind.Dropped, bool.TrueString, null, "no equivalent", EveOPlusNoEquivalentDetail));
+				}
+				group.Remove("IncludeLoginClients");
+
+				if (group["ClientsOrder"] is JObject members)
+				{
+					group["ClientsOrder"] = EveOPlusMembers(members);
+				}
+
+				if (!(group["ClientsOrder"] is JObject order) || order.Count == 0)
+				{
+					dropped.Add(new ProfileImportEntry(ProfileImportSection.CycleAndHotkeys, $"CycleGroups[{name}]", ImportEntryKind.Dropped, description, null, "empty cycle group dropped", "empty cycle group dropped"));
+				}
+				else if (name.StartsWith(EveOPlusClientHotkeyGroupPrefix, StringComparison.OrdinalIgnoreCase) && TryConvertToClientHotkey(root, group, order, out string client, out string hotkey))
+				{
+					changed.Add(new ProfileImportEntry(ProfileImportSection.CycleAndHotkeys, $"CycleGroups[{name}]", ImportEntryKind.Changed, description, $"ClientHotkey[{client}] = {hotkey}", "converted", "one-member group converted to client hotkey"));
+				}
+				else
+				{
+					converted.Add(group);
+					changed.Add(new ProfileImportEntry(ProfileImportSection.CycleAndHotkeys, $"CycleGroups[{name}]", ImportEntryKind.Changed, description, name, "converted", "converted Description to Name and ClientsOrder to title-to-order"));
+				}
+			}
+
+			root["CycleGroups"] = converted;
+		}
+
+		// The members by window title with their place. The file holds each window's whole title ("EVE - Pilot", "EVE" for a login screen, or
+		// another program's own), which is what EVE-O knows a window by too, so a title is taken as it is
+		private static JObject EveOPlusMembers(JObject members)
+		{
+			JObject order = new JObject();
+			foreach (JProperty member in members.Properties())
+			{
+				string title = member.Value?.ToString();
+				if (!string.IsNullOrWhiteSpace(title))
+				{
+					order[title] = int.TryParse(member.Name, out int place) ? place : 1;
+				}
+			}
+
+			return order;
+		}
+
+		// A character hotkey group as its member's own hotkey: only for one member with one key, forward or backward (both bring a single
+		// member up), and only while that member has no other hotkey yet. A client holds one hotkey, so any other group stays a cycle group
+		private static bool TryConvertToClientHotkey(JObject root, JObject group, JObject order, out string client, out string hotkey)
+		{
+			client = null;
+			hotkey = null;
+			List<string> keys = EveOPlusGroupKeys(group, "ForwardHotkeys").Concat(EveOPlusGroupKeys(group, "BackwardHotkeys")).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+			if (order.Count != 1 || keys.Count != 1)
+			{
+				return false;
+			}
+
+			string title = order.Properties().First().Name;
+			JObject clientHotkeys = root["ClientHotkey"] as JObject ?? new JObject();
+			string current = clientHotkeys[title]?.ToString();
+			if (!string.IsNullOrWhiteSpace(current) && !string.Equals(current, keys[0], StringComparison.OrdinalIgnoreCase))
+			{
+				return false;
+			}
+
+			client = title;
+			hotkey = keys[0];
+			clientHotkeys[client] = hotkey;
+			root["ClientHotkey"] = clientHotkeys;
+			return true;
+		}
+
+		private static IEnumerable<string> EveOPlusGroupKeys(JObject group, string listName)
+		{
+			return group[listName] is JArray keys
+				? keys.Select(key => key.ToString()).Where(key => !string.IsNullOrWhiteSpace(key))
+				: Enumerable.Empty<string>();
+		}
+
+		private const string EveOPlusNoEquivalentDetail = "feature not supported in EVE-O Preview";
+
+		private static void DropEveOPlusNoEquivalent(JObject root, string key, ProfileImportSection section, List<ProfileImportEntry> dropped, string detail = EveOPlusNoEquivalentDetail)
 		{
 			if (root.Property(key) != null)
 			{

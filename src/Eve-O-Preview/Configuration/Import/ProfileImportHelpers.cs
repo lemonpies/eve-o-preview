@@ -242,23 +242,23 @@ namespace EveOPreview.Configuration.Import
 			return float.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out float parsed) && TryImportedFontSize(parsed, out size);
 		}
 
-		// A font size in a JSON file: a number token is read as a number (its text form depends on the culture), a string token as
-		// invariant text. Arrays, objects and null give no size
-		internal static bool TryReadFontSize(JToken token, out float size)
+		// A font size in a JSON file that is in pixels (96 to the inch), as the points (72 to the inch) that are drawn as large, within the
+		// importer's limits (TryImportedFontSize). A number token is read as a number (its text form depends on the culture), a string token
+		// as invariant text. Arrays, objects and null give no size
+		internal static bool TryReadPixelFontSize(JToken token, out float points)
 		{
-			size = 0f;
-			if (token == null)
+			points = 0f;
+			double pixels;
+			if (token?.Type == JTokenType.Float || token?.Type == JTokenType.Integer)
+			{
+				pixels = ((JValue)token).Value is IConvertible value ? value.ToDouble(CultureInfo.InvariantCulture) : double.NaN;
+			}
+			else if (token?.Type != JTokenType.String || !double.TryParse(token.Value<string>(), NumberStyles.Float, CultureInfo.InvariantCulture, out pixels))
 			{
 				return false;
 			}
 
-			if (token.Type == JTokenType.Float || token.Type == JTokenType.Integer)
-			{
-				double number = ((JValue)token).Value is IConvertible value ? value.ToDouble(CultureInfo.InvariantCulture) : double.NaN;
-				return TryImportedFontSize(number, out size);
-			}
-
-			return (token.Type == JTokenType.String) && TryParseFontSize(token.Value<string>(), out size);
+			return TryImportedFontSize(pixels * 72.0 / 96.0, out points);
 		}
 
 		public static Func<ISet<ProfileImportSection>, ThumbnailConfiguration> CreateFilteredConfigFactory(JObject root)
