@@ -1,7 +1,64 @@
 THIRD-PARTY NOTICES
 
 EVE-O-Preview's own licence is in the file LICENSE. The releases also contain
-the third-party components below, each under its own licence.
+the EVE Online material and the third-party components below, each under its
+own licence.
+
+-------------------------------------------------------------------------------
+EVE Online material (NOT covered by EVE-O-Preview's MIT License)
+https://developers.eveonline.com/license-agreement
+
+© 2014 CCP hf. All rights reserved. "EVE", "EVE Online", "CCP", and all
+related logos and images are trademarks or registered trademarks of CCP hf.
+CCP hf. now operates as Fenris Creations hf.
+
+The five pictures and the two data tables listed here are the property of
+Fenris Creations hf. EVE-O-Preview uses them non-commercially under the
+EVE Online Developer License Agreement. The MIT License in the file LICENSE
+does not cover them and grants no rights to them: anyone who reuses them needs
+their own right to do so from Fenris Creations hf.
+
+Fenris Creations hf. does not endorse, and is not in any way affiliated with,
+EVE-O-Preview.
+
+Pictures: Icons/markers/ccp/ in the program's source folder (built into the
+program)
+
+Each shows the icon of an EVE Online item. The type and icon IDs are those of
+EVE's public data (https://esi.evetech.net), and the address is the item's icon
+on the official EVE Image Server.
+
+  Icon_warp_scrambler_i_centered.png (the warp scramble marker)
+    Warp Scrambler I, type ID 447, icon ID 3433
+    https://images.evetech.net/types/447/icon?size=64
+    Changed: enlarged and centred
+  Icon_warp_disruptor_i_centered.png (the warp disruption marker)
+    Warp Disruptor I, type ID 3242, icon ID 111
+    https://images.evetech.net/types/3242/icon?size=64
+    Changed: enlarged and centred
+  Icon_energy_neutralizer_i_centered.png (the neutralizer marker)
+    Small Energy Neutralizer I, type ID 533, icon ID 1283
+    https://images.evetech.net/types/533/icon?size=64
+    Changed: enlarged and centred
+  nosfer_centered.png (the nosferatu marker)
+    Small Energy Nosferatu I, type ID 530, icon ID 1029
+    https://images.evetech.net/types/530/icon?size=64
+    Changed: enlarged and centred
+  Icon_ecm_jammer_i_centered.png (the ECM jam marker)
+    Sensor Booster II, type ID 1952, icon ID 26726
+    https://images.evetech.net/types/1952/icon?size=64
+    Unchanged
+
+Data tables: Services/Implementation/Intel/ in the program's source folder
+(built into the program), made from the EVE Online Static Data Export (SDE),
+release 20261120T165826Z
+https://developers.eveonline.com/static-data
+
+  DotlanSystems.txt
+    The names of the solar systems, constellations and regions, from
+    mapSolarSystems.jsonl, mapConstellations.jsonl and mapRegions.jsonl
+  WormholeClasses.txt
+    The wormhole class of the wormhole regions, from the same release
 
 -------------------------------------------------------------------------------
 LightInject 7.0.1

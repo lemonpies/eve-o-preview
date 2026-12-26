@@ -2,7 +2,7 @@
  "format": 1,
  "page": "08-about-footer-after-copy",
  "source": "08-about-footer-after-copy.html",
- "sha256": "ad7fbb5a41bd2a04e28098c193a29279d4d98c0a801596d9b124447a89dbe809",
+ "sha256": "4a3e8edf53e15db98058f9989eabd3bcbdc5baa1ee1383ac44d763241c734a97",
  "edge": "Edge 159.0.0.0",
  "readings": ["D1", "D2", "D3"],
  "views": [
@@ -1171,8 +1171,8 @@
           "id": "host-inner",
           "kind": "Box",
           "layout": "column",
-          "box": [135, 45, 786, 450.53],
-          "pw": [0, 0, 94, -13.19],
+          "box": [135, 45, 786, 424.16],
+          "pw": [0, 0, 94, 0.0],
           "ph": [0, 0, 0, 0.0],
           "row": ".host-inner",
           "cls": "host-inner",
@@ -2601,8 +2601,8 @@
             "id": "card#3",
             "kind": "Box",
             "layout": "column",
-            "box": [135, 375.41, 786, 120.13],
-            "pw": [0, 0.0, 94, -13.19],
+            "box": [135, 375.41, 786, 93.75],
+            "pw": [0, 0.0, 94, 0.0],
             "ph": [0, 0.0, 0, 0.0],
             "cls": "card",
             "pad": [8, 10, 9, 10],
@@ -2675,12 +2675,12 @@
               ]
              },
              {
-              "name": "legal-text:16d264fb0e",
-              "id": "legal-text:16d264fb0e",
+              "name": "legal-text:d373b9ef82",
+              "id": "legal-text:d373b9ef82",
               "kind": "Label",
               "layout": "text",
-              "box": [146, 406.41, 764, 79.13],
-              "pw": [0, 0.0, 94, -13.19],
+              "box": [146, 406.41, 764, 52.75],
+              "pw": [0, 0.0, 94, 0.0],
               "ph": [0, 0.0, 0, 0.0],
               "row": ".card .legal-text",
               "cls": "legal-text",
@@ -2688,21 +2688,19 @@
                "text": "SetupDispRightMonCapText"
               },
               "text": {
-               "key": "16d264fb0e",
-               "src": "EVE Online and the EVE logo are the registered trademarks of Fenris Creations. All rights are reserved worldwide. All other trademarks are the property of their respective owners. EVE Online, the EVE logo, EVE and all associated logos and designs are the intellectual property of Fenris Creations. All artwork, screenshots, characters, vehicles, storylines, world facts or other recognizable features of the intellectual property relating to these trademarks are likewise the intellectual property of Fenris Creations. Fenris Creations has granted permission to EVE-O-Preview to use EVE Online and all associated logos and designs for promotional and information purposes but does not endorse, and is not in any way affiliated with, EVE-O-Preview. Fenris Creations is in no way responsible for the content on or functioning of this program, nor can it be liable for any damage arising from the use of this program.",
-               "en": "EVE Online and the EVE logo are the registered trademarks of Fenris Creations. All rights are reserved worldwide. All other trademarks are the property of their respective owners. EVE Online, the EVE logo, EVE and all associated logos and designs are the intellectual property of Fenris Creations. All artwork, screenshots, characters, vehicles, storylines, world facts or other recognizable features of the intellectual property relating to these trademarks are likewise the intellectual property of Fenris Creations. Fenris Creations has granted permission to EVE-O-Preview to use EVE Online and all associated logos and designs for promotional and information purposes but does not endorse, and is not in any way affiliated with, EVE-O-Preview. Fenris Creations is in no way responsible for the content on or functioning of this program, nor can it be liable for any damage arising from the use of this program.",
+               "key": "d373b9ef82",
+               "src": "© 2014 CCP hf. All rights reserved. \"EVE\", \"EVE Online\", \"CCP\", and all related logos and images are trademarks or registered trademarks of CCP hf. CCP hf. now operates as Fenris Creations hf. All other trademarks are the property of their respective owners. EVE-O-Preview is a free, non-commercial application that uses EVE Online materials under the EVE Online Developer License Agreement. Fenris Creations hf. does not endorse, and is not in any way affiliated with, EVE-O-Preview. Fenris Creations hf. is in no way responsible for the content on or functioning of this program, nor can it be liable for any damage arising from the use of this program.",
+               "en": "© 2014 CCP hf. All rights reserved. \"EVE\", \"EVE Online\", \"CCP\", and all related logos and images are trademarks or registered trademarks of CCP hf. CCP hf. now operates as Fenris Creations hf. All other trademarks are the property of their respective owners. EVE-O-Preview is a free, non-commercial application that uses EVE Online materials under the EVE Online Developer License Agreement. Fenris Creations hf. does not endorse, and is not in any way affiliated with, EVE-O-Preview. Fenris Creations hf. is in no way responsible for the content on or functioning of this program, nor can it be liable for any damage arising from the use of this program.",
                "sample": false,
                "role": "Pill",
                "lineHeight": 13.2,
                "lines": [
-                [146, 405.41, 890.06, 419.41],
-                [146, 418.59, 886.77, 432.59],
-                [146, 431.78, 901.02, 445.78],
-                [146, 444.97, 907.3, 458.97],
-                [146, 458.16, 894.17, 472.16],
-                [146, 471.34, 345.81, 485.34]
+                [146, 405.41, 900.11, 419.41],
+                [146, 418.59, 885.27, 432.59],
+                [146, 431.78, 897.09, 445.78],
+                [146, 444.97, 758.53, 458.97]
                ],
-               "maxContent": 3962.81,
+               "maxContent": 2865.19,
                "ellipsis": false,
                "whiteSpace": "normal",
                "align": "start",
@@ -2714,7 +2712,7 @@
                 "weight": 400,
                 "family": "Segoe UI"
                },
-               "locale": "Windowless.t.16d264fb0e",
+               "locale": "Windowless.t.d373b9ef82",
                "anchor": "left"
               },
               "growth": "down"
@@ -3767,8 +3765,8 @@
           "id": "host-inner",
           "kind": "Box",
           "layout": "column",
-          "box": [135, 45, 786, 450.53],
-          "pw": [0, 0, 94, -13.19],
+          "box": [135, 45, 786, 424.16],
+          "pw": [0, 0, 94, 0.0],
           "ph": [0, 0, 0, 0.0],
           "row": ".host-inner",
           "cls": "host-inner",
@@ -5197,8 +5195,8 @@
             "id": "card#3",
             "kind": "Box",
             "layout": "column",
-            "box": [135, 375.41, 786, 120.13],
-            "pw": [0, 0.0, 94, -13.19],
+            "box": [135, 375.41, 786, 93.75],
+            "pw": [0, 0.0, 94, 0.0],
             "ph": [0, 0.0, 0, 0.0],
             "cls": "card",
             "pad": [8, 10, 9, 10],
@@ -5271,12 +5269,12 @@
               ]
              },
              {
-              "name": "legal-text:16d264fb0e",
-              "id": "legal-text:16d264fb0e",
+              "name": "legal-text:d373b9ef82",
+              "id": "legal-text:d373b9ef82",
               "kind": "Label",
               "layout": "text",
-              "box": [146, 406.41, 764, 79.13],
-              "pw": [0, 0.0, 94, -13.19],
+              "box": [146, 406.41, 764, 52.75],
+              "pw": [0, 0.0, 94, 0.0],
               "ph": [0, 0.0, 0, 0.0],
               "row": ".card .legal-text",
               "cls": "legal-text",
@@ -5284,21 +5282,19 @@
                "text": "SetupDispRightMonCapText"
               },
               "text": {
-               "key": "16d264fb0e",
-               "src": "EVE Online and the EVE logo are the registered trademarks of Fenris Creations. All rights are reserved worldwide. All other trademarks are the property of their respective owners. EVE Online, the EVE logo, EVE and all associated logos and designs are the intellectual property of Fenris Creations. All artwork, screenshots, characters, vehicles, storylines, world facts or other recognizable features of the intellectual property relating to these trademarks are likewise the intellectual property of Fenris Creations. Fenris Creations has granted permission to EVE-O-Preview to use EVE Online and all associated logos and designs for promotional and information purposes but does not endorse, and is not in any way affiliated with, EVE-O-Preview. Fenris Creations is in no way responsible for the content on or functioning of this program, nor can it be liable for any damage arising from the use of this program.",
-               "en": "EVE Online and the EVE logo are the registered trademarks of Fenris Creations. All rights are reserved worldwide. All other trademarks are the property of their respective owners. EVE Online, the EVE logo, EVE and all associated logos and designs are the intellectual property of Fenris Creations. All artwork, screenshots, characters, vehicles, storylines, world facts or other recognizable features of the intellectual property relating to these trademarks are likewise the intellectual property of Fenris Creations. Fenris Creations has granted permission to EVE-O-Preview to use EVE Online and all associated logos and designs for promotional and information purposes but does not endorse, and is not in any way affiliated with, EVE-O-Preview. Fenris Creations is in no way responsible for the content on or functioning of this program, nor can it be liable for any damage arising from the use of this program.",
+               "key": "d373b9ef82",
+               "src": "© 2014 CCP hf. All rights reserved. \"EVE\", \"EVE Online\", \"CCP\", and all related logos and images are trademarks or registered trademarks of CCP hf. CCP hf. now operates as Fenris Creations hf. All other trademarks are the property of their respective owners. EVE-O-Preview is a free, non-commercial application that uses EVE Online materials under the EVE Online Developer License Agreement. Fenris Creations hf. does not endorse, and is not in any way affiliated with, EVE-O-Preview. Fenris Creations hf. is in no way responsible for the content on or functioning of this program, nor can it be liable for any damage arising from the use of this program.",
+               "en": "© 2014 CCP hf. All rights reserved. \"EVE\", \"EVE Online\", \"CCP\", and all related logos and images are trademarks or registered trademarks of CCP hf. CCP hf. now operates as Fenris Creations hf. All other trademarks are the property of their respective owners. EVE-O-Preview is a free, non-commercial application that uses EVE Online materials under the EVE Online Developer License Agreement. Fenris Creations hf. does not endorse, and is not in any way affiliated with, EVE-O-Preview. Fenris Creations hf. is in no way responsible for the content on or functioning of this program, nor can it be liable for any damage arising from the use of this program.",
                "sample": false,
                "role": "Pill",
                "lineHeight": 13.2,
                "lines": [
-                [146, 405.41, 890.06, 419.41],
-                [146, 418.59, 886.77, 432.59],
-                [146, 431.78, 901.02, 445.78],
-                [146, 444.97, 907.3, 458.97],
-                [146, 458.16, 894.17, 472.16],
-                [146, 471.34, 345.81, 485.34]
+                [146, 405.41, 900.11, 419.41],
+                [146, 418.59, 885.27, 432.59],
+                [146, 431.78, 897.09, 445.78],
+                [146, 444.97, 758.53, 458.97]
                ],
-               "maxContent": 3962.81,
+               "maxContent": 2865.19,
                "ellipsis": false,
                "whiteSpace": "normal",
                "align": "start",
@@ -5310,7 +5306,7 @@
                 "weight": 400,
                 "family": "Segoe UI"
                },
-               "locale": "Windowless.t.16d264fb0e",
+               "locale": "Windowless.t.d373b9ef82",
                "anchor": "left"
               },
               "growth": "down"
@@ -6363,7 +6359,7 @@
           "id": "host-inner",
           "kind": "Box",
           "layout": "column",
-          "box": [135, 45, 900, 437.34],
+          "box": [135, 45, 900, 424.16],
           "pw": [0, 0, 0, 0.0],
           "ph": [0, 0, 0, 0.0],
           "row": ".host-inner",
@@ -7793,7 +7789,7 @@
             "id": "card#3",
             "kind": "Box",
             "layout": "column",
-            "box": [135, 375.41, 900, 106.94],
+            "box": [135, 375.41, 900, 93.75],
             "pw": [0, 0.0, 0, 0.0],
             "ph": [0, 0.0, 0, 0.0],
             "cls": "card",
@@ -7867,11 +7863,11 @@
               ]
              },
              {
-              "name": "legal-text:16d264fb0e",
-              "id": "legal-text:16d264fb0e",
+              "name": "legal-text:d373b9ef82",
+              "id": "legal-text:d373b9ef82",
               "kind": "Label",
               "layout": "text",
-              "box": [146, 406.41, 878, 65.94],
+              "box": [146, 406.41, 878, 52.75],
               "pw": [0, 0.0, 0, 0.0],
               "ph": [0, 0.0, 0, 0.0],
               "row": ".card .legal-text",
@@ -7880,20 +7876,19 @@
                "text": "SetupDispRightMonCapText"
               },
               "text": {
-               "key": "16d264fb0e",
-               "src": "EVE Online and the EVE logo are the registered trademarks of Fenris Creations. All rights are reserved worldwide. All other trademarks are the property of their respective owners. EVE Online, the EVE logo, EVE and all associated logos and designs are the intellectual property of Fenris Creations. All artwork, screenshots, characters, vehicles, storylines, world facts or other recognizable features of the intellectual property relating to these trademarks are likewise the intellectual property of Fenris Creations. Fenris Creations has granted permission to EVE-O-Preview to use EVE Online and all associated logos and designs for promotional and information purposes but does not endorse, and is not in any way affiliated with, EVE-O-Preview. Fenris Creations is in no way responsible for the content on or functioning of this program, nor can it be liable for any damage arising from the use of this program.",
-               "en": "EVE Online and the EVE logo are the registered trademarks of Fenris Creations. All rights are reserved worldwide. All other trademarks are the property of their respective owners. EVE Online, the EVE logo, EVE and all associated logos and designs are the intellectual property of Fenris Creations. All artwork, screenshots, characters, vehicles, storylines, world facts or other recognizable features of the intellectual property relating to these trademarks are likewise the intellectual property of Fenris Creations. Fenris Creations has granted permission to EVE-O-Preview to use EVE Online and all associated logos and designs for promotional and information purposes but does not endorse, and is not in any way affiliated with, EVE-O-Preview. Fenris Creations is in no way responsible for the content on or functioning of this program, nor can it be liable for any damage arising from the use of this program.",
+               "key": "d373b9ef82",
+               "src": "© 2014 CCP hf. All rights reserved. \"EVE\", \"EVE Online\", \"CCP\", and all related logos and images are trademarks or registered trademarks of CCP hf. CCP hf. now operates as Fenris Creations hf. All other trademarks are the property of their respective owners. EVE-O-Preview is a free, non-commercial application that uses EVE Online materials under the EVE Online Developer License Agreement. Fenris Creations hf. does not endorse, and is not in any way affiliated with, EVE-O-Preview. Fenris Creations hf. is in no way responsible for the content on or functioning of this program, nor can it be liable for any damage arising from the use of this program.",
+               "en": "© 2014 CCP hf. All rights reserved. \"EVE\", \"EVE Online\", \"CCP\", and all related logos and images are trademarks or registered trademarks of CCP hf. CCP hf. now operates as Fenris Creations hf. All other trademarks are the property of their respective owners. EVE-O-Preview is a free, non-commercial application that uses EVE Online materials under the EVE Online Developer License Agreement. Fenris Creations hf. does not endorse, and is not in any way affiliated with, EVE-O-Preview. Fenris Creations hf. is in no way responsible for the content on or functioning of this program, nor can it be liable for any damage arising from the use of this program.",
                "sample": false,
                "role": "Pill",
                "lineHeight": 13.2,
                "lines": [
-                [146, 405.41, 1015.66, 419.41],
-                [146, 418.59, 1023.08, 432.59],
-                [146, 431.78, 982.5, 445.78],
-                [146, 444.97, 1007.5, 458.97],
-                [146, 458.16, 653.14, 472.16]
+                [146, 405.41, 1000.78, 419.41],
+                [146, 418.59, 1017.78, 432.59],
+                [146, 431.78, 1016.89, 445.78],
+                [146, 444.97, 405.55, 458.97]
                ],
-               "maxContent": 3962.81,
+               "maxContent": 2865.19,
                "ellipsis": false,
                "whiteSpace": "normal",
                "align": "start",
@@ -7905,7 +7900,7 @@
                 "weight": 400,
                 "family": "Segoe UI"
                },
-               "locale": "Windowless.t.16d264fb0e",
+               "locale": "Windowless.t.d373b9ef82",
                "anchor": "left"
               },
               "growth": "down"
@@ -8958,7 +8953,7 @@
           "id": "host-inner",
           "kind": "Box",
           "layout": "column",
-          "box": [135, 45, 900, 437.34],
+          "box": [135, 45, 900, 424.16],
           "pw": [0, 0, 0, 0.0],
           "ph": [0, 0, 0, 0.0],
           "row": ".host-inner",
@@ -10388,7 +10383,7 @@
             "id": "card#3",
             "kind": "Box",
             "layout": "column",
-            "box": [135, 375.41, 900, 106.94],
+            "box": [135, 375.41, 900, 93.75],
             "pw": [0, 0.0, 0, 0.0],
             "ph": [0, 0.0, 0, 0.0],
             "cls": "card",
@@ -10462,11 +10457,11 @@
               ]
              },
              {
-              "name": "legal-text:16d264fb0e",
-              "id": "legal-text:16d264fb0e",
+              "name": "legal-text:d373b9ef82",
+              "id": "legal-text:d373b9ef82",
               "kind": "Label",
               "layout": "text",
-              "box": [146, 406.41, 878, 65.94],
+              "box": [146, 406.41, 878, 52.75],
               "pw": [0, 0.0, 0, 0.0],
               "ph": [0, 0.0, 0, 0.0],
               "row": ".card .legal-text",
@@ -10475,20 +10470,19 @@
                "text": "SetupDispRightMonCapText"
               },
               "text": {
-               "key": "16d264fb0e",
-               "src": "EVE Online and the EVE logo are the registered trademarks of Fenris Creations. All rights are reserved worldwide. All other trademarks are the property of their respective owners. EVE Online, the EVE logo, EVE and all associated logos and designs are the intellectual property of Fenris Creations. All artwork, screenshots, characters, vehicles, storylines, world facts or other recognizable features of the intellectual property relating to these trademarks are likewise the intellectual property of Fenris Creations. Fenris Creations has granted permission to EVE-O-Preview to use EVE Online and all associated logos and designs for promotional and information purposes but does not endorse, and is not in any way affiliated with, EVE-O-Preview. Fenris Creations is in no way responsible for the content on or functioning of this program, nor can it be liable for any damage arising from the use of this program.",
-               "en": "EVE Online and the EVE logo are the registered trademarks of Fenris Creations. All rights are reserved worldwide. All other trademarks are the property of their respective owners. EVE Online, the EVE logo, EVE and all associated logos and designs are the intellectual property of Fenris Creations. All artwork, screenshots, characters, vehicles, storylines, world facts or other recognizable features of the intellectual property relating to these trademarks are likewise the intellectual property of Fenris Creations. Fenris Creations has granted permission to EVE-O-Preview to use EVE Online and all associated logos and designs for promotional and information purposes but does not endorse, and is not in any way affiliated with, EVE-O-Preview. Fenris Creations is in no way responsible for the content on or functioning of this program, nor can it be liable for any damage arising from the use of this program.",
+               "key": "d373b9ef82",
+               "src": "© 2014 CCP hf. All rights reserved. \"EVE\", \"EVE Online\", \"CCP\", and all related logos and images are trademarks or registered trademarks of CCP hf. CCP hf. now operates as Fenris Creations hf. All other trademarks are the property of their respective owners. EVE-O-Preview is a free, non-commercial application that uses EVE Online materials under the EVE Online Developer License Agreement. Fenris Creations hf. does not endorse, and is not in any way affiliated with, EVE-O-Preview. Fenris Creations hf. is in no way responsible for the content on or functioning of this program, nor can it be liable for any damage arising from the use of this program.",
+               "en": "© 2014 CCP hf. All rights reserved. \"EVE\", \"EVE Online\", \"CCP\", and all related logos and images are trademarks or registered trademarks of CCP hf. CCP hf. now operates as Fenris Creations hf. All other trademarks are the property of their respective owners. EVE-O-Preview is a free, non-commercial application that uses EVE Online materials under the EVE Online Developer License Agreement. Fenris Creations hf. does not endorse, and is not in any way affiliated with, EVE-O-Preview. Fenris Creations hf. is in no way responsible for the content on or functioning of this program, nor can it be liable for any damage arising from the use of this program.",
                "sample": false,
                "role": "Pill",
                "lineHeight": 13.2,
                "lines": [
-                [146, 405.41, 1015.66, 419.41],
-                [146, 418.59, 1023.08, 432.59],
-                [146, 431.78, 982.5, 445.78],
-                [146, 444.97, 1007.5, 458.97],
-                [146, 458.16, 653.14, 472.16]
+                [146, 405.41, 1000.78, 419.41],
+                [146, 418.59, 1017.78, 432.59],
+                [146, 431.78, 1016.89, 445.78],
+                [146, 444.97, 405.55, 458.97]
                ],
-               "maxContent": 3962.81,
+               "maxContent": 2865.19,
                "ellipsis": false,
                "whiteSpace": "normal",
                "align": "start",
@@ -10500,7 +10494,7 @@
                 "weight": 400,
                 "family": "Segoe UI"
                },
-               "locale": "Windowless.t.16d264fb0e",
+               "locale": "Windowless.t.d373b9ef82",
                "anchor": "left"
               },
               "growth": "down"
