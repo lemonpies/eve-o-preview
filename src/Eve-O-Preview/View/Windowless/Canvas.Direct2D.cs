@@ -176,6 +176,15 @@ namespace EveOPreview.View.Windowless
 			this._d2d = null;
 		}
 #else
+		// The tilted wheel goes to the key box under it, as in the Windows build; every other message is WinForms' own
+		protected override void WndProc(ref Message m)
+		{
+			if (!this.TakeTilt(ref m))
+			{
+				base.WndProc(ref m);
+			}
+		}
+
 		private bool PaintOnGpu(PaintEventArgs e)
 		{
 			return false;

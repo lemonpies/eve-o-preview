@@ -574,12 +574,25 @@ namespace EveOPreview.View.Windowless
 			return true;
 		}
 
-		// The wheel was taken as the key and the pointer has stayed on the box since
+		// The wheel was taken as the key and the pointer has stayed on the box since, its "×" included
 		private bool _wheelTaken;
 
 		internal override void HoverChanged(bool hovered)
 		{
 			if (!hovered)
+			{
+				this.PointerLeftPart();
+			}
+		}
+
+		/// <summary>
+		/// The pointer left the box's face or its "×" (KeyClearElement), which is an element of its own but part of the box: going from one to
+		/// the other stays on the box, anywhere else the turn that was taken is over
+		/// </summary>
+		internal void PointerLeftPart()
+		{
+			Element hovered = this.Canvas?.HoveredElement;
+			if (!ReferenceEquals(hovered, this) && !ReferenceEquals(hovered, this._clear))
 			{
 				this._wheelTaken = false;
 			}

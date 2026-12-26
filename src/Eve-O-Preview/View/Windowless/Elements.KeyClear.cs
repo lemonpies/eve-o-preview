@@ -54,6 +54,14 @@ namespace EveOPreview.View.Windowless
 
 		internal override (RectangleF Bounds, float Radius)? FocusTarget => (this.GlyphBox, GlyphBoxRadius);
 
+		internal override void HoverChanged(bool hovered)
+		{
+			if (!hovered)
+			{
+				this._box.PointerLeftPart();
+			}
+		}
+
 		public override void Click(PointF point)
 		{
 			this._box.ClearKey();
