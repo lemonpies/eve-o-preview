@@ -64,6 +64,7 @@ namespace EveOPreview.Configuration.Import
 			{ "PreviewApplications", ProgramsKey },
 			{ "Suspend_Hotkeys_Hotkey", nameof(ThumbnailConfiguration.ToggleHotkeysHotkeys) },
 			{ "ThumbnailOpacity", OpacityKey },
+			{ "ThumbnailTextFont/Size", nameof(ThumbnailConfiguration.OverlayLabelFont) },
 			{ "WineCompatibilityMode", nameof(ThumbnailConfiguration.EnableWineCompatibilityMode) },
 			{ "thumbnail/processNames", ProgramsKey }
 		};
