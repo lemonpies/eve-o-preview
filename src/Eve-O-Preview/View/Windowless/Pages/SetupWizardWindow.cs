@@ -8,7 +8,7 @@ using EveOPreview.View.Windowless.Layout;
 namespace EveOPreview.View.Windowless.Pages
 {
 	/// <summary>
-	/// The setup wizard (07-setup wizard-1 to wizard-8, W1-W5; the Existing settings found screen, 07-setup-wizard-states wizard-1, W6): one
+	/// The setup wizard (07-setup wizard-1 to wizard-9, W1-W5; the Existing settings found screen, 07-setup-wizard-states wizard-1, W6): one
 	/// window of the wizard's size in its language (window-sizes.tsv's "wizard" row, from 860 x 624 in English), never resized between its
 	/// steps (it is taller only while a message line needs the room: FitHeight), showing one step at a time on its canvas. Steps 2, 3, 5 and 6 are the built pages themselves on the wizard's drawing of them
 	/// (CharactersPage, CycleGroupsPage, PreviewsPage and PreviewsMarkersPage, IntelPage: BuildAlso), Steps 1, 4 and 7 and the found screen
@@ -240,7 +240,7 @@ namespace EveOPreview.View.Windowless.Pages
 			}
 		}
 
-		/// <summary>The step drawn by a wizard view's name (07-setup wizard-1 to wizard-8), or null.</summary>
+		/// <summary>The step drawn by a wizard view's name (07-setup wizard-1 to wizard-9), or null.</summary>
 		internal static Step? StepOf(string view)
 		{
 			switch (view)
@@ -256,6 +256,7 @@ namespace EveOPreview.View.Windowless.Pages
 				case "wizard-5":
 					return Step.PreviewSettings;
 				case "wizard-6":
+				case PreviewsMarkersPage.WizardOffView:
 					return Step.StatusMarkers;
 				case "wizard-7":
 					return Step.LoginIntel;
