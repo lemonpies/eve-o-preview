@@ -1,9 +1,7 @@
 using System;
 using System.Collections.Generic;
-using System.Globalization;
 using System.Linq;
 using System.Text;
-using System.Text.RegularExpressions;
 using EveOPreview.Configuration;
 using EveOPreview.UI.Hotkeys;
 using Newtonsoft.Json;
@@ -11,13 +9,14 @@ using Newtonsoft.Json.Linq;
 
 namespace EveOPreview.Services.Diagnostics
 {
-	// The tick box of the diagnostics zip: the player who would rather not send character names. The profile's names, as the
+	// The tick box of the diagnostics zip: the player who would rather not send character names and window titles. The profile's names, as the
 	// clients' titles hold them ("EVE - Name") and bare, become "Character 1", "Character 2", ... wherever a whole value or client key
 	// of the file is one (the per-client settings are keyed by title, the cycle groups list names) and wherever one stands inside a text
-	// the player wrote (FreeTexts, a cycle group's name), and the app settings lose the four lists that name characters. The names are
-	// those the caller gives, those of the profile's own name lists (ProfileNameLists) and the character titles the file's per-client
-	// settings and cycle groups hold, whether or not this EVE-O still reads the setting. The crash dump stays out of the zip (DiagnosticsZip.Plan). The logs are not changed: they are sent as EVE-O
-	// wrote them, and the tick box says so
+	// the player wrote (FreeTexts, a cycle group's name), the other programs' windows become "Window 1", "Window 2", ... where the file
+	// has a client or a window entry (OtherProgramKeys) and in those texts, and the app settings lose the four lists that name characters. The names are
+	// those the caller gives, those of the profile's own name lists (ProfileNameLists), the titles the file's per-client
+	// settings, cycle groups and window entries hold, whether or not this EVE-O still reads the setting, those of the app settings' lists, and those the
+	// logs hold (DiagnosticsNames). Every log goes through the same names, the player's labels with them. The crash dump stays out of the zip (DiagnosticsZip.Plan)
 	static class DiagnosticsScrub
 	{
 		// The app settings' keys that hold character names or ids (AppSettings.FileData)
@@ -33,6 +32,13 @@ namespace EveOPreview.Services.Diagnostics
 		// The profile's keys whose values are the player's own words or a file's path: a name inside one goes too
 		private static readonly string[] FreeTexts = { "PerClientLabels", "PerClientAliases", "PerClientPreventPreviewImage", "PreventPreviewImage" };
 
+		// Those of them that hold the player's own name for the client that is their key
+		private static readonly string[] Labels = { "PerClientLabels", "PerClientAliases" };
+
+		// The profile's keys that hold the other programs' windows, and the keys of an entry there that name one
+		private static readonly string[] OtherProgramKeys = { "OtherPrograms", "OtherProgramEntries" };
+		private static readonly string[] WindowTexts = { "Name", "TitleContains", "WindowTitle" };
+
 		private const string PerClientPrefix = "PerClient";
 		// Its keys are the active client's titles, and each holds a map of the other clients' places, by title too
 		private const string PerClientLayoutKey = "PerClientLayout";
@@ -42,14 +48,33 @@ namespace EveOPreview.Services.Diagnostics
 		// A cycle group's members, and the old "CycleGroup1ClientsOrder" to "CycleGroup5ClientsOrder"
 		private const string ClientsOrderKey = "ClientsOrder";
 
-		// The profile's text with the names replaced; null and why in error when the file is not a JSON object
-		internal static byte[] Profile(byte[] profile, IReadOnlyList<string> clientTitles, out string error)
+		// Every name the profile and the caller hold: the caller's titles first, then the profile's name lists, its other settings and
+		// its window entries, then the names of the app settings; null and why in error when the profile is not a JSON object
+		internal static DiagnosticsNames NamesOf(byte[] profile, IReadOnlyList<string> clientTitles, IEnumerable<string> characterNames, out string error)
 		{
 			error = null;
 			try
 			{
 				JObject root = DiagnosticsScrub.Parse(profile);
-				return DiagnosticsScrub.Bytes(DiagnosticsScrub.ReplaceIn(root, new Names(DiagnosticsScrub.TitlesIn(root, clientTitles), DiagnosticsScrub.EntriesOf(root, LoginScreensKey))));
+				var names = new DiagnosticsNames();
+				List<string> bareNames = DiagnosticsScrub.EntriesOf(root, LoginScreensKey).Concat(characterNames).ToList();
+				List<string> titles = DiagnosticsScrub.TitlesIn(root, clientTitles);
+				// The characters before the windows: a bare name in a list of clients is a character's when any title says so
+				titles.Where(title => (DiagnosticsNames.PrefixOf(title).Length > 0) || bareNames.Contains(title, StringComparer.OrdinalIgnoreCase)).ToList().ForEach(names.AddCharacter);
+				bareNames.ForEach(names.AddCharacter);
+				titles.ForEach(names.AddTitle);
+				foreach (JObject entry in DiagnosticsScrub.WindowEntriesOf(root))
+				{
+					names.AddWindows(entry.Properties().Where(property => DiagnosticsScrub.IsWindowText(property.Name) && (property.Value.Type == JTokenType.String)).Select(property => (string)property.Value));
+				}
+
+				foreach (JProperty label in root.Properties().Where(property => DiagnosticsScrub.Labels.Contains(property.Name, StringComparer.OrdinalIgnoreCase))
+					.Select(property => property.Value).OfType<JObject>().SelectMany(map => map.Properties()).Where(label => label.Value.Type == JTokenType.String))
+				{
+					names.AddLabel((string)label.Value, label.Name);
+				}
+
+				return names;
 			}
 			// A profile that is not JSON, or not an object (JsonException, InvalidCastException): the names can't be left out of it, and
 			// it is not sent unscrubbed instead
@@ -58,6 +83,20 @@ namespace EveOPreview.Services.Diagnostics
 				error = ex.Message;
 				return null;
 			}
+		}
+
+		// The text of a profile NamesOf has read, with the names replaced
+		internal static byte[] Profile(byte[] profile, DiagnosticsNames names)
+		{
+			return DiagnosticsScrub.Bytes(DiagnosticsScrub.ReplaceIn(DiagnosticsScrub.Parse(profile), names));
+		}
+
+		// A log with the names and the user's profile folder replaced. What it holds by now is learned first: it may have grown since the names were read
+		internal static byte[] Log(byte[] log, DiagnosticsNames names)
+		{
+			string text = UserProfilePath.Hide(Encoding.UTF8.GetString(log));
+			names.LearnFrom(text);
+			return new UTF8Encoding(false).GetBytes(names.SwapInLog(text));
 		}
 
 		// A file's text with the user's profile folder, which holds the Windows user name, named %USERPROFILE% (the image and
@@ -69,8 +108,8 @@ namespace EveOPreview.Services.Diagnostics
 			return (hidden == text) ? file : Encoding.UTF8.GetBytes(hidden);
 		}
 
-		// The app settings' text without the lists of characters; null and why in error when the file is not a JSON object
-		internal static byte[] AppSettings(byte[] settings, out string error)
+		// The app settings' text without the lists of characters, whose names go in names; null and why in error when the file is not a JSON object
+		internal static byte[] AppSettings(byte[] settings, List<string> names, out string error)
 		{
 			error = null;
 			try
@@ -79,6 +118,7 @@ namespace EveOPreview.Services.Diagnostics
 				// In any case: EVE-O reads a key so, and a hand-edited file may spell one another way
 				foreach (JProperty property in root.Properties().Where(property => DiagnosticsScrub.CharacterKeys.Contains(property.Name, StringComparer.OrdinalIgnoreCase)).ToList())
 				{
+					names.AddRange(DiagnosticsScrub.NamesInList(property.Value));
 					property.Remove();
 				}
 
@@ -92,8 +132,16 @@ namespace EveOPreview.Services.Diagnostics
 			}
 		}
 
+		// The names of one of those lists: its entries (ImportedCharacterNames, GameLogOptedOutCharacters), or the names of the characters in it (LauncherIdentity)
+		private static IEnumerable<string> NamesInList(JToken value)
+		{
+			return (value is JArray list)
+				? list.Where(item => item.Type == JTokenType.String).Select(item => (string)item)
+				: value.SelectTokens("$..Name").Concat(value.SelectTokens("$..LastPlayed")).Where(name => name.Type == JTokenType.String).Select(name => (string)name);
+		}
+
 		// The caller's titles first, so their numbers stay as they were, then every text entry of the profile's name lists, then
-		// the character titles of its other settings (an application's title there is no character's name)
+		// the titles of its other settings
 		private static List<string> TitlesIn(JObject root, IReadOnlyList<string> clientTitles)
 		{
 			var titles = new List<string>(clientTitles ?? Array.Empty<string>());
@@ -103,8 +151,25 @@ namespace EveOPreview.Services.Diagnostics
 			}
 
 			IEnumerable<JProperty> ofGroups = DiagnosticsScrub.ListsOf(root, CycleGroupsKey).SelectMany(groups => groups).OfType<JObject>().SelectMany(group => group.Properties());
-			titles.AddRange(root.Properties().Concat(ofGroups).SelectMany(DiagnosticsScrub.ClientTitlesOf).Where(title => DiagnosticsScrub.PrefixOf(title).Length > 0));
-			return titles;
+			titles.AddRange(root.Properties().Concat(ofGroups).SelectMany(DiagnosticsScrub.ClientTitlesOf));
+			return titles.Where(title => !string.IsNullOrWhiteSpace(title)).ToList();
+		}
+
+		// The entries of the other programs' windows: every record inside the setting
+		private static IEnumerable<JObject> WindowEntriesOf(JObject root)
+		{
+			return root.Properties().Where(property => DiagnosticsScrub.IsOtherPrograms(property.Name)).Select(property => property.Value).OfType<JContainer>()
+				.SelectMany(programs => programs.DescendantsAndSelf()).OfType<JObject>();
+		}
+
+		private static bool IsOtherPrograms(string key)
+		{
+			return DiagnosticsScrub.OtherProgramKeys.Contains(key, StringComparer.OrdinalIgnoreCase);
+		}
+
+		private static bool IsWindowText(string key)
+		{
+			return DiagnosticsScrub.WindowTexts.Contains(key, StringComparer.OrdinalIgnoreCase);
 		}
 
 		// The text entries of a list of the profile's, its key in any case
@@ -151,73 +216,16 @@ namespace EveOPreview.Services.Diagnostics
 			return string.Equals(key, other, StringComparison.OrdinalIgnoreCase);
 		}
 
-		// "EVE - " or "EVE Frontier - " as a character's title starts with it; empty for any other title
-		private static string PrefixOf(string title)
+		// What a value may be: any setting's (a character's name goes), a client's title or a window's (a window's goes too), or a text of the player's (each name inside it goes)
+		private enum Holds
 		{
-			string trimmed = (title ?? string.Empty).Trim();
-			KnownCharacterKind kind = KnownCharacters.KindOf(trimmed);
-			return ((kind == KnownCharacterKind.Character) || (kind == KnownCharacterKind.FrontierCharacter))
-				? trimmed.Substring(0, trimmed.IndexOf(" - ", StringComparison.Ordinal) + 3)
-				: string.Empty;
-		}
-
-		// The names that go and what stands for each. The same name in another case is the same character (the profile compares login
-		// screen names so)
-		private sealed class Names
-		{
-			// Every title, as the file spells it (with more than one space after "EVE - ", say) and as EVE-O makes it, and its bare name
-			private readonly Dictionary<string, string> _whole = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
-			// The characters' bare names in one pattern, the longest first, so "Foo Bar" goes as one name and not as "Foo" and a rest; null
-			// when there is none
-			private readonly Regex _inside;
-
-			// bareNames: the entries of titles that are a character's name without being its title
-			internal Names(IEnumerable<string> titles, IEnumerable<string> bareNames)
-			{
-				var numbered = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
-				var characters = new HashSet<string>(bareNames.Where(name => !string.IsNullOrWhiteSpace(name)).Select(name => name.Trim()), StringComparer.OrdinalIgnoreCase);
-				foreach (string title in titles.Where(title => !string.IsNullOrWhiteSpace(title)).Select(title => title.Trim()))
-				{
-					string prefix = DiagnosticsScrub.PrefixOf(title);
-					string name = title.Substring(prefix.Length).Trim();
-					if (!numbered.TryGetValue(name, out int number))
-					{
-						number = numbered.Count + 1;
-						numbered[name] = number;
-					}
-
-					string stand = "Character " + number.ToString(CultureInfo.InvariantCulture);
-					this._whole[title] = prefix + stand;
-					this._whole[name] = stand;
-					this._whole[KnownCharacters.TitleOfName(name)] = KnownCharacters.TitleOfName(stand);
-					// Inside a text only a character's name goes: the login screens' "EVE" and an application's title are words of their own there
-					if (prefix.Length > 0)
-					{
-						characters.Add(name);
-					}
-				}
-
-				if (characters.Count > 0)
-				{
-					this._inside = new Regex(string.Join("|", characters.OrderByDescending(name => name.Length).Select(Regex.Escape)), RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
-				}
-			}
-
-			// A whole value or client key that is a name
-			internal string Swap(string text)
-			{
-				return this._whole.TryGetValue(text.Trim(), out string stand) ? stand : text;
-			}
-
-			// Every name inside a text
-			internal string SwapInside(string text)
-			{
-				return (this._inside == null) ? text : this._inside.Replace(text, match => this.Swap(match.Value));
-			}
+			Value,
+			Client,
+			Text
 		}
 
 		// The profile with the names replaced. Its own keys, and those of a cycle group, are EVE-O's words and stay, whatever a character is called
-		private static JObject ReplaceIn(JObject record, Names names, bool isGroup = false)
+		private static JObject ReplaceIn(JObject record, DiagnosticsNames names, bool isGroup = false)
 		{
 			var copy = new JObject();
 			foreach (JProperty property in record.Properties())
@@ -225,18 +233,24 @@ namespace EveOPreview.Services.Diagnostics
 				bool freeText = isGroup ? DiagnosticsScrub.Is(property.Name, GroupNameKey) : DiagnosticsScrub.FreeTexts.Contains(property.Name, StringComparer.OrdinalIgnoreCase);
 				if (!isGroup && DiagnosticsScrub.Is(property.Name, CycleGroupsKey) && (property.Value is JArray groups))
 				{
-					copy[property.Name] = new JArray(groups.Select(group => (group is JObject one) ? DiagnosticsScrub.ReplaceIn(one, names, true) : DiagnosticsScrub.Replace(group, names, false)));
+					copy[property.Name] = new JArray(groups.Select(group => (group is JObject one) ? DiagnosticsScrub.ReplaceIn(one, names, true) : DiagnosticsScrub.Replace(group, names, Holds.Value, Holds.Value)));
+				}
+				else if (!isGroup && DiagnosticsScrub.IsOtherPrograms(property.Name))
+				{
+					copy[property.Name] = DiagnosticsScrub.ReplaceWindows(property.Value, names);
 				}
 				else
 				{
-					copy[property.Name] = DiagnosticsScrub.Replace(property.Value, names, freeText);
+					Holds keys = (DiagnosticsScrub.IsClientKeyed(property.Name) || DiagnosticsScrub.ProfileNameLists.Contains(property.Name, StringComparer.OrdinalIgnoreCase)) ? Holds.Client : Holds.Value;
+					copy[property.Name] = DiagnosticsScrub.Replace(property.Value, names, keys, freeText ? Holds.Text : (property.Value is JArray) ? keys : Holds.Value);
 				}
 			}
 
 			return copy;
 		}
 
-		private static JToken Replace(JToken token, Names names, bool freeText)
+		// keys: what the keys of a map are; values: what its values, or the entries of a list, are
+		private static JToken Replace(JToken token, DiagnosticsNames names, Holds keys, Holds values)
 		{
 			switch (token)
 			{
@@ -244,16 +258,51 @@ namespace EveOPreview.Services.Diagnostics
 					var copy = new JObject();
 					foreach (JProperty property in obj.Properties())
 					{
-						copy[names.Swap(property.Name)] = DiagnosticsScrub.Replace(property.Value, names, freeText);
+						copy[DiagnosticsScrub.Swap(property.Name, names, keys)] = DiagnosticsScrub.Replace(property.Value, names, keys, values);
 					}
 
 					return copy;
 				case JArray array:
-					return new JArray(array.Select(item => DiagnosticsScrub.Replace(item, names, freeText)));
+					return new JArray(array.Select(item => DiagnosticsScrub.Replace(item, names, keys, values)));
 				case JValue value when value.Type == JTokenType.String:
-					return new JValue(freeText ? names.SwapInside((string)value.Value) : names.Swap((string)value.Value));
+					return new JValue(DiagnosticsScrub.Swap((string)value.Value, names, values));
 				default:
 					return token.DeepClone();
+			}
+		}
+
+		// The other programs' setting: an entry's name and the title it looks for go, the program's own name and the rest stay
+		private static JToken ReplaceWindows(JToken token, DiagnosticsNames names)
+		{
+			switch (token)
+			{
+				case JObject obj:
+					var copy = new JObject();
+					foreach (JProperty property in obj.Properties())
+					{
+						copy[property.Name] = (DiagnosticsScrub.IsWindowText(property.Name) && (property.Value.Type == JTokenType.String))
+							? new JValue(names.SwapClient((string)property.Value))
+							: DiagnosticsScrub.ReplaceWindows(property.Value, names);
+					}
+
+					return copy;
+				case JArray array:
+					return new JArray(array.Select(item => DiagnosticsScrub.ReplaceWindows(item, names)));
+				default:
+					return token.DeepClone();
+			}
+		}
+
+		private static string Swap(string text, DiagnosticsNames names, Holds holds)
+		{
+			switch (holds)
+			{
+				case Holds.Client:
+					return names.SwapClient(text);
+				case Holds.Text:
+					return names.SwapInText(text);
+				default:
+					return names.SwapCharacter(text);
 			}
 		}
 

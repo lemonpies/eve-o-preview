@@ -2,7 +2,7 @@
  "format": 1,
  "page": "07-setup",
  "source": "07-setup-redesign.html",
- "sha256": "8cf790db69f8d835294f77622d46b211a22824d2eb1896dd326a5b9c4453b098",
+ "sha256": "2c71f0a08074ad7152b951140bfaa09440eb2ab90c649190f7008408473b38da",
  "edge": "Edge 159.0.0.0",
  "readings": ["D1", "D2", "D3"],
  "views": [
@@ -1776,11 +1776,11 @@
                   "specH": "20px",
                   "children": [
                    {
-                    "name": "ct:2afe61e8b0",
-                    "id": "ct:2afe61e8b0",
+                    "name": "ct:5198d388b2",
+                    "id": "ct:5198d388b2",
                     "kind": "Label",
                     "layout": "text",
-                    "box": [554, 94.41, 117.36, 14.17],
+                    "box": [554, 94.41, 157.77, 14.17],
                     "pw": [94, 0.0, 0.0, 0.0],
                     "ph": [0, 0.0, 0.0, 0.0],
                     "row": ".ct",
@@ -1790,16 +1790,16 @@
                      "text": "CardTitle"
                     },
                     "text": {
-                     "key": "2afe61e8b0",
-                     "src": "Preferences and look",
-                     "en": "Preferences and look",
+                     "key": "5198d388b2",
+                     "src": "Preferences and appearance",
+                     "en": "Preferences and appearance",
                      "sample": false,
                      "role": "CardTitle",
                      "lineHeight": 14.18,
                      "lines": [
-                      [554, 93.41, 671.36, 109.41]
+                      [554, 93.41, 711.77, 109.41]
                      ],
-                     "maxContent": 117.36,
+                     "maxContent": 157.77,
                      "ellipsis": true,
                      "whiteSpace": "nowrap",
                      "align": "start",
@@ -1811,7 +1811,7 @@
                       "weight": 600,
                       "family": "Segoe UI"
                      },
-                     "locale": "Windowless.t.2afe61e8b0",
+                     "locale": "Windowless.t.5198d388b2",
                      "anchor": "left"
                     },
                     "growth": "right"
@@ -4293,7 +4293,7 @@
           "interactive": true,
           "children": [
            {
-            "name": "g.on",
+            "name": "g.on#0",
             "id": "g#0",
             "kind": "Label",
             "layout": "icon",
@@ -5008,7 +5008,7 @@
             "id": "ck.nw",
             "kind": "CheckBox",
             "layout": "row",
-            "box": [150.39, 363.25, 226.2, 14.58],
+            "box": [150.39, 363.25, 249.92, 14.58],
             "pw": [0.0, 0.0, 0.0, 0.0],
             "ph": [0.0, 0.0, 0.0, 0.0],
             "style": "Glyph",
@@ -5019,49 +5019,51 @@
             "interactive": true,
             "children": [
              {
-              "name": "g",
+              "name": "g.on#1",
               "id": "g#1",
-              "kind": "Box",
-              "layout": "row",
+              "kind": "Label",
+              "layout": "icon",
               "box": [150.39, 364.03, 13, 13],
               "pw": [0.0, 0.0, 0, 0],
               "ph": [0.0, 0.0, 0, 0],
-              "row": ".ck .g",
-              "cls": "g",
+              "row": ".ck .g.on",
+              "state": "Checked",
+              "cls": "g on",
               "border": [1, 1, 1, 1],
               "radius": [3, 3, 3, 3],
-              "justify": "center",
-              "align": "center",
               "specW": "13px",
               "specH": "13px",
+              "glyph": "✓",
+              "glyphPx": 9.5,
               "tokens": {
-               "fill": "InputBack",
-               "border": "CheckBorder"
+               "fill": "SelectionBack",
+               "border": "DialogIconBorder",
+               "text": "SelectionText"
               },
               "drawnBy": "ck.nw"
              },
              {
-              "name": "span:e361097a04",
-              "id": "span:e361097a04",
+              "name": "span:ff14ef7ad2",
+              "id": "span:ff14ef7ad2",
               "kind": "Label",
               "layout": "text",
-              "box": [169.39, 363.25, 207.2, 14.58],
+              "box": [169.39, 363.25, 230.92, 14.58],
               "pw": [0.0, 0.0, 0.0, 0.0],
               "ph": [0.0, 0.0, 0.0, 0.0],
               "tokens": {
                "text": "InputText"
               },
               "text": {
-               "key": "e361097a04",
-               "src": "Leave character names out of the profile",
-               "en": "Leave character names out of the profile",
+               "key": "ff14ef7ad2",
+               "src": "Leave character names and window titles out",
+               "en": "Leave character names and window titles out",
                "sample": false,
                "role": "Body",
                "lineHeight": 14.59,
                "lines": [
-                [169.39, 362.25, 376.59, 378.25]
+                [169.39, 362.25, 400.31, 378.25]
                ],
-               "maxContent": 207.2,
+               "maxContent": 230.92,
                "ellipsis": false,
                "whiteSpace": "nowrap",
                "align": "start",
@@ -5073,7 +5075,7 @@
                 "weight": 400,
                 "family": "Segoe UI"
                },
-               "locale": "Windowless.t.e361097a04",
+               "locale": "Windowless.t.ff14ef7ad2",
                "anchor": "left"
               },
               "growth": "right"
@@ -6941,9 +6943,9 @@
         "id": "priv-box",
         "kind": "Box",
         "layout": "column",
-        "box": [11, 232.48, 838, 179],
-        "pw": [0, 0.0, 94, 0],
-        "ph": [0, 0.0, 0, 0],
+        "box": [11, 232.48, 838, 194.75],
+        "pw": [0, 0.0, 94, -15.75],
+        "ph": [0, 0.0, 0, 0.0],
         "row": ".wiz-body .priv-box",
         "cls": "priv-box",
         "pad": [8, 10, 8, 10],
@@ -7078,28 +7080,29 @@
           "growth": "down"
          },
          {
-          "name": "div:f7bd06e2e5",
-          "id": "div:f7bd06e2e5",
+          "name": "div:ef2dcac727",
+          "id": "div:ef2dcac727",
           "kind": "Label",
           "layout": "text",
-          "box": [22, 343.23, 816, 15.75],
-          "pw": [0, 0.0, 94, 0.0],
+          "box": [22, 343.23, 816, 31.5],
+          "pw": [0, 0.0, 94, -15.75],
           "ph": [0, 0.0, 0, 0.0],
           "margin": [6, 0, 0, 0],
           "tokens": {
            "text": "SetupPrivBoxText"
           },
           "text": {
-           "key": "f7bd06e2e5",
-           "src": "2. Intel and Dotlan actions send clipboard contents or current system to the right intel service provider through default browser on your activation only.",
-           "en": "2. Intel and Dotlan actions send clipboard contents or current system to the right intel service provider through default browser on your activation only.",
+           "key": "ef2dcac727",
+           "src": "2. Intel and Dotlan actions send clipboard contents or current system to the right intel service provider and open the result in your default browser on your activation only.",
+           "en": "2. Intel and Dotlan actions send clipboard contents or current system to the right intel service provider and open the result in your default browser on your activation only.",
            "sample": false,
            "role": "Body",
            "lineHeight": 15.75,
            "lines": [
-            [22, 342.23, 779.3, 358.23]
+            [22, 342.23, 795.09, 358.23],
+            [22, 357.98, 98.88, 373.98]
            ],
-           "maxContent": 757.3,
+           "maxContent": 853.17,
            "ellipsis": false,
            "whiteSpace": "normal",
            "align": "start",
@@ -7112,7 +7115,7 @@
             "weight": 400,
             "family": "Segoe UI"
            },
-           "locale": "Windowless.t.f7bd06e2e5",
+           "locale": "Windowless.t.ef2dcac727",
            "anchor": "left"
           },
           "growth": "down"
@@ -7122,8 +7125,8 @@
           "id": "div:9be8a726ab",
           "kind": "Label",
           "layout": "text",
-          "box": [22, 364.98, 816, 15.75],
-          "pw": [0, 0.0, 94, 0.0],
+          "box": [22, 380.73, 816, 15.75],
+          "pw": [0, -15.75, 94, 0.0],
           "ph": [0, 0.0, 0, 0.0],
           "margin": [6, 0, 0, 0],
           "tokens": {
@@ -7137,7 +7140,7 @@
            "role": "Body",
            "lineHeight": 15.75,
            "lines": [
-            [22, 363.98, 582.5, 379.98]
+            [22, 379.73, 582.5, 395.73]
            ],
            "maxContent": 560.5,
            "ellipsis": false,
@@ -7162,8 +7165,8 @@
           "id": "div:f9ffa10233",
           "kind": "Label",
           "layout": "text",
-          "box": [22, 386.73, 816, 15.75],
-          "pw": [0, 0.0, 94, 0.0],
+          "box": [22, 402.48, 816, 15.75],
+          "pw": [0, -15.75, 94, 0.0],
           "ph": [0, 0.0, 0, 0.0],
           "margin": [6, 0, 0, 0],
           "tokens": {
@@ -7177,7 +7180,7 @@
            "role": "BodyBold",
            "lineHeight": 15.75,
            "lines": [
-            [22, 385.73, 791.06, 401.73]
+            [22, 401.48, 791.06, 417.48]
            ],
            "maxContent": 769.06,
            "ellipsis": false,
@@ -7203,8 +7206,8 @@
         "id": "card#1",
         "kind": "Box",
         "layout": "column",
-        "box": [11, 419.48, 838, 82.16],
-        "pw": [0, 0.0, 94, 0.0],
+        "box": [11, 435.23, 838, 82.16],
+        "pw": [0, -15.75, 94, 0.0],
         "ph": [0, 0.0, 0, 0.0],
         "cls": "card",
         "pad": [8, 10, 9, 10],
@@ -7222,8 +7225,8 @@
           "id": "chdr#1",
           "kind": "Box",
           "layout": "row",
-          "box": [22, 428.48, 816, 20],
-          "pw": [0, 0.0, 94, 0],
+          "box": [22, 444.23, 816, 20],
+          "pw": [0, -15.75, 94, 0],
           "ph": [0, 0.0, 0, 0],
           "row": ".chdr",
           "cls": "chdr",
@@ -7238,8 +7241,8 @@
             "id": "ct:3258362ee3",
             "kind": "Label",
             "layout": "text",
-            "box": [22, 431.39, 92.5, 14.17],
-            "pw": [0, 0.0, 0.0, 0.0],
+            "box": [22, 447.14, 92.5, 14.17],
+            "pw": [0, -15.75, 0.0, 0.0],
             "ph": [0, 0.0, 0.0, 0.0],
             "row": ".ct",
             "cls": "ct",
@@ -7255,7 +7258,7 @@
              "role": "CardTitle",
              "lineHeight": 14.18,
              "lines": [
-              [22, 430.39, 114.5, 446.39]
+              [22, 446.14, 114.5, 462.14]
              ],
              "maxContent": 92.5,
              "ellipsis": true,
@@ -7279,8 +7282,8 @@
             "id": "chdr-meta:0c6c4102d4",
             "kind": "Label",
             "layout": "text",
-            "box": [797.17, 432.34, 40.83, 12.27],
-            "pw": [94.0, 0.0, 0.0, 0.0],
+            "box": [797.17, 448.09, 40.83, 12.27],
+            "pw": [94.0, -15.75, 0.0, 0.0],
             "ph": [0.0, 0.0, 0.0, 0.0],
             "row": ".chdr-meta",
             "cls": "chdr-meta",
@@ -7295,7 +7298,7 @@
              "role": "Small",
              "lineHeight": 12.27,
              "lines": [
-              [797.17, 430.34, 838, 445.34]
+              [797.17, 446.09, 838, 461.09]
              ],
              "maxContent": 40.83,
              "ellipsis": false,
@@ -7321,8 +7324,8 @@
           "id": "div#1",
           "kind": "Box",
           "layout": "column",
-          "box": [22, 454.48, 816, 37.16],
-          "pw": [0, 0.0, 94, 0.0],
+          "box": [22, 470.23, 816, 37.16],
+          "pw": [0, -15.75, 94, 0.0],
           "ph": [0, 0.0, 0, 0.0],
           "gap": [8, 8],
           "justify": "normal",
@@ -7333,8 +7336,8 @@
             "id": "ck@227cce036a",
             "kind": "CheckBox",
             "layout": "row",
-            "box": [22, 454.48, 816, 14.58],
-            "pw": [0, 0.0, 94, 0.0],
+            "box": [22, 470.23, 816, 14.58],
+            "pw": [0, -15.75, 94, 0.0],
             "ph": [0, 0.0, 0, 0.0],
             "style": "Glyph",
             "cls": "ck",
@@ -7348,8 +7351,8 @@
               "id": "g#0",
               "kind": "Box",
               "layout": "row",
-              "box": [22, 455.48, 13, 13],
-              "pw": [0, 0.0, 0, 0],
+              "box": [22, 471.23, 13, 13],
+              "pw": [0, -15.75, 0, 0],
               "ph": [0, 0.0, 0, 0],
               "row": ".ck .g",
               "cls": "g",
@@ -7371,8 +7374,8 @@
               "id": "span:ea98aca8dd",
               "kind": "Label",
               "layout": "text",
-              "box": [41, 454.48, 386.59, 14.58],
-              "pw": [0, 0.0, 0.0, 0.0],
+              "box": [41, 470.23, 386.59, 14.58],
+              "pw": [0, -15.75, 0.0, 0.0],
               "ph": [0, 0.0, 0.0, 0.0],
               "tokens": {
                "text": "Text"
@@ -7385,7 +7388,7 @@
                "role": "Body",
                "lineHeight": 14.59,
                "lines": [
-                [41, 453.48, 427.59, 469.48]
+                [41, 469.23, 427.59, 485.23]
                ],
                "maxContent": 386.59,
                "ellipsis": false,
@@ -7411,8 +7414,8 @@
             "id": "ck@ea98aca8dd",
             "kind": "CheckBox",
             "layout": "row",
-            "box": [22, 477.06, 816, 14.58],
-            "pw": [0, 0.0, 94, 0.0],
+            "box": [22, 492.81, 816, 14.58],
+            "pw": [0, -15.75, 94, 0.0],
             "ph": [0, 0.0, 0, 0.0],
             "style": "Glyph",
             "cls": "ck",
@@ -7426,8 +7429,8 @@
               "id": "g#1",
               "kind": "Box",
               "layout": "row",
-              "box": [22, 478.06, 13, 13],
-              "pw": [0, 0.0, 0, 0],
+              "box": [22, 493.81, 13, 13],
+              "pw": [0, -15.75, 0, 0],
               "ph": [0, 0.0, 0, 0],
               "row": ".ck .g",
               "cls": "g",
@@ -7449,8 +7452,8 @@
               "id": "span:227cce036a",
               "kind": "Label",
               "layout": "text",
-              "box": [41, 477.06, 232.55, 14.58],
-              "pw": [0, 0.0, 0.0, 0.0],
+              "box": [41, 492.81, 232.55, 14.58],
+              "pw": [0, -15.75, 0.0, 0.0],
               "ph": [0, 0.0, 0.0, 0.0],
               "tokens": {
                "text": "Text"
@@ -7463,7 +7466,7 @@
                "role": "Body",
                "lineHeight": 14.59,
                "lines": [
-                [41, 476.06, 273.55, 492.06]
+                [41, 491.81, 273.55, 507.81]
                ],
                "maxContent": 232.55,
                "ellipsis": false,
@@ -7498,7 +7501,7 @@
         "ph": [0, 112.0, 0, 0.0],
         "cls": "hint",
         "pad": [0, 2, 0, 2],
-        "margin": [49.7, 0, 0, 0],
+        "margin": [33.95, 0, 0, 0],
         "marginAuto": [true, false, false, false],
         "tokens": {
          "text": "Hint"
@@ -48121,11 +48124,11 @@
                   "specH": "20px",
                   "children": [
                    {
-                    "name": "ct:2afe61e8b0",
-                    "id": "ct:2afe61e8b0",
+                    "name": "ct:5198d388b2",
+                    "id": "ct:5198d388b2",
                     "kind": "Label",
                     "layout": "text",
-                    "box": [636, 94.41, 117.36, 14.17],
+                    "box": [636, 94.41, 157.77, 14.17],
                     "pw": [0, 0.0, 0.0, 0.0],
                     "ph": [0, 0.0, 0.0, 0.0],
                     "row": ".ct",
@@ -48135,16 +48138,16 @@
                      "text": "CardTitle"
                     },
                     "text": {
-                     "key": "2afe61e8b0",
-                     "src": "Preferences and look",
-                     "en": "Preferences and look",
+                     "key": "5198d388b2",
+                     "src": "Preferences and appearance",
+                     "en": "Preferences and appearance",
                      "sample": false,
                      "role": "CardTitle",
                      "lineHeight": 14.18,
                      "lines": [
-                      [636, 93.41, 753.36, 109.41]
+                      [636, 93.41, 793.77, 109.41]
                      ],
-                     "maxContent": 117.36,
+                     "maxContent": 157.77,
                      "ellipsis": true,
                      "whiteSpace": "nowrap",
                      "align": "start",
@@ -48156,7 +48159,7 @@
                       "weight": 600,
                       "family": "Segoe UI"
                      },
-                     "locale": "Windowless.t.2afe61e8b0",
+                     "locale": "Windowless.t.5198d388b2",
                      "anchor": "left"
                     },
                     "growth": "right"
@@ -54217,11 +54220,11 @@
                   "specH": "20px",
                   "children": [
                    {
-                    "name": "ct:2afe61e8b0",
-                    "id": "ct:2afe61e8b0",
+                    "name": "ct:5198d388b2",
+                    "id": "ct:5198d388b2",
                     "kind": "Label",
                     "layout": "text",
-                    "box": [554, 94.41, 117.36, 14.17],
+                    "box": [554, 94.41, 157.77, 14.17],
                     "pw": [94, 0.0, 0.0, 0.0],
                     "ph": [0, 0.0, 0.0, 0.0],
                     "row": ".ct",
@@ -54231,16 +54234,16 @@
                      "text": "CardTitle"
                     },
                     "text": {
-                     "key": "2afe61e8b0",
-                     "src": "Preferences and look",
-                     "en": "Preferences and look",
+                     "key": "5198d388b2",
+                     "src": "Preferences and appearance",
+                     "en": "Preferences and appearance",
                      "sample": false,
                      "role": "CardTitle",
                      "lineHeight": 14.18,
                      "lines": [
-                      [554, 93.41, 671.36, 109.41]
+                      [554, 93.41, 711.77, 109.41]
                      ],
-                     "maxContent": 117.36,
+                     "maxContent": 157.77,
                      "ellipsis": true,
                      "whiteSpace": "nowrap",
                      "align": "start",
@@ -54252,7 +54255,7 @@
                       "weight": 600,
                       "family": "Segoe UI"
                      },
-                     "locale": "Windowless.t.2afe61e8b0",
+                     "locale": "Windowless.t.5198d388b2",
                      "anchor": "left"
                     },
                     "growth": "right"

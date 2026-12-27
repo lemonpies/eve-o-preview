@@ -67,10 +67,11 @@ namespace EveOPreview.Services.Diagnostics
 		public string ProfilePath { get; set; }
 		public string AppSettingsPath { get; set; }
 		public bool DebugModeOn { get; set; }
-		// The tick box: the character names of the profile become Character 1, 2, ..., the app settings lose the lists of characters,
-		// and the crash dump stays out
+		// The tick box: the character names and the window titles of other programs become Character 1, 2, ... and Window 1, 2, ... in the profile and
+		// the logs, the app settings lose the lists of characters, and the crash dump stays out
 		public bool LeaveNamesOut { get; set; }
-		// The clients the profile has settings for ("EVE - Name"), whose names the zip leaves out when LeaveNamesOut is set
+		// The clients the profile has settings for ("EVE - Name", or a window entry's name) and the windows open now, whose names the zip leaves
+		// out when LeaveNamesOut is set
 		public IReadOnlyList<string> ClientTitles { get; set; } = Array.Empty<string>();
 		public DiagnosticsFacts Facts { get; set; }
 	}

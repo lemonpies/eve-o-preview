@@ -120,7 +120,7 @@ namespace EveOPreview.View
 		}
 
 		// The theme row's clock: started at the theme's choice (Theme) and taken by the recreation that follows it (RecreateWindow), which an open
-		// Preferences and look window, files and logs window or setup wizard makes wait until it has closed. Null unless debug mode is on; a later
+		// Preferences and appearance window, files and logs window or setup wizard makes wait until it has closed. Null unless debug mode is on; a later
 		// choice before the recreation starts it again
 		private PageSwitchTiming _themeTimingPending;
 

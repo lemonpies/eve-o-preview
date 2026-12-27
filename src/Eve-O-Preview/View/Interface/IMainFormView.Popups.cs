@@ -6,7 +6,7 @@ namespace EveOPreview.View
 	// IMainFormView.cs). The window is made when its button is clicked, so the view keeps these values and the window shows them
 	public partial interface IMainFormView
 	{
-		// No preview for a client at the login screen (the window's "Show preview for a client at the login screen" box, the other way round)
+		// No preview for a client at the login screen (the window's "Show previews of undetermined login screens" box, the other way round)
 		bool HideLoginClientThumbnail { get; set; }
 
 		Action<bool> HideLoginClientThumbnailChanged { get; set; }

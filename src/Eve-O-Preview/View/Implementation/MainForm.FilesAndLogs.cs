@@ -206,11 +206,11 @@ namespace EveOPreview.View
 			return path;
 		}
 
-		// The zip's inputs now: the active profile's file, the app settings, the window's "Leave character names out" box and the clients whose
-		// names go
+		// The zip's inputs now: the active profile's file, the app settings, the window's "Leave character names and window titles out" box (ticked
+		// as it opens) and the clients and windows whose names go
 		private DiagnosticsZipInputs DiagnosticsInputs()
 		{
-			bool leaveNamesOut = this._filesAndLogsWindow?.LeaveNamesOut ?? false;
+			bool leaveNamesOut = this._filesAndLogsWindow?.LeaveNamesOut ?? true;
 			return DiagnosticsCollect.Inputs(this._profilesDirectory, this._activeProfileName, this._appSettingsDirectory, leaveNamesOut,
 				leaveNamesOut ? this.DiagnosticsClientTitles?.Invoke() : null);
 		}

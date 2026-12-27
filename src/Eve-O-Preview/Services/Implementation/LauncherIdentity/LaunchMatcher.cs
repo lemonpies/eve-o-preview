@@ -111,14 +111,16 @@ namespace EveOPreview.Services.Implementation
 		public static readonly TimeSpan MinAge = TimeSpan.FromSeconds(2);
 		// Looked for until this long after the window appeared
 		public static readonly TimeSpan Deadline = TimeSpan.FromSeconds(30);
-		// Lines less than this after the one before are one burst. The design says "about 20 ms"; this is the margin plus the
-		// 20 ms of positive offset (the largest seen was +18 ms): two lines further apart than that can't be mistaken for each
-		// other by the margin rule. With 20 ms exactly, a zero-delay group with lines 25 ms apart (the lab's had 15 to 29)
-		// would give a process that started 9 ms after its line the next line, as that lies within the margin.
-		public static readonly TimeSpan BurstGap = TimeSpan.FromMilliseconds(40);
-		// A process belongs to a burst when it started no later than this after the burst's last line (the offsets seen were
-		// up to +18 ms). A later one is not a member; the burst's lines are never given to it.
-		public static readonly TimeSpan BurstTail = TimeSpan.FromMilliseconds(100);
+		// Lines less than this after the one before are one burst. It lies between the two spacings the launcher writes: a real
+		// launch group of 14 clients had two lines 65 ms apart, and its usual spacing is about 200 ms. Of two lines 65 ms apart
+		// the margin rule alone gives a process that started more than 45 ms after the first line (the start of a process lags
+		// under the load of many clients) the second line, which is the other process's, and one of the two stays without a
+		// line; in a burst the two are paired in start order. Lines at the usual spacing are each decided on their own.
+		public static readonly TimeSpan BurstGap = TimeSpan.FromMilliseconds(100);
+		// A process belongs to a burst when it started no later than this after the burst's last line: twice the lag of a start
+		// under load (55 to 75 ms), and still short of the next launch at the usual spacing. A later one is not a member; the
+		// burst's lines are never given to it.
+		public static readonly TimeSpan BurstTail = TimeSpan.FromMilliseconds(150);
 
 		private sealed class Entry
 		{

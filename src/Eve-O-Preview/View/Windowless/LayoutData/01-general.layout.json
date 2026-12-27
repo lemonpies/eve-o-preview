@@ -2,7 +2,7 @@
  "format": 1,
  "page": "01-general",
  "source": "01-general-redesign.html",
- "sha256": "7d678e4471b72ca84715608e85d21c413d16150f54d99c1f15c8846852931cda",
+ "sha256": "d3e057a9e268d4011f4b511e1be58ffb3759a0fade4f372cb6156e769eb28346",
  "edge": "Edge 159.0.0.0",
  "readings": ["D1", "D2", "D3"],
  "views": [
@@ -3432,7 +3432,7 @@
           "children": [
            {
             "name": "ck#0",
-            "id": "ck@f9f7b3531e",
+            "id": "ck@4d44eaf6ba",
             "kind": "CheckBox",
             "layout": "row",
             "box": [22, 79, 392, 19],
@@ -3553,27 +3553,27 @@
               "drawnBy": "ck#1"
              },
              {
-              "name": "span:f9f7b3531e",
-              "id": "span:f9f7b3531e",
+              "name": "span:4d44eaf6ba",
+              "id": "span:4d44eaf6ba",
               "kind": "Label",
               "layout": "text",
-              "box": [41, 103, 227.55, 14.58],
+              "box": [41, 103, 236.36, 14.58],
               "pw": [0, 0, 0.0, 0.0],
               "ph": [0, 0, 0.0, 0.0],
               "tokens": {
                "text": "InputText"
               },
               "text": {
-               "key": "f9f7b3531e",
-               "src": "Show preview for a client at the login screen",
-               "en": "Show preview for a client at the login screen",
+               "key": "4d44eaf6ba",
+               "src": "Show previews of undetermined login screens",
+               "en": "Show previews of undetermined login screens",
                "sample": false,
                "role": "Body",
                "lineHeight": 14.59,
                "lines": [
-                [41, 102, 268.55, 118]
+                [41, 102, 277.36, 118]
                ],
-               "maxContent": 227.55,
+               "maxContent": 236.36,
                "ellipsis": false,
                "whiteSpace": "normal",
                "align": "start",
@@ -3585,7 +3585,7 @@
                 "weight": 400,
                 "family": "Segoe UI"
                },
-               "locale": "Windowless.t.f9f7b3531e",
+               "locale": "Windowless.t.4d44eaf6ba",
                "anchor": "left"
               },
               "growth": "right"

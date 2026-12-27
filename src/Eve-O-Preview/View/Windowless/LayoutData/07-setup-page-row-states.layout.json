@@ -2,7 +2,7 @@
  "format": 1,
  "page": "07-setup-page-row-states",
  "source": "07-setup-page-row-states.html",
- "sha256": "856c6101c0347b392df7ef462e323dd06b0845cf76814933130bb6290af9d612",
+ "sha256": "aece16d5788c6b27862b08c82603c719922ff220120ccfa38f1d46332311ff46",
  "edge": "Edge 159.0.0.0",
  "readings": ["D1", "D2", "D3"],
  "views": [
@@ -4492,11 +4492,11 @@
                   "specH": "20px",
                   "children": [
                    {
-                    "name": "ct:2afe61e8b0",
-                    "id": "ct:2afe61e8b0",
+                    "name": "ct:5198d388b2",
+                    "id": "ct:5198d388b2",
                     "kind": "Label",
                     "layout": "text",
-                    "box": [554, 94.41, 117.36, 14.17],
+                    "box": [554, 94.41, 157.77, 14.17],
                     "pw": [94, 0.0, 0.0, 0.0],
                     "ph": [0, 0.0, 0.0, 0.0],
                     "row": ".ct",
@@ -4506,16 +4506,16 @@
                      "text": "CardTitle"
                     },
                     "text": {
-                     "key": "2afe61e8b0",
-                     "src": "Preferences and look",
-                     "en": "Preferences and look",
+                     "key": "5198d388b2",
+                     "src": "Preferences and appearance",
+                     "en": "Preferences and appearance",
                      "sample": false,
                      "role": "CardTitle",
                      "lineHeight": 14.18,
                      "lines": [
-                      [554, 93.41, 671.36, 109.41]
+                      [554, 93.41, 711.77, 109.41]
                      ],
-                     "maxContent": 117.36,
+                     "maxContent": 157.77,
                      "ellipsis": true,
                      "whiteSpace": "nowrap",
                      "align": "start",
@@ -4527,7 +4527,7 @@
                       "weight": 600,
                       "family": "Segoe UI"
                      },
-                     "locale": "Windowless.t.2afe61e8b0",
+                     "locale": "Windowless.t.5198d388b2",
                      "anchor": "left"
                     },
                     "growth": "right"
@@ -8131,11 +8131,11 @@
                   "specH": "20px",
                   "children": [
                    {
-                    "name": "ct:2afe61e8b0",
-                    "id": "ct:2afe61e8b0",
+                    "name": "ct:5198d388b2",
+                    "id": "ct:5198d388b2",
                     "kind": "Label",
                     "layout": "text",
-                    "box": [554, 94.41, 117.36, 14.17],
+                    "box": [554, 94.41, 157.77, 14.17],
                     "pw": [94, 0.0, 0.0, 0.0],
                     "ph": [0, 0.0, 0.0, 0.0],
                     "row": ".ct",
@@ -8145,16 +8145,16 @@
                      "text": "CardTitle"
                     },
                     "text": {
-                     "key": "2afe61e8b0",
-                     "src": "Preferences and look",
-                     "en": "Preferences and look",
+                     "key": "5198d388b2",
+                     "src": "Preferences and appearance",
+                     "en": "Preferences and appearance",
                      "sample": false,
                      "role": "CardTitle",
                      "lineHeight": 14.18,
                      "lines": [
-                      [554, 93.41, 671.36, 109.41]
+                      [554, 93.41, 711.77, 109.41]
                      ],
-                     "maxContent": 117.36,
+                     "maxContent": 157.77,
                      "ellipsis": true,
                      "whiteSpace": "nowrap",
                      "align": "start",
@@ -8166,7 +8166,7 @@
                       "weight": 600,
                       "family": "Segoe UI"
                      },
-                     "locale": "Windowless.t.2afe61e8b0",
+                     "locale": "Windowless.t.5198d388b2",
                      "anchor": "left"
                     },
                     "growth": "right"
@@ -11768,11 +11768,11 @@
                   "specH": "20px",
                   "children": [
                    {
-                    "name": "ct:2afe61e8b0",
-                    "id": "ct:2afe61e8b0",
+                    "name": "ct:5198d388b2",
+                    "id": "ct:5198d388b2",
                     "kind": "Label",
                     "layout": "text",
-                    "box": [636, 94.41, 117.36, 14.17],
+                    "box": [636, 94.41, 157.77, 14.17],
                     "pw": [0, 0.0, 0.0, 0.0],
                     "ph": [0, 0.0, 0.0, 0.0],
                     "row": ".ct",
@@ -11782,16 +11782,16 @@
                      "text": "CardTitle"
                     },
                     "text": {
-                     "key": "2afe61e8b0",
-                     "src": "Preferences and look",
-                     "en": "Preferences and look",
+                     "key": "5198d388b2",
+                     "src": "Preferences and appearance",
+                     "en": "Preferences and appearance",
                      "sample": false,
                      "role": "CardTitle",
                      "lineHeight": 14.18,
                      "lines": [
-                      [636, 93.41, 753.36, 109.41]
+                      [636, 93.41, 793.77, 109.41]
                      ],
-                     "maxContent": 117.36,
+                     "maxContent": 157.77,
                      "ellipsis": true,
                      "whiteSpace": "nowrap",
                      "align": "start",
@@ -11803,7 +11803,7 @@
                       "weight": 600,
                       "family": "Segoe UI"
                      },
-                     "locale": "Windowless.t.2afe61e8b0",
+                     "locale": "Windowless.t.5198d388b2",
                      "anchor": "left"
                     },
                     "growth": "right"
@@ -15405,11 +15405,11 @@
                   "specH": "20px",
                   "children": [
                    {
-                    "name": "ct:2afe61e8b0",
-                    "id": "ct:2afe61e8b0",
+                    "name": "ct:5198d388b2",
+                    "id": "ct:5198d388b2",
                     "kind": "Label",
                     "layout": "text",
-                    "box": [636, 94.41, 117.36, 14.17],
+                    "box": [636, 94.41, 157.77, 14.17],
                     "pw": [0, 0.0, 0.0, 0.0],
                     "ph": [0, 0.0, 0.0, 0.0],
                     "row": ".ct",
@@ -15419,16 +15419,16 @@
                      "text": "CardTitle"
                     },
                     "text": {
-                     "key": "2afe61e8b0",
-                     "src": "Preferences and look",
-                     "en": "Preferences and look",
+                     "key": "5198d388b2",
+                     "src": "Preferences and appearance",
+                     "en": "Preferences and appearance",
                      "sample": false,
                      "role": "CardTitle",
                      "lineHeight": 14.18,
                      "lines": [
-                      [636, 93.41, 753.36, 109.41]
+                      [636, 93.41, 793.77, 109.41]
                      ],
-                     "maxContent": 117.36,
+                     "maxContent": 157.77,
                      "ellipsis": true,
                      "whiteSpace": "nowrap",
                      "align": "start",
@@ -15440,7 +15440,7 @@
                       "weight": 600,
                       "family": "Segoe UI"
                      },
-                     "locale": "Windowless.t.2afe61e8b0",
+                     "locale": "Windowless.t.5198d388b2",
                      "anchor": "left"
                     },
                     "growth": "right"

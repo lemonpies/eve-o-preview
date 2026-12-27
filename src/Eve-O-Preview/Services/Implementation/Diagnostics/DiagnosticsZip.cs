@@ -36,7 +36,8 @@ namespace EveOPreview.Services.Diagnostics
 		}
 
 		// What the zip will hold: null and why in error when the profile is missing or a file can't be read. The profile is read now (and
-		// held in memory) so the list is exact; the logs and the dump are measured now and read when the zip is written
+		// held in memory) so the list is exact; the logs and the dump are measured now and read when the zip is written. With the names left out
+		// the logs are read and held as the profile is: what goes in is what the names were taken out of
 		internal static DiagnosticsZipPlan Plan(DiagnosticsZipInputs inputs, out string error)
 		{
 			error = null;
@@ -56,16 +57,54 @@ namespace EveOPreview.Services.Diagnostics
 				return null;
 			}
 
+			string settingsFile = Path.GetFileName(inputs.AppSettingsPath ?? string.Empty);
+			string settingsWhat = "the app settings " + settingsFile;
+			byte[] settings = null;
+			if (File.Exists(inputs.AppSettingsPath ?? string.Empty) && !DiagnosticsZip.ReadAll(inputs.AppSettingsPath, settingsWhat, out settings, out error))
+			{
+				return null;
+			}
+
+			List<string> logs = DiagnosticsZip.ListLogs(inputs.LogsFolder, out error);
+			if (logs == null)
+			{
+				return null;
+			}
+
+			DiagnosticsNames names = null;
 			if (inputs.LeaveNamesOut)
 			{
-				profile = DiagnosticsScrub.Profile(profile, inputs.ClientTitles, out string scrubError);
-				if (profile == null)
+				var characterNames = new List<string>();
+				if (settings != null)
 				{
-					error = "Could not leave the character names out of " + profileWhat + ": " + scrubError;
+					settings = DiagnosticsScrub.AppSettings(settings, characterNames, out string settingsError);
+					if (settings == null)
+					{
+						error = "Could not leave the character lists out of " + settingsWhat + ": " + settingsError;
+						return null;
+					}
+				}
+
+				names = DiagnosticsScrub.NamesOf(profile, inputs.ClientTitles, characterNames, out string profileError);
+				if (names == null)
+				{
+					error = "Could not leave the character names out of " + profileWhat + ": " + profileError;
 					return null;
 				}
 
-				settingsNotes.Add("Profile: the character names are left out (Character 1, 2, ...). The logs are as EVE-O wrote them.");
+				// Every log is read for the names it holds before one is replaced in any file: a name only one log knows goes from all of them
+				foreach (string log in logs)
+				{
+					if (!DiagnosticsZip.ReadAll(log, DiagnosticsZip.LogWhat(log), out byte[] text, out error))
+					{
+						return null;
+					}
+
+					names.LearnFrom(Encoding.UTF8.GetString(text));
+				}
+
+				profile = DiagnosticsScrub.Profile(profile, names);
+				settingsNotes.Add("Profile and logs: the character names and the window titles of other programs are left out (Character 1, 2, ..., Window 1, 2, ...).");
 			}
 			else
 			{
@@ -75,24 +114,10 @@ namespace EveOPreview.Services.Diagnostics
 			profile = DiagnosticsScrub.HideUserFolder(profile);
 			entries.Add(new DiagnosticsZipEntry(DiagnosticsZip.ProfileName, profileWhat, profile.Length, null, profile));
 
-			string settingsFile = Path.GetFileName(inputs.AppSettingsPath ?? string.Empty);
-			string settingsWhat = "the app settings " + settingsFile;
-			if (File.Exists(inputs.AppSettingsPath ?? string.Empty))
+			if (settings != null)
 			{
-				if (!DiagnosticsZip.ReadAll(inputs.AppSettingsPath, settingsWhat, out byte[] settings, out error))
-				{
-					return null;
-				}
-
 				if (inputs.LeaveNamesOut)
 				{
-					settings = DiagnosticsScrub.AppSettings(settings, out string scrubError);
-					if (settings == null)
-					{
-						error = "Could not leave the character lists out of " + settingsWhat + ": " + scrubError;
-						return null;
-					}
-
 					settingsNotes.Add("App settings: the lists of characters are left out.");
 				}
 
@@ -124,21 +149,28 @@ namespace EveOPreview.Services.Diagnostics
 				crashNote = "Crash dump: included.";
 			}
 
-			List<string> logs = DiagnosticsZip.ListLogs(inputs.LogsFolder, out error);
-			if (logs == null)
-			{
-				return null;
-			}
-
 			foreach (string log in logs)
 			{
-				string logName = Path.GetFileName(log);
-				if (!DiagnosticsZip.Measure(log, "the log " + logName, out long logLength, out error))
+				string logWhat = DiagnosticsZip.LogWhat(log);
+				string entryName = DiagnosticsZip.LogsFolder + Path.GetFileName(log);
+				if (names != null)
+				{
+					if (!DiagnosticsZip.ReadAll(log, logWhat, out byte[] text, out error))
+					{
+						return null;
+					}
+
+					text = DiagnosticsScrub.Log(text, names);
+					entries.Add(new DiagnosticsZipEntry(entryName, logWhat, text.Length, null, text));
+					continue;
+				}
+
+				if (!DiagnosticsZip.Measure(log, logWhat, out long logLength, out error))
 				{
 					return null;
 				}
 
-				entries.Add(new DiagnosticsZipEntry(DiagnosticsZip.LogsFolder + logName, "the log " + logName, logLength, log, null));
+				entries.Add(new DiagnosticsZipEntry(entryName, logWhat, logLength, log, null));
 			}
 
 			DiagnosticsFacts facts = inputs.Facts ?? DiagnosticsAbout.Current();
@@ -146,6 +178,11 @@ namespace EveOPreview.Services.Diagnostics
 				DiagnosticsAbout.Build(facts, inputs.DebugModeOn, logs.Count, crashNote, string.Join(Environment.NewLine, settingsNotes)));
 			entries.Insert(0, new DiagnosticsZipEntry(DiagnosticsZip.AboutName, "about.txt", about.Length, null, about));
 			return new DiagnosticsZipPlan(entries, facts);
+		}
+
+		private static string LogWhat(string log)
+		{
+			return "the log " + Path.GetFileName(log);
 		}
 
 		// Writes the planned zip into folder (made when it is missing): its path, or null and what failed in error. The zip is written

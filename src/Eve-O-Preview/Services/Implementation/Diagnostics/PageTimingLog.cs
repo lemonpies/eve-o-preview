@@ -50,7 +50,7 @@ namespace EveOPreview.Services.Diagnostics
 	//   choice. style_ms: the theming of the shell and of the page in front at the choice (Theme); recreate_ms: the recreation, which makes
 	//   the handles of the shell and of the page in front again, handles of them; later_pages: the built pages not in front, whose handles are
 	//   made again and which are styled on their next visit (their `switch` row). total_ms: from the choice to the end of the recreation,
-	//   with the wait for the Preferences and look window, the files and logs window or the setup wizard to close when the choice was made in
+	//   with the wait for the Preferences and appearance window, the files and logs window or the setup wizard to close when the choice was made in
 	//   one (the recreation waits for it).
 	// paint_ms and idle_ms are measured from the start of the switch (for `dpi`, of the DPI change; for `theme`, of the choice) and are empty when
 	// the window was not shown or another switch came first: paint_ms is the first Paint of the window, the page or one of the page's own

@@ -6,16 +6,42 @@ using EveOPreview.Configuration;
 namespace EveOPreview.View
 {
 	// The active client border's Flow style on the preview (DualCometBorder): the overlay is a member of the one shared timer
-	// (MarkerFadeTimer) only while it shows that border, so a Solid or a Dash border and the other previews run no timer for it
+	// (MarkerFadeTimer) only while it shows that border and its client has the focus, so a Solid or a Dash border, the other previews and
+	// the border of a client behind another program run no timer for it
 	public partial class ThumbnailOverlay
 	{
 		// The one brush of every comet paint, its colour set for each part
 		private readonly SolidBrush _cometBrush = new SolidBrush(Color.Transparent);
 		// How far round the comets stand as they are painted now: only a step moves them, so every paint between two steps is the same
 		private double _cometLap;
+		// How far the clock's place is ahead of the comets' own: they stood still while their client was without the focus
+		private double _cometsBehind;
+		// Whether the border's client has the focus (SetBorderFocused); an overlay nobody tells counts as focused
+		private bool _borderFocused = true;
 
-		// Whether the comets run now. A hidden preview's stand still, border or not
-		private bool HasMovingComets => this._showBorder && (this._showBorderStyle == OutlineStyle.DualComet) && (this._shownInTest ?? this.Visible);
+		// Whether the comets are on a preview that is shown, running or not
+		private bool ShowsComets => this._showBorder && (this._showBorderStyle == OutlineStyle.DualComet) && (this._shownInTest ?? this.Visible);
+
+		// Whether the comets run now. A hidden preview's stand still, border or not, and so do those of a client without the focus
+		private bool HasMovingComets => this.ShowsComets && this._borderFocused;
+
+		// The border's client got the focus or lost it to another program or the desktop. The border stays as it is painted; without the focus
+		// its comets stand where they are and the overlay leaves the shared timer, and with it they go on from there
+		internal void SetBorderFocused(bool focused)
+		{
+			if (this._borderFocused == focused)
+			{
+				return;
+			}
+
+			this._borderFocused = focused;
+			if (this.HasMovingComets)
+			{
+				this._cometsBehind = this.ClockLap() - this._cometLap;
+			}
+
+			this.UpdateMarkerFadeSubscription();
+		}
 
 		private bool? _shownInTest;
 
@@ -33,9 +59,22 @@ namespace EveOPreview.View
 		// Test seam: how many times the timer moved the comets
 		internal int CometStepCount { get; private set; }
 
-		private double CometLapNow()
+		private double ClockLap()
 		{
 			return DualCometBorder.LapAt(this.Clock().Ticks / TimeSpan.TicksPerMillisecond);
+		}
+
+		private double CometLapNow()
+		{
+			double lap = this.ClockLap() - this._cometsBehind;
+			return lap - Math.Floor(lap);
+		}
+
+		// The comets come on with the border: they start at the clock's place
+		private void StartComets()
+		{
+			this._cometsBehind = 0;
+			this._cometLap = this.ClockLap();
 		}
 
 		protected override void OnVisibleChanged(EventArgs e)

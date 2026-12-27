@@ -31,6 +31,7 @@ namespace EveOPreview.View
 			Color color = this.BorderColor;
 			if (this._isHighlightRequested == enabled && this._highlightWidth == width && this._highlightColor == color && this._highlightDashStyle == ds && !forceSet)
 			{
+				this.SyncBorderFocus();
 				return;
 			}
 
@@ -44,6 +45,7 @@ namespace EveOPreview.View
 				this.StopFlash();
 			}
 
+			this.SyncBorderFocus();
 			this._overlay.SetBorder(this._isHighlightRequested, this._highlightColor, this._highlightWidth, this._highlightDashStyle);
 			this._overlay.RepaintAll();
 			this._isSizeChanged = true;
@@ -55,6 +57,17 @@ namespace EveOPreview.View
 		// behind another program, one of EVE-O's own windows or the desktop the manager still names the client used last, and nobody looks at it
 		private bool IsFrontClient => (this._thumbnailManager?.GetActiveClient()?.Id == this.Id)
 			&& (this.WindowManager.GetForegroundWindowHandle() == this.Id) && !this.WindowManager.IsWindowMinimized(this.Id);
+
+		// The Flow border stays on the client used last, and its comets run only while that client is in front (IsFrontClient): asked at each
+		// refresh, at each SetHighlight and at the manager's word of a switch (IGameLogPreview.KeepFocusMarkers). A preview without a manager has
+		// nobody to ask, and its comets run. Windows is asked only for a preview that has that border
+		private void SyncBorderFocus()
+		{
+			if (this._isHighlightRequested && (this._highlightDashStyle == OutlineStyle.DualComet))
+			{
+				this._overlay.SetBorderFocused((this._thumbnailManager == null) || this.IsFrontClient);
+			}
+		}
 
 		public void ClearBorder()
 		{
@@ -76,6 +89,7 @@ namespace EveOPreview.View
 
 		public void Refresh(bool forceRefresh)
 		{
+			this.SyncBorderFocus();
 			this.KeepFocusMarkers();
 			this.RefreshThumbnail(forceRefresh);
 			this.HighlightThumbnail(this._isSizeChanged && (this._followedClientSize != this.ClientSize));
@@ -506,6 +520,7 @@ namespace EveOPreview.View
 		// Asked outside Refresh, at a switch or by the manager's own refresh: painted now, not at the preview's next refresh
 		void IGameLogPreview.KeepFocusMarkers()
 		{
+			this.SyncBorderFocus();
 			if (this.KeepFocusMarkers())
 			{
 				this.PaintGameLogNews();

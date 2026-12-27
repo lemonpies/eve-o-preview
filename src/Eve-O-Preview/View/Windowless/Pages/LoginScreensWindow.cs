@@ -8,7 +8,7 @@ namespace EveOPreview.View.Windowless.Pages
 	/// The Character Selection Screen window (01's window 2a, view dialog-character-selection-screen of 01-general): the settings of the clients at the login screen,
 	/// drawn on DialogWindow. It keeps no setting: the main window shows its values (ShowValues) and takes its edits (the Actions), as the old
 	/// window did. The launcher-log box is greyed while Clients keep their character is off (G, L7) and the Accounts button while the
-	/// launcher-log box is off or greyed (L8). "Show preview for a client at the login screen" is the profile's HideLoginClientThumbnail the
+	/// launcher-log box is off or greyed (L8). "Show previews of undetermined login screens" is the profile's HideLoginClientThumbnail the
 	/// other way round: ticked while that is off
 	/// </summary>
 	internal sealed class LoginScreensWindow
@@ -36,8 +36,8 @@ namespace EveOPreview.View.Windowless.Pages
 			ViewData view = GeneralPage.Data.View(LoginScreensWindow.ViewName);
 			this._built = dialog.HostView(view, LayoutPass.LocaleText, LoginScreensWindow.WindowName);
 			this.Canvas = dialog.DialogCanvas;
-			// The record keys each of the two boxes by the other one's text: the Exclude box is ck@f9f7b3531e, the Show preview box ck@39fa96fd2c
-			this._exclude = this.Find<CheckBoxElement>("ck@f9f7b3531e");
+			// The record keys each of the two boxes by the other one's text: the Exclude box is ck@4d44eaf6ba, the Show previews box ck@39fa96fd2c
+			this._exclude = this.Find<CheckBoxElement>("ck@4d44eaf6ba");
 			this._show = this.Find<CheckBoxElement>("ck@39fa96fd2c");
 			this._keep = this.Find<CheckBoxElement>("ck@0316162e29");
 			this._tell = this.Find<CheckBoxElement>("ck@396b92b5a3");

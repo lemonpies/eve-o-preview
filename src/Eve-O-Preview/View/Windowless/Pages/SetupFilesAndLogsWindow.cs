@@ -95,9 +95,10 @@ namespace EveOPreview.View.Windowless.Pages
 				this.Find<LabelElement>(path).TakesFocus = true;
 			}
 
-			// the names choice as ticked, read when Collect diagnostics is pressed
+			// the names choice as ticked, read when Collect diagnostics is pressed; no setting keeps it: ticked each time the window opens, as drawn
 			CheckBoxElement leaveNamesOut = this.Find<CheckBoxElement>(LeaveNamesOutBox);
 			leaveNamesOut.CheckedChanged += (sender, e) => this.LeaveNamesOut = leaveNamesOut.Checked;
+			leaveNamesOut.Checked = true;
 			this._debugMode.CheckedChanged += (sender, e) => this.Raise(() => this.DebugModeChanged?.Invoke(this._debugMode.Checked));
 			this.Find<ButtonElement>(OpenFolderButton).Clicked += (sender, e) => this.Raise(() => this.OpenFolderClicked?.Invoke());
 			this.Find<ButtonElement>(OpenLogFolderButton).Clicked += (sender, e) => this.Raise(() => this.OpenLogFolderClicked?.Invoke());
@@ -115,8 +116,8 @@ namespace EveOPreview.View.Windowless.Pages
 
 		internal PageFromData.Built Built => this._built;
 
-		/// <summary>Whether "Leave character names out of the profile" is ticked (unticked as the window opens).</summary>
-		internal bool LeaveNamesOut { get; private set; }
+		/// <summary>Whether "Leave character names and window titles out" is ticked (ticked as the window opens).</summary>
+		internal bool LeaveNamesOut { get; private set; } = true;
 
 		internal Action<bool> DebugModeChanged { get; set; }
 
