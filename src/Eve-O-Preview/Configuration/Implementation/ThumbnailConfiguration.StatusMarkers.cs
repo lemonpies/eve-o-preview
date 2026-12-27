@@ -9,24 +9,23 @@ namespace EveOPreview.Configuration.Implementation
 	// effects card's Static | Pulse choice and its two sliders (the whole preview's wash and the border's strength) hold for every bleed,
 	// and the Status symbols card's Static | Pulse choice and the cap on simultaneous symbols for every symbol. A status's Symbol box is
 	// the box it had where it drew a symbol (GameLogDisconnected and the others; the Neutralizer's is GameLogEnergyOnYou and the
-	// Nosferatu's GameLogNosferatuOnYou, two statuses by design), its Bleed box the one it had where it was a bleed only (GameLogUnderFire,
-	// GameLogDecloakEffect); every other box is new here, ticked where the status bled before. A box, colour or order at its default is not
-	// written
+	// Nosferatu's GameLogNosferatuOnYou, two statuses by design), its Bleed box the one it had where it was a bleed only
+	// (GameLogUnderFire, GameLogDecloakEffect); every other box is new here. A box, colour or order at its default is not written
 	sealed partial class ThumbnailConfiguration
 	{
-		// The Bleed boxes that are new: the warp effects and the neutralizer bled before, so they start ticked; the others start unticked
+		// The Bleed boxes that are new: the warp effects', the lost connection's and the refused gate or dock's start ticked, the others unticked
 		[JsonProperty(Order = 2051, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(true)]
 		public bool GameLogWarpScrambleBleed { get; set; } = true;
 		[JsonProperty(Order = 2055, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(true)]
 		public bool GameLogWarpDisruptionBleed { get; set; } = true;
 		[JsonProperty(Order = 2059, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(true)]
 		public bool GameLogDidntWarpBleed { get; set; } = true;
-		[JsonProperty(Order = 2072, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(true)]
-		public bool GameLogNeutralizerBleed { get; set; } = true;
-		[JsonProperty(Order = 2067, DefaultValueHandling = DefaultValueHandling.Ignore)]
-		public bool GameLogDisconnectedBleed { get; set; }
-		[JsonProperty(Order = 2080, DefaultValueHandling = DefaultValueHandling.Ignore)]
-		public bool GameLogAggressionBleed { get; set; }
+		[JsonProperty(Order = 2072, DefaultValueHandling = DefaultValueHandling.Ignore)]
+		public bool GameLogNeutralizerBleed { get; set; }
+		[JsonProperty(Order = 2067, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(true)]
+		public bool GameLogDisconnectedBleed { get; set; } = true;
+		[JsonProperty(Order = 2080, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(true)]
+		public bool GameLogAggressionBleed { get; set; } = true;
 		[JsonProperty(Order = 2084, DefaultValueHandling = DefaultValueHandling.Ignore)]
 		public bool GameLogOutOfAmmoBleed { get; set; }
 		[JsonProperty(Order = 2088, DefaultValueHandling = DefaultValueHandling.Ignore)]
@@ -40,22 +39,22 @@ namespace EveOPreview.Configuration.Implementation
 		[JsonProperty(Order = 2103, DefaultValueHandling = DefaultValueHandling.Ignore)]
 		public bool GameLogRattingIdleBleed { get; set; }
 
-		// Taking damage drew no symbol before: its Symbol box is new, unticked
-		[JsonProperty(Order = 2061, DefaultValueHandling = DefaultValueHandling.Ignore)]
-		public bool GameLogUnderFireSymbol { get; set; }
+		// Taking damage drew no symbol before: its Symbol box is new, ticked
+		[JsonProperty(Order = 2061, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(true)]
+		public bool GameLogUnderFireSymbol { get; set; } = true;
 
-		// An active status symbol pulses, on the live previews and in the Dummy preview; written only when off
-		[JsonProperty(Order = 2108, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(true)]
-		public bool GameLogStatusSymbolPulse { get; set; } = true;
+		// An active status symbol pulses, on the live previews and in the Dummy preview, or stands still (the default); written only when it pulses
+		[JsonProperty(Order = 2108, DefaultValueHandling = DefaultValueHandling.Ignore)]
+		public bool GameLogStatusSymbolPulse { get; set; }
 
 		// The two Strength sliders, for every bleed: X the reach (how far in from the edge the glow goes, a fraction of the shorter side), Y
-		// the strength at the edge (in 64ths). Each starts at the look every bleed had before
+		// the strength at the edge (in 64ths)
 		[JsonProperty(Order = 2106, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(ThumbnailLimits.BleedReachDefault)]
 		public double GameLogBleedReach { get; set; } = ThumbnailLimits.BleedReachDefault;
 		[JsonProperty(Order = 2107, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(ThumbnailLimits.BleedStrengthDefault)]
 		public double GameLogBleedStrength { get; set; } = ThumbnailLimits.BleedStrengthDefault;
 
-		// The 19 statuses in their priority order, first the most urgent (StatusOrder's names); null is the drawn order, and a file's list is
+		// The 19 statuses in their priority order, first the most urgent (StatusOrder's names); null is the default order, and a file's list is
 		// read by StatusOrder's rule
 		[JsonProperty(Order = 2105, NullValueHandling = NullValueHandling.Ignore)]
 		public List<string> GameLogStatusOrder { get; set; }
@@ -120,13 +119,13 @@ namespace EveOPreview.Configuration.Implementation
 		[JsonProperty(Order = 2104, NullValueHandling = NullValueHandling.Ignore), JsonConverter(typeof(StatusBleedColorConverter))]
 		public Color? GameLogRattingIdleBleedColorChoice { get; set; }
 
-		// The three statuses, each with its four keys, numbered after the tab's others so no key moved: the ECM jam (an urgent status, its
-		// Symbol and Bleed boxes ticked), the fleet warp and the fleet regroup (information statuses, their Symbol box ticked and their Bleed
-		// box not). Each key is written only off its default, so a profile that never touched them keeps the keys it had
+		// The three statuses, each with its four keys, numbered after the tab's others so no key moved: the ECM jam, the fleet warp and the
+		// fleet regroup, their Symbol box ticked and their Bleed box not. Each key is written only off its default, so a profile that never
+		// touched them keeps the keys it had
 		[JsonProperty(Order = 2116, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(true)]
 		public bool GameLogEcmJammed { get; set; } = true;
-		[JsonProperty(Order = 2117, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(true)]
-		public bool GameLogEcmJammedBleed { get; set; } = true;
+		[JsonProperty(Order = 2117, DefaultValueHandling = DefaultValueHandling.Ignore)]
+		public bool GameLogEcmJammedBleed { get; set; }
 		[JsonProperty(Order = 2118, NullValueHandling = NullValueHandling.Ignore)]
 		public Color? GameLogEcmJammedSymbolColor { get; set; }
 		[JsonProperty(Order = 2119, NullValueHandling = NullValueHandling.Ignore), JsonConverter(typeof(StatusBleedColorConverter))]
@@ -149,9 +148,9 @@ namespace EveOPreview.Configuration.Implementation
 		public Color? GameLogFleetRegroupBleedColorChoice { get; set; }
 
 		// The Nosferatu's own Bleed box, symbol colour and bleed colour: the Neutralizer and the Nosferatu are two statuses, each with its
-		// own boxes, colours and place in the order. The Bleed box starts ticked, as the shared Neutralizer / Nosferatu one did
-		[JsonProperty(Order = 2129, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(true)]
-		public bool GameLogNosferatuBleed { get; set; } = true;
+		// own boxes, colours and place in the order. The Bleed box starts unticked, as the Neutralizer's does
+		[JsonProperty(Order = 2129, DefaultValueHandling = DefaultValueHandling.Ignore)]
+		public bool GameLogNosferatuBleed { get; set; }
 		[JsonProperty(Order = 2130, NullValueHandling = NullValueHandling.Ignore)]
 		public Color? GameLogNosferatuSymbolColor { get; set; }
 		[JsonProperty(Order = 2131, NullValueHandling = NullValueHandling.Ignore), JsonConverter(typeof(StatusBleedColorConverter))]

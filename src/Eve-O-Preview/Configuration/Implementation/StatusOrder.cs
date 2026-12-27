@@ -9,17 +9,17 @@ namespace EveOPreview.Configuration
 	// game log type, so EveoLogic.Tests compiles it as it is
 	public static class StatusOrder
 	{
-		// The drawn order (StatusMarkerRows.All's names): the urgent red statuses, the ECM jam directly above the Neutralizer and the Nosferatu,
-		// the other yellow ones, the white ones, the fleet warp and the fleet regroup that no drawing draws a row of, and last the cycle group
-		// indicator: a symbol only, the mark of a preview left out of its cycle group, at the lowest priority until moved
+		// The default order (StatusMarkerRows.All's names): the statuses that stop a warp, the damage, the lost connection, the decloak and the
+		// refused gate or dock, then the ECM jam directly above the Neutralizer and the Nosferatu, the ammo, the fleet moves, the invites and the
+		// autopilot, the cycle group indicator (a symbol only, the mark of a preview left out of its cycle group), and last the ratting's three
 		public static readonly IReadOnlyList<string> DefaultNames = Array.AsReadOnly(new[]
 		{
-			"WarpScramble", "WarpDisruption", "DidntWarp", "UnderFire", "Disconnected", "EcmJammed", "Neutralizer", "Nosferatu", "Decloak", "Aggression",
-			"OutOfAmmo", "AutopilotArrived", "Invites", "BountyTicks", "IskCounter", "RattingIdle", "FleetWarp", "FleetRegroup", "CycleGroup"
+			"WarpScramble", "WarpDisruption", "DidntWarp", "UnderFire", "Disconnected", "Decloak", "Aggression", "EcmJammed", "Neutralizer", "Nosferatu",
+			"OutOfAmmo", "FleetWarp", "FleetRegroup", "Invites", "AutopilotArrived", "CycleGroup", "BountyTicks", "RattingIdle", "IskCounter"
 		});
 
-		// The order a profile's list stands for, always all 19 names once: unset (null) is the drawn order; a name that is no status is
-		// dropped, a repeat keeps its first place, and a status the list leaves out comes after the others, in the drawn order. Names compare
+		// The order a profile's list stands for, always all 19 names once: unset (null) is the default order; a name that is no status is
+		// dropped, a repeat keeps its first place, and a status the list leaves out comes after the others, in the default order. Names compare
 		// trimmed and in any case (a hand-edited file), and come back as DefaultNames spells them
 		public static IReadOnlyList<string> Read(IEnumerable<string> names)
 		{
@@ -47,7 +47,7 @@ namespace EveOPreview.Configuration
 			return order.AsReadOnly();
 		}
 
-		// What the profile keeps of an order: null when it reads as the drawn order, so the key is left out again; else all 19 names
+		// What the profile keeps of an order: null when it reads as the default order, so the key is left out again; else all 19 names
 		public static List<string> SettingOf(IEnumerable<string> names)
 		{
 			IReadOnlyList<string> order = StatusOrder.Read(names);

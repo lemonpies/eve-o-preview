@@ -38,10 +38,10 @@ namespace EveOPreview.View.Windowless.Pages
 	/// The 02 Previews page's Tab 2, Status markers (the hand half of page_code_gen.py's PreviewsMarkersPage, README 9.15): the 19 statuses in one priority order (G5),
 	/// each row built from its status's own drawn row (its symbol tile as drawn; ISK counter and Ratting idle are drawn by the 1280 x 800 stand-in only; the two
 	/// statuses no drawing draws, the fleet warp and the fleet regroup, in a drawn row's copy: Undrawn), shaded by its place, with its rank, its Symbol and Bleed boxes
-	/// and its Symbol color and Bleed color tiles (G11), moved by a drag or Alt+Up / Alt+Down. The last of them is Excluded from cycle group, a symbol only (its row is
-	/// the stand-in's drawn one, which has no Bleed box or colour), moved like the others; and the statuses greyed while Status markers is off (G17), the box of
-	/// Excluded from cycle group and its symbol tile staying usable (its mark is no game log marker: it shows with Status markers off too). The page keeps no setting:
-	/// the window gives it the statuses and hands its edits on
+	/// and its Symbol color and Bleed color tiles (G11), moved by a drag or Alt+Up / Alt+Down. One of them is Excluded from cycle group, a symbol only (its row is the
+	/// stand-in's drawn one, which has no Bleed box or colour), moved like the others; and the statuses greyed while Status markers is off (G17), the box of Excluded
+	/// from cycle group and its symbol tile staying usable (its mark is no game log marker: it shows with Status markers off too). The page keeps no setting: the
+	/// window gives it the statuses and hands its edits on
 	/// </summary>
 	internal sealed partial class PreviewsMarkersPage
 	{

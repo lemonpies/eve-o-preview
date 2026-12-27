@@ -476,8 +476,7 @@ namespace EveOPreview.Configuration.Implementation
 		public bool GameLogOutOfAmmo { get; set; }
 		[JsonProperty(Order = 2090, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(true)]
 		public bool GameLogInvites { get; set; }
-		// Off by default by design (the Overlay page's mock-up draws it off): the attribute's default is what a profile leaves out
-		[JsonProperty(Order = 2078, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(false)]
+		[JsonProperty(Order = 2078, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(true)]
 		public bool GameLogAggression { get; set; }
 		[JsonProperty(Order = 2063, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(true)]
 		public bool GameLogUnderFire { get; set; }
@@ -502,8 +501,7 @@ namespace EveOPreview.Configuration.Implementation
 		public string GameLogFolder { get; set; }
 		// The status effects' boxes (status-effects design 3.3), on by default: the Symbol boxes of the warp effects, of the Neutralizer
 		// (GameLogEnergyOnYou) and of the Nosferatu (GameLogNosferatuOnYou), the two statuses of their own by design, and the Decloaked
-		// status's Bleed box (GameLogDecloakEffect, off by default). The other boxes of the Status markers tab are in
-		// ThumbnailConfiguration.StatusMarkers.cs
+		// status's Bleed box (GameLogDecloakEffect). The other boxes of the Status markers tab are in ThumbnailConfiguration.StatusMarkers.cs
 		[JsonProperty(Order = 2049, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(true)]
 		public bool GameLogWarpScramble { get; set; }
 		[JsonProperty(Order = 2053, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(true)]
@@ -514,7 +512,7 @@ namespace EveOPreview.Configuration.Implementation
 		public bool GameLogEnergyOnYou { get; set; }
 		[JsonProperty(Order = 2070, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(true)]
 		public bool GameLogNosferatuOnYou { get; set; }
-		[JsonProperty(Order = 2076, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(false)]
+		[JsonProperty(Order = 2076, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(true)]
 		public bool GameLogDecloakEffect { get; set; }
 		// The bleeds' glow pulses (the shape E, on by default) or stands still (shape B); written only when off
 		[JsonProperty(Order = 2109, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(true)]
