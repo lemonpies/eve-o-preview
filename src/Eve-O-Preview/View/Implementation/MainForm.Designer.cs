@@ -61,7 +61,7 @@ namespace EveOPreview.View
 			Margin = new Padding(0);
 			Name = "MainForm";
 			Text = "EVE-O-Preview";
-			TopMost = true;
+			TopMost = false;
 			FormClosing += MainFormClosing_Handler;
 			Load += MainFormResize_Handler;
 			Resize += MainFormResize_Handler;

@@ -26,6 +26,8 @@ namespace EveOPreview.View.Windowless.Pages
 
 		private readonly SegmentedElement _themeSegmented;
 
+		private readonly CheckBoxElement _alwaysOnTopCheckBox;
+
 		private readonly CheckBoxElement _minimizeToTrayCheckBox;
 
 		private readonly CheckBoxElement _startMinimizedCheckBox;
@@ -55,10 +57,11 @@ namespace EveOPreview.View.Windowless.Pages
 			this._importCharactersButton = this.Find<ButtonElement>("btn:be5a73d3a7");
 			this._languageDropDown = this.Find<DropDownElement>("cmb@89b86ab0e6");
 			this._themeSegmented = this.Find<SegmentedElement>("seg@a797e30923");
-			this._minimizeToTrayCheckBox = this.Find<CheckBoxElement>("ck#0");
-			this._startMinimizedCheckBox = this.Find<CheckBoxElement>("ck#1");
-			this._minimizeInsteadOfClosingCheckBox = this.Find<CheckBoxElement>("ck#2");
-			this._checkForUpdatesCheckBox = this.Find<CheckBoxElement>("ck#3");
+			this._alwaysOnTopCheckBox = this.Find<CheckBoxElement>("ck#0");
+			this._minimizeToTrayCheckBox = this.Find<CheckBoxElement>("ck#1");
+			this._startMinimizedCheckBox = this.Find<CheckBoxElement>("ck#2");
+			this._minimizeInsteadOfClosingCheckBox = this.Find<CheckBoxElement>("ck#3");
+			this._checkForUpdatesCheckBox = this.Find<CheckBoxElement>("ck#4");
 			this._captionBarSegmented = this.Find<SegmentedElement>("seg@2a4f1f70eb");
 			this._animationSegmented = this.Find<SegmentedElement>("seg@62afd21e88");
 			this._storageLabel = this.Find<Element>("span:a72e15aafe");
@@ -67,6 +70,7 @@ namespace EveOPreview.View.Windowless.Pages
 			this._importCharactersButton.Clicked += (sender, e) => this.Raise(() => this.ImportCharactersClicked?.Invoke());
 			this._languageDropDown.SelectionChanged += (sender, e) => this.Raise(() => this.LanguageChanged?.Invoke(this._languageDropDown.SelectedIndex));
 			this._themeSegmented.SelectionChanged += (sender, e) => this.Raise(() => this.ThemeChanged?.Invoke(this._themeSegmented.SelectedIndex));
+			this._alwaysOnTopCheckBox.CheckedChanged += (sender, e) => this.Raise(() => this.AlwaysOnTopChanged?.Invoke(this._alwaysOnTopCheckBox.Checked));
 			this._minimizeToTrayCheckBox.CheckedChanged += (sender, e) => this.Raise(() => this.MinimizeToTrayChanged?.Invoke(this._minimizeToTrayCheckBox.Checked));
 			this._startMinimizedCheckBox.CheckedChanged += (sender, e) => this.Raise(() => this.StartMinimizedChanged?.Invoke(this._startMinimizedCheckBox.Checked));
 			this._minimizeInsteadOfClosingCheckBox.CheckedChanged += (sender, e) => this.Raise(() => this.MinimizeInsteadOfClosingChanged?.Invoke(this._minimizeInsteadOfClosingCheckBox.Checked));
@@ -99,15 +103,18 @@ namespace EveOPreview.View.Windowless.Pages
 		internal Action<int> ThemeChanged { get; set; }
 
 		/// <summary>ck#0 its value changed by the user.</summary>
-		internal Action<bool> MinimizeToTrayChanged { get; set; }
+		internal Action<bool> AlwaysOnTopChanged { get; set; }
 
 		/// <summary>ck#1 its value changed by the user.</summary>
-		internal Action<bool> StartMinimizedChanged { get; set; }
+		internal Action<bool> MinimizeToTrayChanged { get; set; }
 
 		/// <summary>ck#2 its value changed by the user.</summary>
-		internal Action<bool> MinimizeInsteadOfClosingChanged { get; set; }
+		internal Action<bool> StartMinimizedChanged { get; set; }
 
 		/// <summary>ck#3 its value changed by the user.</summary>
+		internal Action<bool> MinimizeInsteadOfClosingChanged { get; set; }
+
+		/// <summary>ck#4 its value changed by the user.</summary>
 		internal Action<bool> CheckForUpdatesChanged { get; set; }
 
 		/// <summary>seg@2a4f1f70eb its value changed by the user.</summary>
@@ -188,56 +195,70 @@ namespace EveOPreview.View.Windowless.Pages
 			set => this._themeSegmented.Enabled = value;
 		}
 
-		/// <summary>The value of ck#0: set without raising MinimizeToTrayChanged (a drawn view's typed state).</summary>
+		/// <summary>The value of ck#0: set without raising AlwaysOnTopChanged (a drawn view's typed state).</summary>
+		internal bool AlwaysOnTopValue
+		{
+			get => this._alwaysOnTopCheckBox.Checked;
+			set => this.Quietly(() => this._alwaysOnTopCheckBox.Checked = value);
+		}
+
+		/// <summary>Whether ck#0 is enabled (a drawn view's typed state).</summary>
+		internal bool AlwaysOnTopEnabled
+		{
+			get => this._alwaysOnTopCheckBox.Enabled;
+			set => this._alwaysOnTopCheckBox.Enabled = value;
+		}
+
+		/// <summary>The value of ck#1: set without raising MinimizeToTrayChanged (a drawn view's typed state).</summary>
 		internal bool MinimizeToTrayValue
 		{
 			get => this._minimizeToTrayCheckBox.Checked;
 			set => this.Quietly(() => this._minimizeToTrayCheckBox.Checked = value);
 		}
 
-		/// <summary>Whether ck#0 is enabled (a drawn view's typed state).</summary>
+		/// <summary>Whether ck#1 is enabled (a drawn view's typed state).</summary>
 		internal bool MinimizeToTrayEnabled
 		{
 			get => this._minimizeToTrayCheckBox.Enabled;
 			set => this._minimizeToTrayCheckBox.Enabled = value;
 		}
 
-		/// <summary>The value of ck#1: set without raising StartMinimizedChanged (a drawn view's typed state).</summary>
+		/// <summary>The value of ck#2: set without raising StartMinimizedChanged (a drawn view's typed state).</summary>
 		internal bool StartMinimizedValue
 		{
 			get => this._startMinimizedCheckBox.Checked;
 			set => this.Quietly(() => this._startMinimizedCheckBox.Checked = value);
 		}
 
-		/// <summary>Whether ck#1 is enabled (a drawn view's typed state).</summary>
+		/// <summary>Whether ck#2 is enabled (a drawn view's typed state).</summary>
 		internal bool StartMinimizedEnabled
 		{
 			get => this._startMinimizedCheckBox.Enabled;
 			set => this._startMinimizedCheckBox.Enabled = value;
 		}
 
-		/// <summary>The value of ck#2: set without raising MinimizeInsteadOfClosingChanged (a drawn view's typed state).</summary>
+		/// <summary>The value of ck#3: set without raising MinimizeInsteadOfClosingChanged (a drawn view's typed state).</summary>
 		internal bool MinimizeInsteadOfClosingValue
 		{
 			get => this._minimizeInsteadOfClosingCheckBox.Checked;
 			set => this.Quietly(() => this._minimizeInsteadOfClosingCheckBox.Checked = value);
 		}
 
-		/// <summary>Whether ck#2 is enabled (a drawn view's typed state).</summary>
+		/// <summary>Whether ck#3 is enabled (a drawn view's typed state).</summary>
 		internal bool MinimizeInsteadOfClosingEnabled
 		{
 			get => this._minimizeInsteadOfClosingCheckBox.Enabled;
 			set => this._minimizeInsteadOfClosingCheckBox.Enabled = value;
 		}
 
-		/// <summary>The value of ck#3: set without raising CheckForUpdatesChanged (a drawn view's typed state).</summary>
+		/// <summary>The value of ck#4: set without raising CheckForUpdatesChanged (a drawn view's typed state).</summary>
 		internal bool CheckForUpdatesValue
 		{
 			get => this._checkForUpdatesCheckBox.Checked;
 			set => this.Quietly(() => this._checkForUpdatesCheckBox.Checked = value);
 		}
 
-		/// <summary>Whether ck#3 is enabled (a drawn view's typed state).</summary>
+		/// <summary>Whether ck#4 is enabled (a drawn view's typed state).</summary>
 		internal bool CheckForUpdatesEnabled
 		{
 			get => this._checkForUpdatesCheckBox.Enabled;

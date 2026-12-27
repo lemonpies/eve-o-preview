@@ -238,6 +238,7 @@ namespace EveOPreview.View
 			base.Show();
 			this.WindowState = FormWindowState.Normal;
 			this.BringToFront();
+			this.ComeOverOtherWindows();
 			this.Activate();
 			User32NativeMethods.SetForegroundWindow(this.Handle);
 		}

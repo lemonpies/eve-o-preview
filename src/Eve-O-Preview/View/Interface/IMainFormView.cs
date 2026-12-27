@@ -160,6 +160,10 @@ namespace EveOPreview.View
 		ProfileImportChoice PromptProfileImportPreview(Configuration.Import.ProfileImportReport report, string defaultName, Func<string, bool> isNameTaken);
 		Action<AppTheme> ThemeChanged { get; set; }
 		AppTheme Theme { get; set; }
+		// The app-wide "Always on top" (the Setup page): the settings window over other windows, its dialogs and the start's notices with
+		// it. Setting it changes the window at once; an edit of the box is reported by the action
+		bool SettingsWindowAlwaysOnTop { get; set; }
+		Action<bool> SettingsWindowAlwaysOnTopChanged { get; set; }
 		void RecreateWindow();
 		// The footer's line: the save or reload time, the switch to a new profile, or what the saving says instead
 		void ShowFooter(FooterLine line, DateTime time = default, string profile = null);
