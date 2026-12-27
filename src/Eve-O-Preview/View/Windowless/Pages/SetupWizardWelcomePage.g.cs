@@ -35,7 +35,7 @@ namespace EveOPreview.View.Windowless.Pages
 			this._languageDropDown = this.Find<DropDownElement>("cmb@89b86ab0e6");
 			this._themeSegmented = this.Find<SegmentedElement>("seg@a797e30923");
 			this._animationSegmented = this.Find<SegmentedElement>("seg@62afd21e88");
-			this._disableUpdatesCheckBox = this.Find<CheckBoxElement>("ck@d2500b9a60");
+			this._disableUpdatesCheckBox = this.Find<CheckBoxElement>("ck@ea98aca8dd");
 			this._disableGameLogCheckBox = this.Find<CheckBoxElement>("ck@227cce036a");
 			this._languageDropDown.SelectionChanged += (sender, e) => this.Raise(() => this.LanguageChanged?.Invoke(this._languageDropDown.SelectedIndex));
 			this._themeSegmented.SelectionChanged += (sender, e) => this.Raise(() => this.ThemeChanged?.Invoke(this._themeSegmented.SelectedIndex));
@@ -63,7 +63,7 @@ namespace EveOPreview.View.Windowless.Pages
 		/// <summary>seg@62afd21e88 its value changed by the user.</summary>
 		internal Action<int> AnimationChanged { get; set; }
 
-		/// <summary>ck@d2500b9a60 its value changed by the user.</summary>
+		/// <summary>ck@ea98aca8dd its value changed by the user.</summary>
 		internal Action<bool> DisableUpdatesChanged { get; set; }
 
 		/// <summary>ck@227cce036a its value changed by the user.</summary>
