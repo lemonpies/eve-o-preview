@@ -2,7 +2,7 @@
  "format": 1,
  "page": "03-characters-more-settings-window",
  "source": "03-characters-more-settings-window.html",
- "sha256": "a760d1da0a4fa631dd21ff135bdd7975a6aa835d0ad723d8199a14ad5e9070b1",
+ "sha256": "c285850f4b6d4e4ed34486dab49751f5030174d02ea42b39e9e655419d44f8b6",
  "edge": "Edge 159.0.0.0",
  "readings": ["D1", "D2", "D3"],
  "views": [
@@ -2083,27 +2083,27 @@
                       "drawnBy": "cb.sm#2"
                      },
                      {
-                      "name": "span:9b3cbed5c4",
-                      "id": "span:9b3cbed5c4",
+                      "name": "span:b7ac1c49db",
+                      "id": "span:b7ac1c49db",
                       "kind": "Label",
                       "layout": "text",
-                      "box": [37, 340.86, 27.78, 12.27],
+                      "box": [37, 340.86, 35.03, 12.27],
                       "pw": [0, 0.0, 0.0, 0.0],
                       "ph": [0, 0.0, 0.0, 0.0],
                       "tokens": {
                        "text": "InputText"
                       },
                       "text": {
-                       "key": "9b3cbed5c4",
-                       "src": "Zoom",
-                       "en": "Zoom",
+                       "key": "b7ac1c49db",
+                       "src": "Enlarge",
+                       "en": "Enlarge",
                        "sample": false,
                        "role": "Small",
                        "lineHeight": 12.27,
                        "lines": [
-                        [37, 338.86, 64.78, 353.86]
+                        [37, 338.86, 72.03, 353.86]
                        ],
-                       "maxContent": 27.78,
+                       "maxContent": 35.03,
                        "ellipsis": false,
                        "whiteSpace": "normal",
                        "align": "start",
@@ -2115,7 +2115,7 @@
                         "weight": 400,
                         "family": "Segoe UI"
                        },
-                       "locale": "Windowless.t.9b3cbed5c4",
+                       "locale": "Windowless.t.b7ac1c49db",
                        "anchor": "left"
                       },
                       "growth": "right"
@@ -2230,7 +2230,7 @@
                  },
                  {
                   "name": "cmb.dis",
-                  "id": "cmb@9b3cbed5c4",
+                  "id": "cmb@b7ac1c49db",
                   "kind": "DropDown",
                   "layout": "row",
                   "box": [191.31, 337, 248.69, 20],

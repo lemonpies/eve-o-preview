@@ -2,7 +2,7 @@
  "format": 1,
  "page": "03-characters",
  "source": "03-characters-redesign.html",
- "sha256": "30703520bf439157f3170081d4ad55d3e12b2ca9e261f0dce657fffdc6c7651e",
+ "sha256": "3358c5ec845f1dc00e0f4067f97e19ccdd6edf1e57f16fc8bc879c8db6c32c0d",
  "edge": "Edge 159.0.0.0",
  "readings": ["D1", "D2", "D3"],
  "views": [
@@ -13689,27 +13689,27 @@
                   "drawnBy": "cb.sm#2"
                  },
                  {
-                  "name": "span:9b3cbed5c4",
-                  "id": "span:9b3cbed5c4",
+                  "name": "span:b7ac1c49db",
+                  "id": "span:b7ac1c49db",
                   "kind": "Label",
                   "layout": "text",
-                  "box": [37, 341.28, 27.78, 12.27],
+                  "box": [37, 341.28, 35.03, 12.27],
                   "pw": [0, 0.0, 0.0, 0.0],
                   "ph": [0, 0.0, 0.0, 0.0],
                   "tokens": {
                    "text": "InputText"
                   },
                   "text": {
-                   "key": "9b3cbed5c4",
-                   "src": "Zoom",
-                   "en": "Zoom",
+                   "key": "b7ac1c49db",
+                   "src": "Enlarge",
+                   "en": "Enlarge",
                    "sample": false,
                    "role": "Small",
                    "lineHeight": 12.27,
                    "lines": [
-                    [37, 339.28, 64.78, 354.28]
+                    [37, 339.28, 72.03, 354.28]
                    ],
-                   "maxContent": 27.78,
+                   "maxContent": 35.03,
                    "ellipsis": false,
                    "whiteSpace": "normal",
                    "align": "start",
@@ -13721,7 +13721,7 @@
                     "weight": 400,
                     "family": "Segoe UI"
                    },
-                   "locale": "Windowless.t.9b3cbed5c4",
+                   "locale": "Windowless.t.b7ac1c49db",
                    "anchor": "left"
                   },
                   "growth": "right"
@@ -13836,7 +13836,7 @@
              },
              {
               "name": "cmb.dis",
-              "id": "cmb@9b3cbed5c4",
+              "id": "cmb@b7ac1c49db",
               "kind": "DropDown",
               "layout": "row",
               "box": [191.31, 337.42, 260.69, 20],

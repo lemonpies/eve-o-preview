@@ -2,7 +2,7 @@
  "format": 1,
  "page": "03-characters-import-full-profile",
  "source": "03-characters-import-full-profile.html",
- "sha256": "95c025ed7dfc9ae0fd803e74521d137559d10fd8325cdabdaa54ee33b4fe4db4",
+ "sha256": "b1c45205c86cd7d728aa314a6f2db39ffb0c60836a933aac7bc7caea7f9ddcd4",
  "edge": "Edge 159.0.0.0",
  "readings": ["D1", "D2", "D3"],
  "views": [
@@ -1197,8 +1197,8 @@
                 "ph": [0, 0.0, 0, 0],
                 "children": [
                  {
-                  "name": "td:9b3cbed5c4",
-                  "id": "td:9b3cbed5c4",
+                  "name": "td:b7ac1c49db",
+                  "id": "td:b7ac1c49db",
                   "kind": "Box",
                   "layout": "text",
                   "box": [10, 251.33, 274, 26],
@@ -1214,16 +1214,16 @@
                    "text": "Text"
                   },
                   "text": {
-                   "key": "9b3cbed5c4",
-                   "src": "Zoom",
-                   "en": "Zoom",
+                   "key": "b7ac1c49db",
+                   "src": "Enlarge",
+                   "en": "Enlarge",
                    "sample": false,
                    "role": "Body",
                    "lineHeight": 13.42,
                    "lines": [
-                    [16, 255.61, 46.39, 271.61]
+                    [16, 255.61, 54.31, 271.61]
                    ],
-                   "maxContent": 38.39,
+                   "maxContent": 46.31,
                    "ellipsis": true,
                    "whiteSpace": "nowrap",
                    "align": "start",
@@ -1235,7 +1235,7 @@
                     "weight": 400,
                     "family": "Segoe UI"
                    },
-                   "locale": "Windowless.t.9b3cbed5c4",
+                   "locale": "Windowless.t.b7ac1c49db",
                    "anchor": "left"
                   },
                   "growth": "D3",
@@ -11892,8 +11892,8 @@
                 "ph": [0, 0.0, 0, 0],
                 "children": [
                  {
-                  "name": "td:9b3cbed5c4",
-                  "id": "td:9b3cbed5c4",
+                  "name": "td:b7ac1c49db",
+                  "id": "td:b7ac1c49db",
                   "kind": "Box",
                   "layout": "text",
                   "box": [10, 251.33, 274, 26],
@@ -11909,16 +11909,16 @@
                    "text": "Text"
                   },
                   "text": {
-                   "key": "9b3cbed5c4",
-                   "src": "Zoom",
-                   "en": "Zoom",
+                   "key": "b7ac1c49db",
+                   "src": "Enlarge",
+                   "en": "Enlarge",
                    "sample": false,
                    "role": "Body",
                    "lineHeight": 13.42,
                    "lines": [
-                    [16, 255.61, 46.39, 271.61]
+                    [16, 255.61, 54.31, 271.61]
                    ],
-                   "maxContent": 38.39,
+                   "maxContent": 46.31,
                    "ellipsis": true,
                    "whiteSpace": "nowrap",
                    "align": "start",
@@ -11930,7 +11930,7 @@
                     "weight": 400,
                     "family": "Segoe UI"
                    },
-                   "locale": "Windowless.t.9b3cbed5c4",
+                   "locale": "Windowless.t.b7ac1c49db",
                    "anchor": "left"
                   },
                   "growth": "D3",
@@ -14811,8 +14811,8 @@
                 "ph": [0, 0.0, 0, 0],
                 "children": [
                  {
-                  "name": "td:9b3cbed5c4",
-                  "id": "td:9b3cbed5c4",
+                  "name": "td:b7ac1c49db",
+                  "id": "td:b7ac1c49db",
                   "kind": "Box",
                   "layout": "text",
                   "box": [10, 275.19, 274, 26],
@@ -14828,16 +14828,16 @@
                    "text": "Text"
                   },
                   "text": {
-                   "key": "9b3cbed5c4",
-                   "src": "Zoom",
-                   "en": "Zoom",
+                   "key": "b7ac1c49db",
+                   "src": "Enlarge",
+                   "en": "Enlarge",
                    "sample": false,
                    "role": "Body",
                    "lineHeight": 13.42,
                    "lines": [
-                    [16, 279.47, 46.39, 295.47]
+                    [16, 279.47, 54.31, 295.47]
                    ],
-                   "maxContent": 38.39,
+                   "maxContent": 46.31,
                    "ellipsis": true,
                    "whiteSpace": "nowrap",
                    "align": "start",
@@ -14849,7 +14849,7 @@
                     "weight": 400,
                     "family": "Segoe UI"
                    },
-                   "locale": "Windowless.t.9b3cbed5c4",
+                   "locale": "Windowless.t.b7ac1c49db",
                    "anchor": "left"
                   },
                   "growth": "D3",
@@ -17837,8 +17837,8 @@
                 "ph": [0, 0.0, 0, 0],
                 "children": [
                  {
-                  "name": "td:9b3cbed5c4",
-                  "id": "td:9b3cbed5c4",
+                  "name": "td:b7ac1c49db",
+                  "id": "td:b7ac1c49db",
                   "kind": "Box",
                   "layout": "text",
                   "box": [10, 275.19, 274, 26],
@@ -17854,16 +17854,16 @@
                    "text": "Text"
                   },
                   "text": {
-                   "key": "9b3cbed5c4",
-                   "src": "Zoom",
-                   "en": "Zoom",
+                   "key": "b7ac1c49db",
+                   "src": "Enlarge",
+                   "en": "Enlarge",
                    "sample": false,
                    "role": "Body",
                    "lineHeight": 13.42,
                    "lines": [
-                    [16, 279.47, 46.39, 295.47]
+                    [16, 279.47, 54.31, 295.47]
                    ],
-                   "maxContent": 38.39,
+                   "maxContent": 46.31,
                    "ellipsis": true,
                    "whiteSpace": "nowrap",
                    "align": "start",
@@ -17875,7 +17875,7 @@
                     "weight": 400,
                     "family": "Segoe UI"
                    },
-                   "locale": "Windowless.t.9b3cbed5c4",
+                   "locale": "Windowless.t.b7ac1c49db",
                    "anchor": "left"
                   },
                   "growth": "D3",

@@ -2,7 +2,7 @@
  "format": 1,
  "page": "06-profiles-import-preview-source-line-focus",
  "source": "06-profiles-import-preview-source-line-focus.html",
- "sha256": "ddc4123613e83e0140965c51089d852d64c98121ca9a5b36551b96021dbb6bd8",
+ "sha256": "d2abf46274731eca6b0bd94c1086f5331b44d2144e8d57f44bcb417837589e48",
  "edge": "Edge 159.0.0.0",
  "readings": ["D1", "D2", "D3"],
  "views": [
@@ -1569,8 +1569,8 @@
                 "ph": [0, 0.0, 0, 0],
                 "children": [
                  {
-                  "name": "td:9b3cbed5c4",
-                  "id": "td:9b3cbed5c4",
+                  "name": "td:b7ac1c49db",
+                  "id": "td:b7ac1c49db",
                   "kind": "Label",
                   "layout": "text",
                   "box": [10, 259.5, 274, 26],
@@ -1586,16 +1586,16 @@
                    "text": "Text"
                   },
                   "text": {
-                   "key": "9b3cbed5c4",
-                   "src": "Zoom",
-                   "en": "Zoom",
+                   "key": "b7ac1c49db",
+                   "src": "Enlarge",
+                   "en": "Enlarge",
                    "sample": false,
                    "role": "Body",
                    "lineHeight": 13.42,
                    "lines": [
-                    [16, 263.78, 46.39, 279.78]
+                    [16, 263.78, 54.31, 279.78]
                    ],
-                   "maxContent": 38.39,
+                   "maxContent": 46.31,
                    "ellipsis": true,
                    "whiteSpace": "nowrap",
                    "align": "start",
@@ -1607,7 +1607,7 @@
                     "weight": 400,
                     "family": "Segoe UI"
                    },
-                   "locale": "Windowless.t.9b3cbed5c4",
+                   "locale": "Windowless.t.b7ac1c49db",
                    "anchor": "left"
                   },
                   "growth": "D3",
