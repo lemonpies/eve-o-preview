@@ -759,11 +759,11 @@ namespace EveOPreview.View.Windowless
 			}
 		}
 
-		// An element went live or out (enabled, disabled, shown, hidden, its own or a parent's): each hidden box takes its element's state, so a
-		// box behind a disabled or hidden face can't keep the focus, type or capture
-		internal void LiveChanged()
+		// An element went live or out (enabled, disabled, shown, hidden): its own hidden box and each one under it, the only ones it can change,
+		// take their element's state, so a box behind a disabled or hidden face can't keep the focus, type or capture
+		internal void LiveChanged(Element changed)
 		{
-			foreach (Element element in this.Elements)
+			foreach (Element element in changed.Descendants())
 			{
 				Control control = element.HiddenControl;
 				if (control == null)
@@ -879,6 +879,9 @@ namespace EveOPreview.View.Windowless
 				throw new InvalidOperationException(element.Name + ": its hidden control was disposed when it left a canvas; an element removed from a canvas is not added again");
 			}
 
+			// Its element's state from the start (LiveChanged tells it each change from here on)
+			control.Enabled = element.IsLive;
+
 			// A text box's or key box's own box waits outside the canvas until its element takes the focus (FocusElement): a table's rows
 			// kept a child window each, which a scroll moved, a selection repainted and a wizard step made and destroyed again
 			if (element.OwnsHiddenControl && !ReferenceEquals(element, this._focused))
@@ -895,6 +898,7 @@ namespace EveOPreview.View.Windowless
 			if (!this.Controls.Contains(control))
 			{
 				this.Controls.Add(control);
+				this._attachedHidden[control] = element;
 			}
 
 			// A due pass places it when it runs, as LayoutHiddenControls does (M1): reading the element's bounds now would run it (the F1)
@@ -942,13 +946,9 @@ namespace EveOPreview.View.Windowless
 				return;
 			}
 
-			foreach (Element element in this.Elements)
+			foreach (KeyValuePair<Control, Element> attached in this._attachedHidden)
 			{
-				Control hidden = element.HiddenControl;
-				if (hidden != null && this.Controls.Contains(hidden))
-				{
-					this.PlaceHiddenControl(element, hidden);
-				}
+				this.PlaceHiddenControl(attached.Value, attached.Key);
 			}
 		}
 
