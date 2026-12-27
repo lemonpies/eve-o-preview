@@ -17,7 +17,7 @@ namespace EveOPreview.View
 		private PartPlace OverlayLabelPlace => ThumbnailConfiguration.PlaceOf(this._config.OverlayLabelPlace, this._config.OverlayLabelAnchor);
 		private PartPlace SystemNameLabelPlace => ThumbnailConfiguration.PlaceOf(this._config.SystemNameLabelPlace, this._config.SystemNameLabelAnchor);
 		private PartPlace ClientLabelPlace => ThumbnailConfiguration.PlaceOf(this._config.ClientLabelPlace, this._config.ClientLabelAnchor);
-		private PartPlace WormholeClassPlace => ThumbnailConfiguration.PlaceOf(this._config.WormholeClassPlace, ThumbnailLimits.WormholeClassAnchorDefault);
+		private PartPlace WormholeClassPlace => this._config.WormholeClassPlace ?? ThumbnailLimits.WormholeClassPlaceDefault;
 		private PartPlace GameLogIconPlace => ThumbnailConfiguration.PlaceOf(this._config.GameLogIconPlace, this._config.GameLogIconAnchor);
 
 		public void SetHighlight(bool forceSet = false)

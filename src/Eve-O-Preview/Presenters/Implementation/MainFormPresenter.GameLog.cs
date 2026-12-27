@@ -33,7 +33,7 @@ namespace EveOPreview.Presenters
 				DamageIncomingColor = profile.GameLogDamageIncomingColor ?? ThumbnailLimits.GameLogDamageIncomingColorDefault,
 				DamageOutgoingColor = profile.GameLogDamageOutgoingColor ?? ThumbnailLimits.GameLogDamageOutgoingColorDefault,
 				WormholeClass = profile.GameLogWormholeClass,
-				WormholeClassPlace = ThumbnailConfiguration.PlaceOf(profile.WormholeClassPlace, ThumbnailLimits.WormholeClassAnchorDefault),
+				WormholeClassPlace = profile.WormholeClassPlace ?? ThumbnailLimits.WormholeClassPlaceDefault,
 				WormholeClassFont = profile.WormholeClassFont,
 				LimitSymbols = profile.GameLogLimitSimultaneousSymbols,
 				MaxSymbols = profile.GameLogMaxSimultaneousSymbols,
@@ -148,7 +148,7 @@ namespace EveOPreview.Presenters
 			profile.GameLogDamageIncomingColor = ThumbnailLimits.UnlessDefault(choices.DamageIncomingColor, ThumbnailLimits.GameLogDamageIncomingColorDefault);
 			profile.GameLogDamageOutgoingColor = ThumbnailLimits.UnlessDefault(choices.DamageOutgoingColor, ThumbnailLimits.GameLogDamageOutgoingColorDefault);
 			profile.GameLogWormholeClass = choices.WormholeClass;
-			profile.WormholeClassPlace = (choices.WormholeClassPlace == PartPlace.FromAnchor(ThumbnailLimits.WormholeClassAnchorDefault)) ? (PartPlace?)null : choices.WormholeClassPlace;
+			profile.WormholeClassPlace = choices.WormholeClassPlace;
 			// an unchanged default font stays unset, so the profile leaves the key out
 			if (classFontChanged)
 			{

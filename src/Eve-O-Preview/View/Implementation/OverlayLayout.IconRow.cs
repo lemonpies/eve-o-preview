@@ -15,7 +15,9 @@ namespace EveOPreview.View
 		public const int IconMaxHeight = 32;
 		public const int MinSizePercent = ThumbnailLimits.GameLogIconSizePercentMin;
 		public const int MaxSizePercent = ThumbnailLimits.GameLogIconSizePercentMax;
-		public const int DefaultSizePercent = ThumbnailLimits.GameLogIconSizePercentDefault;
+		// The size an icon has before the player's Size setting (whose own default is GameLogIconSizePercentDefault): the DPS meter's text
+		// follows it, and the Dummy preview's symbols are drawn at it
+		public const int DefaultSizePercent = 100;
 
 		// Below this an icon is a plain coloured dot
 		public const int DotBelow = 12;

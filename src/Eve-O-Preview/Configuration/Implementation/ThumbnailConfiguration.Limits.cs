@@ -88,17 +88,20 @@ namespace EveOPreview.Configuration.Implementation
 		// patterned styles of earlier as Dash, ThumbnailConfiguration.LoadedOutlineStyle)
 		public const OutlineStyle ActiveClientHighlightDashStyleDefault = OutlineStyle.DualComet;
 		public const ZoomAnchor ThumbnailZoomAnchorDefault = ZoomAnchor.NW;
-		public const ZoomAnchor OverlayLabelAnchorDefault = ZoomAnchor.NW;
+		// The character name: the left edge, a hair under the top. Its place is off the nine anchors, so the anchor is only what a version
+		// that knows no places reads
+		public const ZoomAnchor OverlayLabelAnchorDefault = ZoomAnchor.N;
+		public static readonly PartPlace OverlayLabelPlaceDefault = new PartPlace(0.0, 0.001);
 		public const ZoomAnchor SystemNameLabelAnchorDefault = ZoomAnchor.SE;
-		// The character label's own place: middle of the right edge, which no other overlay element uses by default (character name NW,
-		// system name SE, status events W)
-		public const ZoomAnchor ClientLabelAnchorDefault = ZoomAnchor.E;
-		// The status markers' block stands in any of the nine places; its own place is the middle
-		public const ZoomAnchor GameLogIconAnchorDefault = ZoomAnchor.C;
+		// The custom label: the bottom left corner
+		public const ZoomAnchor ClientLabelAnchorDefault = ZoomAnchor.SW;
+		// The status markers' block: the left edge, just under the middle. Its place is off the nine anchors, as the character name's is
+		public const ZoomAnchor GameLogIconAnchorDefault = ZoomAnchor.SW;
+		public static readonly PartPlace GameLogIconPlaceDefault = new PartPlace(0.0, 0.511);
 		// The damage meter's block: the top right, which no other component uses by default (the ISK counter's text is at the bottom left)
 		public const ZoomAnchor GameLogDamageAnchorDefault = ZoomAnchor.NE;
-		// The wormhole class: the bottom middle, beside System name at the bottom right; no other component uses it by default
-		public const ZoomAnchor WormholeClassAnchorDefault = ZoomAnchor.S;
+		// The wormhole class: the right edge, above System name at the bottom right. It has no anchor key
+		public static readonly PartPlace WormholeClassPlaceDefault = new PartPlace(1.0, 0.859);
 		// The damage meter's lines until the player picks other colours: incoming damage in red, outgoing in cyan
 		public static readonly Color GameLogDamageIncomingColorDefault = Color.FromArgb(239, 68, 68);
 		public static readonly Color GameLogDamageOutgoingColorDefault = Color.FromArgb(34, 211, 238);
@@ -114,9 +117,10 @@ namespace EveOPreview.Configuration.Implementation
 		// The size of the icon row, in percent of the size that follows the preview (OverlayLayout.IconSize)
 		public const int GameLogIconSizePercentMin = 75;
 		public const int GameLogIconSizePercentMax = 600;
-		public const int GameLogIconSizePercentDefault = 100;
-		// How many symbols the status markers' row shows at once, the most urgent first, once the player ticks "Only show N symbols
-		// simultaneously per preview" (GameLogLimitSimultaneousSymbols, unticked by default: every active symbol shows). The number runs from
+		// Half of the largest size
+		public const int GameLogIconSizePercentDefault = 300;
+		// How many symbols the status markers' row shows at once, the most urgent first, while "Only show N symbols
+		// simultaneously per preview" is ticked (GameLogLimitSimultaneousSymbols, ticked by default). The number runs from
 		// 1 to the count of statuses (StatusOrder.DefaultNames); a fresh profile starts it at 4. Unticked, the row's cap is the maximum
 		public const int GameLogMaxSymbolsMin = 1;
 		public const int GameLogMaxSymbolsMax = 19;
@@ -152,7 +156,7 @@ namespace EveOPreview.Configuration.Implementation
 		#endregion
 
 		#region Fonts
-		public const float DefaultFontSize = 10.0f;
+		public const float DefaultFontSize = 11.0f;
 		public const FontStyle DefaultFontStyle = FontStyle.Bold;
 		public static FontFamily DefaultFontFamily => FontFamily.GenericSansSerif;
 
