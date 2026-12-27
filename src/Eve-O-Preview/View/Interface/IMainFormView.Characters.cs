@@ -174,7 +174,8 @@ namespace EveOPreview.View
 	// One window of another program that is open now, as the Characters page's Other programs tab lists it: the program (its
 	// process name), the window's title, the name of the entry that takes the window (the tick), or null while none does, and the
 	// window's own icon, or null while none was read (the Add application dialog draws its App glyph then). The tab is a picker of
-	// what is open: the list is read afresh, not kept
+	// what is open: the list is read afresh, not kept. Listed by process (Match), a row is a program, shown by one of its windows, and the
+	// entry is the one for the whole program
 	public sealed class OpenWindowRow
 	{
 		// What a drag from the tab carries for a window with no entry yet: the title behind this mark, which the presenter turns into
@@ -193,6 +194,8 @@ namespace EveOPreview.View
 		public string Title { get; }
 		public string EntryName { get; }
 		public ProgramIcon Icon { get; }
+		// How the entry a tick on this row makes finds its window
+		public EntryMatch Match { get; init; }
 		public bool Ticked => this.EntryName != null;
 	}
 
@@ -202,8 +205,8 @@ namespace EveOPreview.View
 		// as the view's other pushes of plain data are: a method here would be classed as a dialog by the test view
 		IReadOnlyList<OpenWindowRow> OpenWindows { get; set; }
 		// The tab is in front (it was picked, the page was shown again, or its timer ticked): the presenter reads the open windows and
-		// pushes them
-		Action OpenWindowsRefreshRequested { get; set; }
+		// pushes them, one row per window or, by process, one per program
+		Action<EntryMatch> OpenWindowsRefreshRequested { get; set; }
 		// The Add application dialog closed: the icons read while it was open are forgotten, and an icon read still out is dropped
 		Action OpenWindowsClosed { get; set; }
 		// (program, window title, ticked): the player ticked a window, which makes it an entry, or unticked it, which takes its entry away

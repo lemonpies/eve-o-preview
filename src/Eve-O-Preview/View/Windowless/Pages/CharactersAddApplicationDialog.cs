@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Drawing;
 using System.Globalization;
 using System.Linq;
+using EveOPreview.Configuration;
 using EveOPreview.View.Windowless.Layout;
 
 namespace EveOPreview.View.Windowless.Pages
@@ -11,8 +12,8 @@ namespace EveOPreview.View.Windowless.Pages
 	/// The Add application dialog (D1): 480 px, the open windows of other programs in a table (Add / Window / Program), searched by the box
 	/// above it and read again by Refresh; a tick makes a window an entry of the Characters page, unticking takes its entry away; the footer
 	/// counts the entries ("{0} applications added", "{0} application added" for one); Close. The dialog keeps no setting: the host gives it
-	/// the open windows and hands each tick on. Each Window cell starts with the window's own icon, the App glyph while it has none (task
-	/// 1342): the dialog makes one bitmap per icon and owns it, as the cells' icons only draw it
+	/// the open windows and hands each tick on. Each Window cell starts with the window's own icon, the App glyph while it has none: the dialog
+	/// makes one bitmap per icon and owns it, as the cells' icons only draw it. By process each row is a program, shown by its top window
 	/// </summary>
 	internal sealed class CharactersAddApplicationDialog : IDisposable
 	{
@@ -88,7 +89,7 @@ namespace EveOPreview.View.Windowless.Pages
 		/// <summary>(program, window title, ticked): a window ticked (it becomes an entry) or unticked (its entry goes).</summary>
 		internal Action<string, string, bool> WindowTicked { get; set; }
 
-		/// <summary>The rows shown now, by key (program and title).</summary>
+		/// <summary>The rows shown now, by key (KeyOf).</summary>
 		internal IReadOnlyList<string> Shown => this.Table.Keys;
 
 		internal string Row(string key, params string[] args) => ProfilesPage.Row(key, this._language, args);
@@ -96,7 +97,7 @@ namespace EveOPreview.View.Windowless.Pages
 		/// <summary>The open windows, read afresh, in the order they come; the search, the ticks and the selected window as they stand.</summary>
 		internal void SetWindows(IReadOnlyList<OpenWindowRow> windows)
 		{
-			// One row per key (program and title): two windows alike are one row, the first kept, so the table never holds a key twice
+			// One row per key: two windows alike are one row, the first kept, so the table never holds a key twice
 			this._windows = (windows ?? Array.Empty<OpenWindowRow>()).GroupBy(KeyOf, StringComparer.Ordinal).Select(same => same.First()).ToList();
 			List<Bitmap> replaced = this.TakePictures();
 			this.ShowRows();
@@ -133,7 +134,8 @@ namespace EveOPreview.View.Windowless.Pages
 			return replaced;
 		}
 
-		internal static string KeyOf(OpenWindowRow window) => window.Program + "\n" + window.Title;
+		/// <summary>A row's key: its program and title; listed by process the program alone, whose window's title may change while the dialog is open.</summary>
+		internal static string KeyOf(OpenWindowRow window) => window.Match == EntryMatch.Process ? window.Program : window.Program + "\n" + window.Title;
 
 		private void ShowRows()
 		{

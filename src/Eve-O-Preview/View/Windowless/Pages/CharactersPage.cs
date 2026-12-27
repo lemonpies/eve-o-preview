@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Windows.Forms;
+using EveOPreview.Configuration;
 using EveOPreview.View.Windowless.Layout;
 
 namespace EveOPreview.View.Windowless.Pages
@@ -78,6 +79,12 @@ namespace EveOPreview.View.Windowless.Pages
 		private const string LineView = "dialog-keys-of-minimize-all-clients-4a-another-hotkey-has-the-key-single-lin-dark";
 		private const string LineKey = "kmsg.err:c220764313";
 
+		/// <summary>The Add application… button, and its menu's rows: how the entry a tick makes finds its window.</summary>
+		internal const string AddApplicationButton = "btn:e5db594405";
+		internal const string ByProcessRow = "ad6ca41fad";
+		internal const string ByTitleRow = "21270ee7b0";
+		private static readonly (string Row, EntryMatch Match)[] AddApplicationMenu = { (ByProcessRow, EntryMatch.Process), (ByTitleRow, EntryMatch.WindowTitle) };
+
 		private const int LabelColumn = 1;
 		private const int HotkeyColumn = 2;
 		private const int GearColumn = 6;
@@ -89,6 +96,7 @@ namespace EveOPreview.View.Windowless.Pages
 		private readonly HashSet<string> _labelTyped = new HashSet<string>(StringComparer.Ordinal);
 		private readonly Dictionary<string, CharacterEntry> _byTitle = new Dictionary<string, CharacterEntry>(StringComparer.Ordinal);
 		private (Element Box, string Text) _empty;
+		private ButtonElement _addApplicationButton;
 		private Element _line;
 		private string _refusal;
 		private HashSet<string> _held = new HashSet<string>(StringComparer.Ordinal);
@@ -102,6 +110,9 @@ namespace EveOPreview.View.Windowless.Pages
 
 		/// <summary>The selected row's title, or null.</summary>
 		internal string SelectedTitle => this.Rows.SelectedKey;
+
+		/// <summary>A row of Add application…'s menu was chosen: the dialog opens for entries that find their window this way.</summary>
+		internal Action<EntryMatch> AddApplicationChosen { get; set; }
 
 		/// <summary>(title, label): a Label cell's text committed by Enter or by leaving the cell (P14); the empty text clears the label.</summary>
 		internal Action<string, string> LabelCommitted { get; set; }
@@ -163,6 +174,14 @@ namespace EveOPreview.View.Windowless.Pages
 			this.Quietly(() => this.Rows.SelectedKey = chosen);
 			this.Canvas.FlushLayout();
 			this.WireRows();
+		}
+
+		/// <summary>Opens Add application…'s menu, as a click on the button does (a settings-search hit).</summary>
+		internal void OpenAddApplicationMenu()
+		{
+			// The menu closes when its button isn't the focused element
+			this.Canvas.FocusElement(this._addApplicationButton);
+			this._addApplicationButton.OpenMenu();
 		}
 
 		/// <summary>Characters A to Z by the name shown, online and offline mixed, then the application windows A to Z (P26).</summary>
@@ -240,6 +259,11 @@ namespace EveOPreview.View.Windowless.Pages
 			this.Rows.AddsTags = true;
 			// Every row's gear has the custom mark, shown where the character has settings of its own (FillRow)
 			this.Rows.AddsGearDots = true;
+
+			// Add application… opens a menu, as Setup's Import configuration… does; as wide as the button or its widest row
+			this._addApplicationButton = this.Find<ButtonElement>(CharactersPage.AddApplicationButton);
+			this._addApplicationButton.MenuItems = CharactersPage.AddApplicationMenu.Select(item => this.Row(item.Row)).ToArray();
+			this._addApplicationButton.MenuChosen += (sender, index) => this.Raise(() => this.AddApplicationChosen?.Invoke(CharactersPage.AddApplicationMenu[index].Match));
 
 			// The search box keeps the rows whose name holds its text (P6)
 			this._searchTextField.ValueChanged += (sender, e) => this.ShowRows(this.Rows.SelectedKey);

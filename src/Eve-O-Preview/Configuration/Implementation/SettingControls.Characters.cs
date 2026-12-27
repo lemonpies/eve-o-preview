@@ -8,7 +8,7 @@ namespace EveOPreview.Configuration
 	//   col:<n>           the table's column n on the selected row
 	//   more:<s>[:<id>]   the selected row's More settings window, section s open, the element id focused (else the section)
 	//   add:<t>           the Add character dialog on tab t
-	//   app               the Add application dialog
+	//   app               the Add application button's menu, which opens the dialog
 	public static partial class SettingControls
 	{
 		// The page name the drawn Characters page's settings are registered on

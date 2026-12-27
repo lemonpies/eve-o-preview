@@ -125,7 +125,7 @@ namespace EveOPreview.View
 		private void BindCharactersPage(CharactersPage page)
 		{
 			page.AddCharacterClicked = () => this.RunAfterClick(() => this.CharacterImportRequested?.Invoke());
-			page.AddApplicationClicked = () => this.RunAfterClick(this.ShowAddApplication);
+			page.AddApplicationChosen = match => this.RunAfterClick(() => this.ShowAddApplication(match));
 			page.LabelCommitted = (title, label) => this.CharacterLabelChanged?.Invoke(title, label);
 			page.HotkeyChanged = (title, key) => this.ClientHotkeyChanged?.Invoke(title, key);
 			page.NeverMinimizeChanged = (title, on) => this.CharacterNeverAutoMinimizeChanged?.Invoke(title, on);
@@ -143,7 +143,7 @@ namespace EveOPreview.View
 		}
 
 		// A search hit on the page (SettingControls.Characters.cs names the places): a column focuses the selected row's cell; a setting of the
-		// More settings window opens the selected row's window with its section open; Add character and Add application open their dialogs
+		// More settings window opens the selected row's window with its section open; Add character opens its dialog, Add application its button's menu
 		private void ShowCharactersSearchHit(string control)
 		{
 			this.ShowMenuItem(SettingsShell.CharactersItem);
@@ -180,7 +180,7 @@ namespace EveOPreview.View
 			}
 			else if (control == SettingControls.AddApplicationHit)
 			{
-				this.RunAfterClick(this.ShowAddApplication);
+				this.RunAfterClick(page.OpenAddApplicationMenu);
 			}
 		}
 

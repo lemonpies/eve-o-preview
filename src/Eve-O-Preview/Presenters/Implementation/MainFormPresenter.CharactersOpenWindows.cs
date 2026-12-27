@@ -10,7 +10,9 @@ using OpenWindowRead = (string Program, string Title, string AppId, System.IntPt
 
 namespace EveOPreview.Presenters
 {
-	// The Characters page's Other programs tab: a picker of the windows that are open now. The read composes the two reads the Add program
+	// The Add application dialog of the Characters page and the setup wizard's Step 2: a picker of the windows that are open now, one row per
+	// window (By window title: a tick makes an entry for its title) or one per program (By process name: a tick makes the entry for the
+	// program, the window used last). The read composes the two reads the Add program
 	// dialog uses (IProcessMonitor.GetProgramsWithWindows, then GetProgramWindows of each program), so it takes nothing that isn't taken
 	// already (a title and an app ID) and never lists EVE's own program: its clients are the characters of the other two tabs. A tick
 	// makes the window an entry through the path Application… of "+ Add…" took before it was removed (AddEntryFromChoice,
@@ -22,6 +24,8 @@ namespace EveOPreview.Presenters
 		// The last read, as the monitor gave it, and the rows made from it with the profile's entries
 		private List<OpenWindowRead> _openWindowsRead = new List<OpenWindowRead>();
 		private IReadOnlyList<OpenWindowRow> _openWindows = Array.Empty<OpenWindowRow>();
+		// What the dialog lists, by the entries its ticks make: the windows, or the programs
+		private EntryMatch _openWindowsMatch = EntryMatch.WindowTitle;
 		// A read is on its way: the view's timer asks again after the answer is shown, not while one is out
 		private bool _openWindowsReading;
 
@@ -36,13 +40,13 @@ namespace EveOPreview.Presenters
 
 		private void InitOpenWindows()
 		{
-			this.View.OpenWindowsRefreshRequested = this.UserEdit(this.RefreshOpenWindows);
+			this.View.OpenWindowsRefreshRequested = this.UserEdit<EntryMatch>(this.RefreshOpenWindows);
 			this.View.OpenWindowTicked = this.UserEdit<string, string, bool>(this.TickOpenWindow);
 			this.View.OpenWindowsClosed = this.ForgetOpenWindowIcons;
 		}
 
 		// The windows of the programs that have one, EVE's and EVE-O's own left out by the monitor (and EVE's program once more here, by the
-		// test the monitor uses). Windows with no title are no picker's row. Top first within a program is not kept: by program, then title.
+		// test the monitor uses). Windows with no title are no picker's row. By program, the top window first, as the monitor gives them.
 		// Each window's handle is kept for its icon (MainFormPresenter.CharactersOpenWindowIcons.cs)
 		private List<OpenWindowRead> ReadOpenWindows()
 		{
@@ -69,7 +73,15 @@ namespace EveOPreview.Presenters
 			}
 
 			return MainFormPresenter.DistinctOpenWindows(read)
-				.OrderBy(window => window.Program, StringComparer.OrdinalIgnoreCase).ThenBy(window => window.Title, StringComparer.CurrentCultureIgnoreCase).ToList();
+				.OrderBy(window => window.Program, StringComparer.OrdinalIgnoreCase).ToList();
+		}
+
+		// The windows of the last read the dialog lists: each, by program and title, or by process the top one of each program
+		private List<OpenWindowRead> ListedOpenWindows()
+		{
+			return (this._openWindowsMatch == EntryMatch.Process)
+				? this._openWindowsRead.GroupBy(window => (window.Program ?? string.Empty).Trim(), StringComparer.OrdinalIgnoreCase).Select(program => program.First()).ToList()
+				: this._openWindowsRead.OrderBy(window => window.Program, StringComparer.OrdinalIgnoreCase).ThenBy(window => window.Title, StringComparer.CurrentCultureIgnoreCase).ToList();
 		}
 
 		// Two open windows of one program with one title (two "Untitled - Notepad") are one row, the first read kept: a tick finds its row by
@@ -94,9 +106,16 @@ namespace EveOPreview.Presenters
 		// and the static window walk only, and nothing of the monitor's own state: the same calls the dialogs make on the UI thread. The
 		// view's timer asks again every few seconds while the tab is in front, so a program started after the page opened appears. The rows
 		// are shown before any icon is read, with the App glyph where no icon is known yet, so a hung program never holds the list back; the
-		// icons follow (ReadOpenWindowIcons), only while the dialog that asked is still open
-		private async void RefreshOpenWindows()
+		// icons follow (ReadOpenWindowIcons), only while the dialog that asked is still open. The dialog opened by the menu's other row shows
+		// the last read its own way at once, so no row of the way before is ticked in it
+		private async void RefreshOpenWindows(EntryMatch match)
 		{
+			if (match != this._openWindowsMatch)
+			{
+				this._openWindowsMatch = match;
+				this.PublishOpenWindows();
+			}
+
 			if (this._openWindowsReading)
 			{
 				return;
@@ -135,9 +154,11 @@ namespace EveOPreview.Presenters
 		private void PublishOpenWindows()
 		{
 			using IDisposable push = this.PushingToView();
-			List<OpenWindowRow> rows = this._openWindowsRead
-				.Select(window => new OpenWindowRow(window.Program, window.Title, this.EntryNameOfOpenWindow(window.Program, window.Title, window.AppId),
-					this.IconOfOpenWindow(window.Handle, window.Program)))
+			EntryMatch match = this._openWindowsMatch;
+			List<OpenWindowRow> rows = this.ListedOpenWindows()
+				.Select(window => new OpenWindowRow(window.Program, window.Title,
+					(match == EntryMatch.Process) ? this.EntryNameOfProgram(window.Program) : this.EntryNameOfOpenWindow(window.Program, window.Title, window.AppId, true),
+					this.IconOfOpenWindow(window.Handle, window.Program)) { Match = match })
 				.ToList();
 			this._openWindows = rows;
 			this.View.OpenWindows = rows;
@@ -145,24 +166,33 @@ namespace EveOPreview.Presenters
 
 		// The name of the entry made for this window: the first the resolver would give it (WindowIdentity.Matches, among the usable entries
 		// of the window's program, which has to be on the list); null when there is none. The entry for the whole program isn't one: it takes
-		// any window, and a tick here is for one
-		private string EntryNameOfOpenWindow(string program, string title, string appId)
+		// any window, and a tick here is for one. byTitleOnly: nor is one for an app window (the dialog's rows by window title)
+		private string EntryNameOfOpenWindow(string program, string title, string appId, bool byTitleOnly = false)
 		{
-			if (!this._configuration.GetExecutablesToPreview().Any(listed => MainFormPresenter.IsSameProgram(listed, program)))
-			{
-				return null;
-			}
-
-			return WindowIdentity.EntriesOf(this._configuration.OtherPrograms, program)
-				.FirstOrDefault(entry => !entry.IsWholeProgram && WindowIdentity.Matches(entry, title, appId))?.Name;
+			return this.EntriesOfListedProgram(program)
+				.FirstOrDefault(entry => !(byTitleOnly ? entry.IsByProcess : entry.IsWholeProgram) && WindowIdentity.Matches(entry, title, appId))?.Name;
 		}
 
-		// A window was ticked (it becomes an entry) or unticked (its entry goes). The list is shown again as the profile has it after
-		// either, so a question answered No, a refused name or a profile loaded meanwhile puts the tick back
+		// The name of the entry for the whole program, or null
+		private string EntryNameOfProgram(string program)
+		{
+			return this.EntriesOfListedProgram(program).FirstOrDefault(entry => entry.IsWholeProgram)?.Name;
+		}
+
+		private IEnumerable<OtherProgramEntry> EntriesOfListedProgram(string program)
+		{
+			return this._configuration.GetExecutablesToPreview().Any(listed => MainFormPresenter.IsSameProgram(listed, program))
+				? WindowIdentity.EntriesOf(this._configuration.OtherPrograms, program)
+				: Enumerable.Empty<OtherProgramEntry>();
+		}
+
+		// A row was ticked (its window, or by process its program, becomes an entry) or unticked (its entry goes). The list is shown again as
+		// the profile has it after either, so a question answered No, a refused name or a profile loaded meanwhile puts the tick back
 		private async void TickOpenWindow(string program, string title, bool ticked)
 		{
+			// By process the program is the row: its window's title may have changed since the tick's row was drawn
 			OpenWindowRow row = this._openWindows.FirstOrDefault(window => string.Equals(window.Program, program, StringComparison.OrdinalIgnoreCase)
-				&& string.Equals(window.Title, title, StringComparison.Ordinal));
+				&& ((window.Match == EntryMatch.Process) || string.Equals(window.Title, title, StringComparison.Ordinal)));
 			if ((row == null) || (ticked == row.Ticked))
 			{
 				this.PublishOpenWindows();
@@ -171,8 +201,8 @@ namespace EveOPreview.Presenters
 
 			if (ticked)
 			{
-				int loads = this._profileLoads;
-				string name = this.AddEntryForOpenWindow(row, loads, out bool moved);
+				bool moved = false;
+				string name = (row.Match == EntryMatch.Process) ? this.AddEntryForProgram(row.Program) : this.AddEntryForOpenWindow(row, this._profileLoads, out moved);
 				if (name != null)
 				{
 					// The row shows its tick at once, not when the save is done: an untick in between is a real one, not a no-op against
@@ -190,6 +220,42 @@ namespace EveOPreview.Presenters
 			this.PublishOpenWindows();
 		}
 
+		// The program of a tick or a drop as the profile lists it, or null while it is new to the list. False: it can have no entry (EVE's
+		// program, or one new to the list whose name an entry has)
+		private bool CanHaveEntry(string program, out string listed)
+		{
+			listed = null;
+			if (MainFormPresenter.IsEveProgram(program))
+			{
+				return false;
+			}
+
+			listed = this._configuration.GetExecutablesToPreview().FirstOrDefault(name => MainFormPresenter.IsSameProgram(name, program));
+			return (listed != null) || !this.ProgramNameIsEntryName(program);
+		}
+
+		// The entry a tick by process makes: the program's own, for its window used last, named as the program (another name only where that
+		// one can't be an entry's). The program is added when it is new to the list. Null: nothing was made. The caller saves
+		private string AddEntryForProgram(string program)
+		{
+			if (!this.CanHaveEntry(program, out string listed))
+			{
+				return null;
+			}
+
+			if (listed == null)
+			{
+				this._configuration.AddExecutableToPreview(program);
+			}
+
+			OtherProgramEntry entry = new OtherProgramEntry { Match = EntryMatch.Process, Windows = EntryWindows.LastUsed };
+			this.OtherProgramRecord(listed ?? program).Entries.Add(entry);
+			// Named once it is the program's: only its own entry may have a program's name
+			string name = WindowIdentity.ProgramKey(program.Trim());
+			entry.Name = (this.EntryNameProblemText(name, entry) == null) ? name : this.FreeEntryName(name);
+			return entry.Name;
+		}
+
 		// The entry a tick or a drop makes for an open window, through the checks and the edit of the Other programs page's code: the program
 		// is added when it is new to the list, the name is a free one made from the title (as "New
 		// entry from window…" suggests it), and the settings saved under the window's title go to the entry only when the entry takes that
@@ -199,13 +265,7 @@ namespace EveOPreview.Presenters
 		{
 			moved = false;
 			string program = row.Program;
-			if (MainFormPresenter.IsEveProgram(program))
-			{
-				return null;
-			}
-
-			string listed = this._configuration.GetExecutablesToPreview().FirstOrDefault(name => MainFormPresenter.IsSameProgram(name, program));
-			if ((listed == null) && this.ProgramNameIsEntryName(program))
+			if (!this.CanHaveEntry(program, out string listed))
 			{
 				return null;
 			}

@@ -1378,7 +1378,9 @@
         "Windowless.t.596436183c": "Character Selection Screen",
         "Windowless.t.e07b3307b6": "Character login screen behavior, retention and exclusion",
         "Windowless.t.210ef1765e": "Character Selection Screen…",
-        "Windowless.t.6ce4009c45": "Character Selection Screen in profile {0}"
+        "Windowless.t.6ce4009c45": "Character Selection Screen in profile {0}",
+        "Windowless.t.ad6ca41fad": "By process name",
+        "Windowless.t.21270ee7b0": "By window title"
     },
     "zh-CN": {
         "MainForm": "EVE-O-Preview zh-CN",
@@ -2656,7 +2658,9 @@
         "Windowless.t.596436183c": "角色选择界面",
         "Windowless.t.e07b3307b6": "角色登录界面的行为、保留与排除",
         "Windowless.t.210ef1765e": "角色选择界面…",
-        "Windowless.t.6ce4009c45": "配置文件 {0} 中的角色选择界面"
+        "Windowless.t.6ce4009c45": "配置文件 {0} 中的角色选择界面",
+        "Windowless.t.ad6ca41fad": "按进程名称",
+        "Windowless.t.21270ee7b0": "按窗口标题"
     },
     "de-DE": {
         "MainForm": "EVE-O-Preview de-DE",
@@ -3934,7 +3938,9 @@
         "Windowless.t.596436183c": "Charakterauswahlbildschirm",
         "Windowless.t.e07b3307b6": "Verhalten, Beibehaltung und Ausschluss am Charakter-Anmeldebildschirm",
         "Windowless.t.210ef1765e": "Charakterauswahlbildschirm…",
-        "Windowless.t.6ce4009c45": "Charakterauswahlbildschirm im Profil {0}"
+        "Windowless.t.6ce4009c45": "Charakterauswahlbildschirm im Profil {0}",
+        "Windowless.t.ad6ca41fad": "Nach Prozessname",
+        "Windowless.t.21270ee7b0": "Nach Fenstertitel"
     },
     "es-ES": {
         "MainForm": "EVE-O-Preview es-ES",
@@ -5212,7 +5218,9 @@
         "Windowless.t.596436183c": "Pantalla de selección de personajes",
         "Windowless.t.e07b3307b6": "Comportamiento, retención y exclusión de la pantalla de inicio de sesión de personajes",
         "Windowless.t.210ef1765e": "Pantalla de selección de personajes…",
-        "Windowless.t.6ce4009c45": "Pantalla de selección de personajes en el perfil {0}"
+        "Windowless.t.6ce4009c45": "Pantalla de selección de personajes en el perfil {0}",
+        "Windowless.t.ad6ca41fad": "Por nombre de proceso",
+        "Windowless.t.21270ee7b0": "Por título de ventana"
     },
     "fr-FR": {
         "MainForm": "EVE-O-Preview fr-FR",
@@ -6490,7 +6498,9 @@
         "Windowless.t.596436183c": "Écran de sélection du personnage",
         "Windowless.t.e07b3307b6": "Comportement, conservation et exclusion de l'écran de connexion des personnages",
         "Windowless.t.210ef1765e": "Écran de sélection du personnage…",
-        "Windowless.t.6ce4009c45": "Écran de sélection du personnage dans le profil {0}"
+        "Windowless.t.6ce4009c45": "Écran de sélection du personnage dans le profil {0}",
+        "Windowless.t.ad6ca41fad": "Par nom de processus",
+        "Windowless.t.21270ee7b0": "Par titre de fenêtre"
     },
     "ru-RU": {
         "MainForm": "EVE-O-Preview ru-RU",
@@ -7768,7 +7778,9 @@
         "Windowless.t.596436183c": "Экран выбора персонажа",
         "Windowless.t.e07b3307b6": "Поведение экрана входа персонажа, сохранение и исключение",
         "Windowless.t.210ef1765e": "Экран выбора персонажа…",
-        "Windowless.t.6ce4009c45": "Экран выбора персонажа в профиле «{0}»"
+        "Windowless.t.6ce4009c45": "Экран выбора персонажа в профиле «{0}»",
+        "Windowless.t.ad6ca41fad": "По имени процесса",
+        "Windowless.t.21270ee7b0": "По заголовку окна"
     },
     "pl-PL": {
         "MainForm": "EVE-O-Preview pl-PL",
@@ -9046,7 +9058,9 @@
         "Windowless.t.596436183c": "Ekran wyboru postaci",
         "Windowless.t.e07b3307b6": "Działanie, zachowywanie i wykluczanie ekranu logowania postaci",
         "Windowless.t.210ef1765e": "Ekran wyboru postaci…",
-        "Windowless.t.6ce4009c45": "Ekran wyboru postaci w profilu {0}"
+        "Windowless.t.6ce4009c45": "Ekran wyboru postaci w profilu {0}",
+        "Windowless.t.ad6ca41fad": "Według nazwy procesu",
+        "Windowless.t.21270ee7b0": "Według tytułu okna"
     },
     "nl-NL": {
         "MainForm": "EVE-O-Preview nl-NL",
@@ -10324,7 +10338,9 @@
         "Windowless.t.596436183c": "Personagekeuzescherm",
         "Windowless.t.e07b3307b6": "Gedrag, behoud en uitsluiting van het inlogscherm voor personages",
         "Windowless.t.210ef1765e": "Personagekeuzescherm…",
-        "Windowless.t.6ce4009c45": "Personagekeuzescherm in profiel {0}"
+        "Windowless.t.6ce4009c45": "Personagekeuzescherm in profiel {0}",
+        "Windowless.t.ad6ca41fad": "Op procesnaam",
+        "Windowless.t.21270ee7b0": "Op venstertitel"
     },
     "sv-SE": {
         "MainForm": "EVE-O-Preview sv-SE",
@@ -11602,7 +11618,9 @@
         "Windowless.t.596436183c": "Karaktärsvalsskärm",
         "Windowless.t.e07b3307b6": "Beteende, kvarhållning och uteslutning för karaktärernas inloggningsskärm",
         "Windowless.t.210ef1765e": "Karaktärsvalsskärm…",
-        "Windowless.t.6ce4009c45": "Karaktärsvalsskärm i profilen {0}"
+        "Windowless.t.6ce4009c45": "Karaktärsvalsskärm i profilen {0}",
+        "Windowless.t.ad6ca41fad": "Efter processnamn",
+        "Windowless.t.21270ee7b0": "Efter fönstertitel"
     },
     "da-DK": {
         "MainForm": "EVE-O-Preview da-DK",
@@ -12880,7 +12898,9 @@
         "Windowless.t.596436183c": "Karaktervalgsskærm",
         "Windowless.t.e07b3307b6": "Adfærd, bevarelse og udeladelse for karakterernes loginskærm",
         "Windowless.t.210ef1765e": "Karaktervalgsskærm…",
-        "Windowless.t.6ce4009c45": "Karaktervalgsskærm i profilen {0}"
+        "Windowless.t.6ce4009c45": "Karaktervalgsskærm i profilen {0}",
+        "Windowless.t.ad6ca41fad": "Efter procesnavn",
+        "Windowless.t.21270ee7b0": "Efter vinduestitel"
     },
     "fi-FI": {
         "MainForm": "EVE-O-Preview fi-FI",
@@ -14158,7 +14178,9 @@
         "Windowless.t.596436183c": "Hahmonvalintanäyttö",
         "Windowless.t.e07b3307b6": "Hahmojen kirjautumisnäytön toiminta, säilytys ja poissulkeminen",
         "Windowless.t.210ef1765e": "Hahmonvalintanäyttö…",
-        "Windowless.t.6ce4009c45": "Hahmonvalintanäyttö profiilissa {0}"
+        "Windowless.t.6ce4009c45": "Hahmonvalintanäyttö profiilissa {0}",
+        "Windowless.t.ad6ca41fad": "Prosessin nimen mukaan",
+        "Windowless.t.21270ee7b0": "Ikkunan otsikon mukaan"
     },
     "nb-NO": {
         "MainForm": "EVE-O-Preview nb-NO",
@@ -15436,6 +15458,8 @@
         "Windowless.t.596436183c": "Karaktervalgskjerm",
         "Windowless.t.e07b3307b6": "Atferd, bevaring og utelatelse for karakterenes innloggingsskjerm",
         "Windowless.t.210ef1765e": "Karaktervalgskjerm…",
-        "Windowless.t.6ce4009c45": "Karaktervalgskjerm i profilen {0}"
+        "Windowless.t.6ce4009c45": "Karaktervalgskjerm i profilen {0}",
+        "Windowless.t.ad6ca41fad": "Etter prosessnavn",
+        "Windowless.t.21270ee7b0": "Etter vindustittel"
     }
 }
