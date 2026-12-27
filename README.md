@@ -161,7 +161,7 @@ The tray icon's menu has **Profiles**, **Hide all previews**, **Hotkeys on**, **
 
 * bringing it to the front, resizing, moving, minimizing and restoring it
 * turning the Windows title bar and border around it on or off, if configured by the user
-* setting its CPU priority (on by default, configurable) and core affinity, if configured by the user
+* setting its CPU priority and core affinity, if configured by the user
 * looking up character names at CCP's ESI, unless disabled by the user (it sends character ids)
 
 **Under any conditions you should NOT use Eve-O-Preview for any actions that break EULA or ToS of EVE Online.** If a feature or a combination of features could be used that way, treat it as a bug and open an issue on this repository.

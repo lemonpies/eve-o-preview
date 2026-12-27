@@ -2,7 +2,7 @@
  "format": 1,
  "page": "08-about",
  "source": "08-about-redesign.html",
- "sha256": "5a124e9c45463550941b077528b2e8eeec8e05f74eb75cda44587dbf0eabbc67",
+ "sha256": "7a3e55fc698677b41250576f23588e3a79c8a6a66278cb8356845f5db6504a99",
  "edge": "Edge 159.0.0.0",
  "readings": ["D1", "D2", "D3"],
  "views": [
@@ -1520,8 +1520,8 @@
                   "id": "elist#1",
                   "kind": "Box",
                   "layout": "column",
-                  "box": [426, 151.42, 484, 66.81],
-                  "pw": [0, 0.0, 94, -14.7],
+                  "box": [426, 151.42, 484, 52.11],
+                  "pw": [0, 0.0, 94, 0.0],
                   "ph": [0, 0.0, 0, 0.0],
                   "row": ".eula-col-only .elist",
                   "cls": "elist",
@@ -1646,29 +1646,28 @@
                     ]
                    },
                    {
-                    "name": "li:95b87bd766",
-                    "id": "li:95b87bd766",
+                    "name": "li:80cf0619b4",
+                    "id": "li:80cf0619b4",
                     "kind": "Box",
                     "layout": "text",
-                    "box": [426, 188.83, 484, 29.41],
-                    "pw": [0, 0.0, 94, -14.71],
+                    "box": [426, 188.83, 484, 14.7],
+                    "pw": [0, 0.0, 94, 0.0],
                     "ph": [0, 0.0, 0, 0.0],
                     "pad": [0, 0, 0, 13],
                     "tokens": {
                      "text": "AboutElistText"
                     },
                     "text": {
-                     "key": "95b87bd766",
-                     "src": "setting its CPU priority (on by default, configurable) and core affinity, if configured by the user",
-                     "en": "setting its CPU priority (on by default, configurable) and core affinity, if configured by the user",
+                     "key": "80cf0619b4",
+                     "src": "setting its CPU priority and core affinity, if configured by the user",
+                     "en": "setting its CPU priority and core affinity, if configured by the user",
                      "sample": false,
                      "role": "Body",
                      "lineHeight": 14.7,
                      "lines": [
-                      [439, 187.83, 896.55, 203.83],
-                      [439, 202.53, 460.72, 218.53]
+                      [439, 187.83, 772.64, 203.83]
                      ],
-                     "maxContent": 495.47,
+                     "maxContent": 346.64,
                      "ellipsis": false,
                      "whiteSpace": "normal",
                      "align": "start",
@@ -1680,14 +1679,14 @@
                       "weight": 400,
                       "family": "Segoe UI"
                      },
-                     "locale": "Windowless.t.95b87bd766",
+                     "locale": "Windowless.t.80cf0619b4",
                      "anchor": "left"
                     },
                     "growth": "down",
                     "children": [
                      {
-                      "name": "li:95b87bd766::before",
-                      "id": "li:95b87bd766::before",
+                      "name": "li:80cf0619b4::before",
+                      "id": "li:80cf0619b4::before",
                       "kind": "Box",
                       "layout": "leaf",
                       "box": [429, 193.83, 4, 4],
@@ -4189,8 +4188,8 @@
                     ]
                    },
                    {
-                    "name": "li:95b87bd766",
-                    "id": "li:95b87bd766",
+                    "name": "li:80cf0619b4",
+                    "id": "li:80cf0619b4",
                     "kind": "Box",
                     "layout": "text",
                     "box": [456, 188.83, 568, 14.7],
@@ -4201,16 +4200,16 @@
                      "text": "AboutElistText"
                     },
                     "text": {
-                     "key": "95b87bd766",
-                     "src": "setting its CPU priority (on by default, configurable) and core affinity, if configured by the user",
-                     "en": "setting its CPU priority (on by default, configurable) and core affinity, if configured by the user",
+                     "key": "80cf0619b4",
+                     "src": "setting its CPU priority and core affinity, if configured by the user",
+                     "en": "setting its CPU priority and core affinity, if configured by the user",
                      "sample": false,
                      "role": "Body",
                      "lineHeight": 14.7,
                      "lines": [
-                      [469, 187.83, 951.47, 203.83]
+                      [469, 187.83, 802.64, 203.83]
                      ],
-                     "maxContent": 495.47,
+                     "maxContent": 346.64,
                      "ellipsis": false,
                      "whiteSpace": "normal",
                      "align": "start",
@@ -4222,14 +4221,14 @@
                       "weight": 400,
                       "family": "Segoe UI"
                      },
-                     "locale": "Windowless.t.95b87bd766",
+                     "locale": "Windowless.t.80cf0619b4",
                      "anchor": "left"
                     },
                     "growth": "down",
                     "children": [
                      {
-                      "name": "li:95b87bd766::before",
-                      "id": "li:95b87bd766::before",
+                      "name": "li:80cf0619b4::before",
+                      "id": "li:80cf0619b4::before",
                       "kind": "Box",
                       "layout": "leaf",
                       "box": [459, 193.83, 4, 4],
