@@ -10,7 +10,7 @@ namespace EveOPreview.View.Windowless.Pages
 	/// <summary>
 	/// The Collect diagnostics question's own rules (C3; the hand half of page_code_gen.py's SetupCollectDiagnosticsWindow, README 9.15): asked
 	/// before the folder for the zip, it lists the zip's files, each "name (size)", under the count and the total, and says what they hold; with
-	/// the profile's character names left out it shows the view that says so. Collect diagnostics answers OK, as Enter; Cancel, Esc and the ×
+	/// the character names and window titles left out it shows the view that says that instead. Collect diagnostics answers OK, as Enter; Cancel, Esc and the ×
 	/// answer Cancel
 	/// </summary>
 	internal sealed partial class SetupCollectDiagnosticsWindow
