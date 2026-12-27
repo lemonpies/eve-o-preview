@@ -52,12 +52,12 @@ namespace EveOPreview.View
 
 	// The smooth glow (GameLogLayout's Glow constants: shape E with the pulse, B without), worked out without WinForms: the alpha of
 	// every pixel, for the glow's own window (BleedGlowWindow, premultiplied) and for the Dummy preview's canvas (GlowPicture,
-	// straight). The bleeds' two sliders do two different things, and their defaults are the mockups:
+	// straight). The bleeds' two sliders do two different things, and the mockups' look is at GameLogLayout.BleedFadeFraction and BleedEdgeStrength:
 	// - the strength (Intensity Y) is the frame: the alpha at the edge, the shape's alpha a laid on k = strength / BleedEdgeStrength times,
-	//   1 - (1 - a)^k, so the default 13 of 64 is the mockup's number, fewer is fainter and more is stronger up to near solid, and the frame
+	//   1 - (1 - a)^k, so 13 of 64 is the mockup's number, fewer is fainter and more is stronger up to near solid, and the frame
 	//   gets thinner or wider with it (GlowDepthScale: the square root of k, held from half to a quarter more);
 	// - the reach (Intensity X) is the wash: how much of the colour lies over the whole preview. The shape's own wash (E none, B its share)
-	//   at the default reach, none at the least reach, and up to GlowWashAlphaCeiling at the most, so the top of the slider tints the whole
+	//   at the mockup's reach, none at the least reach, and up to GlowWashAlphaCeiling at the most, so the top of the slider tints the whole
 	//   preview, not only its frame;
 	// - the colour is the look's colour, as before.
 	public static partial class OverlayLayout
@@ -69,14 +69,14 @@ namespace EveOPreview.View
 		// at one and a half times the depth the frame looks as heavy as a straight fall over the depth itself, and ends without a line
 		public const double GlowDepthStretch = 1.5;
 
-		// The frame's depth at this strength against the default's: the square root of how many times the edge alpha is laid on, held between
+		// The frame's depth at this strength against the mockup's: the square root of how many times the edge alpha is laid on, held between
 		// half the depth and a quarter more, so a stronger frame is a wider one too
 		private static double GlowDepthScale(BleedLook look)
 		{
 			return Math.Max(0.5, Math.Min(1.25, Math.Sqrt(OverlayLayout.GlowLayers(look))));
 		}
 
-		// How many times the shape's own alpha is laid on at this strength (1 at the default)
+		// How many times the shape's own alpha is laid on at this strength (1 at the mockup's)
 		private static double GlowLayers(BleedLook look)
 		{
 			return look.Strength / GameLogLayout.BleedEdgeStrength;
@@ -108,17 +108,17 @@ namespace EveOPreview.View
 			return OverlayLayout.Layered(pulse ? GameLogLayout.GlowPulseEdgeAlphaHigh : GameLogLayout.GlowStillEdgeAlpha, OverlayLayout.GlowLayers(look));
 		}
 
-		// The wash over the whole preview, set by the reach: the shape's own wash (B's share of its edge, E none) at the default reach, none at
+		// The wash over the whole preview, set by the reach: the shape's own wash (B's share of its edge, E none) at the mockup's reach, none at
 		// the least reach, and GlowWashAlphaCeiling at the most; a straight line between each
 		public static double GlowWashAlpha(BleedLook look, bool pulse)
 		{
 			double own = pulse ? 0.0 : GameLogLayout.GlowStillWashAlpha;
-			if (look.Reach <= ThumbnailLimits.BleedReachDefault)
+			if (look.Reach <= GameLogLayout.BleedFadeFraction)
 			{
-				return own * (look.Reach - ThumbnailLimits.BleedReachMin) / (ThumbnailLimits.BleedReachDefault - ThumbnailLimits.BleedReachMin);
+				return own * (look.Reach - ThumbnailLimits.BleedReachMin) / (GameLogLayout.BleedFadeFraction - ThumbnailLimits.BleedReachMin);
 			}
 
-			return own + ((OverlayLayout.GlowWashAlphaCeiling - own) * (look.Reach - ThumbnailLimits.BleedReachDefault) / (ThumbnailLimits.BleedReachMax - ThumbnailLimits.BleedReachDefault));
+			return own + ((OverlayLayout.GlowWashAlphaCeiling - own) * (look.Reach - GameLogLayout.BleedFadeFraction) / (ThumbnailLimits.BleedReachMax - GameLogLayout.BleedFadeFraction));
 		}
 
 		// The alpha of a pixel (x and y from the top left; 0 is the outermost row or column): each edge's glow eases out from the

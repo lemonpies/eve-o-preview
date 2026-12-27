@@ -152,7 +152,7 @@ namespace EveOPreview.Configuration.Implementation
 			this.GameLogAutopilotArrived = true;
 			this.GameLogOutOfAmmo = true;
 			this.GameLogInvites = true;
-			this.GameLogAggression = false;
+			this.GameLogAggression = true;
 			this.GameLogUnderFire = true;
 			this.GameLogBountyTicks = false;
 			this.GameLogIskCounter = false;
@@ -177,9 +177,9 @@ namespace EveOPreview.Configuration.Implementation
 			this.GameLogNosferatuOnYou = true;
 			// The glow pulses (the design rule of 2026-11-27)
 			this.GameLogStatusBleedPulse = true;
-			this.GameLogDecloakEffect = false;
-			// The Status markers tab's new boxes: a Bleed box ticked where the status bled before, every other unticked; the symbol pulses
-			// in the Dummy preview; the bleeds' reach and strength the look they had before; the drawn order and colours (null, each status's own)
+			this.GameLogDecloakEffect = true;
+			// The Status markers tab's defaults: the Symbol and Bleed boxes below; symbols that stand still; the bleeds' reach and strength; the
+			// default order and colours (null: StatusOrder.DefaultNames, and each status's own)
 			foreach (StatusMarkerRow row in StatusMarkerRows.All)
 			{
 				row.SetSymbolColor(this, row.Drawn);
@@ -189,25 +189,25 @@ namespace EveOPreview.Configuration.Implementation
 			this.GameLogWarpScrambleBleed = true;
 			this.GameLogWarpDisruptionBleed = true;
 			this.GameLogDidntWarpBleed = true;
-			this.GameLogNeutralizerBleed = true;
-			this.GameLogNosferatuBleed = true;
-			this.GameLogDisconnectedBleed = false;
-			this.GameLogAggressionBleed = false;
+			this.GameLogNeutralizerBleed = false;
+			this.GameLogNosferatuBleed = false;
+			this.GameLogDisconnectedBleed = true;
+			this.GameLogAggressionBleed = true;
 			this.GameLogOutOfAmmoBleed = false;
 			this.GameLogAutopilotArrivedBleed = false;
 			this.GameLogInvitesBleed = false;
 			this.GameLogBountyTicksBleed = false;
 			this.GameLogIskCounterBleed = false;
 			this.GameLogRattingIdleBleed = false;
-			// The three statuses: the ECM jam's Symbol and Bleed boxes ticked, the fleet moves' Symbol box ticked
+			// The three statuses: their Symbol boxes ticked, their Bleed boxes not
 			this.GameLogEcmJammed = true;
-			this.GameLogEcmJammedBleed = true;
+			this.GameLogEcmJammedBleed = false;
 			this.GameLogFleetWarp = true;
 			this.GameLogFleetWarpBleed = false;
 			this.GameLogFleetRegroup = true;
 			this.GameLogFleetRegroupBleed = false;
-			this.GameLogUnderFireSymbol = false;
-			this.GameLogStatusSymbolPulse = true;
+			this.GameLogUnderFireSymbol = true;
+			this.GameLogStatusSymbolPulse = false;
 			this.GameLogBleedReach = ThumbnailLimits.BleedReachDefault;
 			this.GameLogBleedStrength = ThumbnailLimits.BleedStrengthDefault;
 			this.GameLogStatusOrder = null;

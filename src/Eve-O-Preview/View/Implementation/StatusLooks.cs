@@ -21,7 +21,7 @@ namespace EveOPreview.View
 			this._looks = looks;
 		}
 
-		// A fresh profile's: the drawn order and colours, each status's boxes as they start
+		// A fresh profile's: the default order and colours, each status's boxes as they start
 		private static StatusLooks _default;
 
 		public static StatusLooks Default => StatusLooks._default ??= StatusLooks.Of(new ThumbnailConfiguration());
