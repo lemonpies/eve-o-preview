@@ -47,8 +47,9 @@ namespace EveOPreview.Presenters
 			return this._openWindowsOpening.Token;
 		}
 
-		// The windows of the last read not asked yet this opening, read off the UI thread; the rows shown again with their icons when it is back,
-		// unless the dialog closed meanwhile. Windows a refresh found while it was out are read right after it
+		// The windows the dialog lists that were not asked yet this opening (by process one of each program: no other is asked), read off the
+		// UI thread; the rows shown again with their icons when it is back, unless the dialog closed meanwhile. Windows a refresh found while
+		// it was out are read right after it
 		private async void ReadOpenWindowIcons(CancellationToken opening)
 		{
 			if (this._openWindowIconsReading || (this._processMonitor == null))
@@ -56,7 +57,7 @@ namespace EveOPreview.Presenters
 				return;
 			}
 
-			List<(IntPtr Window, string Program)> wanted = this._openWindowsRead
+			List<(IntPtr Window, string Program)> wanted = this.ListedOpenWindows()
 				.Where(window => (window.Handle != IntPtr.Zero) && !this._openWindowIcons.ContainsKey(MainFormPresenter.OpenWindowIconKey(window.Handle, window.Program)))
 				.Select(window => (window.Handle, window.Program))
 				.ToList();

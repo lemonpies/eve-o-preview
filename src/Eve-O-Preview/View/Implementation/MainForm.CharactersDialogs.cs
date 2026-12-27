@@ -54,7 +54,7 @@ namespace EveOPreview.View
 		public Action CharacterImportClosed { get; set; }
 		public Action<string> CharacterFileChosen { get; set; }
 		public Action<IReadOnlyList<string>, bool> CharacterFileBringInRequested { get; set; }
-		public Action OpenWindowsRefreshRequested { get; set; }
+		public Action<EntryMatch> OpenWindowsRefreshRequested { get; set; }
 		public Action OpenWindowsClosed { get; set; }
 		public Action<string, string, bool> OpenWindowTicked { get; set; }
 
@@ -244,9 +244,10 @@ namespace EveOPreview.View
 
 		// ------------------------------------------------------------------ Add application (D1)
 
-		// The page's Add application…: the open windows read at once and every 3 s while the dialog is open, Refresh reads them at once; the
-		// presenter is told when it closes, so it reads the windows' icons only while it is open (OpenWindowsClosed)
-		private void ShowAddApplication()
+		// The page's Add application…, by the row of its menu: match says what the dialog lists and what a tick makes (the programs, or their
+		// windows). The open windows read at once and every 3 s while the dialog is open, Refresh reads them at once; the presenter is told
+		// when it closes, so it reads the windows' icons only while it is open (OpenWindowsClosed)
+		private void ShowAddApplication(EntryMatch match)
 		{
 			if (this._addApplication != null)
 			{
@@ -259,10 +260,10 @@ namespace EveOPreview.View
 				this._addApplication = dialog;
 				try
 				{
-					dialog.RefreshClicked = () => this.OpenWindowsRefreshRequested?.Invoke();
+					dialog.RefreshClicked = () => this.OpenWindowsRefreshRequested?.Invoke(match);
 					dialog.WindowTicked = (program, title, ticked) => this.RunAfterClick(() => this.OpenWindowTicked?.Invoke(program, title, ticked));
-					timer.Tick += (sender, e) => this.OpenWindowsRefreshRequested?.Invoke();
-					this.OpenWindowsRefreshRequested?.Invoke();
+					timer.Tick += (sender, e) => this.OpenWindowsRefreshRequested?.Invoke(match);
+					this.OpenWindowsRefreshRequested?.Invoke(match);
 					dialog.SetWindows(this._openWindows);
 					timer.Start();
 					// over the window it opens over, never over itself: it counts as one of those windows from here on (ModalWindowToOpenOver)

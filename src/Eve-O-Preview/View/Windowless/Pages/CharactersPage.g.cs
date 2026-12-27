@@ -18,8 +18,6 @@ namespace EveOPreview.View.Windowless.Pages
 
 		private readonly ButtonElement _addCharacterButton;
 
-		private readonly ButtonElement _addApplicationButton;
-
 		private readonly IReadOnlyDictionary<string, string> _keys;
 
 		private bool _quiet;
@@ -35,10 +33,8 @@ namespace EveOPreview.View.Windowless.Pages
 			this.Rows = this.States.Table(this.Key("tbox@60b5f13c1d"));
 			this._searchTextField = this.Find<TextFieldElement>("searchbox");
 			this._addCharacterButton = this.Find<ButtonElement>("btn.pri:f36552d580");
-			this._addApplicationButton = this.Find<ButtonElement>("btn:e5db594405");
 			this._searchTextField.ValueChanged += (sender, e) => this.Raise(() => this.SearchChanged?.Invoke(this._searchTextField.TextValue));
 			this._addCharacterButton.Clicked += (sender, e) => this.Raise(() => this.AddCharacterClicked?.Invoke());
-			this._addApplicationButton.Clicked += (sender, e) => this.Raise(() => this.AddApplicationClicked?.Invoke());
 			this.Rows.SelectionChanged += (sender, e) => this.Raise(() => this.RowsSelected?.Invoke(this.Rows.SelectedKey));
 			this.Bound();
 		}
@@ -60,9 +56,6 @@ namespace EveOPreview.View.Windowless.Pages
 
 		/// <summary>btn.pri:f36552d580 clicked.</summary>
 		internal Action AddCharacterClicked { get; set; }
-
-		/// <summary>btn:e5db594405 clicked.</summary>
-		internal Action AddApplicationClicked { get; set; }
 
 		/// <summary>The runtime rows of the table drawn in tbox@60b5f13c1d: set by SetRows, laid out in each view that draws it (1 of 1).</summary>
 		internal TableRows Rows { get; }
