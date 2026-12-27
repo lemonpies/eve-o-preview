@@ -18,7 +18,7 @@ namespace EveOPreview.View
 		private MarkerSymbolWindow _symbols;
 
 		// Test seam: the symbol window now, null while no symbol is shown
-		internal MarkerSymbolWindow Symbols => this._symbols;
+		internal MarkerSymbolWindow SymbolWindow => this._symbols;
 
 		private void RefreshSymbols()
 		{
