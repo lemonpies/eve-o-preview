@@ -50,6 +50,8 @@ namespace EveOPreview.Configuration.Import
 					this.ConvertCharacter(character, title, "characters[" + name.Trim() + "]", neverMinimized);
 				}
 
+				this.ConvertCharacterHotkeys();
+
 				if (order.Count > 0)
 				{
 					this._eveo["CharacterOrder"] = JArray.FromObject(order);
@@ -203,7 +205,7 @@ namespace EveOPreview.Configuration.Import
 					this.Kept($"DisableThumbnail[{title}]", own, path + ".hideThumbnail", hidden.ToString());
 				}
 
-				this.ConvertCharacterHotkey(character, title, path);
+				this.TakeCharacterHotkeys(character, title, path + ".hotkey");
 				this.DropItemRest(character, path, own);
 			}
 

@@ -145,7 +145,7 @@ namespace EveOPreview.Configuration.Import
 			}
 		}
 
-		// Bookkeeping keys and values equal to a new profile's are left out: the summary's footer says the rest stays as it is
+		// Bookkeeping keys, values equal to a new profile's and the untouched defaults of the file's own program are left out
 		private static bool IsLeftOut(ProfileImportEntry entry, string settingKey)
 		{
 			if (string.Equals(settingKey, "ConfigVersion", StringComparison.Ordinal))
@@ -156,6 +156,11 @@ namespace EveOPreview.Configuration.Import
 			if (entry.Kind != ImportEntryKind.Kept)
 			{
 				return false;
+			}
+
+			if (entry.IsSourceDefault)
+			{
+				return true;
 			}
 
 			PropertyInfo property = typeof(ThumbnailConfiguration).GetProperty(settingKey, BindingFlags.Public | BindingFlags.Instance);

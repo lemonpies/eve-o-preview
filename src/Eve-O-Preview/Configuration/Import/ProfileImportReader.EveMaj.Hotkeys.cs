@@ -67,21 +67,40 @@ namespace EveOPreview.Configuration.Import
 				}
 			}
 
-			private void ConvertCharacterHotkey(JObject character, string title, string path)
+			private void TakeCharacterHotkeys(JObject character, string title, string path)
+			{
+				KeyHolder holder = new KeyHolder(KnownCharacters.NameOfTitle(title) ?? title, path);
+				holder.Titles.Add(title);
+				holder.Forward.AddRange(this.TakeKeys(character, "hotkey", path));
+				if (holder.Forward.Count > 0)
+				{
+					this._characterKeys.Add(holder);
+				}
+			}
+
+			// A key several characters have becomes their cycle group (SharedKeys); of the keys a character has alone, EVE-O holds the first
+			private void ConvertCharacterHotkeys()
 			{
 				const ProfileImportSection section = ProfileImportSection.CycleAndHotkeys;
-				List<KeyValuePair<string, string>> read = this.TakeKeys(character, "hotkey", path + ".hotkey");
-				if (read.Count == 0)
+				List<KeyChain> shared = EveMajConversion.ChainsOf(this._characterKeys).Where(chain => chain.Holders.Count > 1).ToList();
+				this._cycleChains.AddRange(shared);
+				HashSet<string> sharedKeys = new HashSet<string>(shared.SelectMany(chain => chain.Forward), StringComparer.Ordinal);
+				foreach (KeyHolder character in this._characterKeys)
 				{
-					return;
-				}
+					string title = character.Titles[0];
+					List<KeyValuePair<string, string>> own = character.Forward.Where(pair => !sharedKeys.Contains(pair.Value)).ToList();
+					if (own.Count == 0)
+					{
+						continue;
+					}
 
-				this._characterHotkeys[title] = read[0].Value;
-				this.Converted($"ClientHotkey[{title}]", section, path + ".hotkey", read[0].Key, read[0].Value);
-				foreach (KeyValuePair<string, string> extra in read.Skip(1))
-				{
-					this._dropped.Add(new ProfileImportEntry(section, $"{path}.hotkey[{extra.Value}]", ImportEntryKind.Dropped, extra.Key, null, "extra key",
-						"extra key dropped: EVE-O supports one hotkey per client"));
+					this._characterHotkeys[title] = own[0].Value;
+					this.Converted($"ClientHotkey[{title}]", section, character.Path, own[0].Key, own[0].Value);
+					foreach (KeyValuePair<string, string> extra in own.Skip(1))
+					{
+						this._dropped.Add(new ProfileImportEntry(section, $"{character.Path}[{extra.Value}]", ImportEntryKind.Dropped, extra.Key, null, "extra key",
+							"extra key dropped: EVE-O supports one hotkey per client"));
+					}
 				}
 			}
 
@@ -94,7 +113,7 @@ namespace EveOPreview.Configuration.Import
 				}
 
 				this._root.Remove("hotkeyGroups");
-				List<CycleGroupConfiguration> converted = new List<CycleGroupConfiguration>();
+				List<KeyHolder> holders = new List<KeyHolder>();
 				int number = 0;
 				foreach (JToken token in groups)
 				{
@@ -111,35 +130,32 @@ namespace EveOPreview.Configuration.Import
 					string path = $"hotkeyGroups[{name}]";
 					group.Remove("name");
 
-					CycleGroupConfiguration cycleGroup = new CycleGroupConfiguration { Name = name };
+					KeyHolder holder = new KeyHolder(name, path);
 					foreach (string member in EveMajConversion.StringsOf(group["characters"]))
 					{
 						string title = this.TitleOf(member, path + ".characters", section);
 						if (title != null)
 						{
-							cycleGroup.ClientsOrder.TryAdd(title, cycleGroup.ClientsOrder.Count + 1);
+							holder.Titles.Add(title);
 						}
 					}
 
 					group.Remove("characters");
-					cycleGroup.ForwardHotkeys.AddRange(this.TakeKeys(group, "forwardKey", path + ".forwardKey").Select(pair => pair.Value));
-					cycleGroup.BackwardHotkeys.AddRange(this.TakeKeys(group, "backwardKey", path + ".backwardKey").Select(pair => pair.Value));
+					holder.HasLoginScreens = this.TakeBool(group, "includeNotLoggedIn", path + ".includeNotLoggedIn", section, out bool loginScreens) && loginScreens;
+					holder.Forward.AddRange(this.TakeKeys(group, "forwardKey", path + ".forwardKey"));
+					holder.Backward.AddRange(this.TakeKeys(group, "backwardKey", path + ".backwardKey"));
 					this.DropItemRest(group, path, section);
-					if (cycleGroup.ClientsOrder.Count == 0)
+					if ((holder.Titles.Count == 0) && !holder.HasLoginScreens)
 					{
 						this._dropped.Add(new ProfileImportEntry(section, path, ImportEntryKind.Dropped, null, null, "empty cycle group dropped", "empty cycle group dropped"));
 						continue;
 					}
 
-					converted.Add(cycleGroup);
-					this._changed.Add(new ProfileImportEntry(section, $"CycleGroups[{name}]", ImportEntryKind.Changed, path,
-						$"{EveMajConversion.Text(cycleGroup.ClientsOrder.Count)} clients", "converted", "converted to CycleGroup"));
+					holders.Add(holder);
 				}
 
-				if (converted.Count > 0)
-				{
-					this._eveo["CycleGroups"] = JArray.FromObject(converted);
-				}
+				// Before the characters' groups: of a key that a hotkey group and characters have, the hotkey group's cycle runs there too
+				this._cycleChains.InsertRange(0, EveMajConversion.ChainsOf(holders));
 			}
 
 			// The hotkeys of a setting that EVE-O can hold, each as the file has it with EVE-O's text; the others are reported

@@ -164,16 +164,10 @@ namespace EveOPreview.Configuration.Import
 					return;
 				}
 
+				// The entry has EVE-O's value alone: the file's opposite one beside it would read as EVE-O's setting changing
 				bool result = value != inverted;
 				this._eveo[target] = result;
-				if (inverted)
-				{
-					this.Converted(target, section, path, value.ToString(), result.ToString());
-				}
-				else
-				{
-					this.Kept(target, section, path, result.ToString());
-				}
+				this.Kept(target, section, path, result.ToString());
 			}
 
 			private void Take(string target, JToken value, ProfileImportSection section, string path, string oldText, string newText, bool clamped)
@@ -189,9 +183,9 @@ namespace EveOPreview.Configuration.Import
 				}
 			}
 
-			private void Kept(string key, ProfileImportSection section, string path, string value)
+			private void Kept(string key, ProfileImportSection section, string path, string value, bool isSourceDefault = false)
 			{
-				this._kept.Add(new ProfileImportEntry(section, key, ImportEntryKind.Kept, null, value, null, "from " + path));
+				this._kept.Add(new ProfileImportEntry(section, key, ImportEntryKind.Kept, null, value, null, "from " + path) { IsSourceDefault = isSourceDefault });
 			}
 
 			private void Converted(string key, ProfileImportSection section, string path, string oldText, string newText)

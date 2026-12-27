@@ -79,6 +79,7 @@ namespace EveOPreview.Configuration.Import
 				this.ConvertHotkeys();
 				this.ConvertCharacters();
 				this.ConvertHotkeyGroups();
+				this.WriteCycleGroups();
 				this.DropRest(this._root, string.Empty);
 				return new ProfileImportReport(sourcePath, true, null, ProfileImportDialect.EveMaj, this._kept, this._changed, this._dropped,
 					ProfileImportHelpers.CreateFilteredConfigFactory(this._eveo));
@@ -229,13 +230,13 @@ namespace EveOPreview.Configuration.Import
 
 				JObject name = EveMajConversion.Section(thumbnail, "characterNameText");
 				this._namesShown = this.ConvertTextSwitch(name, "thumbnail.characterNameText.shown", master, allOff, "ShowThumbnailOverlays") ?? true;
-				this.ConvertTextLook(name, "thumbnail.characterNameText", "OverlayLabel");
+				this.ConvertTextLook(name, "thumbnail.characterNameText", "OverlayLabel", ZoomAnchor.NW);
 
 				// The system name's switch is the profile's own box, on in a new EVE-O profile: whether EVE-O may read the game log at all is asked
 				// and kept by EVE-O itself, and no import answers that
 				JObject system = EveMajConversion.Section(thumbnail, "systemNameText");
 				this.ConvertTextSwitch(system, "thumbnail.systemNameText.shown", master, allOff, "GameLogSystemName");
-				this.ConvertTextLook(system, "thumbnail.systemNameText", "SystemNameLabel");
+				this.ConvertTextLook(system, "thumbnail.systemNameText", "SystemNameLabel", ZoomAnchor.SW);
 
 				// The damage meter's colours only: it is off in a new EVE-O profile, and an import never switches a game log feature on
 				JObject combat = EveMajConversion.Section(thumbnail, "combatText");
@@ -267,20 +268,20 @@ namespace EveOPreview.Configuration.Import
 				return value;
 			}
 
-			// A text's colour, place and font, for EVE-O's label of this name ("OverlayLabel" + Color, Anchor, Font)
-			private void ConvertTextLook(JObject text, string path, string label)
+			// A text's colour, place and font, for EVE-O's label of this name ("OverlayLabel" + Color, Anchor, Font). ownPlace: where the text
+			// stands in a new EVE-Maj profile, which is no choice of the player's
+			private void ConvertTextLook(JObject text, string path, string label, ZoomAnchor ownPlace)
 			{
 				const ProfileImportSection section = ProfileImportSection.ColorsAndOverlay;
 				this.TakeColor(text, "color", path + ".color", section, label + "Color");
 
 				JObject style = EveMajConversion.Section(text, "style");
-				string place = EveMajConversion.StringOf(style["position"]);
-				ZoomAnchor? anchor = EveMajConversion.AnchorOf(place);
+				ZoomAnchor? anchor = EveMajConversion.AnchorOf(EveMajConversion.StringOf(style["position"]));
 				if (anchor.HasValue)
 				{
 					style.Remove("position");
 					this._eveo[label + "Anchor"] = (int)anchor.Value;
-					this.Converted(label + "Anchor", section, path + ".style.position", place, anchor.Value.ToString());
+					this.Kept(label + "Anchor", section, path + ".style.position", anchor.Value.ToString(), anchor.Value == ownPlace);
 				}
 
 				// The inset every text starts with is no choice of the player's; an offset beyond it stays and is reported
