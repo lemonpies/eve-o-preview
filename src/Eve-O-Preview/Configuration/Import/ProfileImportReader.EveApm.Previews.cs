@@ -104,6 +104,15 @@ namespace EveOPreview.Configuration.Import
 			}
 		}
 
+		// Where Windows puts a minimized window. EVE-APM saved it as a window's place until 2026-02-06 and has taken such places out of its
+		// files since: it is no place, and the 160 x 28 beside it is no client's size
+		private static readonly Point MinimizedWindowPlace = new Point(-32000, -32000);
+
+		private static ProfileImportEntry MinimizedPlace(string key, string value)
+		{
+			return new ProfileImportEntry(ProfileImportSection.Previews, key, ImportEntryKind.Dropped, value, null, "unparseable", "the window was minimized when its place was saved");
+		}
+
 		private const string ProgramFileEnding = ".exe";
 
 		// A program's file name where a character's name can be: a character's name has no full stop

@@ -39,10 +39,12 @@ namespace EveOPreview.Configuration.Import
 		}
 
 		// The root object as the player's file has it, with every property that holds a syntax error left out (at most MaxBrokenSettings of
-		// them, each in broken). A syntax error that no property holds is thrown as it is, for ReadJson to refuse the file with
-		private static JObject LoadRootSkippingBrokenSettings(string json, out List<ProfileImportEntry> broken)
+		// them, each in broken; firstError is the first of those errors, null for none). A syntax error that no property holds is thrown as it is,
+		// for ReadJson to refuse the file with
+		private static JObject LoadRootSkippingBrokenSettings(string json, out List<ProfileImportEntry> broken, out JsonReaderException firstError)
 		{
 			broken = new List<ProfileImportEntry>();
+			firstError = null;
 			List<TopLevelProperty> properties = null;
 			HashSet<int> cut = new HashSet<int>();
 			string text = json;
@@ -63,6 +65,7 @@ namespace EveOPreview.Configuration.Import
 						throw;
 					}
 
+					firstError ??= ex;
 					cut.Add(index);
 					broken.Add(BrokenEntry(json, properties[index], ex.LineNumber));
 					text = TextWithout(json, properties, cut);

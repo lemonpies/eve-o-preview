@@ -43,9 +43,14 @@ namespace EveOPreview.Configuration.Import
 
 			str = str.Trim();
 
-			// #RRGGBB or #AARRGGBB
+			// #RGB, #RRGGBB or #AARRGGBB. FromHtml would read any other number of digits too, with no opacity at all: an invisible colour
 			if (str.StartsWith("#"))
 			{
+				if (str.Length != 4 && str.Length != 7 && str.Length != 9)
+				{
+					return false;
+				}
+
 				try
 				{
 					color = ColorTranslator.FromHtml(str);
@@ -167,6 +172,22 @@ namespace EveOPreview.Configuration.Import
 			return ProfileImportHelpers.TryHotkeyOf(string.Join("+", tokens), unparseable, out keys, out formatted, out refusal);
 		}
 
+		// Whether a text can name a hotkey. KeysConverter also reads a number as the key of that code ("12" is Clear) and joins a comma list
+		// into one key ("F1,F2" is F2). A digit alone is its key, and no key's name starts with a digit
+		private static bool NamesKeysOnly(string candidate)
+		{
+			return candidate != null && !candidate.Contains(',')
+				&& candidate.Split('+').Select(token => token.Trim()).All(token => token.Length < 2 || !(char.IsAsciiDigit(token[0]) || token[0] == '-'));
+		}
+
+		// Whether a hotkey has a key of its own: not a modifier or the Windows key alone, nor one of them held with a modifier
+		private static bool HasKeyOfItsOwn(Keys hotkey)
+		{
+			Keys keyCode = hotkey & Keys.KeyCode;
+			bool isModifier = (keyCode >= Keys.ShiftKey && keyCode <= Keys.Menu) || (keyCode >= Keys.LShiftKey && keyCode <= Keys.RMenu);
+			return keyCode != Keys.None && !isModifier && keyCode != Keys.LWin && keyCode != Keys.RWin;
+		}
+
 		// An imported hotkey's text read as every importer reads it: parsed (HotkeyText.Parse), refused where EVE-O can't hold the key
 		// (HotkeyText.RefusalReason, keys then None), and written in its stored form (HotkeyText.Format). A text that is no hotkey takes the
 		// importer's own words for it (unparseable, given the text; null gives no refusal, so the caller can tell "no hotkey" from "refused")
@@ -174,9 +195,10 @@ namespace EveOPreview.Configuration.Import
 		{
 			formatted = null;
 			refusal = null;
-			keys = HotkeyText.Parse(candidate);
-			if (keys == Keys.None)
+			keys = ProfileImportHelpers.NamesKeysOnly(candidate) ? HotkeyText.Parse(candidate) : Keys.None;
+			if (!ProfileImportHelpers.HasKeyOfItsOwn(keys))
 			{
+				keys = Keys.None;
 				refusal = unparseable?.Invoke(candidate);
 				return false;
 			}

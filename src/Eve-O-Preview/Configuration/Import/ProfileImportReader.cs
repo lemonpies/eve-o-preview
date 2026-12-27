@@ -204,10 +204,11 @@ namespace EveOPreview.Configuration.Import
 
 			JObject root;
 			List<ProfileImportEntry> brokenSettings;
+			JsonReaderException syntaxError;
 			try
 			{
 				// A property with a syntax error is cut out and reported, up to 10 of them (ProfileImportReader.BrokenSettings.cs)
-				root = LoadRootSkippingBrokenSettings(json, out brokenSettings);
+				root = LoadRootSkippingBrokenSettings(json, out brokenSettings, out syntaxError);
 			}
 			catch (Exception ex) when (ex is JsonException || ex is IOException || ex is FormatException || ex is InvalidCastException) // Malformed JSON syntax
 			{
@@ -220,11 +221,19 @@ namespace EveOPreview.Configuration.Import
 
 			if (root == null || !root.HasValues)
 			{
-				return new ProfileImportReport(sourcePath, false, "Not an EVE-O profile (no configuration data found).", null, null, null, null);
+				return syntaxError != null
+					? RefusedJson(sourcePath, syntaxError)
+					: new ProfileImportReport(sourcePath, false, "Not an EVE-O profile (no configuration data found).", null, null, null, null);
 			}
 
 			if (!ProfileImportDialect.Detect(root, sourcePath, out string dialect, out string refusalReason))
 			{
+				// Nothing known is left once the broken property is cut out (EVE-X keeps all its profiles in one): the syntax error is the reason
+				if (syntaxError != null && refusalReason == ProfileImportDialect.NoKnownKeysReason)
+				{
+					return RefusedJson(sourcePath, syntaxError);
+				}
+
 				return new ProfileImportReport(sourcePath, false, refusalReason, null, null, null, null, null);
 			}
 

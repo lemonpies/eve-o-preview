@@ -97,7 +97,7 @@ namespace EveOPreview.Configuration.Import
 						string name = ClaimProfileName(taken, inner, stem + " - " + inner);
 						profileReports[name] = report.GetReportForProfile(inner);
 						eveXNames.Add(name);
-						if ((eveXDefault == null) && string.Equals(inner, report.DefaultProfileName, StringComparison.OrdinalIgnoreCase))
+						if ((eveXDefault == null) && string.Equals(inner, report.DefaultProfileName, StringComparison.Ordinal))
 						{
 							eveXDefault = name;
 						}
@@ -287,7 +287,8 @@ namespace EveOPreview.Configuration.Import
 
 			if (reader.TryGetDouble("thumbnail", "opacity", out double rawOp))
 			{
-				double opVal = rawOp > 1.0 ? rawOp / 100.0 : rawOp;
+				// EVE-APM saves whole percents (10 to 100): 1 is 1 %, not all of it. Only a fraction below 1 can't be one of them
+				double opVal = rawOp >= 1.0 ? rawOp / 100.0 : rawOp;
 				double clamped = Math.Clamp(opVal, ThumbnailLimits.OpacityMin / 100.0, ThumbnailLimits.OpacityMax / 100.0);
 				eveoRoot["ThumbnailsOpacity"] = clamped;
 				string rawText = rawOp.ToString(System.Globalization.CultureInfo.InvariantCulture);
@@ -322,10 +323,9 @@ namespace EveOPreview.Configuration.Import
 
 			// Hidden characters -> DisableThumbnail
 			Dictionary<string, bool> disableThumbnail = new Dictionary<string, bool>(StringComparer.OrdinalIgnoreCase);
-			if (reader.TryGetString("thumbnail", "hiddenCharacters", out string hiddenChars))
+			if (reader.TryGetList("thumbnail", "hiddenCharacters", out IReadOnlyList<string> hiddenNames))
 			{
-				string[] names = hiddenChars.Split(new[] { ',', ';' }, StringSplitOptions.RemoveEmptyEntries);
-				foreach (string rawName in names)
+				foreach (string rawName in hiddenNames)
 				{
 					string trimmed = rawName.Trim();
 					if (ProfileImportSections.IsSamplePlaceholder(trimmed))
@@ -417,10 +417,9 @@ namespace EveOPreview.Configuration.Import
 			List<string> priorityClients = new List<string>();
 			// The membership test for the names below, so a long list is not scanned once per name
 			HashSet<string> seenPriorityClients = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-			if (reader.TryGetString("window", "neverMinimizeCharacters", out string neverMin))
+			if (reader.TryGetList("window", "neverMinimizeCharacters", out IReadOnlyList<string> neverMinimizeNames))
 			{
-				string[] names = neverMin.Split(new[] { ',', ';' }, StringSplitOptions.RemoveEmptyEntries);
-				foreach (string rawName in names)
+				foreach (string rawName in neverMinimizeNames)
 				{
 					string trimmed = rawName.Trim();
 					if (ProfileImportSections.IsSamplePlaceholder(trimmed))
@@ -505,6 +504,12 @@ namespace EveOPreview.Configuration.Import
 				}
 				else if (client != null && QtIniReader.TryParsePoint(kvp.Value, out Point pt))
 				{
+					if (pt == MinimizedWindowPlace)
+					{
+						dropped.Add(MinimizedPlace($"FlatLayout[{client}]", kvp.Value));
+						continue;
+					}
+
 					flatLayout[client] = pt;
 					hasLayoutPositions = true;
 					kept.Add(new ProfileImportEntry(ProfileImportSection.Previews, $"FlatLayout[{client}]", ImportEntryKind.Kept, null, $"{pt.X}, {pt.Y}", null, null));
@@ -569,6 +574,12 @@ namespace EveOPreview.Configuration.Import
 				string client = NormalizeClientName(rawName);
 				if (client != null && QtIniReader.TryParseRect(kvp.Value, out Rectangle r))
 				{
+					if (r.Location == MinimizedWindowPlace)
+					{
+						dropped.Add(MinimizedPlace($"ClientLayout[{client}]", kvp.Value));
+						continue;
+					}
+
 					clientLayouts[client] = new ClientLayout(r.X, r.Y, r.Width, r.Height, false);
 					kept.Add(new ProfileImportEntry(ProfileImportSection.Previews, $"ClientLayout[{client}]", ImportEntryKind.Kept, null, $"{r.X}, {r.Y}, {r.Width}, {r.Height}", null, null));
 				}
