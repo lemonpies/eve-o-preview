@@ -100,7 +100,8 @@ namespace EveOPreview.View.Windowless.Pages
 			{ CharacterOrderKey, "MainForm.ContentTabControl.ProfilesTabPage.ImportSummaryCharacterOrder" }
 		};
 
-		// The place of a preview's component, moved on the Dummy preview, has no control either: the component's name, then "Position" (cf1c85adba)
+		// The place of a preview's component, moved on the Dummy preview, has no control either: the component's name and "Position" (cf1c85adba),
+		// joined by the language's own "{0}: {1}" (4d3c418a83)
 		private static readonly Dictionary<string, string> PlacedComponents = new Dictionary<string, string>(StringComparer.Ordinal)
 		{
 			{ "OverlayLabelPlace", "c0a090d1b6" },
@@ -153,7 +154,7 @@ namespace EveOPreview.View.Windowless.Pages
 			if (ProfilesImportPreviewRows.PlacedComponents.TryGetValue(key, out string component))
 			{
 				string language = LocalizationExtensions.CurrentLanguage;
-				return ProfilesPage.Row(component, language) + ": " + ProfilesPage.Row("cf1c85adba", language);
+				return ProfilesPage.Row("4d3c418a83", language, ProfilesPage.Row(component, language), ProfilesPage.Row("cf1c85adba", language));
 			}
 
 			List<SettingControlEntry> entries = SettingControls.Entries.Where(e => e.PropertyName == key).ToList();
