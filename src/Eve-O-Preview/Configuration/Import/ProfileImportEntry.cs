@@ -27,5 +27,8 @@ namespace EveOPreview.Configuration.Import
 		public string NewValue { get; }
 		public string Reason { get; }
 		public string Detail { get; }
+		// A kept value that is the default of the program the file comes from, not of the player's choosing: the Unchanged tab lists it, the
+		// Summary leaves it out
+		public bool IsSourceDefault { get; init; }
 	}
 }

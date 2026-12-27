@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Globalization;
+using System.Text;
 using System.Text.RegularExpressions;
 
 namespace EveOPreview.Configuration.Import
@@ -107,10 +108,20 @@ namespace EveOPreview.Configuration.Import
 					this._sections[section] = dict;
 				}
 
-				dict[unescapedKey] = unquotedVal;
+				if (unquotedVal == null)
+				{
+					// Qt's "no value": the key counts as not in the file
+					dict.Remove(unescapedKey);
+				}
+				else
+				{
+					dict[unescapedKey] = unquotedVal;
+				}
 			}
 		}
 
+		// A key as QSettings writes it: a letter up to U+00FF outside A-Z, a-z, 0-9, "_", "-" and "." is %XX (its code, not UTF-8), a later one
+		// %UXXXX (a UTF-16 unit), and a "/" is a backslash. A % that starts neither stays as it is
 		public static string UnescapeQtKey(string key)
 		{
 			if (string.IsNullOrEmpty(key))
@@ -118,16 +129,34 @@ namespace EveOPreview.Configuration.Import
 				return key;
 			}
 
-			try
+			StringBuilder text = new StringBuilder(key.Length);
+			int i = 0;
+			while (i < key.Length)
 			{
-				return Uri.UnescapeDataString(key);
+				char c = key[i];
+				if (c == '%')
+				{
+					bool isWide = (i + 1 < key.Length) && (key[i + 1] == 'U');
+					int start = i + (isWide ? 2 : 1);
+					int digits = isWide ? 4 : 2;
+					if ((start + digits <= key.Length) &&
+						ushort.TryParse(key.AsSpan(start, digits), NumberStyles.AllowHexSpecifier, CultureInfo.InvariantCulture, out ushort code))
+					{
+						text.Append((char)code);
+						i = start + digits;
+						continue;
+					}
+				}
+
+				text.Append((c == '\\') ? '/' : c);
+				i++;
 			}
-			catch (Exception) // Protects against UriFormatException if malformed % sequences exist in key
-			{
-				return key;
-			}
+
+			return text.ToString();
 		}
 
+		// A value as QSettings reads it, or null for its "no value" (@Invalid(), which it also writes for an empty list). The items of a list
+		// come as one text with their commas, each item's own quotes taken off
 		public static string UnquoteValue(string val)
 		{
 			if (string.IsNullOrEmpty(val))
@@ -135,29 +164,98 @@ namespace EveOPreview.Configuration.Import
 				return val;
 			}
 
-			string trimmed = val.Trim();
-
-			// Handle @String("...") or @ByteArray("...")
-			if (trimmed.StartsWith("@String(", StringComparison.OrdinalIgnoreCase) && trimmed.EndsWith(")"))
+			string text = UnescapeQtValue(val.Trim());
+			if (text == "@Invalid()")
 			{
-				trimmed = trimmed.Substring(8, trimmed.Length - 9).Trim();
-			}
-			else if (trimmed.StartsWith("@ByteArray(", StringComparison.OrdinalIgnoreCase) && trimmed.EndsWith(")"))
-			{
-				trimmed = trimmed.Substring(11, trimmed.Length - 12).Trim();
+				return null;
 			}
 
-			if (trimmed.Length >= 2 && trimmed.StartsWith("\"") && trimmed.EndsWith("\""))
+			// A text that starts with "@" is written with a second one before it
+			if (text.StartsWith("@@", StringComparison.Ordinal))
 			{
-				trimmed = trimmed.Substring(1, trimmed.Length - 2)
-					.Replace("\\\"", "\"")
-					.Replace("\\\\", "\\")
-					.Replace("\\n", "\n")
-					.Replace("\\r", "\r")
-					.Replace("\\t", "\t");
+				return text.Substring(1);
 			}
 
-			return trimmed;
+			foreach (string type in new[] { "@String(", "@ByteArray(" })
+			{
+				if (text.StartsWith(type, StringComparison.OrdinalIgnoreCase) && text.EndsWith(')'))
+				{
+					return text.Substring(type.Length, text.Length - type.Length - 1);
+				}
+			}
+
+			return text;
+		}
+
+		// The escapes of one character, and what each stands for at the same place
+		private const string EscapeLetters = "abfnrtv\"?'\\";
+		private const string EscapedCharacters = "\a\b\f\n\r\t\v\"?'\\";
+
+		// The quotes taken off and the backslash escapes read, inside quotes and outside them: QSettings quotes a value only when it holds a
+		// comma, a semicolon, an equals sign or a blank at its ends, and escapes in both. An escape it doesn't know gives nothing
+		private static string UnescapeQtValue(string raw)
+		{
+			StringBuilder text = new StringBuilder(raw.Length);
+			int i = 0;
+			while (i < raw.Length)
+			{
+				char c = raw[i++];
+				if (c == '"')
+				{
+					continue;
+				}
+
+				if (c != '\\')
+				{
+					text.Append(c);
+					continue;
+				}
+
+				if (i >= raw.Length)
+				{
+					break;
+				}
+
+				char escape = raw[i];
+				int known = EscapeLetters.IndexOf(escape);
+				if (known >= 0)
+				{
+					text.Append(EscapedCharacters[known]);
+					i++;
+				}
+				else if (escape == 'x')
+				{
+					i++;
+					AppendCode(text, raw, ref i, 16);
+				}
+				else if (char.IsBetween(escape, '0', '7'))
+				{
+					AppendCode(text, raw, ref i, 8);
+				}
+				else
+				{
+					i++;
+				}
+			}
+
+			return text.ToString();
+		}
+
+		// The character whose code the digits at i give (\x416, \0), i moved past them; nothing when there is no digit
+		private static void AppendCode(StringBuilder text, string raw, ref int i, int numberBase)
+		{
+			int start = i;
+			int code = 0;
+			while ((i < raw.Length) && char.IsAsciiHexDigit(raw[i]) && (Convert.ToInt32(raw[i].ToString(), 16) < numberBase))
+			{
+				code = unchecked((code * numberBase) + Convert.ToInt32(raw[i].ToString(), 16)) & 0xFFFF;
+				i++;
+			}
+
+			if (i > start)
+			{
+				text.Append((char)code);
+			}
 		}
 
 		public bool HasSection(string section)

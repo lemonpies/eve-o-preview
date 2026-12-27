@@ -5,7 +5,6 @@ using EveOPreview.View;
 using EveOPreview.View.Windowless.Pages;
 using System;
 using System.Collections.Generic;
-using System.IO;
 using System.Linq;
 
 namespace EveOPreview.Presenters
@@ -59,7 +58,7 @@ namespace EveOPreview.Presenters
 				return new ProfileImportOutcome(ProfileImportStatus.Unreadable, null, null, report.RefusalLine, report.RefusalColumn);
 			}
 
-			string baseName = !string.IsNullOrEmpty(report.DefaultProfileName) ? report.DefaultProfileName : Path.GetFileNameWithoutExtension(path);
+			string baseName = !string.IsNullOrEmpty(report.DefaultProfileName) ? report.DefaultProfileName : ProfileImportReader.ProfileNameOf(path);
 			string candidateName = this.MakeUniqueProfileName(baseName);
 
 			ProfileImportChoice choice = this.View.PromptProfileImportPreview(report, candidateName, name => this._configurationStorage.GetProfileNames().Contains(name, StringComparer.OrdinalIgnoreCase));

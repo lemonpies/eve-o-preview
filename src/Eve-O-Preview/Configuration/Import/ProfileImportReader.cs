@@ -234,6 +234,12 @@ namespace EveOPreview.Configuration.Import
 				return ReadEveX(root, sourcePath).WithBrokenSettings(brokenSettings);
 			}
 
+			// EVE-Maj Preview has a dedicated reader
+			if (dialect == ProfileImportDialect.EveMaj)
+			{
+				return ReadEveMaj(root, sourcePath).WithBrokenSettings(brokenSettings);
+			}
+
 			List<ProfileImportEntry> kept = new List<ProfileImportEntry>();
 			List<ProfileImportEntry> changed = new List<ProfileImportEntry>();
 			List<ProfileImportEntry> dropped = new List<ProfileImportEntry>();
@@ -283,6 +289,11 @@ namespace EveOPreview.Configuration.Import
 
 			// Step 5: Compare values before and after ApplyRestrictions() to record Kept vs Changed
 			CompareProperties(root, rawConfig, restrictedConfig, legacyCycleGroupsConverted, kept, changed);
+
+			// A licence key's value is never listed (the settings cut out of a broken file leave it out themselves)
+			HideLicenceKey(kept);
+			HideLicenceKey(changed);
+			HideLicenceKey(dropped);
 
 			// Step 6: Factory lambda for building final configuration based on enabled sections
 			Func<ISet<ProfileImportSection>, ThumbnailConfiguration> factory = ProfileImportHelpers.CreateFilteredConfigFactory(root);

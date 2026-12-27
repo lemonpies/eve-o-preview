@@ -66,7 +66,9 @@ namespace EveOPreview.View.Windowless.Pages
 			{ "converted to ActiveClientHighlightDashStyle", new[] { "ActiveClientHighlightDashStyle" } },
 			{ "converted to CycleGroup", new[] { "CycleGroups" } },
 			{ "converted to OverlayLabelAnchor", new[] { "OverlayLabelAnchor" } },
-			{ "converted to OverlayLabelFont", new[] { "OverlayLabelFont" } }
+			{ "converted to OverlayLabelFont", new[] { "OverlayLabelFont" } },
+			{ "converted to SystemNameLabelAnchor", new[] { "SystemNameLabelAnchor" } },
+			{ "converted to SystemNameLabelFont", new[] { "SystemNameLabelFont" } }
 		};
 
 		private const string OneMemberGroupDetail = "one-member group converted to client hotkey";
@@ -429,8 +431,8 @@ namespace EveOPreview.View.Windowless.Pages
 		}
 
 		// "can't be a hotkey": the mouse buttons' sentence (P20) or the AutoHotkey part Eve-O-Preview can't use (P21); a hotkey switched off in
-		// EVE-APM is "not imported: turned off in EVE-APM Preview" (sync 8 Q3, its default); a hotkey that couldn't be read is "invalid value"
-		// (P05, Q5)
+		// EVE-APM is "not imported: turned off in EVE-APM Preview" (sync 8 Q3, its default), and so is what the switch of an EVE-X-Preview or
+		// EVE MultiPreview file leaves off, with that program's name; a hotkey that couldn't be read is "invalid value" (P05, Q5)
 		private static (string Word, string Detail) Refused(ProfileImportEntry entry, string dialect, string language)
 		{
 			string text = entry.Detail ?? string.Empty;
@@ -456,7 +458,7 @@ namespace EveOPreview.View.Windowless.Pages
 				return (word, ProfilesPage.Row("3eb139af95", language, combo.Groups["combo"].Value));
 			}
 
-			if (text == ProfilesImportPreviewRows.ApmHotkeyOff)
+			if (text == ProfilesImportPreviewRows.ApmHotkeyOff || text == ProfileImportReader.TurnedOffDetail)
 			{
 				return (ProfilesPage.Row("3b335ea03d", language), ProfilesPage.Row("05a18cade9", language, ProfilesImportPreviewRows.ProgramName(dialect)));
 			}
@@ -471,10 +473,14 @@ namespace EveOPreview.View.Windowless.Pages
 			{
 				case ProfileImportDialect.EveX:
 					return "EVE-X-Preview";
+				case ProfileImportDialect.EveMultiPreview:
+					return "EVE MultiPreview";
 				case ProfileImportDialect.EveApm:
 					return "EVE-APM Preview";
 				case ProfileImportDialect.EveOPlus:
 					return "EVE-O Plus";
+				case ProfileImportDialect.EveMaj:
+					return "EVE-Maj Preview";
 				default:
 					return "EVE-O-Preview";
 			}

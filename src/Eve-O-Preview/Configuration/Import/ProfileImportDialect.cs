@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using System.Linq;
 using Newtonsoft.Json.Linq;
 
 namespace EveOPreview.Configuration.Import
@@ -10,7 +11,23 @@ namespace EveOPreview.Configuration.Import
 		public const string OlderEveO = "Older EVE-O";
 		public const string EveOPlus = "EveOPlus";
 		public const string EveX = "EVE-X / MultiPreview";
+		// A file of EveX's shape that EVE MultiPreview wrote: Detect gives EveX for both, and the reader tells them apart
+		public const string EveMultiPreview = "EVE MultiPreview";
 		public const string EveApm = "EVE-APM";
+		public const string EveMaj = "EVE-Maj";
+
+		// The value of the "app" key EVE-Maj Preview writes in each profile and asks for when it reads one
+		private const string EveMajApp = "eve-maj-preview";
+
+		// Keys of EVE-Maj Preview's global.settings.json, which has no "app" key; two of them together are that file
+		private static readonly string[] EveMajAppSettingsKeys = new[]
+		{
+			"lastUsedProfile",
+			"protocolLinks",
+			"cpuPriority",
+			"profileSwitchHotkeys",
+			"logNameKey"
+		};
 
 		private static readonly string[] EveOPlusSignatures = new[]
 		{
@@ -44,6 +61,19 @@ namespace EveOPreview.Configuration.Import
 			{
 				dialect = EveX;
 				return true;
+			}
+
+			// 0b. Detect EVE-Maj by the name it writes in its profiles, and refuse its app settings (before step 1, which goes by the file's name)
+			if (root["app"] is JValue app && app.Type == JTokenType.String && string.Equals(app.Value<string>(), EveMajApp, StringComparison.Ordinal))
+			{
+				dialect = EveMaj;
+				return true;
+			}
+
+			if (EveMajAppSettingsKeys.Count(key => root[key] != null) >= 2)
+			{
+				refusalReason = "EVE-Maj app settings, not a profile";
+				return false;
 			}
 
 			// 1. Refuse EveOPlus global app settings files

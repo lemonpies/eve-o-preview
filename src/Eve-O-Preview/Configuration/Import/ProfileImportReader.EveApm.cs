@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Globalization;
 using System.Drawing;
 using System.IO;
 using System.Linq;
@@ -28,7 +27,8 @@ namespace EveOPreview.Configuration.Import
 
 		// Only through Read. The picked folder is searched, top level only, and when it holds no profile there, its Profiles subfolder is searched the same
 		// way: EVE-O keeps its profiles in a Profiles folder of its config folder, which is the folder a player calls "where the config is".
-		// That is the one hop made, and only for that one name: no other subfolder is looked into, and nothing below the Profiles folder is entered either
+		// That is the one hop made, and only for that one name: no other subfolder is looked into. Of the folders in a Profiles folder, the
+		// subfolder or the picked folder itself, only EVE-O Plus's own profile file is read (EveOPlusProfileFiles)
 		private static ProfileImportReport ReadDirectory(string directoryPath)
 		{
 			if (!Directory.Exists(directoryPath))
@@ -36,7 +36,7 @@ namespace EveOPreview.Configuration.Import
 				return new ProfileImportReport(directoryPath, false, "Directory does not exist.", null, null, null, null);
 			}
 
-			ProfileImportReport found = ReadFolderLevel(directoryPath);
+			ProfileImportReport found = ReadFolderLevel(directoryPath, IsProfilesFolder(directoryPath));
 			if (found != null)
 			{
 				return found;
@@ -45,7 +45,7 @@ namespace EveOPreview.Configuration.Import
 			string profilesPath = Path.Combine(directoryPath, ConfigurationStorage.PROFILES_FOLDER_NAME);
 			if (Directory.Exists(profilesPath))
 			{
-				found = ReadFolderLevel(profilesPath);
+				found = ReadFolderLevel(profilesPath, true);
 				if (found != null)
 				{
 					return found;
@@ -55,11 +55,11 @@ namespace EveOPreview.Configuration.Import
 			return new ProfileImportReport(directoryPath, false, NoFolderProfilesReason, null, null, null, null);
 		}
 
-		// One folder's own files, as ReadDirectory lists them (the subfolders are not entered). The folder is searched for every shape the
-		// file import takes: EVE-O Preview configs, EVE-X-Preview.json and EVE MultiPreview.json (all *.json) and EVE-APM *.ini files.
+		// One folder's own files, as ReadDirectory lists them (the subfolders are not entered, but for EVE-O Plus's in a Profiles folder).
+		// The folder is searched for every shape the file import takes: EVE-O Preview configs, EVE-X-Preview.json and EVE MultiPreview.json (all *.json) and EVE-APM *.ini files.
 		// What is found goes into one report, whose profiles are the preview's list: the EVE-O Preview configs first (the one a player
 		// most likely means, and the one preselected), then the EVE-X profiles, then the EVE-APM ones. null: the folder holds no profile
-		private static ProfileImportReport ReadFolderLevel(string directoryPath)
+		private static ProfileImportReport ReadFolderLevel(string directoryPath, bool isProfilesFolder)
 		{
 			string[] iniFiles;
 			string[] jsonFiles;
@@ -67,7 +67,8 @@ namespace EveOPreview.Configuration.Import
 			{
 				// At most MaxFolderIniFiles and MaxFolderJsonFiles are read, so a folder of thousands of files isn't parsed on the window thread
 				iniFiles = Directory.EnumerateFiles(directoryPath, "*.ini", SearchOption.TopDirectoryOnly).Take(MaxFolderIniFiles).ToArray();
-				jsonFiles = Directory.EnumerateFiles(directoryPath, "*.json", SearchOption.TopDirectoryOnly).Take(MaxFolderJsonFiles).OrderBy(f => f, StringComparer.OrdinalIgnoreCase).ToArray();
+				jsonFiles = Directory.EnumerateFiles(directoryPath, "*.json", SearchOption.TopDirectoryOnly).Take(MaxFolderJsonFiles).OrderBy(f => f, StringComparer.OrdinalIgnoreCase)
+					.Concat(isProfilesFolder ? EveOPlusProfileFiles(directoryPath) : Enumerable.Empty<string>()).ToArray();
 			}
 			catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException) // Directory read or permission failure
 			{
@@ -86,9 +87,9 @@ namespace EveOPreview.Configuration.Import
 
 			foreach (KeyValuePair<string, ProfileImportReport> found in jsonReports)
 			{
-				string stem = Path.GetFileNameWithoutExtension(found.Key);
+				string stem = ProfileNameOf(found.Key);
 				ProfileImportReport report = found.Value;
-				if (report.Dialect == ProfileImportDialect.EveX)
+				if (report.Dialect == ProfileImportDialect.EveX || report.Dialect == ProfileImportDialect.EveMultiPreview)
 				{
 					// A file of several profiles: each comes over under its own name, as it does when the file is picked
 					foreach (string inner in report.AvailableProfiles)
@@ -302,18 +303,22 @@ namespace EveOPreview.Configuration.Import
 			}
 
 			// Process names -> ExecutablesToPreview
+			List<string> otherPrograms = new List<string>();
 			if (reader.TryGetString("thumbnail", "processNames", out string procNames))
 			{
 				string[] procs = procNames.Split(new[] { ',', ';' }, StringSplitOptions.RemoveEmptyEntries);
-				List<string> executablesToPreview = NormalizeExecutablesToPreview(procs, out List<string> otherNames, out List<string> droppedNames);
+				List<string> executablesToPreview = NormalizeExecutablesToPreview(procs, out otherPrograms, out List<string> droppedNames);
 				eveoRoot["ExecutablesToPreview"] = JArray.FromObject(executablesToPreview);
 				foreach (string droppedName in droppedNames)
 				{
 					dropped.Add(new ProfileImportEntry(ProfileImportSection.Behaviour, "thumbnail/processNames", ImportEntryKind.Dropped, droppedName, null, "invalid process name", "contains path separators, control characters, or invalid length"));
 				}
-				string detail = FormatExecutablesReportDetail(otherNames);
+				string detail = FormatExecutablesReportDetail(otherPrograms);
 				changed.Add(new ProfileImportEntry(ProfileImportSection.Behaviour, "thumbnail/processNames", ImportEntryKind.Changed, procNames, string.Join(", ", executablesToPreview), "converted", detail));
+				AddApmOtherPrograms(otherPrograms, eveoRoot);
 			}
+
+			ConvertApmLoginPreviews(reader, eveoRoot, kept);
 
 			// Hidden characters -> DisableThumbnail
 			Dictionary<string, bool> disableThumbnail = new Dictionary<string, bool>(StringComparer.OrdinalIgnoreCase);
@@ -453,6 +458,12 @@ namespace EveOPreview.Configuration.Import
 			{
 				eveoRoot["EnableThumbnailSnap"] = snap;
 				changed.Add(new ProfileImportEntry(ProfileImportSection.Previews, "position/enableSnapping", ImportEntryKind.Changed, snap.ToString(), snap.ToString(), "renamed", "renamed to EnableThumbnailSnap"));
+				if (!snap)
+				{
+					// EVE-O's grid would still move a dropped preview
+					eveoRoot["ThumbnailSnapToGrid"] = false;
+					kept.Add(new ProfileImportEntry(ProfileImportSection.Previews, "ThumbnailSnapToGrid", ImportEntryKind.Kept, null, snap.ToString(), null, null));
+				}
 			}
 
 			// 6. Overlay Settings
@@ -465,23 +476,12 @@ namespace EveOPreview.Configuration.Import
 			if (reader.TryGetColor("overlay", "characterNameColor", out Color nameColor))
 			{
 				eveoRoot["OverlayLabelColor"] = JToken.FromObject(nameColor);
-				string cStr = nameColor.IsNamedColor ? nameColor.Name : $"{nameColor.R},{nameColor.G},{nameColor.B}";
-				changed.Add(new ProfileImportEntry(ProfileImportSection.ColorsAndOverlay, "overlay/characterNameColor", ImportEntryKind.Changed, cStr, cStr, "renamed", "renamed to OverlayLabelColor"));
+				string nameColorText = FormatValue(nameColor);
+				changed.Add(new ProfileImportEntry(ProfileImportSection.ColorsAndOverlay, "overlay/characterNameColor", ImportEntryKind.Changed, nameColorText, nameColorText, "renamed", "renamed to OverlayLabelColor"));
 			}
 
-			if (reader.TryGetString("overlay", "characterNameFont", out string fontStr))
-			{
-				Font font = ParseApmFont(fontStr);
-				eveoRoot["OverlayLabelFont"] = JToken.FromObject(font);
-				changed.Add(new ProfileImportEntry(ProfileImportSection.ColorsAndOverlay, "OverlayLabelFont", ImportEntryKind.Changed, fontStr, string.Create(CultureInfo.InvariantCulture, $"{font.FontFamily.Name} {font.Size}pt"), "converted", "converted to OverlayLabelFont"));
-			}
-
-			if (reader.TryGetString("overlay", "characterNamePosition", out string posStr))
-			{
-				ZoomAnchor anchor = ParseApmAnchor(posStr);
-				eveoRoot["OverlayLabelAnchor"] = (int)anchor;
-				changed.Add(new ProfileImportEntry(ProfileImportSection.ColorsAndOverlay, "OverlayLabelAnchor", ImportEntryKind.Changed, posStr, anchor.ToString(), "converted", "converted to OverlayLabelAnchor"));
-			}
+			ConvertApmLabelLook(reader, "characterName", "OverlayLabel", eveoRoot, changed, dropped);
+			ConvertApmSystemName(reader, eveoRoot, kept, changed, dropped);
 
 			// 7. Per-client sections
 			Dictionary<string, Point> flatLayout = new Dictionary<string, Point>(StringComparer.OrdinalIgnoreCase);
@@ -497,8 +497,13 @@ namespace EveOPreview.Configuration.Import
 					dropped.Add(new ProfileImportEntry(ProfileImportSection.Previews, $"FlatLayout[{rawName}]", ImportEntryKind.Dropped, kvp.Value, null, "placeholder", "sample placeholder skipped"));
 					continue;
 				}
-				string client = NormalizeClientName(rawName);
-				if (client != null && QtIniReader.TryParsePoint(kvp.Value, out Point pt))
+				bool isProgram = IsApmProgramKey(rawName);
+				string client = isProgram ? ListedProgram(rawName, otherPrograms) : NormalizeClientName(rawName);
+				if (isProgram && client == null)
+				{
+					dropped.Add(UnlistedProgram(ProfileImportSection.Previews, "thumbnailPositions", rawName, kvp.Value));
+				}
+				else if (client != null && QtIniReader.TryParsePoint(kvp.Value, out Point pt))
 				{
 					flatLayout[client] = pt;
 					hasLayoutPositions = true;
@@ -529,6 +534,8 @@ namespace EveOPreview.Configuration.Import
 					dropped.Add(new ProfileImportEntry(ProfileImportSection.PerClient, $"PerClientThumbnailSize[{client}]", ImportEntryKind.Dropped, kvp.Value, null, "unparseable", "property value could not be parsed"));
 				}
 			}
+
+			AddApmProgramSizes(reader, otherPrograms, perClientSizes, dropped);
 
 			if (perClientSizes.Count > 0)
 			{
@@ -625,6 +632,7 @@ namespace EveOPreview.Configuration.Import
 			if (aliases.Count > 0)
 			{
 				eveoRoot["PerClientAliases"] = JObject.FromObject(aliases);
+				CopyNameLookToCustomLabels(eveoRoot, kept);
 			}
 
 			// 8. Hotkeys
@@ -675,146 +683,8 @@ namespace EveOPreview.Configuration.Import
 				eveoRoot["ClientHotkey"] = JObject.FromObject(clientHotkeys);
 			}
 
-			// Cycle groups
-			List<CycleGroupConfiguration> cycleGroups = new List<CycleGroupConfiguration>();
-			IReadOnlyDictionary<string, string> groupSection = reader.GetSection("cycleGroups");
-			foreach (var kvp in groupSection)
-			{
-				string groupName = kvp.Key;
-				string val = kvp.Value;
-				string[] parts = val.Split(new[] { '|' });
-
-				CycleGroupConfiguration group = new CycleGroupConfiguration { Name = groupName };
-
-				// Part 0: character list
-				if (parts.Length > 0)
-				{
-					string[] charNames = parts[0].Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries);
-					int order = 1;
-					foreach (string cn in charNames)
-					{
-						string rawName = cn.Trim();
-						if (ProfileImportSections.IsSamplePlaceholder(rawName))
-						{
-							dropped.Add(new ProfileImportEntry(ProfileImportSection.CycleAndHotkeys, $"{groupName}.ClientsOrder[{rawName}]", ImportEntryKind.Dropped, rawName, null, "placeholder", "sample placeholder skipped"));
-							continue;
-						}
-						string client = NormalizeClientName(rawName);
-						if (client != null && !group.ClientsOrder.ContainsKey(client))
-						{
-							group.ClientsOrder[client] = order;
-							order++;
-						}
-					}
-				}
-
-				// Part 1: forward hotkeys
-				if (parts.Length > 1)
-				{
-					string[] fwdKeys = parts[1].Split(new[] { ';' }, StringSplitOptions.RemoveEmptyEntries);
-					foreach (string fk in fwdKeys)
-					{
-						string rawFk = fk.Trim();
-						if (TryConvertVkHotkey(rawFk, out _, out string fmt, out string refusal))
-						{
-							group.ForwardHotkeys.Add(fmt);
-						}
-						else
-						{
-							string reason = refusal != null ? "refused" : "unparseable";
-							dropped.Add(new ProfileImportEntry(ProfileImportSection.CycleAndHotkeys, $"{groupName}.ForwardHotkeys", ImportEntryKind.Dropped, rawFk, null, reason, refusal ?? "unparseable hotkey"));
-						}
-					}
-				}
-
-				// Part 2: backward hotkeys
-				if (parts.Length > 2)
-				{
-					string[] bwdKeys = parts[2].Split(new[] { ';' }, StringSplitOptions.RemoveEmptyEntries);
-					foreach (string bk in bwdKeys)
-					{
-						string rawBk = bk.Trim();
-						if (TryConvertVkHotkey(rawBk, out _, out string fmt, out string refusal))
-						{
-							group.BackwardHotkeys.Add(fmt);
-						}
-						else
-						{
-							string reason = refusal != null ? "refused" : "unparseable";
-							dropped.Add(new ProfileImportEntry(ProfileImportSection.CycleAndHotkeys, $"{groupName}.BackwardHotkeys", ImportEntryKind.Dropped, rawBk, null, reason, refusal ?? "unparseable hotkey"));
-						}
-					}
-				}
-
-				// Part 3: includeNotLoggedIn -> dropped
-				if (parts.Length > 3 && !string.IsNullOrWhiteSpace(parts[3]))
-				{
-					dropped.Add(new ProfileImportEntry(ProfileImportSection.CycleAndHotkeys, $"{groupName}.includeNotLoggedIn", ImportEntryKind.Dropped, parts[3].Trim(), null, "not supported", "includeNotLoggedIn has no equivalent"));
-				}
-
-				// Part 4: noLoop -> dropped
-				if (parts.Length > 4 && !string.IsNullOrWhiteSpace(parts[4]))
-				{
-					string nl = parts[4].Trim();
-					if (ProfileImportHelpers.IsTrue(nl))
-					{
-						dropped.Add(new ProfileImportEntry(ProfileImportSection.CycleAndHotkeys, $"{groupName}.noLoop", ImportEntryKind.Dropped, nl, null, "not supported", "non-looping cycle groups not supported"));
-					}
-				}
-
-				if (group.ClientsOrder.Count > 0)
-				{
-					cycleGroups.Add(group);
-					changed.Add(new ProfileImportEntry(ProfileImportSection.CycleAndHotkeys, $"CycleGroups[{groupName}]", ImportEntryKind.Changed, val, $"{group.ClientsOrder.Count} clients", "converted", "converted to CycleGroup"));
-				}
-				else
-				{
-					dropped.Add(new ProfileImportEntry(ProfileImportSection.CycleAndHotkeys, $"CycleGroups[{groupName}]", ImportEntryKind.Dropped, val, null, "empty cycle group dropped", "empty cycle group dropped"));
-				}
-			}
-			if (cycleGroups.Count > 0)
-			{
-				eveoRoot["CycleGroups"] = JArray.FromObject(cycleGroups);
-			}
-
-			// Global hotkeys
-			List<string> minAllHotkeys = new List<string>();
-			List<string> toggleVisHotkeys = new List<string>();
-			List<string> suspendHotkeys = new List<string>();
-
-			if (reader.TryGetString("window", "minimizeAllHotkeys", out string minAll) ||
-				reader.TryGetString("hotkeys", "minimizeAllHotkeys", out minAll) ||
-				reader.TryGetString("", "minimizeAllHotkeys", out minAll))
-			{
-				ConvertHotkeyList(minAll, minAllHotkeys, "MinimizeAllClientsHotkeys", changed, dropped);
-			}
-
-			if (reader.TryGetString("thumbnail", "toggleThumbnailsVisibilityHotkeys", out string togVis) ||
-				reader.TryGetString("hotkeys", "toggleThumbnailsVisibilityHotkeys", out togVis) ||
-				reader.TryGetString("", "toggleThumbnailsVisibilityHotkeys", out togVis))
-			{
-				ConvertHotkeyList(togVis, toggleVisHotkeys, "ToggleHideAllPreviewsHotkeys", changed, dropped);
-			}
-
-			if (reader.TryGetString("hotkeys", "suspendHotkey", out string susp) ||
-				reader.TryGetString("", "hotkeys/suspendHotkey", out susp) ||
-				reader.TryGetString("", "suspendHotkey", out susp))
-			{
-				ConvertHotkeyList(susp, suspendHotkeys, "ToggleHotkeysHotkeys", changed, dropped);
-			}
-
-			if (minAllHotkeys.Count > 0)
-			{
-				eveoRoot["MinimizeAllClientsHotkeys"] = JArray.FromObject(minAllHotkeys);
-			}
-			if (toggleVisHotkeys.Count > 0)
-			{
-				eveoRoot["ToggleHideAllPreviewsHotkeys"] = JArray.FromObject(toggleVisHotkeys);
-			}
-			if (suspendHotkeys.Count > 0)
-			{
-				eveoRoot["ToggleHotkeysHotkeys"] = JArray.FromObject(suspendHotkeys);
-			}
+			ConvertApmCycleGroups(reader, eveoRoot, changed, dropped);
+			ConvertApmGlobalHotkeys(reader, eveoRoot, kept, changed, dropped);
 
 			// 9. Dropped unread / unsupported features for safety Chat / Game logs (paths never read)
 			if (reader.HasSection("gamelog") || reader.HasSection("chat") || reader.HasSection("log") ||
@@ -823,35 +693,7 @@ namespace EveOPreview.Configuration.Import
 				dropped.Add(new ProfileImportEntry(ProfileImportSection.Behaviour, "chat/gameLogs", ImportEntryKind.Dropped, "log monitoring", null, "not supported", "chat and game-log monitoring not supported (paths never read)"));
 			}
 
-			// Combat alerts & sounds
-			if (reader.HasSection("alerts") || reader.HasSection("combatAlerts") ||
-				reader.GetSections().Any(s => s.IndexOf("alert", StringComparison.OrdinalIgnoreCase) >= 0 || s.IndexOf("sound", StringComparison.OrdinalIgnoreCase) >= 0))
-			{
-				dropped.Add(new ProfileImportEntry(ProfileImportSection.Behaviour, "alerts/sounds", ImportEntryKind.Dropped, "alerts", null, "not supported", "combat alerts and sounds not supported"));
-			}
-
-			// System-name colours
-			if (reader.TryGetString("overlay", "systemNameColor", out string sysColor) ||
-				reader.TryGetString("", "systemNameColor", out sysColor))
-			{
-				dropped.Add(new ProfileImportEntry(ProfileImportSection.ColorsAndOverlay, "systemNameColor", ImportEntryKind.Dropped, sysColor, null, "not supported", "system-name colours not supported"));
-			}
-
-			// Overlay offsets
-			bool hasOffX = reader.TryGetString("overlay", "offsetX", out string offX);
-			bool hasOffY = reader.TryGetString("overlay", "offsetY", out string offY);
-			if (hasOffX || hasOffY)
-			{
-				dropped.Add(new ProfileImportEntry(ProfileImportSection.ColorsAndOverlay, "overlay/offset", ImportEntryKind.Dropped, $"{offX},{offY}", null, "not supported", "overlay offsets not supported"));
-			}
-
-			// Close-all hotkeys
-			if (reader.TryGetString("hotkeys", "closeAllHotkeys", out string closeAll) ||
-				reader.TryGetString("window", "closeAllHotkeys", out closeAll) ||
-				reader.TryGetString("", "closeAllHotkeys", out closeAll))
-			{
-				dropped.Add(new ProfileImportEntry(ProfileImportSection.CycleAndHotkeys, "closeAllHotkeys", ImportEntryKind.Dropped, closeAll, null, "no equivalent", "close-all hotkeys not supported"));
-			}
+			DropApmUnsupported(reader, dropped);
 
 			// Factory lambda supporting enabledSections filtering
 			Func<ISet<ProfileImportSection>, ThumbnailConfiguration> factory = ProfileImportHelpers.CreateFilteredConfigFactory(eveoRoot);

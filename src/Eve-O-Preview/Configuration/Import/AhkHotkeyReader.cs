@@ -1,5 +1,7 @@
 using System;
+using System.Collections.Frozen;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Windows.Forms;
 using EveOPreview.UI.Hotkeys;
 
@@ -7,6 +9,44 @@ namespace EveOPreview.Configuration.Import
 {
 	public static class AhkHotkeyReader
 	{
+		// AutoHotkey's names of keys that Windows Forms names otherwise. The punctuation keys stand at their US places, as EVE MultiPreview
+		// reads and writes them. NumpadEnter has no Keys value of its own and is refused: read as Enter it would take the main Enter key
+		private static readonly FrozenDictionary<string, string> AhkKeyNames = new Dictionary<string, Keys>
+		{
+			{ "NumpadAdd", Keys.Add },
+			{ "NumpadSub", Keys.Subtract },
+			{ "NumpadMult", Keys.Multiply },
+			{ "NumpadDiv", Keys.Divide },
+			{ "NumpadDot", Keys.Decimal },
+			{ "ScrollLock", Keys.Scroll },
+			{ "AppsKey", Keys.Apps },
+			{ "`", Keys.Oemtilde },
+			{ "=", Keys.Oemplus },
+			{ "[", Keys.OemOpenBrackets },
+			{ "]", Keys.OemCloseBrackets },
+			{ "\\", Keys.OemPipe },
+			{ ";", Keys.OemSemicolon },
+			{ "'", Keys.OemQuotes },
+			{ ",", Keys.Oemcomma },
+			{ ".", Keys.OemPeriod },
+			{ "/", Keys.OemQuestion },
+			{ "OEM102", Keys.OemBackslash },
+			{ "Volume_Mute", Keys.VolumeMute },
+			{ "Volume_Down", Keys.VolumeDown },
+			{ "Volume_Up", Keys.VolumeUp },
+			{ "Media_Next", Keys.MediaNextTrack },
+			{ "Media_Prev", Keys.MediaPreviousTrack },
+			{ "Media_Stop", Keys.MediaStop },
+			{ "Media_Play_Pause", Keys.MediaPlayPause },
+			{ "Browser_Back", Keys.BrowserBack },
+			{ "Browser_Forward", Keys.BrowserForward },
+			{ "Browser_Refresh", Keys.BrowserRefresh },
+			{ "Browser_Stop", Keys.BrowserStop },
+			{ "Browser_Search", Keys.BrowserSearch },
+			{ "Browser_Favorites", Keys.BrowserFavorites },
+			{ "Browser_Home", Keys.BrowserHome }
+		}.ToFrozenDictionary(name => name.Key, name => name.Value.ToString(), StringComparer.OrdinalIgnoreCase);
+
 		public static bool TryRead(string raw, out Keys keys, out string formatted, out string refusalReason)
 		{
 			keys = Keys.None;
@@ -61,13 +101,7 @@ namespace EveOPreview.Configuration.Import
 				return BuildAndValidate(hasCtrl, hasAlt, hasShift, keyName, raw, out keys, out formatted, out refusalReason);
 			}
 
-			// 2. Wildcard or Windows key checks
-			if (trimmed.Contains("*"))
-			{
-				refusalReason = "wildcard '*' modifier is not supported";
-				return false;
-			}
-
+			// 2. The Windows key check. A leading '*' (the key acts with any modifier held too) is left off below: the key itself is taken
 			if (trimmed.Contains("#"))
 			{
 				refusalReason = "Windows key modifier is not supported";
@@ -284,11 +318,37 @@ namespace EveOPreview.Configuration.Import
 			}
 		}
 
+		// AutoHotkey's vkNN (hex), as EVE MultiPreview writes a key it has no name for. Only a key Windows Forms names, and no mouse button or
+		// modifier: EVE-O keeps its wheel hotkeys under codes Windows leaves without a name (HotkeyText)
+		private static bool TryVirtualKeyName(string token, out string keysName)
+		{
+			keysName = null;
+			if (token.Length != 4 || !token.StartsWith("vk", StringComparison.OrdinalIgnoreCase) ||
+				!int.TryParse(token.AsSpan(2), NumberStyles.AllowHexSpecifier, CultureInfo.InvariantCulture, out int code))
+			{
+				return false;
+			}
+
+			bool isMouseOrModifier = code < 0x08 || (code >= 0x10 && code <= 0x12) || code == 0x5B || code == 0x5C || (code >= 0xA0 && code <= 0xA5);
+			if (isMouseOrModifier || !Enum.IsDefined((Keys)code))
+			{
+				return false;
+			}
+
+			keysName = ((Keys)code).ToString();
+			return true;
+		}
+
 		private static string TranslateKeyAlias(string token)
 		{
 			if (string.IsNullOrWhiteSpace(token))
 			{
 				return token;
+			}
+
+			if (AhkKeyNames.TryGetValue(token, out string keysName) || TryVirtualKeyName(token, out keysName))
+			{
+				return keysName;
 			}
 
 			string lower = token.ToLowerInvariant();
