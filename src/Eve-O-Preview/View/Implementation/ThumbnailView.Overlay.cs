@@ -418,20 +418,24 @@ namespace EveOPreview.View
 		}
 
 		// While the hub's list holds an until-focus marker, each refresh looks at whether its client came to the front, or left it, or its
-		// ten seconds there are over: the marker then changes at once and not at the hub's next read. Nothing is done for a preview with none
-		private void KeepFocusMarkers()
+		// ten seconds there are over: the marker then changes at once and not at the hub's next read. Nothing is done for a preview with none.
+		// True when the markers shown changed: Refresh paints them itself, and any other caller has to
+		private bool KeepFocusMarkers()
 		{
 			if (this._focusMarkers?.HasUntilFocus != true)
 			{
-				return;
+				return false;
 			}
 
 			IReadOnlyList<GameLogMarker> shown = this._focusMarkers.Update(this.IsFrontClient);
-			if (shown != null)
+			if (shown == null)
 			{
-				this._shownMarkerStyle = this.MarkerStyleNow();
-				this._overlay.SetMarkers(shown, this._shownMarkerStyle);
+				return false;
 			}
+
+			this._shownMarkerStyle = this.MarkerStyleNow();
+			this._overlay.SetMarkers(shown, this._shownMarkerStyle);
+			return true;
 		}
 
 		// The looks, made again only when a setting they come from changed, and the refusal they are asked with, made once
@@ -499,9 +503,13 @@ namespace EveOPreview.View
 			this.SetMarkers(markers);
 		}
 
+		// Asked outside Refresh, at a switch or by the manager's own refresh: painted now, not at the preview's next refresh
 		void IGameLogPreview.KeepFocusMarkers()
 		{
-			this.KeepFocusMarkers();
+			if (this.KeepFocusMarkers())
+			{
+				this.PaintGameLogNews();
+			}
 		}
 
 		void IGameLogPreview.ShowIsk(string text)

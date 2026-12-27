@@ -75,15 +75,15 @@ namespace EveOPreview.Services.Implementation
 
 		// (any tag) "You are within a warp disruption zone...". Only the phrase is verified (the 2026-10-25 analysis matched on nothing else);
 		// the tail of the design note's sample ("Get <n> meters from <object> to warp.") is made up, so the tail is any short text without
-		// brackets or markup, as the regroup line's is. Alone it gives nothing (a failed attempt by hand, which the player saw): only with
-		// a fleet-warp line within a second does it mean that this character did not warp.
+		// brackets or markup, as the regroup line's is. It gives Didn't warp alone too (a warp by hand that failed); with a fleet-warp line
+		// within a second the two are one failed warp, and no fleet move shows (GameLogWarpPairing).
 		public static readonly Regex WarpBubbleBlocked = GameLogLayout.WarpBubbleBlockedPattern();
 
 		[GeneratedRegex(@"^You are within a warp disruption zone\b[^\[\]<>\r\n]{0,150}$", RegexOptions.CultureInvariant, MatchTimeoutMilliseconds)]
 		private static partial Regex WarpBubbleBlockedPattern();
 
-		// (notify) three more reasons a fleet warp didn't go as told, each the same event as the bubble line and nothing alone either: "<object>
-		// is intersecting your warp path" (a drag or stop bubble on the way; that wording is not checked against a real line), "You cannot warp
+		// (notify) three more reasons a warp by hand or a fleet warp didn't go, each the same event as the bubble line, alone too: "<object> is
+		// intersecting your warp path" (a drag or stop bubble on the way; that wording is not checked against a real line), "You cannot warp
 		// while you are cloaked." and "External factors are preventing your warp and/or jump drive from responding to this command." EVE says the
 		// latter of a module too ("... your Warp ... from responding ..."), with a capital: that is no warp
 		public static readonly Regex WarpBlockedNotice = GameLogLayout.WarpBlockedNoticePattern();

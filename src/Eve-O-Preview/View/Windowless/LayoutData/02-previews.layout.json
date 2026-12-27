@@ -2,7 +2,7 @@
  "format": 1,
  "page": "02-previews",
  "source": "02-previews-redesign.html",
- "sha256": "9baade0e4a0e8d4206e960ef8ee30c2683b2f14e7c1bc2d57235118de6e6bd76",
+ "sha256": "f64b61ab3e46a8931a1e09fb4fe3c5ff24d2284e3f38b3a9a468720ee7ac650b",
  "edge": "Edge 159.0.0.0",
  "readings": ["D1", "D2", "D3"],
  "views": [
@@ -3280,27 +3280,27 @@
                       "drawnBy": "ck#9"
                      },
                      {
-                      "name": "span:effe21c14f",
-                      "id": "span:effe21c14f",
+                      "name": "span:b544b21ab2",
+                      "id": "span:b544b21ab2",
                       "kind": "Label",
                       "layout": "text",
-                      "box": [621, 247.38, 115.47, 13.42],
+                      "box": [621, 247.38, 127.42, 13.42],
                       "pw": [0, 0.0, 0.0, 0.0],
                       "ph": [0, 0.0, 0.0, 0.0],
                       "tokens": {
                        "text": "InputText"
                       },
                       "text": {
-                       "key": "effe21c14f",
-                       "src": "Enable zoom on hover",
-                       "en": "Enable zoom on hover",
+                       "key": "b544b21ab2",
+                       "src": "Enlarge when hover over",
+                       "en": "Enlarge when hover over",
                        "sample": false,
                        "role": "Body",
                        "lineHeight": 13.42,
                        "lines": [
-                        [621, 245.38, 736.47, 261.38]
+                        [621, 245.38, 748.42, 261.38]
                        ],
-                       "maxContent": 115.47,
+                       "maxContent": 127.42,
                        "ellipsis": false,
                        "whiteSpace": "nowrap",
                        "align": "start",
@@ -3312,7 +3312,7 @@
                         "weight": 400,
                         "family": "Segoe UI"
                        },
-                       "locale": "Windowless.t.effe21c14f",
+                       "locale": "Windowless.t.b544b21ab2",
                        "anchor": "left"
                       },
                       "growth": "right"
@@ -3336,11 +3336,11 @@
                     "minH": "22px",
                     "children": [
                      {
-                      "name": "mut-lab:9b3cbed5c4",
-                      "id": "mut-lab:9b3cbed5c4",
+                      "name": "mut-lab:b7ac1c49db",
+                      "id": "mut-lab:b7ac1c49db",
                       "kind": "Label",
                       "layout": "text",
-                      "box": [618, 268.47, 28.64, 12.64],
+                      "box": [618, 268.47, 36.11, 12.64],
                       "pw": [0, 0.0, 0.0, 0.0],
                       "ph": [0, 0.0, 0.0, 0.0],
                       "row": ".frow.ind16 .mut-lab",
@@ -3349,16 +3349,16 @@
                        "text": "PreviewsFrowMutLab2Text"
                       },
                       "text": {
-                       "key": "9b3cbed5c4",
-                       "src": "Zoom",
-                       "en": "Zoom",
+                       "key": "b7ac1c49db",
+                       "src": "Enlarge",
+                       "en": "Enlarge",
                        "sample": false,
                        "role": "Value",
                        "lineHeight": 12.65,
                        "lines": [
-                        [618, 266.47, 646.64, 281.47]
+                        [618, 266.47, 654.11, 281.47]
                        ],
-                       "maxContent": 28.64,
+                       "maxContent": 36.11,
                        "ellipsis": false,
                        "whiteSpace": "nowrap",
                        "align": "start",
@@ -3370,7 +3370,7 @@
                         "weight": 400,
                         "family": "Segoe UI"
                        },
-                       "locale": "Windowless.t.9b3cbed5c4",
+                       "locale": "Windowless.t.b7ac1c49db",
                        "anchor": "left"
                       },
                       "growth": "right"
@@ -3380,7 +3380,7 @@
                       "id": "cmb#0",
                       "kind": "DropDown",
                       "layout": "row",
-                      "box": [654.64, 263.8, 62, 22],
+                      "box": [662.11, 263.8, 62, 22],
                       "pw": [0.0, 0.0, 0, 0],
                       "ph": [0.0, 0.0, 0, 0],
                       "row": ".cmb",
@@ -3405,7 +3405,7 @@
                         "id": "cv:8b48f47fb2",
                         "kind": "Box",
                         "layout": "text",
-                        "box": [662.64, 268.08, 11.66, 13.42],
+                        "box": [670.11, 268.08, 11.66, 13.42],
                         "pw": [0.0, 0.0, 0.0, 0.0],
                         "ph": [0.0, 0.0, 0.0, 0.0],
                         "cls": "cv",
@@ -3425,7 +3425,7 @@
                          "role": "Body",
                          "lineHeight": 13.42,
                          "lines": [
-                          [662.64, 266.08, 674.3, 282.08]
+                          [670.11, 266.08, 681.77, 282.08]
                          ],
                          "maxContent": 11.66,
                          "ellipsis": true,
@@ -3449,7 +3449,7 @@
                         "id": "ca#1",
                         "kind": "Icon",
                         "layout": "icon",
-                        "box": [703.17, 270.48, 6.47, 8.63],
+                        "box": [710.64, 270.48, 6.47, 8.63],
                         "pw": [0.0, 0.0, 0.0, 0.0],
                         "ph": [0.0, 0.0, 0.0, 0.0],
                         "row": ".cmb .ca",
@@ -3467,7 +3467,7 @@
                       "id": "mut-lab:fd8e45bac7",
                       "kind": "Label",
                       "layout": "text",
-                      "box": [730.64, 268.47, 44.11, 12.64],
+                      "box": [738.11, 268.47, 44.11, 12.64],
                       "pw": [0.0, 0.0, 0.0, 0.0],
                       "ph": [0.0, 0.0, 0.0, 0.0],
                       "row": ".frow.ind16 .mut-lab",
@@ -3484,7 +3484,7 @@
                        "role": "Value",
                        "lineHeight": 12.65,
                        "lines": [
-                        [730.64, 266.47, 774.75, 281.47]
+                        [738.11, 266.47, 782.22, 281.47]
                        ],
                        "maxContent": 44.11,
                        "ellipsis": false,
@@ -3508,7 +3508,7 @@
                       "id": "cmb#1",
                       "kind": "DropDown",
                       "layout": "row",
-                      "box": [782.75, 263.8, 94, 22],
+                      "box": [790.22, 263.8, 94, 22],
                       "pw": [0.0, 0.0, 0, 0],
                       "ph": [0.0, 0.0, 0, 0],
                       "row": ".cmb",
@@ -3533,7 +3533,7 @@
                         "id": "cv:04b38cf935",
                         "kind": "Box",
                         "layout": "text",
-                        "box": [790.75, 268.08, 39.55, 13.42],
+                        "box": [798.22, 268.08, 39.55, 13.42],
                         "pw": [0.0, 0.0, 0.0, 0.0],
                         "ph": [0.0, 0.0, 0.0, 0.0],
                         "cls": "cv",
@@ -3553,7 +3553,7 @@
                          "role": "Body",
                          "lineHeight": 13.42,
                          "lines": [
-                          [790.75, 266.08, 830.3, 282.08]
+                          [798.22, 266.08, 837.77, 282.08]
                          ],
                          "maxContent": 39.55,
                          "ellipsis": true,
@@ -3577,7 +3577,7 @@
                         "id": "ca#2",
                         "kind": "Icon",
                         "layout": "icon",
-                        "box": [863.28, 270.48, 6.47, 8.63],
+                        "box": [870.75, 270.48, 6.47, 8.63],
                         "pw": [0.0, 0.0, 0.0, 0.0],
                         "ph": [0.0, 0.0, 0.0, 0.0],
                         "row": ".cmb .ca",
@@ -17110,8 +17110,8 @@
             "ph": [0, 0.0, 0, 0.0],
             "children": [
              {
-              "name": "mk:89a135c00c",
-              "id": "mk:89a135c00c",
+              "name": "mk:6c9a74b88c",
+              "id": "mk:6c9a74b88c",
               "kind": "Label",
               "layout": "text",
               "box": [13, 237.94, 158, 53.31],
@@ -17124,16 +17124,16 @@
                "text": "ActionTitle"
               },
               "text": {
-               "key": "89a135c00c",
-               "src": "Pointer over it",
-               "en": "Pointer over it",
+               "key": "6c9a74b88c",
+               "src": "Hover over",
+               "en": "Hover over",
                "sample": false,
                "role": "BodyBold",
                "lineHeight": 14.94,
                "lines": [
-                [13, 241.44, 88.48, 257.44]
+                [13, 241.44, 71.61, 257.44]
                ],
-               "maxContent": 85.48,
+               "maxContent": 68.61,
                "ellipsis": false,
                "whiteSpace": "normal",
                "align": "start",
@@ -17145,14 +17145,14 @@
                 "weight": 600,
                 "family": "Segoe UI"
                },
-               "locale": "Windowless.t.89a135c00c",
+               "locale": "Windowless.t.6c9a74b88c",
                "anchor": "left"
               },
               "growth": "down"
              },
              {
-              "name": "md:6f18bbff02",
-              "id": "md:6f18bbff02",
+              "name": "md:ddc8a1a93c",
+              "id": "md:ddc8a1a93c",
               "kind": "Label",
               "layout": "text",
               "box": [171, 237.94, 314, 53.31],
@@ -17165,18 +17165,18 @@
                "text": "PreviewsMaTblMdText"
               },
               "text": {
-               "key": "6f18bbff02",
-               "src": "Shows the preview on top and fully opaque; with Zoom on hover on, bigger. A click on the part only the zoom covers (also with Ctrl, Shift or both) just ends the zoom.",
-               "en": "Shows the preview on top and fully opaque; with Zoom on hover on, bigger. A click on the part only the zoom covers (also with Ctrl, Shift or both) just ends the zoom.",
+               "key": "ddc8a1a93c",
+               "src": "Shows the preview fully opaque. If enlarge on hover is enabled it will enlarge the preview in the configured direction.",
+               "en": "Shows the preview fully opaque. If enlarge on hover is enabled it will enlarge the preview in the configured direction.",
                "sample": false,
                "role": "Body",
                "lineHeight": 14.94,
                "lines": [
-                [171, 241.44, 472.09, 257.44],
-                [171, 256.38, 468.64, 272.38],
-                [171, 271.31, 419.23, 287.31]
+                [171, 241.44, 448.42, 257.44],
+                [171, 256.38, 438.63, 272.38],
+                [171, 271.31, 219.02, 287.31]
                ],
-               "maxContent": 853.36,
+               "maxContent": 599.44,
                "ellipsis": false,
                "whiteSpace": "normal",
                "align": "start",
@@ -17188,7 +17188,7 @@
                 "weight": 400,
                 "family": "Segoe UI"
                },
-               "locale": "Windowless.t.6f18bbff02",
+               "locale": "Windowless.t.ddc8a1a93c",
                "anchor": "left"
               },
               "growth": "down"
@@ -30943,27 +30943,27 @@
                       "drawnBy": "ck#9"
                      },
                      {
-                      "name": "span:effe21c14f",
-                      "id": "span:effe21c14f",
+                      "name": "span:b544b21ab2",
+                      "id": "span:b544b21ab2",
                       "kind": "Label",
                       "layout": "text",
-                      "box": [693, 247.38, 115.47, 13.42],
+                      "box": [693, 247.38, 127.42, 13.42],
                       "pw": [0, 0.0, 0.0, 0.0],
                       "ph": [0, 0.0, 0.0, 0.0],
                       "tokens": {
                        "text": "InputText"
                       },
                       "text": {
-                       "key": "effe21c14f",
-                       "src": "Enable zoom on hover",
-                       "en": "Enable zoom on hover",
+                       "key": "b544b21ab2",
+                       "src": "Enlarge when hover over",
+                       "en": "Enlarge when hover over",
                        "sample": false,
                        "role": "Body",
                        "lineHeight": 13.42,
                        "lines": [
-                        [693, 245.38, 808.47, 261.38]
+                        [693, 245.38, 820.42, 261.38]
                        ],
-                       "maxContent": 115.47,
+                       "maxContent": 127.42,
                        "ellipsis": false,
                        "whiteSpace": "nowrap",
                        "align": "start",
@@ -30975,7 +30975,7 @@
                         "weight": 400,
                         "family": "Segoe UI"
                        },
-                       "locale": "Windowless.t.effe21c14f",
+                       "locale": "Windowless.t.b544b21ab2",
                        "anchor": "left"
                       },
                       "growth": "right"
@@ -30999,11 +30999,11 @@
                     "minH": "22px",
                     "children": [
                      {
-                      "name": "mut-lab:9b3cbed5c4",
-                      "id": "mut-lab:9b3cbed5c4",
+                      "name": "mut-lab:b7ac1c49db",
+                      "id": "mut-lab:b7ac1c49db",
                       "kind": "Label",
                       "layout": "text",
-                      "box": [690, 268.47, 28.64, 12.64],
+                      "box": [690, 268.47, 36.11, 12.64],
                       "pw": [0, 0.0, 0.0, 0.0],
                       "ph": [0, 0.0, 0.0, 0.0],
                       "row": ".frow.ind16 .mut-lab",
@@ -31012,16 +31012,16 @@
                        "text": "PreviewsFrowMutLab2Text"
                       },
                       "text": {
-                       "key": "9b3cbed5c4",
-                       "src": "Zoom",
-                       "en": "Zoom",
+                       "key": "b7ac1c49db",
+                       "src": "Enlarge",
+                       "en": "Enlarge",
                        "sample": false,
                        "role": "Value",
                        "lineHeight": 12.65,
                        "lines": [
-                        [690, 266.47, 718.64, 281.47]
+                        [690, 266.47, 726.11, 281.47]
                        ],
-                       "maxContent": 28.64,
+                       "maxContent": 36.11,
                        "ellipsis": false,
                        "whiteSpace": "nowrap",
                        "align": "start",
@@ -31033,7 +31033,7 @@
                         "weight": 400,
                         "family": "Segoe UI"
                        },
-                       "locale": "Windowless.t.9b3cbed5c4",
+                       "locale": "Windowless.t.b7ac1c49db",
                        "anchor": "left"
                       },
                       "growth": "right"
@@ -31043,7 +31043,7 @@
                       "id": "cmb#0",
                       "kind": "DropDown",
                       "layout": "row",
-                      "box": [728.64, 263.8, 66, 22],
+                      "box": [736.11, 263.8, 66, 22],
                       "pw": [0.0, 0.0, 0, 0],
                       "ph": [0.0, 0.0, 0, 0],
                       "row": ".cmb",
@@ -31068,7 +31068,7 @@
                         "id": "cv:8b48f47fb2",
                         "kind": "Box",
                         "layout": "text",
-                        "box": [736.64, 268.08, 11.66, 13.42],
+                        "box": [744.11, 268.08, 11.66, 13.42],
                         "pw": [0.0, 0.0, 0.0, 0.0],
                         "ph": [0.0, 0.0, 0.0, 0.0],
                         "cls": "cv",
@@ -31088,7 +31088,7 @@
                          "role": "Body",
                          "lineHeight": 13.42,
                          "lines": [
-                          [736.64, 266.08, 748.3, 282.08]
+                          [744.11, 266.08, 755.77, 282.08]
                          ],
                          "maxContent": 11.66,
                          "ellipsis": true,
@@ -31112,7 +31112,7 @@
                         "id": "ca#1",
                         "kind": "Icon",
                         "layout": "icon",
-                        "box": [781.17, 270.48, 6.47, 8.63],
+                        "box": [788.64, 270.48, 6.47, 8.63],
                         "pw": [0.0, 0.0, 0.0, 0.0],
                         "ph": [0.0, 0.0, 0.0, 0.0],
                         "row": ".cmb .ca",
@@ -31130,7 +31130,7 @@
                       "id": "mut-lab:fd8e45bac7",
                       "kind": "Label",
                       "layout": "text",
-                      "box": [812.64, 268.47, 44.11, 12.64],
+                      "box": [820.11, 268.47, 44.11, 12.64],
                       "pw": [0.0, 0.0, 0.0, 0.0],
                       "ph": [0.0, 0.0, 0.0, 0.0],
                       "row": ".frow.ind16 .mut-lab",
@@ -31147,7 +31147,7 @@
                        "role": "Value",
                        "lineHeight": 12.65,
                        "lines": [
-                        [812.64, 266.47, 856.75, 281.47]
+                        [820.11, 266.47, 864.22, 281.47]
                        ],
                        "maxContent": 44.11,
                        "ellipsis": false,
@@ -31171,7 +31171,7 @@
                       "id": "cmb#1",
                       "kind": "DropDown",
                       "layout": "row",
-                      "box": [866.75, 263.8, 102, 22],
+                      "box": [874.22, 263.8, 102, 22],
                       "pw": [0.0, 0.0, 0, 0],
                       "ph": [0.0, 0.0, 0, 0],
                       "row": ".cmb",
@@ -31196,7 +31196,7 @@
                         "id": "cv:04b38cf935",
                         "kind": "Box",
                         "layout": "text",
-                        "box": [874.75, 268.08, 39.55, 13.42],
+                        "box": [882.22, 268.08, 39.55, 13.42],
                         "pw": [0.0, 0.0, 0.0, 0.0],
                         "ph": [0.0, 0.0, 0.0, 0.0],
                         "cls": "cv",
@@ -31216,7 +31216,7 @@
                          "role": "Body",
                          "lineHeight": 13.42,
                          "lines": [
-                          [874.75, 266.08, 914.3, 282.08]
+                          [882.22, 266.08, 921.77, 282.08]
                          ],
                          "maxContent": 39.55,
                          "ellipsis": true,
@@ -31240,7 +31240,7 @@
                         "id": "ca#2",
                         "kind": "Icon",
                         "layout": "icon",
-                        "box": [955.28, 270.48, 6.47, 8.63],
+                        "box": [962.75, 270.48, 6.47, 8.63],
                         "pw": [0.0, 0.0, 0.0, 0.0],
                         "ph": [0.0, 0.0, 0.0, 0.0],
                         "row": ".cmb .ca",

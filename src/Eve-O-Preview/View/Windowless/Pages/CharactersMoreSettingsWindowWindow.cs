@@ -68,7 +68,7 @@ namespace EveOPreview.View.Windowless.Pages
 		// Custom Preview Settings' rows
 		private const string SizeRow = "b7152342a2";
 		private const string OpacityRow = "f0fa69f38b";
-		private const string ZoomRow = "9b3cbed5c4";
+		private const string ZoomRow = "b7ac1c49db";
 		// Direction's nine rows in ViewZoomAnchor's order (NW, N, NE, W, C, E, SW, S, SE): "Direction: Top left" to "Direction: Bottom right"
 		private static readonly string[] DirectionRows =
 		{

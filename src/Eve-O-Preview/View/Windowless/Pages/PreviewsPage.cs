@@ -8,9 +8,9 @@ namespace EveOPreview.View.Windowless.Pages
 {
 	/// <summary>
 	/// The 02 Previews page's Tab 1, Preview settings (the hand half of page_code_gen.py's PreviewsPage, README 9.15): the drop-downs' lists from
-	/// their rows (the Shape list of the monitors and Custom, Zoom 2x to 15x, Direction the nine places, the line style Flow, Solid and Dashed),
-	/// the greyed rules (Overwrite previews' colour and file while unticked, Zoom and
-	/// Direction while zoom on hover is off, each overlay component's controls while its box is unticked, the DPS meter's colours while its
+	/// their rows (the Shape list of the monitors and Custom, Enlarge 2x to 15x, Direction the nine places, the line style Flow, Solid and Dashed),
+	/// the greyed rules (Overwrite previews' colour and file while unticked, Enlarge and
+	/// Direction while Enlarge when hover over is off, each overlay component's controls while its box is unticked, the DPS meter's colours while its
 	/// box is unticked: PreviewsPage.DamageMeter.cs), the Wormhole class row shown while System name is ticked (PreviewsPage.WormholeClass.cs), the
 	/// screen-reader names of the
 	/// boxes with no text of their own, and the values the window shows. The page keeps no setting: the window gives it the values and hands
@@ -329,8 +329,8 @@ namespace EveOPreview.View.Windowless.Pages
 			this.ShowStates();
 		}
 
-		// The rows for the names of the controls named by a label beside them (README 6): Zoom, Direction, Edge thickness, Style, Font
-		private const string ZoomRow = "9b3cbed5c4";
+		// The rows for the names of the controls named by a label beside them (README 6): Enlarge, Direction, Edge thickness, Style, Font
+		private const string ZoomRow = "b7ac1c49db";
 		private const string DirectionRow = "fd8e45bac7";
 		private const string EdgeThicknessRow = "ca1ce5aebd";
 		private const string StyleRow = "99a0efc6cf";
