@@ -483,7 +483,7 @@ namespace EveOPreview.Configuration.Import
 						}
 						else
 						{
-							kept.Add(new ProfileImportEntry(sec, $"{prop.Name}[{client}]", ImportEntryKind.Kept, null, child.Value?.ToString(), null, null));
+							kept.Add(new ProfileImportEntry(sec, $"{prop.Name}[{client}]", ImportEntryKind.Kept, null, TextOf(child.Value), null, null));
 						}
 					}
 				}

@@ -63,7 +63,7 @@ namespace EveOPreview.Configuration.Import
 				root["ExecutablesToPreview"] = JArray.FromObject(normalized);
 
 				string detail = FormatExecutablesReportDetail(otherNames);
-				changed.Add(new ProfileImportEntry(ProfileImportSection.Behaviour, "PreviewApplications", ImportEntryKind.Changed, previewApps.ToString(Formatting.None), string.Join(", ", normalized), "converted", detail));
+				changed.Add(new ProfileImportEntry(ProfileImportSection.Behaviour, "PreviewApplications", ImportEntryKind.Changed, string.Join(", ", rawNames), string.Join(", ", normalized), "converted", detail));
 			}
 
 			// 4. Single-string hotkeys to string lists
@@ -74,7 +74,7 @@ namespace EveOPreview.Configuration.Import
 				if (!string.IsNullOrWhiteSpace(minHk))
 				{
 					root["MinimizeAllClientsHotkeys"] = new JArray { minHk };
-					changed.Add(new ProfileImportEntry(ProfileImportSection.CycleAndHotkeys, "MinimizeAllClientsHotkey", ImportEntryKind.Changed, minHk, $"[\"{minHk}\"]", "converted", "converted single string hotkey to MinimizeAllClientsHotkeys list"));
+					changed.Add(new ProfileImportEntry(ProfileImportSection.CycleAndHotkeys, "MinimizeAllClientsHotkey", ImportEntryKind.Changed, minHk, minHk, "converted", "converted single string hotkey to MinimizeAllClientsHotkeys list"));
 				}
 			}
 
@@ -85,7 +85,7 @@ namespace EveOPreview.Configuration.Import
 				if (!string.IsNullOrWhiteSpace(hideHk))
 				{
 					root["ToggleHideAllPreviewsHotkeys"] = new JArray { hideHk };
-					changed.Add(new ProfileImportEntry(ProfileImportSection.CycleAndHotkeys, "ToggleHideActiveClientsHotkey", ImportEntryKind.Changed, hideHk, $"[\"{hideHk}\"]", "converted", "converted single string hotkey to ToggleHideAllPreviewsHotkeys list"));
+					changed.Add(new ProfileImportEntry(ProfileImportSection.CycleAndHotkeys, "ToggleHideActiveClientsHotkey", ImportEntryKind.Changed, hideHk, hideHk, "converted", "converted single string hotkey to ToggleHideAllPreviewsHotkeys list"));
 				}
 			}
 
@@ -209,6 +209,9 @@ namespace EveOPreview.Configuration.Import
 		// for a key that A and B share
 		private const string EveOPlusClientHotkeyGroupPrefix = "ClientHk - ";
 
+		// The detail of a group that became its one member's hotkey (TryConvertToClientHotkey): no cycle group is made of it
+		internal const string OneMemberGroupDetail = "one-member group converted to client hotkey";
+
 		// EVE-O Plus's cycle groups in EVE-O's shape: Description becomes Name, and the order-to-title members become title-to-order. A
 		// character hotkey group becomes that character's own hotkey only when nothing is lost by it (TryConvertToClientHotkey)
 		private static void ConvertEveOPlusCycleGroups(JObject root, List<ProfileImportEntry> changed, List<ProfileImportEntry> dropped)
@@ -246,7 +249,7 @@ namespace EveOPreview.Configuration.Import
 				}
 				else if (name.StartsWith(EveOPlusClientHotkeyGroupPrefix, StringComparison.OrdinalIgnoreCase) && TryConvertToClientHotkey(root, group, order, out string client, out string hotkey))
 				{
-					changed.Add(new ProfileImportEntry(ProfileImportSection.CycleAndHotkeys, $"CycleGroups[{name}]", ImportEntryKind.Changed, description, $"ClientHotkey[{client}] = {hotkey}", "converted", "one-member group converted to client hotkey"));
+					changed.Add(new ProfileImportEntry(ProfileImportSection.CycleAndHotkeys, $"CycleGroups[{name}]", ImportEntryKind.Changed, description, $"ClientHotkey[{client}] = {hotkey}", "converted", OneMemberGroupDetail));
 				}
 				else
 				{
