@@ -12,7 +12,7 @@ Other features provide log based intel on previews, identify clients while on ch
 **Previews**
 - A live preview per client, always the **whole client scaled**: set shape, size and opacity, or drag to move and resize.
 - **Previews always on top**, **Snap previews to grid**, **Snap previews to other previews**, **Lock preview positions**, **Enlarge when hover over**.
-- **Hide preview of active EVE client**, **Hide preview of inactive EVE clients**, **Show frames**.
+- **Hide preview of active EVE client**, **Hide preview of inactive EVE clients**.
 - **Unique layout for each EVE client** and **Track client locations**, which restores each client window's position.
 - **Overwrite previews** with a color or an image, for all clients or per character.
 - Overlay components: **Character name**, **System name**, and a custom **Label**, each with its own position, font and colors, plus the **Active client** highlight and the **Cycle group indicator**.
@@ -30,7 +30,7 @@ Other features provide log based intel on previews, identify clients while on ch
 
 **Status markers** (from EVE's game logs)
 - 19 statuses, each as a **Status Symbol**, a **Status Bleed** (a colored glow on the preview) or both, in the priority order you set.
-- Warp scrambled, Warp disrupted, Failed warp, Under fire, Disconnected, ECM jammed, Neutralizer, Nosferatu, Decloaked, Aggression timer, Out of ammo, Autopilot destination reached, Fleet+Chat invites, Fleet warp, Fleet regroup, Bounty ticks, ISK counter, Ratting idle, Cycle group indicator.
+- Warp scrambled, Warp disrupted, Failed warp, Taking damage, Disconnected, ECM jammed, Neutralizer, Nosferatu, Decloaked, Stargate or docking denied, Out of ammo, Autopilot destination reached, Fleet+Chat invites, Fleet warp, Fleet regroup, Bounty ticks, ISK counter, Ratting idle, Cycle group indicator.
 - Any status can be hidden per character.
 
 <!-- Screenshot placeholder: the Dummy preview with character name, system name, a status symbol and a status bleed -->
@@ -48,7 +48,7 @@ Other features provide log based intel on previews, identify clients while on ch
 **Profiles and setup**
 - **Profiles** for separate setups, each with its own icon and a **Profile hotkey** to switch at any time.
 - **Setup wizard** in 7 steps: Welcome, Characters, Cycle groups, Switching, Previews, Login & Intel, Done.
-- **Import configuration…** from any preview manager: Eve-O-Preview, EVE-X-Preview, EVE MultiPreview and EVE-APM Preview files, with a report of what was unchanged, changed and not imported.
+- **Import configuration…** from any preview manager: Eve-O-Preview, EVE-O Plus, EVE-X-Preview, EVE MultiPreview, EVE-APM Preview and EVE-Maj Preview files, with a report of what was unchanged, changed and not imported.
 - **Search settings…** in the top bar, a **Dark**, **Light** or **Follow Windows** theme, and 12 languages.
 - **Check for updates when I start Eve-O-Preview** (on by default): you'll receive a notification when a new version is available. Turn it off in the wizard or on the **Setup** page.
 - No telemetry and no logins: Eve-O-Preview never gathers your data.
@@ -74,13 +74,13 @@ Other features provide log based intel on previews, identify clients while on ch
 
 | Page | What it holds |
 | --- | --- |
-| **General** | Client switching, CPU use and window handling; **Global hotkeys**; **Login screens…** |
+| **General** | Client switching, CPU use and window handling; **Global hotkeys**; **Character Selection Screen…** |
 | **Previews** | Preview settings, overlay components, status markers and the dummy preview |
 | **Characters** | Your characters and other applications, with their label, hotkey and per-character settings |
 | **Cycle groups** | Groups, their members in cycle order and their hotkeys; import from a config file or the EVE Launcher |
 | **Intel** | **Intel Action** and **Dotlan Actions** |
 | **Profiles** | Activate, rename, duplicate, delete, import, export and reset profiles |
-| **Setup** | Setup wizard, imports, **Preferences and look**, **Eve-O-Preview files and logs** |
+| **Setup** | Setup wizard, imports, **Preferences and appearance**, **Eve-O-Preview files and logs** |
 | **About** | EULA & client interaction, version info, support |
 
 The tray icon's menu has **Profiles**, **Hide all previews**, **Hotkeys on**, **Open settings window** and **Close Eve-O-Preview**.
@@ -143,7 +143,7 @@ The tray icon's menu has **Profiles**, **Hide all previews**, **Hotkeys on**, **
 2. Make the problem happen again and press **Write a snapshot** while it is on screen.
 3. Press **Collect diagnostics** and attach the zip and the snapshot to an [issue on GitHub](https://github.com/lemonpies/eve-o-preview/issues). Nothing is sent by itself.
 
-- The logs, the snapshot and the zip hold character names, window titles and labels. Look at them before you send them.
+- **Leave character names and window titles out** is on by default when collecting a diagnostics zip (scrubbing both the profile and debug logs inside the zip). Standalone logs and snapshots still hold character names, window titles and labels — look at them before you send them.
 - A crash writes `EVE-O-Preview.log`, with debug mode on or off.
 - Turn debug mode off afterwards and use **Delete the logs**.
 
