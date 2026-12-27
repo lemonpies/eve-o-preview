@@ -120,7 +120,10 @@ namespace EveOPreview.Configuration.Import
 			string defaultProfile = eveONames.FirstOrDefault() ?? eveXDefault ?? eveXNames.FirstOrDefault();
 			if (defaultProfile == null)
 			{
-				defaultProfile = (!string.IsNullOrEmpty(apmDefault) && apmReports.ContainsKey(apmDefault)) ? apmDefault : apmNames[0];
+				// The name as listed, not as settings.global.ini writes it: the preview window looks the default up by exact name
+				defaultProfile = apmNames.Find(n => n == apmDefault)
+					?? apmNames.Find(n => n.Equals(apmDefault, StringComparison.OrdinalIgnoreCase))
+					?? apmNames[0];
 			}
 
 			ProfileImportReport defaultReport = profileReports[defaultProfile];
