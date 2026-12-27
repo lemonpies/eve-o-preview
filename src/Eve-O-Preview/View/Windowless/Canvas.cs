@@ -396,9 +396,9 @@ namespace EveOPreview.View.Windowless
 				this.SyncTooltip();
 			}
 
-			// Off screen nothing is repainted, and a due pass repaints the whole canvas: reading the element's bounds here would run that pass
-			// at once (performance review M1, batch-2 review finding 1)
-			if (this.OnScreen && !this._layoutDue)
+			// Off screen nothing is repainted, and a pass, due or running, repaints the whole canvas at its end: reading the element's bounds
+			// here would run a due one at once (performance review M1, batch-2 review finding 1)
+			if (!this._layingOut && !this._layoutDue && this.OnScreen)
 			{
 				this.Invalidate(Rectangle.Inflate(this.ToDevice(element.RepaintBounds), this.PaintMargin, this.PaintMargin));
 			}

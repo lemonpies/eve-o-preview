@@ -30,6 +30,10 @@ namespace EveOPreview.View
 		// The row the page had selected when it was last taken down (TakePagesDown), selected again when it is built anew, as _previewsTab
 		// keeps the Previews item's tab
 		private string _charactersSelectedTitle;
+		// The Characters item's page holds rows older than the last push: a push while another item was shown fills it when it is shown
+		// (ShowItemCanvas); and the row that push selects then
+		private bool _charactersStale;
+		private string _charactersStaleSelect;
 		private IReadOnlyCollection<string> _clientHotkeysHeld = Array.Empty<string>();
 
 		/// <summary>The Characters item's canvas: page 03's whole window (test seam).</summary>
@@ -44,6 +48,7 @@ namespace EveOPreview.View
 			get
 			{
 				this.EnsureShell();
+				this.FillStaleCharactersPage();
 				return this._charactersView;
 			}
 		}
@@ -77,7 +82,7 @@ namespace EveOPreview.View
 		{
 			Canvas canvas = this._charactersCanvas;
 			// The row selected now (a page built again in another language), else the one selected when the page was taken down
-			this._charactersSelectedTitle = this._charactersView?.SelectedTitle ?? this._charactersSelectedTitle;
+			this.KeepCharactersSelection();
 			this._charactersView?.Detach();
 			foreach (Element child in canvas.Root.Children.ToList())
 			{
@@ -105,6 +110,8 @@ namespace EveOPreview.View
 			this.BindCharactersPage(this._charactersView);
 			bool addSelects = this._selectCharacterOnPush != null;
 			this.ShowCharactersPage();
+			// A page just built is filled, shown or not
+			this.FillStaleCharactersPage();
 			// The row selected before is selected again, unless this push selected the row an add made; a row no longer shown: the first
 			if (!addSelects && (this._charactersSelectedTitle != null))
 			{
@@ -183,7 +190,8 @@ namespace EveOPreview.View
 		// The page the player acts on: the setup wizard's Step 2 while it shows (it is modal over the window), else the Characters item's
 		private CharactersPage CharactersActing => this._wizardCharacters ?? this._charactersView;
 
-		// The rows as the presenter last pushed them, onto the page; the row an add made selected
+		// The rows as the presenter last pushed them, onto the page; the row an add made selected. The setup wizard's Step 2 is on screen while
+		// it is there; the item's page is filled only while its item is shown, else once when it is shown (FillStaleCharactersPage)
 		private void ShowCharactersPage()
 		{
 			if (!this.CharactersPages.Any())
@@ -193,12 +201,48 @@ namespace EveOPreview.View
 
 			string select = this._selectCharacterOnPush;
 			this._selectCharacterOnPush = null;
-			List<CharacterEntry> entries = this._characterRows.Where(r => r.Kind != KnownCharacterKind.LoginScreens).Select(MainForm.EntryOf).ToList();
-			foreach (CharactersPage page in this.CharactersPages)
+			if (this._wizardCharacters != null)
 			{
-				page.SetEntries(entries, select);
-				page.SetHeld(this._clientHotkeysHeld);
+				this.FillCharactersPage(this._wizardCharacters, select);
 			}
+
+			if (this._charactersView == null)
+			{
+				return;
+			}
+
+			this._charactersStale = true;
+			this._charactersStaleSelect = select ?? this._charactersStaleSelect;
+			if (!this.AnotherItemShown(SettingsShell.CharactersItem))
+			{
+				this.FillStaleCharactersPage();
+			}
+		}
+
+		// The item's page filled with the rows pushed while another item was shown, if any were
+		private void FillStaleCharactersPage()
+		{
+			if (!this._charactersStale || this._charactersView == null)
+			{
+				return;
+			}
+
+			string select = this._charactersStaleSelect;
+			(this._charactersStale, this._charactersStaleSelect) = (false, null);
+			this.FillCharactersPage(this._charactersView, select);
+		}
+
+		private void FillCharactersPage(CharactersPage page, string select)
+		{
+			page.SetEntries(this._characterRows.Where(r => r.Kind != KnownCharacterKind.LoginScreens).Select(MainForm.EntryOf).ToList(), select);
+			page.SetHeld(this._clientHotkeysHeld);
+		}
+
+		// The row selected on the item's page, or the one a push it hasn't taken yet selects, kept for the page built anew
+		private void KeepCharactersSelection()
+		{
+			this._charactersSelectedTitle = this._charactersStaleSelect ?? this._charactersView?.SelectedTitle ?? this._charactersSelectedTitle;
+			(this._charactersStale, this._charactersStaleSelect) = (false, null);
 		}
 
 		// A pushed row as the page shows it

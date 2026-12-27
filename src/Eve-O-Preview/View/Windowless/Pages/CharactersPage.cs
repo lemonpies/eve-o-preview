@@ -289,9 +289,13 @@ namespace EveOPreview.View.Windowless.Pages
 			List<CharacterEntry> shown = this.Entries.Where(e => query.Length == 0 || e.Name.IndexOf(query, StringComparison.CurrentCultureIgnoreCase) >= 0).ToList();
 			this.Quietly(() =>
 			{
-				this.Rows.SetRows(shown.Select(CharactersPage.TableRowOf));
-				string selected = keep != null && shown.Any(e => e.Title == keep) ? keep : shown.FirstOrDefault()?.Title;
-				this.Rows.SelectedKey = selected;
+				// The rows and the selected one composed once, together
+				using (this.States.Hold())
+				{
+					this.Rows.SetRows(shown.Select(CharactersPage.TableRowOf));
+					string selected = keep != null && shown.Any(e => e.Title == keep) ? keep : shown.FirstOrDefault()?.Title;
+					this.Rows.SelectedKey = selected;
+				}
 			});
 			this.ShowEmpty(this.Entries.Count == 0 ? CharactersPage.NoCharactersRow : shown.Count == 0 ? CharactersPage.NoMatchRow : null);
 			this.Canvas.FlushLayout();

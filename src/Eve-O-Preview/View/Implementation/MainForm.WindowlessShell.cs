@@ -119,6 +119,10 @@ namespace EveOPreview.View
 				: this._shellCanvas;
 		}
 
+		// Whether the window shows an item other than this one: its page is off screen, and what is pushed to it waits (the Characters and the
+		// Cycle groups page)
+		private bool AnotherItemShown(int item) => this._shownMenuItem >= 0 && this._shownMenuItem != item;
+
 		// The shell's palette: the window's theme (the canvas draws in it, and each dialog of the engine in Palette.Current)
 		private Palette ShellPalette()
 		{

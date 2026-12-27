@@ -55,7 +55,31 @@ namespace EveOPreview.View.Windowless.Layout
 
 		public SizeF Size { get; set; }
 
-		public LayoutReport Report { get; } = new LayoutReport();
+		private LayoutReport _report;
+		private Func<LayoutReport> _makeReport;
+
+		/// <summary>What the layout found, made by its first read where the pass was told to wait for one (LayoutPass.ReportWhenRead).</summary>
+		public LayoutReport Report
+		{
+			get
+			{
+				if (this._report == null)
+				{
+					this._report = this._makeReport?.Invoke() ?? new LayoutReport();
+					this._makeReport = null;
+				}
+
+				return this._report;
+			}
+		}
+
+		/// <summary>Whether the report was made (test seam: a layout nobody asks for its report makes none).</summary>
+		internal bool HasReport => this._report != null;
+
+		internal void MakeReportWith(Func<LayoutReport> make)
+		{
+			this._makeReport = make;
+		}
 	}
 
 	/// <summary>
@@ -329,6 +353,12 @@ namespace EveOPreview.View.Windowless.Layout
 		/// <summary>The window's most height where a body scrolls past it: the ceiling, or less on a screen with less room (Canvas.RoomOnScreen).</summary>
 		public float Ceiling { get; set; } = LayoutPass.CeilingHeight;
 
+		/// <summary>
+		/// Whether the report is made only when it is read (LayoutResult.Report): EVE-O's own windows, which read none, skip its walk of every
+		/// text and every pair of boxes. The pass must lay nothing else out after it. Off: Arrange makes it at once, as the layout tools read it
+		/// </summary>
+		internal bool ReportWhenRead { get; set; }
+
 		/// <summary>The window is being arranged below the height it needs, its flex: 1 lists giving the difference up (E8).</summary>
 		internal bool Yielding { get; private set; }
 
@@ -365,10 +395,24 @@ namespace EveOPreview.View.Windowless.Layout
 				}
 			}
 
-			this.Check(result.Report, scale);
-			result.Report.Overflows.AddRange(this._overflows);
-			result.Report.Readings.AddRange(this._readings.OrderBy(r => r, StringComparer.Ordinal));
+			result.MakeReportWith(() => this.MakeReport(scale));
+			if (!this.ReportWhenRead)
+			{
+				// Made now: the caller may lay the pass out again before it reads it (the size solver)
+				_ = result.Report;
+			}
+
 			return result;
+		}
+
+		// What the arranged view shows wrong, with what its measuring noted on the way
+		private LayoutReport MakeReport(float scale)
+		{
+			LayoutReport report = new LayoutReport();
+			this.Check(report, scale);
+			report.Overflows.AddRange(this._overflows);
+			report.Readings.AddRange(this._readings.OrderBy(r => r, StringComparer.Ordinal));
+			return report;
 		}
 
 		/// <summary>One view laid out at a width (its needed height, or a given one), in a language, at a scale.</summary>

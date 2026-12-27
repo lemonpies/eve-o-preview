@@ -545,7 +545,7 @@ namespace EveOPreview.View.Windowless
 
 			List<(string Name, string Text)> buttons = this._buttons.Select(b => (b.Button.Name, b.Button.Text)).ToList();
 			ViewData view = DialogLayout.View(((LabelElement)this._canvas.Find("Title")).Text, this._message?.Text, this._field != null, buttons, this._width, this._custom != null ? this._customSize : SizeF.Empty, this._buttonMin, this._left != null ? (this._left.Name, this._left.Text) : null);
-			LayoutPass pass = new LayoutPass(view, this._canvas.Language, (element, language) => element.Text.Source) { MeasureEveryText = true };
+			LayoutPass pass = new LayoutPass(view, this._canvas.Language, (element, language) => element.Text.Source) { MeasureEveryText = true, ReportWhenRead = true };
 			float width = pass.MeasureWidth();
 			float height = pass.MeasureHeight(width);
 			LayoutResult result = pass.Arrange(width, height);
