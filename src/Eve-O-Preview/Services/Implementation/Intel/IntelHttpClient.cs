@@ -59,12 +59,14 @@ namespace EveOPreview.Services.Implementation.Intel
 			return this.Send(HttpMethod.Post, IntelTargets.LocalThreatReports, new StringContent(text, new UTF8Encoding(false), "text/plain"));
 		}
 
+		// dscan.info's own page posts its form with jQuery, which adds X-Requested-With: sent the same way
 		public Task<IntelAnswer> PostDscan(string text)
 		{
-			return this.Send(HttpMethod.Post, IntelTargets.DscanPaste, new FormUrlEncodedContent(new[] { new KeyValuePair<string, string>(IntelTargets.DscanField, text) }));
+			return this.Send(HttpMethod.Post, IntelTargets.DscanPaste, new FormUrlEncodedContent(new[] { new KeyValuePair<string, string>(IntelTargets.DscanField, text) }), "XMLHttpRequest");
 		}
 
-		private async Task<IntelAnswer> Send(HttpMethod method, Uri address, HttpContent content)
+		// requestedWith: the X-Requested-With header's value; null sends none
+		private async Task<IntelAnswer> Send(HttpMethod method, Uri address, HttpContent content, string requestedWith = null)
 		{
 			IntelAnswer answer = new IntelAnswer();
 			try
@@ -73,6 +75,11 @@ namespace EveOPreview.Services.Implementation.Intel
 				using (HttpRequestMessage request = new HttpRequestMessage(method, address) { Content = content })
 				{
 					request.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
+					if (requestedWith != null)
+					{
+						request.Headers.Add("X-Requested-With", requestedWith);
+					}
+
 					using (HttpResponseMessage response = await this.SendAsync(request, timeout.Token).ConfigureAwait(false))
 					{
 						answer.Status = (int)response.StatusCode;

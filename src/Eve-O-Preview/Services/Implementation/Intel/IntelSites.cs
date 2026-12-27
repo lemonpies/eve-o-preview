@@ -44,8 +44,8 @@ namespace EveOPreview.Services.Implementation.Intel
 			return IntelTargets.IsAllowed(answer.Location) ? answer.Location : null;
 		}
 
-		// The shareable link dscan.info made: the answer's Location (not followed), or else a link of its own in the answer's text (a 2xx
-		// only: no other answer keeps a body). null when it names neither. The caller opens it only when IntelTargets.IsAllowed passes
+		// The page of the scan dscan.info made: the answer's Location (not followed), or else the scan its text names (a 2xx only: no other
+		// answer keeps a body). null when it names neither. The caller opens it only when IntelTargets.IsAllowed passes
 		public static Uri DscanLink(IntelAnswer answer)
 		{
 			return answer.Location ?? IntelTargets.DscanResultIn(answer.Body);
