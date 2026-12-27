@@ -2,7 +2,7 @@
  "format": 1,
  "page": "07-setup-wizard-empty-characters-and-collect-diagnostics",
  "source": "07-setup-wizard-empty-characters-and-collect-diagnostics.html",
- "sha256": "590bbc446746ea9695d582347edfca6144a29559f6a015ce05c7435102bd1ee9",
+ "sha256": "5fb1e9c2f77103d9cca0329fcc442593b69e7aa4d6c3cb925282334c9c7f5bfc",
  "edge": "Edge 159.0.0.0",
  "readings": ["D1", "D2", "D3"],
  "views": [
@@ -4929,7 +4929,7 @@
   {
    "name": "dialog-collect-diagnostics-dark-368-307-px",
    "kind": "dialog",
-   "size": [368, 291.25],
+   "size": [368, 307],
    "probe": [94, 112],
    "lightTwin": true,
    "caption": "Dark (368 × 307 px)",
@@ -4938,9 +4938,9 @@
     "id": "mswin",
     "kind": "Box",
     "layout": "column",
-    "box": [0, 0, 368, 291.25],
-    "pw": [0, 0, 94, 0.0],
-    "ph": [0, 0, 0, 111.75],
+    "box": [0, 0, 368, 307],
+    "pw": [0, 0, 94, -15.75],
+    "ph": [0, 0, 0, 112],
     "row": ".mswin",
     "cls": "mswin",
     "border": [1, 1, 1, 1],
@@ -5092,9 +5092,9 @@
       "id": "ms-body",
       "kind": "Box",
       "layout": "column",
-      "box": [1, 33, 366, 223.25],
-      "pw": [0, 0, 94, 0.0],
-      "ph": [0, 0, 0, 0.0],
+      "box": [1, 33, 366, 239],
+      "pw": [0, 0, 94, -15.75],
+      "ph": [0, 0, 0, 0],
       "row": ".ms-body",
       "cls": "ms-body",
       "pad": [10, 10, 10, 10],
@@ -5723,12 +5723,12 @@
         ]
        },
        {
-        "name": "dlg-msg:0294468d36",
-        "id": "dlg-msg:0294468d36",
+        "name": "dlg-msg:5e3858614c",
+        "id": "dlg-msg:5e3858614c",
         "kind": "Label",
         "layout": "text",
-        "box": [11, 206.75, 346, 15.75],
-        "pw": [0, 0.0, 94, 0.0],
+        "box": [11, 206.75, 346, 31.5],
+        "pw": [0, 0.0, 94, -15.75],
         "ph": [0, 0.0, 0, 0.0],
         "row": ".dlg-msg",
         "cls": "dlg-msg",
@@ -5736,16 +5736,17 @@
          "text": "DialogMessage"
         },
         "text": {
-         "key": "0294468d36",
-         "src": "Character names are left out of the profile, not out of the logs.",
-         "en": "Character names are left out of the profile, not out of the logs.",
+         "key": "5e3858614c",
+         "src": "Character names and window titles are left out of the profile and logs.",
+         "en": "Character names and window titles are left out of the profile and logs.",
          "sample": false,
          "role": "Body",
          "lineHeight": 15.75,
          "lines": [
-          [11, 205.75, 331.13, 221.75]
+          [11, 205.75, 342.89, 221.75],
+          [11, 221.5, 35.03, 237.5]
          ],
-         "maxContent": 320.13,
+         "maxContent": 359.09,
          "ellipsis": false,
          "whiteSpace": "normal",
          "align": "start",
@@ -5757,7 +5758,7 @@
           "weight": 400,
           "family": "Segoe UI"
          },
-         "locale": "Windowless.t.0294468d36",
+         "locale": "Windowless.t.5e3858614c",
          "anchor": "left"
         },
         "growth": "down"
@@ -5767,8 +5768,8 @@
         "id": "dlg-msg:9c3098f3f4",
         "kind": "Label",
         "layout": "text",
-        "box": [11, 230.5, 346, 15.75],
-        "pw": [0, 0.0, 94, 0.0],
+        "box": [11, 246.25, 346, 15.75],
+        "pw": [0, -15.75, 94, 0.0],
         "ph": [0, 0.0, 0, 0.0],
         "row": ".dlg-msg",
         "cls": "dlg-msg",
@@ -5783,7 +5784,7 @@
          "role": "Body",
          "lineHeight": 15.75,
          "lines": [
-          [11, 229.5, 298.14, 245.5]
+          [11, 245.25, 298.14, 261.25]
          ],
          "maxContent": 287.14,
          "ellipsis": false,
@@ -5809,9 +5810,9 @@
       "id": "ms-foot",
       "kind": "Box",
       "layout": "row",
-      "box": [1, 256.25, 366, 34],
-      "pw": [0, 0.0, 94, 0],
-      "ph": [0, 0.0, 0, 0],
+      "box": [1, 272, 366, 34],
+      "pw": [0, -15.75, 94, 0],
+      "ph": [0, 0, 0, 0],
       "cls": "ms-foot",
       "pad": [0, 8, 0, 8],
       "border": [1, 0, 0, 0],
@@ -5829,8 +5830,8 @@
         "id": "btn.pri:abc58d8205",
         "kind": "Button",
         "layout": "text",
-        "box": [182.52, 261.75, 116.39, 24],
-        "pw": [94.0, 0.0, 0.0, 0],
+        "box": [182.52, 277.5, 116.39, 24],
+        "pw": [94.0, -15.75, 0.0, 0],
         "ph": [0.0, 0.0, 0.0, 0],
         "row": ".btn.pri",
         "style": "Primary",
@@ -5856,7 +5857,7 @@
          "role": "Body",
          "lineHeight": 13.42,
          "lines": [
-          [192.52, 265.03, 288.91, 281.03]
+          [192.52, 280.78, 288.91, 296.78]
          ],
          "maxContent": 116.39,
          "ellipsis": false,
@@ -5880,8 +5881,8 @@
         "id": "btn:77dfd2135f",
         "kind": "Button",
         "layout": "text",
-        "box": [304.91, 261.75, 54.09, 24],
-        "pw": [94.0, 0.0, 0.0, 0],
+        "box": [304.91, 277.5, 54.09, 24],
+        "pw": [94.0, -15.75, 0.0, 0],
         "ph": [0.0, 0.0, 0.0, 0],
         "row": ".btn",
         "style": "Normal",
@@ -5907,7 +5908,7 @@
          "role": "Body",
          "lineHeight": 13.42,
          "lines": [
-          [314.91, 265.03, 349, 281.03]
+          [314.91, 280.78, 349, 296.78]
          ],
          "maxContent": 54.09,
          "ellipsis": false,
