@@ -50,7 +50,9 @@ namespace EveOPreview.Configuration.Import
 
 		private static void DropUnreadEveXKeys(JObject source, FrozenSet<string> readKeys, List<ProfileImportEntry> dropped)
 		{
-			foreach (string key in source.Properties().Where(p => !readKeys.Contains(p.Name) && HoldsAValue(p.Value)).Select(p => p.Name))
+			// EVE MultiPreview writes some keys both in the settings every profile shares and in each profile's own: such a key is listed once
+			HashSet<string> listed = dropped.Select(entry => entry.Key).ToHashSet(StringComparer.Ordinal);
+			foreach (string key in source.Properties().Where(p => !readKeys.Contains(p.Name) && HoldsAValue(p.Value) && listed.Add(p.Name)).Select(p => p.Name))
 			{
 				ProfileImportSection section = SectionOfUnreadEveXKey(key);
 				if (EveXPartOfClientKeys.Contains(key))

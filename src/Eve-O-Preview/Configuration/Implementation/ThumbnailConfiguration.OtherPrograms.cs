@@ -19,6 +19,12 @@ namespace EveOPreview.Configuration.Implementation
 
 		public bool ShouldSerializeOtherPrograms() => (this.OtherPrograms != null) && (this.OtherPrograms.Count > 0);
 
+		// PriorityClients: the clients that are never minimized, by window title
+		public IReadOnlyList<string> GetPriorityClients()
+		{
+			return (this.PriorityClients ?? new List<string>()).ToList();
+		}
+
 		public IReadOnlyList<string> GetExecutablesToPreview()
 		{
 			return (this.ExecutablesToPreview ?? new List<string>()).ToList();

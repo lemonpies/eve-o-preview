@@ -56,6 +56,30 @@ namespace EveOPreview.Configuration.Import
 		private static readonly ThumbnailConfiguration Defaults = new ThumbnailConfiguration();
 		private const string RenamedDetailPrefix = "renamed to ";
 
+		// The file's keys, and the saved names of EVE-O's own, whose setting has another name in EVE-O and whose entry doesn't say "renamed to"
+		private static readonly Dictionary<string, string> SettingKeys = new Dictionary<string, string>(StringComparer.Ordinal)
+		{
+			{ "ClientHighligtBorderthickness", nameof(ThumbnailConfiguration.ActiveClientHighlightThickness) },
+			{ "Dont_Minimize_Clients", PriorityClientsKey },
+			{ "PreviewApplications", ProgramsKey },
+			{ "Suspend_Hotkeys_Hotkey", nameof(ThumbnailConfiguration.ToggleHotkeysHotkeys) },
+			{ "ThumbnailOpacity", OpacityKey },
+			{ "WineCompatibilityMode", nameof(ThumbnailConfiguration.EnableWineCompatibilityMode) },
+			{ "thumbnail/processNames", ProgramsKey }
+		};
+
+		private const string OpacityKey = "ThumbnailsOpacity";
+		private const string PriorityClientsKey = "PriorityClients";
+		private const string ProgramsKey = "ExecutablesToPreview";
+
+		// The readers' own lines: the file's version, and the notes on a setting whose values each have an entry of their own (the hotkeys, sizes and
+		// places by name, the label's font and colours). The other tabs list them; they are no setting with a value
+		private static readonly HashSet<string> NoteKeys = new HashSet<string>(StringComparer.Ordinal)
+		{
+			"ConfigVersion", "config/version", "FlatLayout", "MinimizeAllClientsHotkey", "PerClientThumbnailSizes", "Thumbnail Positions", "TitleFontSettings",
+			"ToggleHideActiveClientsHotkey"
+		};
+
 		private ProfileImportReportSummary(IReadOnlyList<ProfileImportSummaryItem> items, int droppedCount)
 		{
 			this.Items = items;
@@ -99,7 +123,7 @@ namespace EveOPreview.Configuration.Import
 			HashSet<string> keys = report.Changed.Concat(report.Kept).Select(entry => entry.Key).ToHashSet(StringComparer.Ordinal);
 			foreach (ProfileImportEntry entry in report.Changed.Concat(report.Kept))
 			{
-				if ((enabledSections != null && !enabledSections.Contains(entry.Section)) || IsListedUnderItsNewKey(entry, keys))
+				if ((enabledSections != null && !enabledSections.Contains(entry.Section)) || IsListedUnderItsNewKey(entry, keys) || IsGroupMadeAHotkey(entry))
 				{
 					continue;
 				}
@@ -118,12 +142,29 @@ namespace EveOPreview.Configuration.Import
 		}
 
 		// A renamed setting that kept its value and has an entry under its new key too: that entry stands for it, by the name the settings window
-		// gives it. The readers that list only the old key (EVE-X, EVE-APM) keep their row, the only one with the value
+		// gives it. The readers that list only the old key (EVE-X, EVE-APM) keep their row, the only one with the value, under the new key's name
 		private static bool IsListedUnderItsNewKey(ProfileImportEntry entry, HashSet<string> keys)
 		{
 			return entry.Reason == "renamed" && string.Equals(entry.OldValue, entry.NewValue, StringComparison.Ordinal)
 				&& entry.Detail != null && entry.Detail.StartsWith(RenamedDetailPrefix, StringComparison.Ordinal)
 				&& keys.Contains(entry.Detail.Substring(RenamedDetailPrefix.Length));
+		}
+
+		// An EVE-O Plus group that became its one member's hotkey: the character's row has the hotkey, and no group is imported
+		private static bool IsGroupMadeAHotkey(ProfileImportEntry entry)
+		{
+			return entry.Detail == ProfileImportReader.OneMemberGroupDetail;
+		}
+
+		// EVE-O's name of the setting an entry's value went into: the entry's own key, or the one a renamed or moved setting has now
+		private static string SettingKeyOf(ProfileImportEntry entry, string key)
+		{
+			if (entry.Detail != null && entry.Detail.StartsWith(RenamedDetailPrefix, StringComparison.Ordinal))
+			{
+				key = entry.Detail.Substring(RenamedDetailPrefix.Length).Split(' ')[0];
+			}
+
+			return SettingKeys.TryGetValue(key, out string settingKey) ? settingKey : key;
 		}
 
 		private static IEnumerable<ProfileImportSummaryItem> GroupItems(CycleGroupConfiguration group)
@@ -157,22 +198,17 @@ namespace EveOPreview.Configuration.Import
 			}
 		}
 
-		// Bookkeeping keys, values equal to a new profile's and the untouched defaults of the file's own program are left out
-		private static bool IsLeftOut(ProfileImportEntry entry, string settingKey, ThumbnailConfiguration imported)
+		// Values equal to a new profile's and the untouched defaults of the file's own program are left out, unless the import changed them
+		private static bool IsLeftOut(ProfileImportEntry entry, string settingKey, string oldValue, ThumbnailConfiguration imported)
 		{
-			if (string.Equals(settingKey, "ConfigVersion", StringComparison.Ordinal))
-			{
-				return true;
-			}
+			return oldValue == null && (entry.IsSourceDefault || IsNewProfilesValue(settingKey, entry.NewValue, imported));
+		}
 
-			if (entry.Kind != ImportEntryKind.Kept)
+		private static bool IsNewProfilesValue(string settingKey, string value, ThumbnailConfiguration imported)
+		{
+			if (settingKey == ProgramsKey)
 			{
-				return false;
-			}
-
-			if (entry.IsSourceDefault)
-			{
-				return true;
+				return string.Equals(ListOf(Defaults.GetExecutablesToPreview()), value, StringComparison.OrdinalIgnoreCase);
 			}
 
 			PropertyInfo property = typeof(ThumbnailConfiguration).GetProperty(settingKey, BindingFlags.Public | BindingFlags.Instance);
@@ -182,7 +218,20 @@ namespace EveOPreview.Configuration.Import
 			}
 
 			string defaultValue = Convert.ToString(property.GetValue(Defaults), CultureInfo.InvariantCulture);
-			return string.Equals(defaultValue, entry.NewValue, StringComparison.OrdinalIgnoreCase) && !StandsAtItsAnchor(settingKey, imported);
+			return string.Equals(defaultValue, value, StringComparison.OrdinalIgnoreCase) && !StandsAtItsAnchor(settingKey, imported);
+		}
+
+		private static string ListOf(IEnumerable<string> names)
+		{
+			return string.Join(", ", names);
+		}
+
+		// The value the file had, where the import changed it: null for a kept entry, for one that only changed its name and for a file without a value
+		private static string ChangedFrom(ProfileImportEntry entry)
+		{
+			bool changed = entry.Kind == ImportEntryKind.Changed && !string.IsNullOrEmpty(entry.OldValue)
+				&& !string.Equals(entry.OldValue, entry.NewValue, StringComparison.OrdinalIgnoreCase);
+			return changed ? entry.OldValue : null;
 		}
 
 		// The character name and the status markers of a new profile stand at a place of their own, not at their anchor
@@ -223,7 +272,7 @@ namespace EveOPreview.Configuration.Import
 			catch (RegexMatchTimeoutException)
 			{
 				return new ProfileImportSummaryItem(ProfileImportSummaryRole.Setting, entry.Section, entry.Section.ToString(), key,
-					entry.Kind == ImportEntryKind.Changed ? entry.OldValue : null, entry.NewValue);
+					ChangedFrom(entry), entry.NewValue);
 			}
 		}
 
@@ -236,7 +285,7 @@ namespace EveOPreview.Configuration.Import
 
 		private static ProfileImportSummaryItem ClassifyKey(ProfileImportEntry entry, string key, Func<string, string> settingName, ThumbnailConfiguration imported)
 		{
-			string oldValue = entry.Kind == ImportEntryKind.Changed ? entry.OldValue : null;
+			string oldValue = ChangedFrom(entry);
 			Match m = GroupKey.Match(key);
 			if (m.Success)
 			{
@@ -268,7 +317,7 @@ namespace EveOPreview.Configuration.Import
 			if (m.Success && !m.Groups["setting"].Value.EndsWith("Hotkeys", StringComparison.Ordinal))
 			{
 				string setting = m.Groups["setting"].Value;
-				if (IsLeftOut(entry, setting, imported))
+				if (IsLeftOut(entry, setting, oldValue, imported))
 				{
 					return null;
 				}
@@ -278,9 +327,21 @@ namespace EveOPreview.Configuration.Import
 			}
 
 			// A hotkey list entry ("MinimizeAllClientsHotkeys[F1]") is named by its list; the bracket holds the key
-			string nameKey = m.Success ? m.Groups["setting"].Value : key;
-			bool settingInverted = InvertedSettings.Contains(nameKey);
-			return IsLeftOut(entry, key, imported) ? null : new ProfileImportSummaryItem(ProfileImportSummaryRole.Setting, entry.Section, entry.Section.ToString(), SettingName(nameKey, settingName), Shown(oldValue, settingInverted), Shown(entry.NewValue, settingInverted));
+			return ClassifySetting(entry, m.Success ? m.Groups["setting"].Value : SettingKeyOf(entry, key), oldValue, settingName, imported);
+		}
+
+		// A setting's row, or null for a note, a value left out and a list with nothing in it
+		private static ProfileImportSummaryItem ClassifySetting(ProfileImportEntry entry, string settingKey, string oldValue, Func<string, string> settingName, ThumbnailConfiguration imported)
+		{
+			// EVE-X's entry only counts the clients that are never minimized: the row names them, as it does for a file of EVE-O
+			string value = settingKey == PriorityClientsKey ? ListOf(imported.GetPriorityClients()) : entry.NewValue;
+			if (NoteKeys.Contains(entry.Key ?? "") || (string.IsNullOrEmpty(value) && oldValue == null) || IsLeftOut(entry, settingKey, oldValue, imported))
+			{
+				return null;
+			}
+
+			bool inverted = InvertedSettings.Contains(settingKey);
+			return new ProfileImportSummaryItem(ProfileImportSummaryRole.Setting, entry.Section, entry.Section.ToString(), SettingName(settingKey, settingName), Shown(oldValue, inverted), Shown(value, inverted));
 		}
 
 		// A true/false value as the settings page shows it: the opposite for a setting whose page control is the opposite

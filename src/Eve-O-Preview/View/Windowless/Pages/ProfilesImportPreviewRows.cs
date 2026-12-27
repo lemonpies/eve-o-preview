@@ -71,7 +71,6 @@ namespace EveOPreview.View.Windowless.Pages
 			{ "converted to SystemNameLabelFont", new[] { "SystemNameLabelFont" } }
 		};
 
-		private const string OneMemberGroupDetail = "one-member group converted to client hotkey";
 		private const string ApmPositionsDetail = "positions saved by EVE-APM may be off on a scaled display";
 		private const string ApmHotkeyOff = "hotkey is disabled";
 		private const string MouseButtons = "the left and right mouse buttons can't be hotkeys";
@@ -84,12 +83,10 @@ namespace EveOPreview.View.Windowless.Pages
 		private static readonly Regex LeadingCount = new Regex(@"^(?<count>\d+) ", RegexOptions.Compiled, RegexTimeout);
 		private static readonly Regex DefaultFontSize = new Regex(@"^default (?<size>\d+([.,]\d+)?pt)$", RegexOptions.Compiled, RegexTimeout);
 
-		// The JSON name of a setting whose registration has another name (the historic spelling of CoreAffinity, and the program list of an EVE-O
-		// Plus import)
+		// The JSON name of a setting whose registration has another name (the historic spelling of CoreAffinity)
 		private static readonly Dictionary<string, string> RegisteredNames = new Dictionary<string, string>(StringComparer.Ordinal)
 		{
-			{ "CoreAfffinity", "CoreAffinity" },
-			{ "PreviewApplications", "ExecutablesToPreview" }
+			{ "CoreAfffinity", "CoreAffinity" }
 		};
 
 		// The text that names a setting with one box per axis or several controls, so no single control's label does, or whose only control is a
@@ -100,8 +97,10 @@ namespace EveOPreview.View.Windowless.Pages
 			{ "LoginThumbnailLocation", "MainForm.ContentTabControl.CharactersTabPage.LoginPreviewsGroupBox" },
 			{ "CycleGroups", "MainForm.ContentTabControl.CharactersTabPage.CycleGroupsLabel" },
 			{ "ExecutablesToPreview", "MainForm.ContentTabControl.CharactersTabPage.ShowOtherPrograms" },
-			{ "CharacterOrder", "MainForm.ContentTabControl.ProfilesTabPage.ImportSummaryCharacterOrder" }
+			{ CharacterOrderKey, "MainForm.ContentTabControl.ProfilesTabPage.ImportSummaryCharacterOrder" }
 		};
+
+		private const string CharacterOrderKey = "CharacterOrder";
 
 		// A character's hotkey (ClientHotkey[EVE - name]): the Summary draws it as "Hotkey: {0}" (7a6dc852bc)
 		private const string ClientHotkeyKey = "ClientHotkey";
@@ -132,6 +131,12 @@ namespace EveOPreview.View.Windowless.Pages
 			if (key == "DisableGameLogFeatures")
 			{
 				return LocalizationExtensions.GetString("MainForm.Wizard.DisableGameLogFeaturesCheckBox", null);
+			}
+
+			// The characters' order has no control, only its rows' own order: its own text names it
+			if (key == CharacterOrderKey)
+			{
+				return LocalizationExtensions.GetString(ProfilesImportPreviewRows.WholeSettingTexts[key], null);
 			}
 
 			List<SettingControlEntry> entries = SettingControls.Entries.Where(e => e.PropertyName == key).ToList();
@@ -415,7 +420,7 @@ namespace EveOPreview.View.Windowless.Pages
 				return (ProfilesPage.Row("a9c4ff0ed3", language), ProfilesPage.Row("9658c5ee87", language));
 			}
 
-			if (text == ProfilesImportPreviewRows.OneMemberGroupDetail)
+			if (text == ProfileImportReader.OneMemberGroupDetail)
 			{
 				string target = entry.NewValue ?? ProfilesImportPreviewRows.ClientHotkeyKey;
 				int equals = target.IndexOf(" = ", StringComparison.Ordinal);
