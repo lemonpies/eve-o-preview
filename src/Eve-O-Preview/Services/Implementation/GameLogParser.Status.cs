@@ -58,8 +58,8 @@ namespace EveOPreview.Services.Implementation
 
 		// The lines of a fleet warp that held a character (status-effects design, 1.5), matched by their phrase under any tag: the follow
 		// line, the regroup line and the bubble line (TryNotify gives the bubble line's kind for two more lines, under notify alone). None
-		// gives a marker as it is read: GameLogWarpPairing pairs a follow or regroup line with a bubble line, and only its DidntWarp and a
-		// follow or regroup line with no partner go on. No name is kept: the Detail is empty.
+		// gives a marker as it is read: GameLogWarpPairing makes a DidntWarp of every bubble line, pairs it with a follow or regroup line, and
+		// lets only a follow or regroup line with no partner go on. No name is kept: the Detail is empty.
 		private static bool TryFleetWarp(string text, DateTime time, out GameLogEvent result)
 		{
 			if (GameLogLayout.FleetWarpFollow.IsMatch(text))
