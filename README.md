@@ -11,7 +11,7 @@ Other features provide log based intel on previews, identify clients while on ch
 
 **Previews**
 - A live preview per client, always the **whole client scaled**: set shape, size and opacity, or drag to move and resize.
-- **Previews always on top**, **Snap previews to grid**, **Snap previews to other previews**, **Lock preview positions**, **Enable zoom on hover**.
+- **Previews always on top**, **Snap previews to grid**, **Snap previews to other previews**, **Lock preview positions**, **Enlarge when hover over**.
 - **Hide preview of active EVE client**, **Hide preview of inactive EVE clients**, **Show frames**.
 - **Unique layout for each EVE client** and **Track client locations**, which restores each client window's position.
 - **Overwrite previews** with a color or an image, for all clients or per character.
@@ -96,7 +96,7 @@ The tray icon's menu has **Profiles**, **Hide all previews**, **Hotkeys on**, **
 | Right-button drag | Moves the preview. |
 | Ctrl + right-button drag | Moves all previews together. |
 | Left + right buttons drag | Resizes the preview. Press the right button first, then the left. |
-| Pointer over it | Shows the preview on top and fully opaque; with zoom on hover on, bigger. |
+| Hover over | Shows the preview fully opaque. If enlarge on hover is enabled it will enlarge the preview in the configured direction. |
 
 ### Hotkeys
 
