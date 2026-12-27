@@ -138,16 +138,18 @@ namespace EveOPreview.Services
 				return;
 			}
 
-			// The windows that were over it, top first, with the client left where its raise put it: on top, or directly beneath the
-			// window in front when that one was over it (a raise without activation goes no higher). On another monitor it is still the
-			// first: the clients sunk come back beneath it. Not an "always on top" one: a window placed beneath it can become so too
+			// The windows that were over it, top first, with the client left, when it was one of them, where its raise put it: on top,
+			// or directly beneath the window in front when that one was over it (a raise without activation goes no higher). A client
+			// left that wasn't over it (minimized, or on another monitor) is no window to go beneath: a minimized one is at the bottom
+			// of the z-order until its own thread carries out its raise, and what is placed beneath it before that ends up there
 			IntPtr left = this._activeClient.Handle;
-			List<IntPtr> over = uncovered.Above.Where(w => w != left).ToList();
-			if (this._thumbnailViews.ContainsKey(left) && !this._windowManager.IsTopMost(left))
+			List<IntPtr> over = uncovered.Above.ToList();
+			int leftAt = over.IndexOf(left);
+			if ((leftAt >= 0) && this._thumbnailViews.ContainsKey(left))
 			{
-				int front = Array.IndexOf(uncovered.Above, this._windowManager.GetForegroundWindowHandle());
-				bool beneathFront = (front >= 0) && (front < Array.IndexOf(uncovered.Above, left));
-				over.Insert(beneathFront ? front + 1 : 0, left);
+				int front = over.IndexOf(this._windowManager.GetForegroundWindowHandle());
+				over.RemoveAt(leftAt);
+				over.Insert((front >= 0) && (front < leftAt) ? front + 1 : 0, left);
 			}
 
 			// For another program's window UncoverAtKey sinks nothing, whatever it says of Sunk
