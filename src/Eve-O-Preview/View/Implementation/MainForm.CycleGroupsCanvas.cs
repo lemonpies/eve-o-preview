@@ -22,6 +22,9 @@ namespace EveOPreview.View
 		private Canvas _cycleGroupsCanvas;
 		private SettingsShell _cycleGroupsShell;
 		private CycleGroupsPage _cycleGroupsView;
+		// The Cycle groups item's page holds groups older than the last push: a push while another item was shown fills it when it is shown
+		// (ShowItemCanvas)
+		private bool _cycleGroupsStale;
 		// The selected group's first keys another program holds (forward, backward), for a page built again
 		private (bool Forward, bool Backward) _cycleGroupsHeld;
 		// The New cycle group question asked from the page (its New button): the drawn dialog answers it, not the old keys window
@@ -36,6 +39,7 @@ namespace EveOPreview.View
 			get
 			{
 				this.EnsureShell();
+				this.FillStaleCycleGroupsPage();
 				return this._cycleGroupsView;
 			}
 		}
@@ -84,6 +88,8 @@ namespace EveOPreview.View
 			// A line under a key box came or went: the page lays its rows out again (as General's lines do)
 			this._cycleGroupsView.LinesChanged = () => this._cycleGroupsCanvas.LayOut();
 			this.ShowCycleGroupsPage();
+			// A page just built is filled, shown or not
+			this.FillStaleCycleGroupsPage();
 			this.ShowItemCanvas();
 		}
 
@@ -133,8 +139,6 @@ namespace EveOPreview.View
 			}
 		}
 
-		// The groups as the presenter last pushed them, onto the page: each group's name, first keys, priority and members in their places,
-		// and every client the window knows (the login screens' shared "EVE" is no client a group can cycle to)
 		// The Cycle groups item shown with a group selected (B62: what opened the old window, ShowCycleGroupsWindow)
 		private void ShowCycleGroupsItem(int selectedIndex)
 		{
@@ -148,15 +152,40 @@ namespace EveOPreview.View
 			this._cycleGroupsView?.SelectGroup(this._selectedCycleGroupIndex);
 		}
 
+		// The groups as the presenter last pushed them, onto the page. The setup wizard's Step 3 is on screen while it is there; the item's page
+		// is filled only while its item is shown, else once when it is shown (FillStaleCycleGroupsPage)
 		private void ShowCycleGroupsPage()
 		{
 			// the Previews page's monitor box shows as many previews as the largest group has members
 			this.ShowMonitorPreviews();
-			if (!this.CycleGroupsPages.Any())
+			if (this._wizardGroups != null)
+			{
+				this.FillCycleGroupsPage(this._wizardGroups);
+			}
+
+			this._cycleGroupsStale = this._cycleGroupsView != null;
+			if (!this.AnotherItemShown(SettingsShell.CycleGroupsItem))
+			{
+				this.FillStaleCycleGroupsPage();
+			}
+		}
+
+		// The item's page filled with the groups pushed while another item was shown, if any were
+		private void FillStaleCycleGroupsPage()
+		{
+			if (!this._cycleGroupsStale || this._cycleGroupsView == null)
 			{
 				return;
 			}
 
+			this._cycleGroupsStale = false;
+			this.FillCycleGroupsPage(this._cycleGroupsView);
+		}
+
+		// Each group's name, first keys, priority and members in their places, and every client the window knows (the login screens' shared "EVE"
+		// is no client a group can cycle to)
+		private void FillCycleGroupsPage(CycleGroupsPage page)
+		{
 			IReadOnlyList<string> names = this._cycleGroupNames ?? Array.Empty<string>();
 			List<CharacterRow> rows = (this._characterRows ?? Array.Empty<CharacterRow>()).Where(r => r.Kind != KnownCharacterKind.LoginScreens).ToList();
 			List<CycleGroupEntry> entries = new List<CycleGroupEntry>();
@@ -169,11 +198,8 @@ namespace EveOPreview.View
 			}
 
 			List<CycleGroupClient> clients = rows.Select(r => new CycleGroupClient(r.Title, MainForm.ClientNameOf(r), r.Kind == KnownCharacterKind.OtherProgram, r.IsOpen)).ToList();
-			foreach (CycleGroupsPage page in this.CycleGroupsPages)
-			{
-				page.SetGroups(entries, clients, this._selectedCycleGroupIndex);
-				page.SetHeld(this._cycleGroupsHeld.Forward, this._cycleGroupsHeld.Backward);
-			}
+			page.SetGroups(entries, clients, this._selectedCycleGroupIndex);
+			page.SetHeld(this._cycleGroupsHeld.Forward, this._cycleGroupsHeld.Backward);
 		}
 
 		// A client's name as the page shows it: a character's name, another program's label

@@ -177,6 +177,12 @@ namespace EveOPreview.View.Windowless
 				throw new ArgumentException(this._frame + ": the key " + twice + " is given to two rows", nameof(rows));
 			}
 
+			if (this.ShowsAlready(next, keepSelection))
+			{
+				return;
+			}
+
+			this._composedIn = null;
 			foreach (string gone in this._made.Keys.Where(k => !next.Any(r => r.Key == k)).ToList())
 			{
 				this.Unmake(gone);
@@ -292,6 +298,7 @@ namespace EveOPreview.View.Windowless
 			float recordedGrid = grid.Box.Height;
 			grid.BoxValues[3] = (y - grid.Box.Y) + gridBelow;
 			TableRows.GrowFrame(laid, frame, grid, recordedGrid);
+			this._composedIn = this._states.Canvas.Language;
 		}
 
 		// A data row is dragged where the table reorders by drag; the frame takes the drops the table accepts

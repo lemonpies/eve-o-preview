@@ -408,6 +408,16 @@ namespace EveOPreview.View
 			}
 
 			Canvas shown = this.CanvasOfItem(this._shownMenuItem);
+			// What was pushed while another item was shown, before the page comes in front
+			if (shown == this._charactersCanvas)
+			{
+				this.FillStaleCharactersPage();
+			}
+			else if (shown == this._cycleGroupsCanvas)
+			{
+				this.FillStaleCycleGroupsPage();
+			}
+
 			if (shown == this._profilesCanvas && !this._profilesCanvas.Visible)
 			{
 				this._profilesView.SelectProfile(null);

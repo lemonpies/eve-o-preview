@@ -277,15 +277,16 @@ namespace EveOPreview.View.Windowless.Pages
 			this.SearchBox.ResultChosen += (sender, result) => this.SearchResultChosen?.Invoke(this.SearchBox.Results.ToList().IndexOf(result));
 			this.SearchBox.Closed += (sender, e) => this.SearchClosed?.Invoke();
 			this.PlaceMagnifier();
-			this._canvas.Resize += this.CanvasResized;
+			this._canvas.LayoutDone += this.CanvasLaidOut;
 		}
 
-		// The canvas at a new size: the magnifier placed again; a shell the window built again lets go of the canvas's event
-		private void CanvasResized(object sender, EventArgs e)
+		// The canvas laid out, at a new size too: the magnifier placed again from the pass just run (placed on the canvas's Resize, it ran a pass
+		// of its own at every step of a resize); a shell the window built again lets go of the canvas's event
+		private void CanvasLaidOut(object sender, EventArgs e)
 		{
 			if (this.Magnifier?.Canvas == null)
 			{
-				this._canvas.Resize -= this.CanvasResized;
+				this._canvas.LayoutDone -= this.CanvasLaidOut;
 				return;
 			}
 
@@ -295,7 +296,7 @@ namespace EveOPreview.View.Windowless.Pages
 		/// <summary>Takes the shell's handler off its canvas and stops its footer's timer: the window took the page it is round down (MainForm.LazyPages.cs).</summary>
 		internal void Detach()
 		{
-			this._canvas.Resize -= this.CanvasResized;
+			this._canvas.LayoutDone -= this.CanvasLaidOut;
 			this._copyUntil = null;
 			this._copyTimer?.Stop();
 			this._copyTimer?.Dispose();
@@ -303,7 +304,7 @@ namespace EveOPreview.View.Windowless.Pages
 		}
 
 		/// <summary>The magnifier at rest where every page draws it: 6 px left of minimize, centred on it in height.</summary>
-		internal void PlaceMagnifier()
+		private void PlaceMagnifier()
 		{
 			// A shell the window built again (a language change) left the canvas: its magnifier is placed no more
 			if (this.Magnifier?.Canvas == null)
@@ -311,8 +312,6 @@ namespace EveOPreview.View.Windowless.Pages
 				return;
 			}
 
-			// The canvas lays out again at its new size after this event: the pass is asked for now, and reading minimize's place runs it
-			this._canvas.LayOut();
 			RectangleF minimize = this.MinimizeButton.Bounds;
 			this.Magnifier.Bounds = new RectangleF(minimize.Left - MagnifierGap - MagnifierWidth, minimize.Top + ((minimize.Height - MagnifierHeight) / 2f), MagnifierWidth, MagnifierHeight);
 		}

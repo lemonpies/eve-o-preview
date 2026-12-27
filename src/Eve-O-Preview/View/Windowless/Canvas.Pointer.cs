@@ -471,7 +471,8 @@ namespace EveOPreview.View.Windowless
 			return true;
 		}
 
-		// A capture lost mid-press (another window took the mouse) ends the press, a drag goes back and the window stops moving
+		// A capture lost mid-press (another window took the mouse, Alt+Tab) ends the press, its pressed look too, a drag goes back and the window
+		// stops moving
 		protected override void OnMouseCaptureChanged(EventArgs e)
 		{
 			base.OnMouseCaptureChanged(e);
@@ -480,6 +481,8 @@ namespace EveOPreview.View.Windowless
 				// The pressed element hears the press is over (a side-menu item held down goes back)
 				Element pressed = this._pressed;
 				this._pressed = null;
+				pressed?.Invalidate();
+				TableRowElement.TickRowOf(pressed)?.Invalidate();
 				pressed?.PointerReleased();
 				this._movingWindow = false;
 				this.CancelDrag();
