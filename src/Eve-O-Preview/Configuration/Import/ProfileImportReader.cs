@@ -433,8 +433,8 @@ namespace EveOPreview.Configuration.Import
 			{
 				if (prop.Value is JObject dictObj)
 				{
-					// Skip Font objects
-					if (prop.Name == "OverlayLabelFont" || prop.Name == "SystemNameLabelFont")
+					// A font or a component's place: one value, which CompareProperties lists
+					if (!IsPerClientList(prop.Name))
 					{
 						continue;
 					}
@@ -796,7 +796,7 @@ namespace EveOPreview.Configuration.Import
 					continue;
 				}
 
-				if (prop.Value is JObject && key != "OverlayLabelFont" && key != "SystemNameLabelFont")
+				if (prop.Value is JObject && IsPerClientList(key))
 				{
 					continue;
 				}
@@ -963,6 +963,8 @@ namespace EveOPreview.Configuration.Import
 			if (val is Font f) return string.Create(System.Globalization.CultureInfo.InvariantCulture, $"{f.FontFamily.Name}, {f.Size}pt");
 			if (val is double d) return d.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture);
 			if (val is float fl) return fl.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture);
+			if (val is PartPlace place) return TextOf(place);
+			if (val is IEnumerable<OtherProgramConfiguration> programs) return TextOf(programs);
 			if (val is IEnumerable<string> list && !(val is string)) return string.Join(", ", list);
 			if (val is IFormattable formattable) return formattable.ToString(null, System.Globalization.CultureInfo.InvariantCulture);
 			return val.ToString();
