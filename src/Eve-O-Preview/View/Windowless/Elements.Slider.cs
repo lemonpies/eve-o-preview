@@ -248,11 +248,15 @@ namespace EveOPreview.View.Windowless
 		}
 	}
 
-	/// <summary>A colour tile's look: Wide 02's (.sw, radius 4, the page gives 32 x 18), Small 03's (.swatch, radius 4, 24 x 16).</summary>
+	/// <summary>
+	/// A colour tile's look: Wide 02's (.sw, radius 4, the page gives 32 x 18), Small 03's (.swatch, radius 4, 24 x 16), Marker 02's tile round a
+	/// status's symbol (.msw, 24 x 24: MarkerTileElement)
+	/// </summary>
 	public enum TileStyle
 	{
 		Wide,
 		Small,
+		Marker,
 	}
 
 	/// <summary>
@@ -299,8 +303,14 @@ namespace EveOPreview.View.Windowless
 			set
 			{
 				this._color = value;
+				this.ColorChanged();
 				this.Invalidate();
 			}
+		}
+
+		/// <summary>The tile's colour was set: a tile that shows it otherwise than as its fill passes it on (MarkerTileElement).</summary>
+		protected virtual void ColorChanged()
+		{
 		}
 
 		public override string Value => ColorPickerBody.HexOf(this._color);
@@ -331,9 +341,6 @@ namespace EveOPreview.View.Windowless
 			bool disabled = (states & ElementStates.Disabled) != 0;
 			Ink border = this.Style == TileStyle.Small ? Token.SmallTileBorder : disabled ? this.DisabledBorder ?? Token.TileDisabledBorder : Token.TileBorder;
 			(Ink _, border, Ink _) = Palette.Resolve(ElementKind.ColorTile, this.Style.ToString(), states, border, border, border);
-			// Hover and pressed add a 1 px outline round the tile (00 2704-2705: outline 1px, offset 0)
-			StateLook state = (states & ElementStates.Pressed) != 0 ? Palette.Look(ElementKind.ColorTile, this.Style.ToString(), StateSlot.Pressed)
-				: (states & ElementStates.Hovered) != 0 ? Palette.Look(ElementKind.ColorTile, this.Style.ToString(), StateSlot.Hover) : null;
 			float opacity = !disabled ? 1f
 				: this.DisabledOpacity is (float dark, float light) ? (context.Palette.Theme == Theme.Light ? light : dark)
 				: this.Style == TileStyle.Small ? SmallDisabledOpacity
@@ -345,8 +352,19 @@ namespace EveOPreview.View.Windowless
 			Rectangle inside = Rectangle.Inflate(device, -context.Hairline, -context.Hairline);
 			context.FillRoundedDevice(inside, Math.Max(0, r - context.Hairline), Palette.WithOpacity(this._color, opacity));
 			context.RingDevice(device, r, inside, Math.Max(0, r - context.Hairline), Palette.WithOpacity(context.Palette[border], opacity));
+			this.PaintStateOutline(context);
+		}
+
+		/// <summary>Hover and pressed add a 1 px outline round the tile (00 2704-2705: outline 1px, offset 0).</summary>
+		protected void PaintStateOutline(PaintContext context)
+		{
+			ElementStates states = this.State;
+			StateLook state = (states & ElementStates.Pressed) != 0 ? Palette.Look(ElementKind.ColorTile, this.Style.ToString(), StateSlot.Pressed)
+				: (states & ElementStates.Hovered) != 0 ? Palette.Look(ElementKind.ColorTile, this.Style.ToString(), StateSlot.Hover) : null;
 			if (state?.Outline is Ink outline)
 			{
+				Rectangle device = context.Device(this.Bounds);
+				int r = context.Px(TileRadius);
 				context.RingDevice(Rectangle.Inflate(device, context.Hairline, context.Hairline), r + context.Hairline, device, r, context.Palette[outline]);
 			}
 		}

@@ -65,6 +65,10 @@ namespace EveOPreview.View
 		// The alpha of the wash over the whole preview at the most reach, the top of the slider's tint
 		public const double GlowWashAlphaCeiling = 0.60;
 
+		// How much deeper than the shape's own depth the glow ends. Its alpha eases out in a curve (GlowRamp), so most of it lies near the edge:
+		// at one and a half times the depth the frame looks as heavy as a straight fall over the depth itself, and ends without a line
+		public const double GlowDepthStretch = 1.5;
+
 		// The frame's depth at this strength against the default's: the square root of how many times the edge alpha is laid on, held between
 		// half the depth and a quarter more, so a stronger frame is a wider one too
 		private static double GlowDepthScale(BleedLook look)
@@ -87,7 +91,7 @@ namespace EveOPreview.View
 		public static double GlowDepthFraction(BleedLook look, bool pulse)
 		{
 			double shape = pulse ? GameLogLayout.GlowPulseDepthFraction : GameLogLayout.GlowStillDepthFraction;
-			return shape * OverlayLayout.GlowDepthScale(look);
+			return shape * OverlayLayout.GlowDepthStretch * OverlayLayout.GlowDepthScale(look);
 		}
 
 		// The depth in pixels at a preview of this size, at least one
@@ -117,9 +121,9 @@ namespace EveOPreview.View
 			return own + ((OverlayLayout.GlowWashAlphaCeiling - own) * (look.Reach - ThumbnailLimits.BleedReachDefault) / (ThumbnailLimits.BleedReachMax - ThumbnailLimits.BleedReachDefault));
 		}
 
-		// The alpha of a pixel (x and y from the top left; 0 is the outermost row or column): each edge's glow falls in a line from the
-		// edge's alpha to nothing at the depth, the four are laid over each other (a corner is a little stronger and has no seam on its
-		// diagonal), and the wash is under them
+		// The alpha of a pixel (x and y from the top left; 0 is the outermost row or column): each edge's glow eases out from the
+		// edge's alpha to nothing at the depth (GlowRamp), the four are laid over each other (a corner is a little stronger and has no seam on
+		// its diagonal), and the wash is under them
 		public static double GlowAlpha(int x, int y, int width, int height, int depth, double edge, double wash)
 		{
 			double clear = (1.0 - wash)
@@ -128,10 +132,17 @@ namespace EveOPreview.View
 			return 1.0 - clear;
 		}
 
-		// One edge's glow at a pixel this far from it
+		// One edge's glow at a pixel this far from it: the square of what is left of the depth, so it runs out level at the depth. A straight
+		// fall ended at a slope there, which showed as a line where the glow stopped
 		private static double GlowRamp(int distance, int depth, double edge)
 		{
-			return (distance >= depth) ? 0.0 : edge * (depth - distance) / depth;
+			if (distance >= depth)
+			{
+				return 0.0;
+			}
+
+			double u = (double)(depth - distance) / depth;
+			return edge * u * u;
 		}
 
 		// The glow's pixels at a preview of this size, row by row, as 0xAARRGGBB in the look's colour: premultiplied for the layered window's

@@ -2,7 +2,7 @@
  "format": 1,
  "page": "03-characters",
  "source": "03-characters-redesign.html",
- "sha256": "3358c5ec845f1dc00e0f4067f97e19ccdd6edf1e57f16fc8bc879c8db6c32c0d",
+ "sha256": "3bbbeab2ecfdc83576ff97c3f0122241574b44732ccfe3fc411c34268fd884cc",
  "edge": "Edge 159.0.0.0",
  "readings": ["D1", "D2", "D3"],
  "views": [
@@ -22081,8 +22081,8 @@
                   "cls": "alt",
                   "children": [
                    {
-                    "name": "td:02284ce628",
-                    "id": "td:02284ce628",
+                    "name": "td:ff84220a1c",
+                    "id": "td:ff84220a1c",
                     "kind": "Label",
                     "layout": "text",
                     "box": [21, 486.08, 222, 22],
@@ -22098,16 +22098,16 @@
                      "text": "CharactersPlaceTbl2Text"
                     },
                     "text": {
-                     "key": "02284ce628",
-                     "src": "Aggression timer",
-                     "en": "Aggression timer",
+                     "key": "ff84220a1c",
+                     "src": "Stargate or docking denied",
+                     "en": "Stargate or docking denied",
                      "sample": false,
                      "role": "Value",
                      "lineHeight": 12.65,
                      "lines": [
-                      [29, 488.75, 111.77, 503.75]
+                      [29, 488.75, 161.05, 503.75]
                      ],
-                     "maxContent": 98.77,
+                     "maxContent": 148.05,
                      "ellipsis": true,
                      "whiteSpace": "nowrap",
                      "align": "start",
@@ -22119,7 +22119,7 @@
                       "weight": 400,
                       "family": "Segoe UI"
                      },
-                     "locale": "Windowless.t.02284ce628",
+                     "locale": "Windowless.t.ff84220a1c",
                      "anchor": "left"
                     },
                     "growth": "D3",
@@ -22145,7 +22145,7 @@
                     "children": [
                      {
                       "name": "cell-cb#8",
-                      "id": "cell-cb@02284ce628#0",
+                      "id": "cell-cb@ff84220a1c#0",
                       "kind": "CheckBox",
                       "layout": "row",
                       "box": [288.5, 490.95, 13, 13],
@@ -22187,7 +22187,7 @@
                     "children": [
                      {
                       "name": "cell-cb#9",
-                      "id": "cell-cb@02284ce628#1",
+                      "id": "cell-cb@ff84220a1c#1",
                       "kind": "CheckBox",
                       "layout": "row",
                       "box": [392.5, 490.95, 13, 13],

@@ -103,6 +103,7 @@ namespace EveOPreview.Configuration
 		PartPlace? ClientLabelPlace { get; set; }
 		PartPlace? GameLogIconPlace { get; set; }
 		bool CycleGroupIndicatorEnabled { get; set; }
+		Color? CycleGroupIndicatorSymbolColor { get; set; }
 
 		bool ShowThumbnailOverlays { get; set; }
 		bool LockThumbnailLocation { get; set; }

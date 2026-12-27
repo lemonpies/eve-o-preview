@@ -20,6 +20,8 @@ namespace EveOPreview.View.Windowless.Pages
 			/// <summary>Chip in dialog-dummy-preview</summary>
 			internal const string ChipDisconnected = "chip:b3e6fa724f";
 			/// <summary>Chip in dialog-dummy-preview</summary>
+			internal const string ChipECMJammed = "chip:c6022ba752";
+			/// <summary>Chip in dialog-dummy-preview</summary>
 			internal const string ChipNeutralizer = "chip:1d7fc8967e";
 			/// <summary>Chip in dialog-dummy-preview</summary>
 			internal const string ChipNosferatu = "chip:cc2a60b906";
@@ -51,7 +53,7 @@ namespace EveOPreview.View.Windowless.Pages
 			/// <summary>a dialog view</summary>
 			internal const string DialogDummyPreviewDark666531Px = "dialog-dummy-preview-dark-666-531-px";
 			/// <summary>a dialog view</summary>
-			internal const string DialogDummyPreviewDark964672PxCanvasScaled96054093 = "dialog-dummy-preview-dark-964-672-px-canvas-scaled-960-540-93";
+			internal const string DialogDummyPreviewDark821672PxCanvasScaled96054079 = "dialog-dummy-preview-dark-821-672-px-canvas-scaled-960-540-79";
 			/// <summary>a dialog view</summary>
 			internal const string DialogDummyPreviewDark410429Px = "dialog-dummy-preview-dark-410-429-px";
 			/// <summary>a dialog view</summary>
@@ -82,7 +84,7 @@ namespace EveOPreview.View.Windowless.Pages
 			/// <summary>a window</summary>
 			internal const string DialogDummyPreviewDark666531Px = "dialog-dummy-preview-dark-666-531-px";
 			/// <summary>a window</summary>
-			internal const string DialogDummyPreviewDark964672PxCanvasScaled960540 = "dialog-dummy-preview-dark-964-672-px-canvas-scaled-960-540";
+			internal const string DialogDummyPreviewDark821672PxCanvasScaled960540 = "dialog-dummy-preview-dark-821-672-px-canvas-scaled-960-540";
 		}
 	}
 }

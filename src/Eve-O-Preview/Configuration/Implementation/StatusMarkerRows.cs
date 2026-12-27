@@ -121,9 +121,9 @@ namespace EveOPreview.Configuration
 				c => c.GameLogFleetWarpSymbolColor, (c, v) => c.GameLogFleetWarpSymbolColor = v, c => c.GameLogFleetWarpBleedColorChoice, (c, v) => c.GameLogFleetWarpBleedColorChoice = v),
 			new StatusMarkerRow("FleetRegroup", StatusMarkerRows.Green, c => c.GameLogFleetRegroup, (c, v) => c.GameLogFleetRegroup = v, c => c.GameLogFleetRegroupBleed, (c, v) => c.GameLogFleetRegroupBleed = v,
 				c => c.GameLogFleetRegroupSymbolColor, (c, v) => c.GameLogFleetRegroupSymbolColor = v, c => c.GameLogFleetRegroupBleedColorChoice, (c, v) => c.GameLogFleetRegroupBleedColorChoice = v),
-			// The cycle group indicator: a symbol only (its X, always red), so no Bleed box or colour and no symbol colour of its own to keep
+			// The cycle group indicator: a symbol only (its X), so no Bleed box or colour
 			new StatusMarkerRow("CycleGroup", StatusMarkerRows.Red, c => c.CycleGroupIndicatorEnabled, (c, v) => c.CycleGroupIndicatorEnabled = v, c => false, (c, v) => { },
-				c => null, (c, v) => { }, c => null, (c, v) => { }),
+				c => c.CycleGroupIndicatorSymbolColor, (c, v) => c.CycleGroupIndicatorSymbolColor = v, c => null, (c, v) => { }),
 		});
 
 		// Each row's own bleed colour, the tile its Bleed color column draws, by the status's name. The statuses no drawing drew a row of at

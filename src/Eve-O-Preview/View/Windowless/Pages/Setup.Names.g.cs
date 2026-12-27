@@ -458,35 +458,51 @@ namespace EveOPreview.View.Windowless.Pages
 			/// <summary>ListRow in wizard-6</summary>
 			internal const string StRow0 = "st-row#0";
 			/// <summary>ColorTile in wizard-6</summary>
+			internal const string Msw0 = "msw#0";
+			/// <summary>ColorTile in wizard-6</summary>
 			internal const string Sw0 = "sw#0";
 			/// <summary>ListRow in wizard-6</summary>
 			internal const string StRowAlt0 = "st-row.alt#0";
+			/// <summary>ColorTile in wizard-6</summary>
+			internal const string MswDim0 = "msw.dim#0";
 			/// <summary>ColorTile in wizard-6</summary>
 			internal const string Sw1 = "sw#1";
 			/// <summary>ListRow in wizard-6</summary>
 			internal const string StRow1 = "st-row#1";
 			/// <summary>ColorTile in wizard-6</summary>
+			internal const string MswDim1 = "msw.dim#1";
+			/// <summary>ColorTile in wizard-6</summary>
 			internal const string Sw2 = "sw#2";
 			/// <summary>ListRow in wizard-6</summary>
 			internal const string StRow2 = "st-row#2";
+			/// <summary>ColorTile in wizard-6</summary>
+			internal const string Msw1 = "msw#1";
 			/// <summary>ColorTile in wizard-6</summary>
 			internal const string Sw3 = "sw#3";
 			/// <summary>ListRow in wizard-6</summary>
 			internal const string StRow3 = "st-row#3";
 			/// <summary>ColorTile in wizard-6</summary>
+			internal const string Msw2 = "msw#2";
+			/// <summary>ColorTile in wizard-6</summary>
 			internal const string Sw4 = "sw#4";
 			/// <summary>ListRow in wizard-6</summary>
 			internal const string StRowAlt1 = "st-row.alt#1";
 			/// <summary>ColorTile in wizard-6</summary>
+			internal const string Msw3 = "msw#3";
+			/// <summary>ColorTile in wizard-6</summary>
 			internal const string Sw5 = "sw#5";
 			/// <summary>ListRow in wizard-6</summary>
 			internal const string StRow4 = "st-row#4";
+			/// <summary>ColorTile in wizard-6</summary>
+			internal const string MswDim2 = "msw.dim#2";
 			/// <summary>ColorTile in wizard-6</summary>
 			internal const string Sw6 = "sw#6";
 			/// <summary>ListRow in wizard-6</summary>
 			internal const string StRowAlt2 = "st-row.alt#2";
 			/// <summary>CheckBox in wizard-6</summary>
 			internal const string CkNw14 = "ck.nw#14";
+			/// <summary>ColorTile in wizard-6</summary>
+			internal const string Msw4 = "msw#4";
 			/// <summary>CheckBox in wizard-6</summary>
 			internal const string CkNw15 = "ck.nw#15";
 			/// <summary>ColorTile in wizard-6</summary>
@@ -495,6 +511,8 @@ namespace EveOPreview.View.Windowless.Pages
 			internal const string StRow5 = "st-row#5";
 			/// <summary>CheckBox in wizard-6</summary>
 			internal const string CkNw16 = "ck.nw#16";
+			/// <summary>ColorTile in wizard-6</summary>
+			internal const string Msw5 = "msw#5";
 			/// <summary>CheckBox in wizard-6</summary>
 			internal const string CkNw17 = "ck.nw#17";
 			/// <summary>ColorTile in wizard-6</summary>
@@ -503,6 +521,8 @@ namespace EveOPreview.View.Windowless.Pages
 			internal const string StRowAlt3 = "st-row.alt#3";
 			/// <summary>CheckBox in wizard-6</summary>
 			internal const string CkNw18 = "ck.nw#18";
+			/// <summary>ColorTile in wizard-6</summary>
+			internal const string MswDim3 = "msw.dim#3";
 			/// <summary>CheckBox in wizard-6</summary>
 			internal const string CkNw19 = "ck.nw#19";
 			/// <summary>ColorTile in wizard-6</summary>

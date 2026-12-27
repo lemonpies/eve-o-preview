@@ -8,13 +8,14 @@ using EveOPreview.View.Windowless.Layout;
 
 namespace EveOPreview.View.Windowless.Pages
 {
-	/// <summary>A status as Tab 2's priority table shows it: its name row, whether its Symbol and Bleed boxes are ticked, the colour its Bleed color tile shows.</summary>
+	/// <summary>A status as Tab 2's priority table shows it: its name row, whether its Symbol and Bleed boxes are ticked, the colours its Symbol color and Bleed color tiles show.</summary>
 	internal sealed class StatusEntry
 	{
-		internal StatusEntry(string nameRow, bool symbol, bool bleed, Color bleedColor)
+		internal StatusEntry(string nameRow, bool symbol, Color? symbolColor, bool bleed, Color bleedColor)
 		{
 			this.NameRow = nameRow ?? throw new ArgumentNullException(nameof(nameRow));
 			this.Symbol = symbol;
+			this.SymbolColor = symbolColor;
 			this.Bleed = bleed;
 			this.BleedColor = bleedColor;
 		}
@@ -24,6 +25,9 @@ namespace EveOPreview.View.Windowless.Pages
 
 		internal bool Symbol { get; }
 
+		/// <summary>The colour the Symbol color tile shows its marks and symbol in; null for the ISK counter, which draws no symbol.</summary>
+		internal Color? SymbolColor { get; }
+
 		internal bool Bleed { get; }
 
 		/// <summary>The colour the Bleed color tile shows: the status's own unless one was picked (G11).</summary>
@@ -31,19 +35,21 @@ namespace EveOPreview.View.Windowless.Pages
 	}
 
 	/// <summary>
-	/// The 02 Previews page's Tab 2, Status markers (the hand half of page_code_gen.py's PreviewsMarkersPage, README 9.15): the 19 statuses in
-	/// one priority order (G5), each row built from its status's own drawn row (its symbol tile as drawn; ISK counter and Ratting idle are drawn
-	/// by the 1280 x 800 stand-in only; the two statuses no drawing draws, the fleet warp and the fleet regroup, in a drawn row's copy: Undrawn), shaded by
-	/// its place, with its rank, its Symbol and Bleed boxes and its Bleed color tile (G11), moved by a drag or Alt+Up / Alt+Down. The last
-	/// of them is Excluded from cycle group, a symbol only (its row is the stand-in's drawn one, which has no Bleed box or colour), moved
-	/// like the others; and the statuses greyed while Status markers is off (G17), the box of Excluded from cycle group staying usable (its mark is
-	/// no game log marker: it shows with Status markers off too). The page keeps no setting: the window gives it the statuses and hands its
-	/// edits on
+	/// The 02 Previews page's Tab 2, Status markers (the hand half of page_code_gen.py's PreviewsMarkersPage, README 9.15): the 19 statuses in one priority order (G5),
+	/// each row built from its status's own drawn row (its symbol tile as drawn; ISK counter and Ratting idle are drawn by the 1280 x 800 stand-in only; the two
+	/// statuses no drawing draws, the fleet warp and the fleet regroup, in a drawn row's copy: Undrawn), shaded by its place, with its rank, its Symbol and Bleed boxes
+	/// and its Symbol color and Bleed color tiles (G11), moved by a drag or Alt+Up / Alt+Down. The last of them is Excluded from cycle group, a symbol only (its row is
+	/// the stand-in's drawn one, which has no Bleed box or colour), moved like the others; and the statuses greyed while Status markers is off (G17), the box of
+	/// Excluded from cycle group and its symbol tile staying usable (its mark is no game log marker: it shows with Status markers off too). The page keeps no setting:
+	/// the window gives it the statuses and hands its edits on
 	/// </summary>
 	internal sealed partial class PreviewsMarkersPage
 	{
 		// The Bleed color tile's screen-reader name after the row's status name: "Bleed color" (G11)
 		internal const string BleedColorRow = "02b4a1a16e";
+
+		// The Symbol color tile's, likewise: "Symbol color"
+		internal const string SymbolColorRow = "6236cae17e";
 
 		// The Bleed effects card's title: it names the card's Static | Pulse bar and its two sliders for a screen reader
 		private const string BleedEffectsRow = "c86797cc6c";
@@ -71,6 +77,9 @@ namespace EveOPreview.View.Windowless.Pages
 
 		/// <summary>A status's Bleed box changed.</summary>
 		internal Action<string, bool> StatusBleedChanged { get; set; }
+
+		/// <summary>A status's Symbol color tile was clicked (it opens Select colour): its name row.</summary>
+		internal Action<string> StatusSymbolColorClicked { get; set; }
 
 		/// <summary>A status's Bleed color tile was clicked (it opens Select colour): its name row.</summary>
 		internal Action<string> StatusBleedColorClicked { get; set; }
@@ -122,8 +131,8 @@ namespace EveOPreview.View.Windowless.Pages
 		}
 
 		/// <summary>
-		/// The statuses in their default order, each box as the drawn rows tick it and each Bleed color tile in its status's own colour, the colour
-		/// the drawn rows fill it with (the pictures' sample, README 8.8)
+		/// The statuses in their default order, each box as the drawn rows tick it and each colour tile in its status's own colour, the colour
+		/// the drawn rows show it in (the pictures' sample, README 8.8)
 		/// </summary>
 		internal static IReadOnlyList<StatusEntry> DrawnStatuses()
 		{
@@ -131,20 +140,21 @@ namespace EveOPreview.View.Windowless.Pages
 			return PreviewsMarkersPage.StatusRows.Select((name, i) =>
 			{
 				ElementData row = PreviewsMarkersPage.DrawnRow(view, name);
-				return new StatusEntry(name, PreviewsMarkersPage.Ticked(row, "c-sy"), PreviewsMarkersPage.Ticked(row, "c-bl"),
+				EveOPreview.Configuration.StatusMarkerRow status = EveOPreview.Configuration.StatusMarkerRows.Named(EveOPreview.Configuration.StatusOrder.DefaultNames[i]);
+				return new StatusEntry(name, PreviewsMarkersPage.Ticked(row, "c-sy"), status.HasSymbol ? status.Drawn : null, PreviewsMarkersPage.Ticked(row, "c-bl"),
 					EveOPreview.Configuration.StatusMarkerRows.OwnBleedOf(EveOPreview.Configuration.StatusOrder.DefaultNames[i]));
 			}).ToList();
 		}
 
 		/// <summary>
 		/// The tab greyed while Status markers (Tab 1) is unticked (G17): both cards' controls and the statuses' rows, no row selected, the
-		/// row of Excluded from cycle group kept live for its Symbol box (not dragged); Open dummy preview stays usable
+		/// row of Excluded from cycle group kept live for its Symbol box and its symbol tile (not dragged); Open dummy preview stays usable
 		/// </summary>
 		internal void SetMarkersOn(bool on)
 		{
 			this._markersOn = on;
 			// Not the list itself: it stays live (a part is live only while all its parents are: Element.IsLive), so the Excluded from cycle group
-			// box takes a click; the statuses' rows are greyed one by one (MakeRow)
+			// row's box and tile take a click; the statuses' rows are greyed one by one (MakeRow)
 			foreach (Element control in new Element[] { this._strengthXSlider, this._strengthYSlider, this._pulseSymbolSegmented, this._pulseBleedSegmented, this._limitSymbolsCheckBox })
 			{
 				control.Enabled = on;
@@ -294,7 +304,7 @@ namespace EveOPreview.View.Windowless.Pages
 			string rank = (index + 1).ToString(CultureInfo.CurrentCulture);
 			RowTemplate template = RowTemplate.OfRow(this.RowAt(entry.NameRow, rank));
 			string name = this.Row(entry.NameRow);
-			// the mark of Excluded from cycle group is no game log marker: its row stays live while Status markers is off, for its Symbol box alone
+			// the mark of Excluded from cycle group is no game log marker: its row stays live while Status markers is off, for its Symbol box and tile
 			bool live = this._markersOn || (entry.NameRow == PreviewsMarkersPage.CycleRow);
 			TemplateRowElement row = new TemplateRowElement(PreviewsMarkersPage.ListKey + ":" + entry.NameRow, name, template, 0, this._texts, this.Canvas.Language)
 			{
@@ -306,13 +316,27 @@ namespace EveOPreview.View.Windowless.Pages
 			PreviewsMarkersPage.NameUndrawn(row, template, entry.NameRow, name);
 			CheckBoxElement symbol = PreviewsMarkersPage.BoxIn(row, "c-sy");
 			CheckBoxElement bleed = PreviewsMarkersPage.BoxIn(row, "c-bl");
-			ColorTileElement colour = row.Parts.OfType<ColorTileElement>().FirstOrDefault();
+			ColorTileElement colour = row.Parts.OfType<ColorTileElement>().FirstOrDefault(tile => tile.Style != TileStyle.Marker);
+			MarkerTileElement marker = row.Parts.OfType<MarkerTileElement>().FirstOrDefault();
+			// The Symbol color tile: live only while the row's Symbol box is ticked, its marks and symbol in the status's symbol colour
+			if ((marker != null) && (entry.SymbolColor is Color symbolColor))
+			{
+				marker.Color = symbolColor;
+				marker.ShowFor(entry.Symbol, live);
+				marker.ScreenReaderName = name + " " + this.Row(PreviewsMarkersPage.SymbolColorRow);
+				marker.Clicked += (sender, e) => this.Raise(() => this.StatusSymbolColorClicked?.Invoke(entry.NameRow));
+			}
+
 			if (symbol != null)
 			{
 				symbol.Checked = entry.Symbol;
 				symbol.Enabled = live;
 				symbol.ScreenReaderName = name + " " + this.Row("3f84ef531f");
-				symbol.CheckedChanged += (sender, e) => this.Raise(() => this.StatusSymbolChanged?.Invoke(entry.NameRow, symbol.Checked));
+				symbol.CheckedChanged += (sender, e) =>
+				{
+					marker?.ShowFor(symbol.Checked, live);
+					this.Raise(() => this.StatusSymbolChanged?.Invoke(entry.NameRow, symbol.Checked));
+				};
 			}
 
 			if (bleed != null)

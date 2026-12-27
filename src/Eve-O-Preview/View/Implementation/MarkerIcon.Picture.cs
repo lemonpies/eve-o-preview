@@ -12,9 +12,6 @@ namespace EveOPreview.View
 	// status
 	public static partial class MarkerIcon
 	{
-		// The room between the box's border and a picture or glyph, in pixels at least, and an eighth of the cell otherwise
-		private const int PictureMinInset = 2;
-
 		private static readonly Dictionary<GameLogMarkerKind, Windowless.PictureName> PictureNames = new Dictionary<GameLogMarkerKind, Windowless.PictureName>
 		{
 			{ GameLogMarkerKind.WarpScramble, Windowless.PictureName.CcpScrambler },
@@ -83,8 +80,7 @@ namespace EveOPreview.View
 
 		private static void DrawPicture(Graphics g, Rectangle cell, Image picture, double fade, Color? fadeTarget)
 		{
-			int inset = Math.Max(PictureMinInset, cell.Width / 8);
-			Rectangle inner = Rectangle.Inflate(cell, -inset, -inset);
+			Rectangle inner = MarkerIcon.PictureBox(cell);
 			if ((inner.Width <= 0) || (inner.Height <= 0))
 			{
 				return;

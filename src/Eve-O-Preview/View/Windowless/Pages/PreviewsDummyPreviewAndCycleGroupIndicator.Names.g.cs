@@ -22,6 +22,8 @@ namespace EveOPreview.View.Windowless.Pages
 			/// <summary>Chip in dialog-dummy-preview</summary>
 			internal const string ChipDisconnected = "chip:b3e6fa724f";
 			/// <summary>Chip in dialog-dummy-preview</summary>
+			internal const string ChipECMJammed = "chip:c6022ba752";
+			/// <summary>Chip in dialog-dummy-preview</summary>
 			internal const string ChipNeutralizer = "chip:1d7fc8967e";
 			/// <summary>Chip in dialog-dummy-preview</summary>
 			internal const string ChipNosferatu = "chip:cc2a60b906";
