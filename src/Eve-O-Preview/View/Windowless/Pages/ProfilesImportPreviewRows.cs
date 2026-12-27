@@ -58,7 +58,6 @@ namespace EveOPreview.View.Windowless.Pages
 			{ "converted Description to Name and ClientsOrder to title-to-order", new[] { "CycleGroups" } },
 			{ "converted Dont_Minimize_Clients to PriorityClients with title prefix", new[] { "PriorityClients" } },
 			{ "converted OverlayLabelSize into OverlayLabelFont size", new[] { "OverlayLabelFont" } },
-			{ "converted HideShowThumbnailsHotkey to ToggleHideAllPreviewsHotkeys", new[] { "ToggleHideAllPreviewsHotkeys" } },
 			{ "converted Suspend_Hotkeys_Hotkey to ToggleHotkeysHotkeys", new[] { "ToggleHotkeysHotkeys" } },
 			{ "converted TitleFontSettings into OverlayLabelFont, OverlayLabelColor and outline settings", new[] { "OverlayLabelFont", "OverlayLabelColor", "OverlayLabelOutlineSize" } },
 			{ "converted legacy cycle groups 1..5 into CycleGroups", new[] { "CycleGroups" } },

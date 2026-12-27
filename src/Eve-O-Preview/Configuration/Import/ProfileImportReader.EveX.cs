@@ -243,7 +243,7 @@ namespace EveOPreview.Configuration.Import
 			bool enableSnap = globalSnap ?? true;
 			changed.Add(new ProfileImportEntry(ProfileImportSection.Previews, "ThumbnailSnap", ImportEntryKind.Changed, enableSnap.ToString(), enableSnap.ToString(), "renamed", "renamed to EnableThumbnailSnap"));
 
-			List<string> toggleHotkeys = ReadEveXHotkeyList(globalSettings, "Suspend_Hotkeys_Hotkey", "ToggleHotkeysHotkeys", changed, dropped);
+			List<string> toggleHotkeys = ReadEveXHotkey(globalSettings["Suspend_Hotkeys_Hotkey"]?.ToString(), "Suspend_Hotkeys_Hotkey", "converted Suspend_Hotkeys_Hotkey to ToggleHotkeysHotkeys", changed, dropped);
 
 			// 4. Hotkeys
 			Dictionary<string, string> clientHotkeys = new Dictionary<string, string>();

@@ -163,18 +163,13 @@ namespace EveOPreview.Configuration.Import
 			return list is JArray colors && index < colors.Count ? colors[index]?.ToString() : null;
 		}
 
-		// A program's one hotkey as an EVE-O hotkey list: empty when the file has none or EVE-O can't take it
-		private static List<string> ReadEveXHotkeyList(JObject globalSettings, string key, string target, List<ProfileImportEntry> changed, List<ProfileImportEntry> dropped)
-		{
-			return ReadEveXHotkey(globalSettings[key]?.ToString(), key, $"converted {key} to {target}", changed, dropped);
-		}
-
 		// A cycle group's forward or backward key
 		private static List<string> ReadEveXGroupKey(string raw, string entryKey, List<ProfileImportEntry> changed, List<ProfileImportEntry> dropped)
 		{
 			return ReadEveXHotkey(raw, entryKey, "converted hotkey", changed, dropped);
 		}
 
+		// A program's one hotkey as an EVE-O hotkey list: empty when the file has none or EVE-O can't take it
 		private static List<string> ReadEveXHotkey(string raw, string entryKey, string detail, List<ProfileImportEntry> changed, List<ProfileImportEntry> dropped)
 		{
 			List<string> keys = new List<string>();

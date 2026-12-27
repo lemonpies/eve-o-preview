@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.Drawing;
-using System.Globalization;
 using System.Linq;
 using EveOPreview.Configuration.Implementation;
 using Newtonsoft.Json.Linq;
@@ -9,7 +8,8 @@ using Newtonsoft.Json.Linq;
 namespace EveOPreview.Configuration.Import
 {
 	// What EVE-X-Preview and EVE MultiPreview keep once for all their profiles (global_Settings) and EVE-O keeps in each: every imported
-	// profile takes it. A setting the file doesn't have is left out, so the profile keeps EVE-O's own default
+	// profile takes it. A setting the file doesn't have is left out, so the profile keeps EVE-O's own default. What is taken is reported under
+	// EVE-O's key with the value EVE-O gets, as the EVE-APM reader does: the Summary names a setting by that key
 	public static partial class ProfileImportReader
 	{
 		// The name of the login screens' cycle group: the label the Characters page has for the login screen
@@ -17,7 +17,7 @@ namespace EveOPreview.Configuration.Import
 
 		private static void TakeEveXGlobalSettings(JObject globalSettings, JObject eveoRoot, List<ProfileImportEntry> kept, List<ProfileImportEntry> changed, List<ProfileImportEntry> dropped)
 		{
-			void Take(string key, string target, bool isOpposite = false) => TakeEveXFlag(globalSettings, key, target, isOpposite, eveoRoot, kept, changed, dropped);
+			void Take(string key, string target, bool isOpposite = false) => TakeEveXFlag(globalSettings, key, target, isOpposite, eveoRoot, kept, dropped);
 
 			// 1: the hotkeys act everywhere; 0: only while an EVE client is in front
 			Take("Global_Hotkeys", "ContextualDisable", isOpposite: true);
@@ -27,10 +27,10 @@ namespace EveOPreview.Configuration.Import
 			Take("ShowSystemName", "GameLogSystemName");
 			Take("MinimizeToTray", "MinimizeToTray");
 
-			TakeEveXPreviewSize(globalSettings["ThumbnailStartLocation"], eveoRoot, changed, dropped);
+			TakeEveXPreviewSize(globalSettings["ThumbnailStartLocation"], eveoRoot, kept, changed, dropped);
 			TakeEveXLabels(globalSettings["ThumbnailAnnotations"] as JObject, eveoRoot, kept, dropped);
 
-			List<string> hideHotkeys = ReadEveXHotkeyList(globalSettings, "HideShowThumbnailsHotkey", "ToggleHideAllPreviewsHotkeys", changed, dropped);
+			List<string> hideHotkeys = ReadEveXHotkey(globalSettings["HideShowThumbnailsHotkey"]?.ToString(), "ToggleHideAllPreviewsHotkeys", "converted hotkey", changed, dropped);
 			if (hideHotkeys.Count > 0)
 			{
 				eveoRoot["ToggleHideAllPreviewsHotkeys"] = JArray.FromObject(hideHotkeys);
@@ -44,7 +44,6 @@ namespace EveOPreview.Configuration.Import
 			bool isOpposite,
 			JObject eveoRoot,
 			List<ProfileImportEntry> kept,
-			List<ProfileImportEntry> changed,
 			List<ProfileImportEntry> dropped)
 		{
 			JToken token = globalSettings[key];
@@ -62,18 +61,11 @@ namespace EveOPreview.Configuration.Import
 
 			bool value = stored != isOpposite;
 			eveoRoot[target] = value;
-			if (key == target)
-			{
-				kept.Add(new ProfileImportEntry(section, key, ImportEntryKind.Kept, null, value.ToString(), null, null));
-			}
-			else
-			{
-				changed.Add(new ProfileImportEntry(section, key, ImportEntryKind.Changed, stored.ToString(), value.ToString(), "renamed", "renamed to " + target));
-			}
+			kept.Add(new ProfileImportEntry(section, target, ImportEntryKind.Kept, null, value.ToString(), null, null));
 		}
 
 		// ThumbnailStartLocation's width and height, the size of every new preview -> ThumbnailSize, inside EVE-O's fixed limits
-		private static void TakeEveXPreviewSize(JToken startLocation, JObject eveoRoot, List<ProfileImportEntry> changed, List<ProfileImportEntry> dropped)
+		private static void TakeEveXPreviewSize(JToken startLocation, JObject eveoRoot, List<ProfileImportEntry> kept, List<ProfileImportEntry> changed, List<ProfileImportEntry> dropped)
 		{
 			if (!HoldsAValue(startLocation))
 			{
@@ -90,9 +82,14 @@ namespace EveOPreview.Configuration.Import
 			Size largest = ThumbnailLimits.ThumbnailMaximumSizeDefault;
 			Size size = new Size(Math.Clamp(width, smallest.Width, largest.Width), Math.Clamp(height, smallest.Height, largest.Height));
 			eveoRoot["ThumbnailSize"] = JToken.FromObject(size);
-			bool isClamped = size != new Size(width, height);
-			changed.Add(new ProfileImportEntry(ProfileImportSection.Previews, "ThumbnailStartLocation", ImportEntryKind.Changed, $"{width}, {height}", $"{size.Width}, {size.Height}",
-				isClamped ? "clamped" : "renamed", isClamped ? $"clamped from {width}x{height} to {size.Width}x{size.Height}" : "renamed to ThumbnailSize"));
+			if (size == new Size(width, height))
+			{
+				kept.Add(new ProfileImportEntry(ProfileImportSection.Previews, "ThumbnailSize", ImportEntryKind.Kept, null, $"{width}, {height}", null, null));
+			}
+			else
+			{
+				changed.Add(new ProfileImportEntry(ProfileImportSection.Previews, "ThumbnailSize", ImportEntryKind.Changed, $"{width}, {height}", $"{size.Width}, {size.Height}", "clamped", $"clamped from {width}x{height} to {size.Width}x{size.Height}"));
+			}
 		}
 
 		// EVE MultiPreview's label per character -> PerClientLabels. It draws them always, EVE-O only while ClientLabelEnabled is on
