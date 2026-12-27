@@ -11,6 +11,8 @@ namespace EveOPreview.Configuration.Import
 		public const string OlderEveO = "Older EVE-O";
 		public const string EveOPlus = "EveOPlus";
 		public const string EveX = "EVE-X / MultiPreview";
+		// A file of EveX's shape that EVE MultiPreview wrote: Detect gives EveX for both, and the reader tells them apart
+		public const string EveMultiPreview = "EVE MultiPreview";
 		public const string EveApm = "EVE-APM";
 		public const string EveMaj = "EVE-Maj";
 

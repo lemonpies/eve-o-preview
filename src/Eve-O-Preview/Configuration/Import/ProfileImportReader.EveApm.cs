@@ -89,7 +89,7 @@ namespace EveOPreview.Configuration.Import
 			{
 				string stem = ProfileNameOf(found.Key);
 				ProfileImportReport report = found.Value;
-				if (report.Dialect == ProfileImportDialect.EveX)
+				if (report.Dialect == ProfileImportDialect.EveX || report.Dialect == ProfileImportDialect.EveMultiPreview)
 				{
 					// A file of several profiles: each comes over under its own name, as it does when the file is picked
 					foreach (string inner in report.AvailableProfiles)
