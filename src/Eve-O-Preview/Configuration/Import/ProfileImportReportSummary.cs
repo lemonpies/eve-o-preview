@@ -213,6 +213,11 @@ namespace EveOPreview.Configuration.Import
 			}
 
 			PropertyInfo property = typeof(ThumbnailConfiguration).GetProperty(settingKey, BindingFlags.Public | BindingFlags.Instance);
+			if (property?.PropertyType == typeof(PartPlace?))
+			{
+				return property.GetValue(Defaults) is PartPlace place && ProfileImportReader.TextOf(place) == value;
+			}
+
 			if (property == null || !(property.PropertyType.IsPrimitive || property.PropertyType.IsEnum || property.PropertyType == typeof(string)))
 			{
 				return false;
