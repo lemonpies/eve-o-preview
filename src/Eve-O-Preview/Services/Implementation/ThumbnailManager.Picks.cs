@@ -213,6 +213,10 @@ namespace EveOPreview.Services
 					this.QueueSinksAfterSwitch(uncovered);
 					this.UpdateClientLayouts(upAtPick);
 				}
+				else
+				{
+					this.UndoUncover(view.Id, uncovered);
+				}
 #endif
 			}
 		}
