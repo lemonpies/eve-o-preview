@@ -2,7 +2,7 @@
  "format": 1,
  "page": "07-setup",
  "source": "07-setup-redesign.html",
- "sha256": "c368549ab60ec0976849eeccaf0965fbb9c85c630568f4ec2170999bd8b9948d",
+ "sha256": "ef00544852b8d6f42d5284bb1f829cc6049198df5b6e964158c6c3219579f14f",
  "edge": "Edge 159.0.0.0",
  "readings": ["D1", "D2", "D3"],
  "views": [
@@ -7203,7 +7203,7 @@
         "id": "card#1",
         "kind": "Box",
         "layout": "column",
-        "box": [11, 419.48, 838, 96.73],
+        "box": [11, 419.48, 838, 82.16],
         "pw": [0, 0.0, 94, 0.0],
         "ph": [0, 0.0, 0, 0.0],
         "cls": "card",
@@ -7321,7 +7321,7 @@
           "id": "div#1",
           "kind": "Box",
           "layout": "column",
-          "box": [22, 454.48, 816, 51.73],
+          "box": [22, 454.48, 816, 37.16],
           "pw": [0, 0.0, 94, 0.0],
           "ph": [0, 0.0, 0, 0.0],
           "gap": [8, 8],
@@ -7333,7 +7333,7 @@
             "id": "ck@227cce036a",
             "kind": "CheckBox",
             "layout": "row",
-            "box": [22, 454.48, 816, 29.16],
+            "box": [22, 454.48, 816, 14.58],
             "pw": [0, 0.0, 94, 0.0],
             "ph": [0, 0.0, 0, 0.0],
             "style": "Glyph",
@@ -7367,52 +7367,51 @@
               "drawnBy": "ck#0"
              },
              {
-              "name": "span:d2500b9a60",
-              "id": "span:d2500b9a60",
+              "name": "span:ea98aca8dd",
+              "id": "span:ea98aca8dd",
               "kind": "Label",
               "layout": "text",
-              "box": [41, 454.48, 797, 29.16],
-              "pw": [0, 0.0, 94, 0.0],
-              "ph": [0, 0.0, 0, 0.0],
+              "box": [41, 454.48, 386.59, 14.58],
+              "pw": [0, 0.0, 0.0, 0.0],
+              "ph": [0, 0.0, 0.0, 0.0],
               "tokens": {
                "text": "Text"
               },
               "text": {
-               "key": "d2500b9a60",
-               "src": "Disable any log related features completely until I turn them back on again (Import Characters automatically, Status markers, Dotlan current system action and full Character Selection Screen support).",
-               "en": "Disable any log related features completely until I turn them back on again (Import Characters automatically, Status markers, Dotlan current system action and full Character Selection Screen support).",
+               "key": "ea98aca8dd",
+               "src": "Disable any log related features completely until I turn them back on again.",
+               "en": "Disable any log related features completely until I turn them back on again.",
                "sample": false,
                "role": "Body",
                "lineHeight": 14.59,
                "lines": [
-                [41, 453.48, 831.13, 469.48],
-                [41, 468.06, 269.06, 484.06]
+                [41, 453.48, 427.59, 469.48]
                ],
-               "maxContent": 1021.38,
+               "maxContent": 386.59,
                "ellipsis": false,
                "whiteSpace": "normal",
                "align": "start",
                "flex": false,
                "runs": [],
-               "mode": "reflow",
+               "mode": "line",
                "font": {
                 "px": 11.67,
                 "weight": 400,
                 "family": "Segoe UI"
                },
-               "locale": "Windowless.t.d2500b9a60",
+               "locale": "Windowless.t.ea98aca8dd",
                "anchor": "left"
               },
-              "growth": "down"
+              "growth": "right"
              }
             ]
            },
            {
             "name": "ck#1",
-            "id": "ck@d2500b9a60",
+            "id": "ck@ea98aca8dd",
             "kind": "CheckBox",
             "layout": "row",
-            "box": [22, 491.64, 816, 14.58],
+            "box": [22, 477.06, 816, 14.58],
             "pw": [0, 0.0, 94, 0.0],
             "ph": [0, 0.0, 0, 0.0],
             "style": "Glyph",
@@ -7427,7 +7426,7 @@
               "id": "g#1",
               "kind": "Box",
               "layout": "row",
-              "box": [22, 492.64, 13, 13],
+              "box": [22, 478.06, 13, 13],
               "pw": [0, 0.0, 0, 0],
               "ph": [0, 0.0, 0, 0],
               "row": ".ck .g",
@@ -7450,7 +7449,7 @@
               "id": "span:227cce036a",
               "kind": "Label",
               "layout": "text",
-              "box": [41, 491.64, 232.55, 14.58],
+              "box": [41, 477.06, 232.55, 14.58],
               "pw": [0, 0.0, 0.0, 0.0],
               "ph": [0, 0.0, 0.0, 0.0],
               "tokens": {
@@ -7464,7 +7463,7 @@
                "role": "Body",
                "lineHeight": 14.59,
                "lines": [
-                [41, 490.64, 273.55, 506.64]
+                [41, 476.06, 273.55, 492.06]
                ],
                "maxContent": 232.55,
                "ellipsis": false,
@@ -7499,7 +7498,7 @@
         "ph": [0, 112.0, 0, 0.0],
         "cls": "hint",
         "pad": [0, 2, 0, 2],
-        "margin": [35.13, 0, 0, 0],
+        "margin": [49.7, 0, 0, 0],
         "marginAuto": [true, false, false, false],
         "tokens": {
          "text": "Hint"
