@@ -15,8 +15,8 @@ Other features provide log based intel on previews, identify clients while on ch
 - **Hide preview of active EVE client**, **Hide preview of inactive EVE clients**.
 - **Unique layout for each EVE client** and **Track client locations**, which restores each client window's position.
 - **Overwrite previews** with a color or an image, for all clients or per character.
-- Overlay components: **Character name**, **System name**, and a custom **Label**, each with its own position, font and colors, plus the **Active client** highlight and the **Cycle group indicator**.
-- **Dummy preview**: drag components onto any grid cell to reposition them, and click a status to test its symbol and bleed effect live.
+- Overlay components: **Character name**, **System name**, and a custom **Label**, each with its own position, font and colors, plus the **Active client** highlight and **Excluded from cycle group**.
+- **Dummy preview**: drag components anywhere on the preview to reposition them, and click a status to test its symbol and bleed effect live.
 
 **Switching**
 - Click a preview, press a character's own **Hotkey**, or cycle through a **cycle group** with its **Forward** and **Backward** hotkeys.
@@ -26,11 +26,11 @@ Other features provide log based intel on previews, identify clients while on ch
 - **Minimize inactive EVE clients**, with **Prewarm the next client in cycle** and **Use lazy minimize**.
 - **Raise CPU priority of active client**, **Raise CPU priority for Eve-O-Preview**, and per-character **CPU Affinity**.
 - **Caption bar style** and **Animation style** for EVE client windows.
-- Global hotkeys: **Minimize all clients**, **Refresh all clients**, **Hide all previews (toggle)**, **Toggle hotkeys**.
+- Global hotkeys: **Minimize all clients**, **Refresh all previews**, **Turns all previews on/off**, **Turns all hotkeys on/off**.
 
 **Status markers** (from EVE's game logs)
 - 19 statuses, each as a **Status Symbol**, a **Status Bleed** (a colored glow on the preview) or both, in the priority order you set.
-- Warp scrambled, Warp disrupted, Failed warp, Taking damage, Disconnected, ECM jammed, Neutralizer, Nosferatu, Decloaked, Stargate or docking denied, Out of ammo, Autopilot destination reached, Fleet+Chat invites, Fleet warp, Fleet regroup, Bounty ticks, ISK counter, Ratting idle, Cycle group indicator.
+- Warp scrambled, Warp disrupted, Failed warp, Taking damage, Disconnected, ECM jammed, Neutralizer, Nosferatu, Decloaked, Stargate or docking denied, Out of ammo, Autopilot destination reached, Fleet+Chat invites, Fleet warp, Fleet regroup, Bounty ticks, ISK counter, Ratting idle, Excluded from cycle group.
 - Any status can be hidden per character.
 
 <!-- Screenshot placeholder: the Dummy preview with character name, system name, a status symbol and a status bleed -->
@@ -49,7 +49,7 @@ Other features provide log based intel on previews, identify clients while on ch
 - **Profiles** for separate setups, each with its own icon and a **Profile hotkey** to switch at any time.
 - **Setup wizard** in 7 steps: Welcome, Characters, Cycle groups, Switching, Previews, Login & Intel, Done.
 - **Import configuration…** from any preview manager: Eve-O-Preview, EVE-O Plus, EVE-X-Preview, EVE MultiPreview, EVE-APM Preview and EVE-Maj Preview files, with a report of what was unchanged, changed and not imported.
-- **Search settings…** in the top bar, a **Dark**, **Light** or **Follow Windows** theme, and 12 languages.
+- **Search settings…** in the top bar, a **Dark**, **Light** or **OS default** theme, and 12 languages.
 - **Check for updates when I start Eve-O-Preview** (on by default): you'll receive a notification when a new version is available. Turn it off in the wizard or on the **Setup** page.
 - No telemetry and no logins: Eve-O-Preview never gathers your data.
 
@@ -103,9 +103,9 @@ The tray icon's menu has **Profiles**, **Hide all previews**, **Hotkeys on**, **
 | Hotkey | Set on |
 | --- | --- |
 | Minimize all clients | General |
-| Refresh all clients | General |
-| Hide all previews (toggle) | General |
-| Toggle hotkeys | General |
+| Refresh all previews | General |
+| Turns all previews on/off | General |
+| Turns all hotkeys on/off | General |
 | A character's own hotkey | Characters |
 | Cycle group Forward / Backward | Cycle groups |
 | Profile hotkey | Profiles |
