@@ -81,7 +81,7 @@ namespace EveOPreview.View
 			}
 		}
 
-		private static void DrawPicture(Graphics g, Rectangle cell, Image picture, double fade, Color fadeTarget)
+		private static void DrawPicture(Graphics g, Rectangle cell, Image picture, double fade, Color? fadeTarget)
 		{
 			int inset = Math.Max(PictureMinInset, cell.Width / 8);
 			Rectangle inner = Rectangle.Inflate(cell, -inset, -inset);
@@ -98,12 +98,23 @@ namespace EveOPreview.View
 				return;
 			}
 
-			// Blend EVE-O's own icon picture toward the overlay's dark key colour (never a client window)
+			// EVE-O's own icon picture (never a client window)
+			ColorMatrix matrix = fadeTarget.HasValue ? MarkerIcon.BlendMatrix(fade, fadeTarget.Value) : new ColorMatrix { Matrix33 = (float)(1.0 - fade) };
+			using (ImageAttributes attributes = new ImageAttributes())
+			{
+				attributes.SetColorMatrix(matrix, ColorMatrixFlag.Default, ColorAdjustType.Bitmap);
+				g.DrawImage(picture, inner, 0, 0, picture.Width, picture.Height, GraphicsUnit.Pixel, attributes);
+			}
+		}
+
+		// Blends a picture's colours toward the overlay's dark key colour and keeps its alpha
+		private static ColorMatrix BlendMatrix(double fade, Color target)
+		{
 			float keep = (float)(1.0 - fade);
-			float tr = (float)(fade * (fadeTarget.R / 255.0));
-			float tg = (float)(fade * (fadeTarget.G / 255.0));
-			float tb = (float)(fade * (fadeTarget.B / 255.0));
-			ColorMatrix matrix = new ColorMatrix(new[]
+			float tr = (float)(fade * (target.R / 255.0));
+			float tg = (float)(fade * (target.G / 255.0));
+			float tb = (float)(fade * (target.B / 255.0));
+			return new ColorMatrix(new[]
 			{
 				new[] { keep, 0f, 0f, 0f, 0f },
 				new[] { 0f, keep, 0f, 0f, 0f },
@@ -111,11 +122,6 @@ namespace EveOPreview.View
 				new[] { 0f, 0f, 0f, 1f, 0f },
 				new[] { tr, tg, tb, 0f, 1f }
 			});
-			using (ImageAttributes attributes = new ImageAttributes())
-			{
-				attributes.SetColorMatrix(matrix, ColorMatrixFlag.Default, ColorAdjustType.Bitmap);
-				g.DrawImage(picture, inner, 0, 0, picture.Width, picture.Height, GraphicsUnit.Pixel, attributes);
-			}
 		}
 	}
 }

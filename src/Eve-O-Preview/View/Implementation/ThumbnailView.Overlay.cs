@@ -84,8 +84,10 @@ namespace EveOPreview.View
 			bool overlayStale = this.IsOverlayStale();
 			bool repaint = forceRefresh || this._isSizeChanged || overlayStale;
 			this.RefreshOverlay(repaint || this._isLocationChanged, repaint);
-			// The bleed's glow window follows the overlay as it now is (ThumbnailView.Glow.cs)
+			// The bleed's glow window and the symbols' window follow the overlay as it now is (ThumbnailView.Glow.cs, ThumbnailView.Symbols.cs)
 			this.RefreshGlow();
+			this.RefreshSymbols();
+			this.RaiseSymbolsOverFakePreview();
 
 			this._isSizeChanged = false;
 		}
@@ -132,7 +134,8 @@ namespace EveOPreview.View
 
 		// The game log's components on the Previews page, Status markers, System name and DPS meter: while one of them is on the window
 		// is there, as it is with the character name on, so what the game log hands paints on a window that is already up and makes none.
-		// A status effect's glow is a window of its own beside it (ThumbnailView.Glow.cs), made only while a bleed is shown
+		// A status effect's glow is a window of its own beside it (ThumbnailView.Glow.cs), made only while a bleed is shown,
+		// and so are the status symbols (ThumbnailView.Symbols.cs)
 		private bool NeedsOverlayForGameLog()
 		{
 			return this._config.GameLogEnabled || this._config.GameLogSystemName || this._config.GameLogDamageMeterEnabled;
@@ -285,6 +288,7 @@ namespace EveOPreview.View
 			this.OverlayRepaintCount++;
 			this._overlay.RepaintAll();
 			this.RefreshGlow();
+			this.RefreshSymbols();
 		}
 
 		private void ShowMarkersOf(IReadOnlyList<GameLogMarker> markers)

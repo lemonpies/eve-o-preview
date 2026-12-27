@@ -275,6 +275,14 @@ namespace EveOPreview.View
 				// passes each. A symbol that left the row can move the others, so then the whole overlay is
 				Rectangle area = dropped ? Rectangle.Empty : this.FadeRowArea();
 				this.FadeRepaintArea = area;
+				bool symbolsElsewhere = this.SymbolsInOwnWindow;
+				this.SymbolsStepped?.Invoke();
+				if (symbolsElsewhere && !dropped)
+				{
+					// The symbol window has drawn the step: nothing the overlay itself paints changed
+					return;
+				}
+
 				if (this.IsHandleCreated && this.Visible && (this.OverlayAreaPictureBox != null) && !this.OverlayAreaPictureBox.IsDisposed)
 				{
 					if (area.IsEmpty)

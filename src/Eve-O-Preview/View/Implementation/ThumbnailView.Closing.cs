@@ -18,6 +18,7 @@ namespace EveOPreview.View
 			this.IsActive = false;
 			this.StopFlash();
 			this.CloseGlow();
+			this.CloseSymbols();
 			this._overlay.Close();
 			this._isClosingByApp = true;
 			base.Close();
