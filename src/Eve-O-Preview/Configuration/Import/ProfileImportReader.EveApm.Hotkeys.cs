@@ -1,9 +1,13 @@
 using System;
 using System.Collections.Generic;
 using System.Drawing;
+using System.Globalization;
+using System.Linq;
 using System.Windows.Forms;
 using EveOPreview.Configuration.Implementation;
+using EveOPreview.Services;
 using EveOPreview.UI.Hotkeys;
+using Newtonsoft.Json.Linq;
 
 namespace EveOPreview.Configuration.Import
 {
@@ -114,38 +118,160 @@ namespace EveOPreview.Configuration.Import
 			return ProfileImportHelpers.ImportedFont(family, size, FontStyle.Bold);
 		}
 
-		private static ZoomAnchor ParseApmAnchor(string posStr)
+		// The key EVE-APM writes for a group's direction that has none
+		private const string UnsetApmHotkey = "0,0,0,0,0";
+
+		// Each of [cycleGroups]: "names|forward keys|backward keys|login screens too|no loop", the names split by commas and the keys by semicolons
+		private static void ConvertApmCycleGroups(QtIniReader reader, JObject eveoRoot, List<ProfileImportEntry> changed, List<ProfileImportEntry> dropped)
 		{
-			if (string.IsNullOrWhiteSpace(posStr))
+			List<CycleGroupConfiguration> cycleGroups = new List<CycleGroupConfiguration>();
+			foreach (KeyValuePair<string, string> kvp in reader.GetSection("cycleGroups"))
 			{
-				return ZoomAnchor.NW;
+				string groupName = kvp.Key;
+				string[] parts = kvp.Value.Split('|');
+				CycleGroupConfiguration group = new CycleGroupConfiguration { Name = groupName };
+
+				foreach (string cn in parts[0].Split(',', StringSplitOptions.RemoveEmptyEntries))
+				{
+					string rawName = cn.Trim();
+					if (ProfileImportSections.IsSamplePlaceholder(rawName))
+					{
+						dropped.Add(new ProfileImportEntry(ProfileImportSection.CycleAndHotkeys, $"{groupName}.ClientsOrder[{rawName}]", ImportEntryKind.Dropped, rawName, null, "placeholder", "sample placeholder skipped"));
+						continue;
+					}
+
+					string client = NormalizeClientName(rawName);
+					if (client != null)
+					{
+						group.ClientsOrder.TryAdd(client, group.ClientsOrder.Count + 1);
+					}
+				}
+
+				if (parts.Length > 1)
+				{
+					ConvertApmGroupKeys(parts[1], ';', group.ForwardHotkeys, $"{groupName}.ForwardHotkeys", dropped);
+				}
+
+				if (parts.Length > 2)
+				{
+					ConvertApmGroupKeys(parts[2], ';', group.BackwardHotkeys, $"{groupName}.BackwardHotkeys", dropped);
+				}
+
+				// EVE-APM cycles the login screens after the group's characters
+				if (parts.Length > 3 && ProfileImportHelpers.IsTrue(parts[3].Trim()))
+				{
+					group.ClientsOrder[WindowIdentity.LoginTitle] = group.ClientsOrder.Count + 1;
+				}
+
+				if (parts.Length > 4 && ProfileImportHelpers.IsTrue(parts[4].Trim()))
+				{
+					dropped.Add(new ProfileImportEntry(ProfileImportSection.CycleAndHotkeys, $"{groupName}.noLoop", ImportEntryKind.Dropped, parts[4].Trim(), null, "not supported", "non-looping cycle groups not supported"));
+				}
+
+				if (group.ClientsOrder.Count > 0)
+				{
+					AddApmCycleGroup(group, kvp.Value, cycleGroups, changed);
+				}
+				else
+				{
+					dropped.Add(new ProfileImportEntry(ProfileImportSection.CycleAndHotkeys, $"CycleGroups[{groupName}]", ImportEntryKind.Dropped, kvp.Value, null, "empty cycle group dropped", "empty cycle group dropped"));
+				}
 			}
 
-			string lower = posStr.Trim().ToLowerInvariant();
-			switch (lower)
+			AddApmLoginGroup(reader, cycleGroups, changed, dropped);
+			if (cycleGroups.Count > 0)
 			{
-				case "topleft":
-				case "0":
-				case "nw":
-					return ZoomAnchor.NW;
-				case "topright":
-				case "1":
-				case "ne":
-					return ZoomAnchor.NE;
-				case "bottomleft":
-				case "2":
-				case "sw":
-					return ZoomAnchor.SW;
-				case "bottomright":
-				case "3":
-				case "se":
-					return ZoomAnchor.SE;
-				case "center":
-				case "4":
-				case "c":
-					return ZoomAnchor.C;
-				default:
-					return ZoomAnchor.NW;
+				eveoRoot["CycleGroups"] = JArray.FromObject(cycleGroups);
+			}
+		}
+
+		// EVE-APM's own keys for the login screens become a group of them alone, named as those windows are
+		private static void AddApmLoginGroup(QtIniReader reader, List<CycleGroupConfiguration> cycleGroups, List<ProfileImportEntry> changed, List<ProfileImportEntry> dropped)
+		{
+			string forward = reader.GetString("notLoggedInHotkeys", "forward");
+			string backward = reader.GetString("notLoggedInHotkeys", "backward");
+			CycleGroupConfiguration group = new CycleGroupConfiguration
+			{
+				Name = ProfileImportSections.UniqueName(WindowIdentity.LoginTitle, name => cycleGroups.Any(g => string.Equals(g.Name, name, StringComparison.OrdinalIgnoreCase)))
+			};
+			ConvertApmGroupKeys(forward, '|', group.ForwardHotkeys, "notLoggedInHotkeys/forward", dropped);
+			ConvertApmGroupKeys(backward, '|', group.BackwardHotkeys, "notLoggedInHotkeys/backward", dropped);
+			if (group.ForwardHotkeys.Count + group.BackwardHotkeys.Count > 0)
+			{
+				group.ClientsOrder[WindowIdentity.LoginTitle] = 1;
+				AddApmCycleGroup(group, $"{forward}|{backward}", cycleGroups, changed);
+			}
+		}
+
+		private static void AddApmCycleGroup(CycleGroupConfiguration group, string source, List<CycleGroupConfiguration> cycleGroups, List<ProfileImportEntry> changed)
+		{
+			cycleGroups.Add(group);
+			changed.Add(new ProfileImportEntry(ProfileImportSection.CycleAndHotkeys, $"CycleGroups[{group.Name}]", ImportEntryKind.Changed, source, $"{group.ClientsOrder.Count} clients", "converted", "converted to CycleGroup"));
+		}
+
+		private static void ConvertApmGroupKeys(string rawKeys, char separator, List<string> keys, string reportKey, List<ProfileImportEntry> dropped)
+		{
+			foreach (string raw in rawKeys.Split(separator, StringSplitOptions.RemoveEmptyEntries))
+			{
+				string key = raw.Trim();
+				if (TryConvertVkHotkey(key, out _, out string formatted, out string refusal))
+				{
+					keys.Add(formatted);
+				}
+				else if (key != UnsetApmHotkey)
+				{
+					string reason = refusal != null ? "refused" : "unparseable";
+					dropped.Add(new ProfileImportEntry(ProfileImportSection.CycleAndHotkeys, reportKey, ImportEntryKind.Dropped, key, null, reason, refusal ?? "unparseable hotkey"));
+				}
+			}
+		}
+
+		private static void ConvertApmGlobalHotkeys(QtIniReader reader, JObject eveoRoot, List<ProfileImportEntry> kept, List<ProfileImportEntry> changed, List<ProfileImportEntry> dropped)
+		{
+			// EVE-APM's section and key of each list, and EVE-O's list for it
+			foreach ((string section, string key, string target) in new[]
+			{
+				("minimizeAllHotkeys", "minimizeAllClients", "MinimizeAllClientsHotkeys"),
+				("toggleThumbnailsVisibilityHotkeys", "toggleThumbnailsVisibility", "ToggleHideAllPreviewsHotkeys"),
+				("hotkeys", "suspendHotkey", "ToggleHotkeysHotkeys")
+			})
+			{
+				List<string> hotkeys = new List<string>();
+				ConvertHotkeyList(reader.GetString(section, key), hotkeys, target, changed, dropped);
+				if (hotkeys.Count > 0)
+				{
+					eveoRoot[target] = JArray.FromObject(hotkeys);
+				}
+			}
+
+			if (reader.TryGetBool("hotkey", "onlyWhenEVEFocused", out bool onlyWhenFocused))
+			{
+				KeepApmValue(ProfileImportSection.CycleAndHotkeys, "ContextualDisable", onlyWhenFocused, onlyWhenFocused.ToString(), eveoRoot, kept);
+			}
+
+			ConvertApmFlag(reader, "hotkey", "wildcardMode", "SwitchKeysWithHeldModifiers", ProfileImportSection.CycleAndHotkeys, eveoRoot, kept);
+		}
+
+		// What EVE-O has no setting for, reported when the player used it
+		private static void DropApmUnsupported(QtIniReader reader, List<ProfileImportEntry> dropped)
+		{
+			if (reader.TryGetBool("combatMessages", "enabled", out bool alerts) && alerts)
+			{
+				dropped.Add(new ProfileImportEntry(ProfileImportSection.Behaviour, "alerts/sounds", ImportEntryKind.Dropped, "alerts", null, "not supported", "combat alerts and sounds not supported"));
+			}
+
+			foreach (string key in new[] { "characterNameOffsetX", "characterNameOffsetY", "systemNameOffsetX", "systemNameOffsetY" })
+			{
+				if (reader.TryGetInt("overlay", key, out int offset) && offset != 0)
+				{
+					dropped.Add(new ProfileImportEntry(ProfileImportSection.ColorsAndOverlay, "overlay/" + key, ImportEntryKind.Dropped, offset.ToString(CultureInfo.InvariantCulture), null, "not supported", "overlay offsets not supported"));
+				}
+			}
+
+			string closeAll = reader.GetString("closeAllHotkeys", "closeAllClients");
+			if (!string.IsNullOrWhiteSpace(closeAll))
+			{
+				dropped.Add(new ProfileImportEntry(ProfileImportSection.CycleAndHotkeys, "closeAllHotkeys", ImportEntryKind.Dropped, closeAll, null, "no equivalent", "close-all hotkeys not supported"));
 			}
 		}
 	}
