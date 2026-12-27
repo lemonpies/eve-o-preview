@@ -32,6 +32,7 @@ namespace EveOPreview.View.Windowless.Pages
 			("b3cb1542ab", nameof(IconName.MarkerDidntWarp), GameLogMarkerKind.DidntWarp, GameLogMarkerKind.DidntWarp),
 			("ea9f7453aa", nameof(IconName.MarkerUnderFire), GameLogMarkerKind.UnderFire, GameLogMarkerKind.UnderFire),
 			("b3e6fa724f", nameof(IconName.MarkerDisconnected), GameLogMarkerKind.Disconnected, GameLogMarkerKind.Disconnected),
+			("c6022ba752", "ccp-ecm", GameLogMarkerKind.EcmJammed, GameLogMarkerKind.EcmJammed),
 			("1d7fc8967e", "ccp-neut", GameLogMarkerKind.NeutralizerOnYou, GameLogMarkerKind.NeutralizerOnYou),
 			("cc2a60b906", "ccp-nosf", GameLogMarkerKind.NosferatuOnYou, GameLogMarkerKind.NosferatuOnYou),
 			("b6f3d207e9", nameof(IconName.MarkerDecloak), GameLogMarkerKind.DecloakEffect, GameLogMarkerKind.Decloak),
@@ -82,6 +83,12 @@ namespace EveOPreview.View.Windowless.Pages
 		/// null where the status bleeds nothing; while none is given (a drawn state built alone), the fresh profile's still look at its pulse's top
 		/// </summary>
 		internal Func<GameLogMarkerKind, (BleedLook Look, bool Pulse)?> BleedLookOf { get; set; }
+
+		/// <summary>
+		/// A marker's symbol colour (StatusLooks.SymbolColour), the window's: each symbol's corner marks and glyph show in it, an official CCP
+		/// picture in its own colours; the next ShowChips applies it. While none is given (a drawn state built alone), the drawn colours
+		/// </summary>
+		internal Func<GameLogMarkerKind, Color> SymbolColourOf { get; set; }
 
 		/// <summary>
 		/// A marker's place in the player's priority order (StatusLooks.RankOf), the window's: the symbols' cap and the bleed take the chips
@@ -311,7 +318,7 @@ namespace EveOPreview.View.Windowless.Pages
 		internal void ShowChips()
 		{
 			int shown = 0;
-			foreach ((string chip, _, _, _) in this.RankedChips())
+			foreach ((string chip, _, _, GameLogMarkerKind marker) in this.RankedChips())
 			{
 				bool on = this.Find<ChipElement>("chip:" + chip).On;
 				if (on && !this._symbols.ContainsKey(chip))
@@ -323,6 +330,11 @@ namespace EveOPreview.View.Windowless.Pages
 				{
 					bool room = on && (shown < this.MaxSymbols);
 					symbol.Visible = room;
+					if (this.SymbolColourOf != null && symbol is MarkerSlotElement slot)
+					{
+						slot.ShowIn(this.SymbolColourOf(marker));
+					}
+
 					if (room)
 					{
 						shown++;

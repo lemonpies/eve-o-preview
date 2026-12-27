@@ -382,8 +382,8 @@ namespace EveOPreview.View.Windowless
 				}
 			}
 
-			// Drawn see-through (R-48): a disabled colour tile draws its own (the colour and the border apart), any other element is drawn with
-			// its children on a layer at the opacity
+			// Drawn see-through (R-48): a disabled colour tile draws its own (the colour and the border apart), any other element (a marker
+			// tile too: its symbol is its child) is drawn with its children on a layer at the opacity
 			if (data.Opacity != null)
 			{
 				(float Dark, float Light) opacity = (data.Opacity[0], data.Opacity[1]);
@@ -392,7 +392,7 @@ namespace EveOPreview.View.Windowless
 					throw new NotSupportedException($"{data.Name}: drawn see-through, but it builds no element to draw it with");
 				}
 
-				if (element is ColorTileElement tile && !tile.Enabled)
+				if (element is ColorTileElement tile && tile.Style != TileStyle.Marker && !tile.Enabled)
 				{
 					tile.DisabledOpacity = opacity;
 				}
@@ -637,6 +637,15 @@ namespace EveOPreview.View.Windowless
 					};
 				case nameof(ElementKind.ColorTile):
 					TileStyle tileStyle = Enum.TryParse(data.Style, out TileStyle tile) ? tile : TileStyle.Wide;
+					if (tileStyle == TileStyle.Marker)
+					{
+						// Its box as the record draws it; its symbol is its child
+						return new MarkerTileElement(data.Name, PageFromData.TokenOf(data, "fill") ?? Token.PreviewsCNmMswBack, PageFromData.TokenOf(data, "border") ?? Token.PreviewsCNmMswBorder)
+						{
+							Enabled = data.State != nameof(ElementStates.Disabled),
+						};
+					}
+
 					return new ColorTileElement(data.Name, Color.Empty, tileStyle)
 					{
 						// Drawn disabled (02's tile of a display that is off): built disabled, drawn see-through as the record draws it
