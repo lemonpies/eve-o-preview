@@ -20,12 +20,15 @@ namespace EveOPreview.Services.Implementation.Intel
 		public static readonly Uri LocalThreatReports = new Uri("https://api.localthreat.xyz/v1/reports");
 		private const string LocalThreatReportPage = "https://localthreat.xyz/";
 
-		// dscan.info's paste form: the paste as the form's one field, the shareable link back in the answer's Location (not followed) or,
-		// since that is not verified (verifying it would publish a paste), in the answer's own text
+		// dscan.info's paste form, which its own page posts with jQuery: the paste as the form's one field, and a 200 back with plain text,
+		// "OK;<id>" (the scan's page is /v/<id>) or "ERROR;<message>". A Location (not followed) or a link in the text is taken too, should
+		// the site answer with one instead
 		public const string DscanHost = "dscan.info";
 		public static readonly Uri DscanPaste = new Uri("https://dscan.info/");
 		public const string DscanField = "paste";
 		private const string DscanResultPage = "https://dscan.info/v/";
+		private const string DscanMade = "OK;";
+		private const string DscanRefused = "ERROR;";
 
 		// A shareable link in the text of dscan.info's answer: absolute on its own host, or a quoted or attribute path "/v/<id>". Only the
 		// id is taken from the text; the address is built from DscanResultPage
@@ -36,7 +39,8 @@ namespace EveOPreview.Services.Implementation.Intel
 		// The hosts a page EVE-O opens may be on: the three sites' own, nothing else (not their api host, not a subdomain)
 		private static readonly string[] PageHosts = { IntelTargets.ZkillHost, IntelTargets.LocalThreatHost, IntelTargets.DscanHost };
 
-		// A report id as localthreat mints it: letters, digits, '-' and '_', nothing that could change the address's path or host
+		// An id as localthreat mints it for a report and dscan.info for a scan: letters, digits, '-' and '_', nothing that could change the
+		// address's path or host
 		private static readonly Regex ReportId = new Regex("^[A-Za-z0-9_-]{1,64}$", RegexOptions.CultureInvariant);
 
 		// An absolute https address on the default port, with no user info, on one of the three sites' hosts
@@ -60,12 +64,25 @@ namespace EveOPreview.Services.Implementation.Intel
 			return ((id != null) && IntelTargets.ReportId.IsMatch(id)) ? new Uri(IntelTargets.LocalThreatReportPage + id) : null;
 		}
 
-		// The dscan.info page of the first shareable link the answer's text names; null when it names none
+		// The dscan.info page the answer's text names: the scan of its "OK;<id>" (anything after a further ';' is left out), or else the
+		// first shareable link in it. null when it names none; an "ERROR;" or an "OK;" with no id is never searched for a link
 		public static Uri DscanResultIn(string body)
 		{
 			if (string.IsNullOrEmpty(body))
 			{
 				return null;
+			}
+
+			string answer = body.Trim();
+			if (answer.StartsWith(IntelTargets.DscanRefused, StringComparison.Ordinal))
+			{
+				return null;
+			}
+
+			if (answer.StartsWith(IntelTargets.DscanMade, StringComparison.Ordinal))
+			{
+				string id = answer.Substring(IntelTargets.DscanMade.Length).Split(';')[0].TrimEnd();
+				return IntelTargets.ReportId.IsMatch(id) ? new Uri(IntelTargets.DscanResultPage + id) : null;
 			}
 
 			Match match = IntelTargets.DscanResult.Match(body);
