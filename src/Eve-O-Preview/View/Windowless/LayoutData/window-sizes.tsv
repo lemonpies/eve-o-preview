@@ -1417,29 +1417,29 @@ all-pages-text-box-selected-text/dialog-rename-profile-3a-dark-theme-368-px-focu
 07-setup/dialog-eve-o-preview-files-and-logs-zip-made	nb-NO	580	471	
 07-setup/dialog-eve-o-preview-files-and-logs-zip-failed	nb-NO	580	458	
 07-setup-wizard-empty-characters-and-collect-diagnostics/dialog-collect-diagnostics	en-US	368	268	
-07-setup-wizard-empty-characters-and-collect-diagnostics/dialog-collect-diagnostics-dark-368-307-px	en-US	368	307	
+07-setup-wizard-empty-characters-and-collect-diagnostics/dialog-collect-diagnostics-dark-368-307-px	en-US	368	284	
 07-setup-wizard-empty-characters-and-collect-diagnostics/dialog-collect-diagnostics	zh-CN	368	268	
-07-setup-wizard-empty-characters-and-collect-diagnostics/dialog-collect-diagnostics-dark-368-307-px	zh-CN	368	307	
+07-setup-wizard-empty-characters-and-collect-diagnostics/dialog-collect-diagnostics-dark-368-307-px	zh-CN	368	284	
 07-setup-wizard-empty-characters-and-collect-diagnostics/dialog-collect-diagnostics	de-DE	368	268	
-07-setup-wizard-empty-characters-and-collect-diagnostics/dialog-collect-diagnostics-dark-368-307-px	de-DE	368	307	
+07-setup-wizard-empty-characters-and-collect-diagnostics/dialog-collect-diagnostics-dark-368-307-px	de-DE	368	284	
 07-setup-wizard-empty-characters-and-collect-diagnostics/dialog-collect-diagnostics	es-ES	368	268	
-07-setup-wizard-empty-characters-and-collect-diagnostics/dialog-collect-diagnostics-dark-368-307-px	es-ES	368	307	
-07-setup-wizard-empty-characters-and-collect-diagnostics/dialog-collect-diagnostics	fr-FR	368	284	07-setup-wizard-empty-characters-and-collect-diagnostics dialog-collect-diagnostics-dark-368-307-px +16 px tall ("The zip holds character names, window titles and labels." +15.8 px)
-07-setup-wizard-empty-characters-and-collect-diagnostics/dialog-collect-diagnostics-dark-368-307-px	fr-FR	368	323	07-setup-wizard-empty-characters-and-collect-diagnostics dialog-collect-diagnostics-dark-368-307-px +16 px tall ("The zip holds character names, window titles and labels." +15.8 px)
+07-setup-wizard-empty-characters-and-collect-diagnostics/dialog-collect-diagnostics-dark-368-307-px	es-ES	368	284	
+07-setup-wizard-empty-characters-and-collect-diagnostics/dialog-collect-diagnostics	fr-FR	368	284	07-setup-wizard-empty-characters-and-collect-diagnostics dialog-collect-diagnostics +16 px tall ("The zip holds character names, window titles and labels." +15.8 px)
+07-setup-wizard-empty-characters-and-collect-diagnostics/dialog-collect-diagnostics-dark-368-307-px	fr-FR	368	300	07-setup-wizard-empty-characters-and-collect-diagnostics dialog-collect-diagnostics +16 px tall ("The zip holds character names, window titles and labels." +15.8 px)
 07-setup-wizard-empty-characters-and-collect-diagnostics/dialog-collect-diagnostics	ru-RU	373	268	
-07-setup-wizard-empty-characters-and-collect-diagnostics/dialog-collect-diagnostics-dark-368-307-px	ru-RU	373	307	
+07-setup-wizard-empty-characters-and-collect-diagnostics/dialog-collect-diagnostics-dark-368-307-px	ru-RU	373	284	
 07-setup-wizard-empty-characters-and-collect-diagnostics/dialog-collect-diagnostics	pl-PL	368	268	
-07-setup-wizard-empty-characters-and-collect-diagnostics/dialog-collect-diagnostics-dark-368-307-px	pl-PL	368	307	
+07-setup-wizard-empty-characters-and-collect-diagnostics/dialog-collect-diagnostics-dark-368-307-px	pl-PL	368	284	
 07-setup-wizard-empty-characters-and-collect-diagnostics/dialog-collect-diagnostics	nl-NL	368	268	
-07-setup-wizard-empty-characters-and-collect-diagnostics/dialog-collect-diagnostics-dark-368-307-px	nl-NL	368	307	
+07-setup-wizard-empty-characters-and-collect-diagnostics/dialog-collect-diagnostics-dark-368-307-px	nl-NL	368	284	
 07-setup-wizard-empty-characters-and-collect-diagnostics/dialog-collect-diagnostics	sv-SE	368	268	
-07-setup-wizard-empty-characters-and-collect-diagnostics/dialog-collect-diagnostics-dark-368-307-px	sv-SE	368	307	
+07-setup-wizard-empty-characters-and-collect-diagnostics/dialog-collect-diagnostics-dark-368-307-px	sv-SE	368	284	
 07-setup-wizard-empty-characters-and-collect-diagnostics/dialog-collect-diagnostics	da-DK	368	268	
-07-setup-wizard-empty-characters-and-collect-diagnostics/dialog-collect-diagnostics-dark-368-307-px	da-DK	368	307	
-07-setup-wizard-empty-characters-and-collect-diagnostics/dialog-collect-diagnostics	fi-FI	368	284	07-setup-wizard-empty-characters-and-collect-diagnostics dialog-collect-diagnostics-dark-368-307-px +16 px tall ("The zip holds character names, window titles and labels." +15.8 px)
-07-setup-wizard-empty-characters-and-collect-diagnostics/dialog-collect-diagnostics-dark-368-307-px	fi-FI	368	323	07-setup-wizard-empty-characters-and-collect-diagnostics dialog-collect-diagnostics-dark-368-307-px +16 px tall ("The zip holds character names, window titles and labels." +15.8 px)
+07-setup-wizard-empty-characters-and-collect-diagnostics/dialog-collect-diagnostics-dark-368-307-px	da-DK	368	284	
+07-setup-wizard-empty-characters-and-collect-diagnostics/dialog-collect-diagnostics	fi-FI	368	284	07-setup-wizard-empty-characters-and-collect-diagnostics dialog-collect-diagnostics +16 px tall ("The zip holds character names, window titles and labels." +15.8 px)
+07-setup-wizard-empty-characters-and-collect-diagnostics/dialog-collect-diagnostics-dark-368-307-px	fi-FI	368	300	07-setup-wizard-empty-characters-and-collect-diagnostics dialog-collect-diagnostics +16 px tall ("The zip holds character names, window titles and labels." +15.8 px)
 07-setup-wizard-empty-characters-and-collect-diagnostics/dialog-collect-diagnostics	nb-NO	368	268	
-07-setup-wizard-empty-characters-and-collect-diagnostics/dialog-collect-diagnostics-dark-368-307-px	nb-NO	368	307	
+07-setup-wizard-empty-characters-and-collect-diagnostics/dialog-collect-diagnostics-dark-368-307-px	nb-NO	368	284	
 07-setup-wizard-states/dialog-delete-existing-settings	en-US	368	104	
 07-setup-wizard-states/dialog-delete-existing-settings	zh-CN	368	104	
 07-setup-wizard-states/dialog-delete-existing-settings	de-DE	368	104	

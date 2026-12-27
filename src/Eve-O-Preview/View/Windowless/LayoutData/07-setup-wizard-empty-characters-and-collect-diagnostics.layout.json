@@ -2,7 +2,7 @@
  "format": 1,
  "page": "07-setup-wizard-empty-characters-and-collect-diagnostics",
  "source": "07-setup-wizard-empty-characters-and-collect-diagnostics.html",
- "sha256": "5fb1e9c2f77103d9cca0329fcc442593b69e7aa4d6c3cb925282334c9c7f5bfc",
+ "sha256": "7dd9a95ca431a09a27d79da4ade0bb1bf7bb7e1b644b9c7a963dc2aa7c7d6957",
  "edge": "Edge 159.0.0.0",
  "readings": ["D1", "D2", "D3"],
  "views": [
@@ -4929,7 +4929,7 @@
   {
    "name": "dialog-collect-diagnostics-dark-368-307-px",
    "kind": "dialog",
-   "size": [368, 307],
+   "size": [368, 283.25],
    "probe": [94, 112],
    "lightTwin": true,
    "caption": "Dark (368 × 307 px)",
@@ -4938,9 +4938,9 @@
     "id": "mswin",
     "kind": "Box",
     "layout": "column",
-    "box": [0, 0, 368, 307],
+    "box": [0, 0, 368, 283.25],
     "pw": [0, 0, 94, -15.75],
-    "ph": [0, 0, 0, 112],
+    "ph": [0, 0, 0, 111.75],
     "row": ".mswin",
     "cls": "mswin",
     "border": [1, 1, 1, 1],
@@ -5092,9 +5092,9 @@
       "id": "ms-body",
       "kind": "Box",
       "layout": "column",
-      "box": [1, 33, 366, 239],
+      "box": [1, 33, 366, 215.25],
       "pw": [0, 0, 94, -15.75],
-      "ph": [0, 0, 0, 0],
+      "ph": [0, 0, 0, 0.0],
       "row": ".ms-body",
       "cls": "ms-body",
       "pad": [10, 10, 10, 10],
@@ -5762,46 +5762,6 @@
          "anchor": "left"
         },
         "growth": "down"
-       },
-       {
-        "name": "dlg-msg:9c3098f3f4",
-        "id": "dlg-msg:9c3098f3f4",
-        "kind": "Label",
-        "layout": "text",
-        "box": [11, 246.25, 346, 15.75],
-        "pw": [0, -15.75, 94, 0.0],
-        "ph": [0, 0.0, 0, 0.0],
-        "row": ".dlg-msg",
-        "cls": "dlg-msg",
-        "tokens": {
-         "text": "DialogMessage"
-        },
-        "text": {
-         "key": "9c3098f3f4",
-         "src": "The zip holds character names, window titles and labels.",
-         "en": "The zip holds character names, window titles and labels.",
-         "sample": false,
-         "role": "Body",
-         "lineHeight": 15.75,
-         "lines": [
-          [11, 245.25, 298.14, 261.25]
-         ],
-         "maxContent": 287.14,
-         "ellipsis": false,
-         "whiteSpace": "normal",
-         "align": "start",
-         "flex": false,
-         "runs": [],
-         "mode": "reflow",
-         "font": {
-          "px": 11.67,
-          "weight": 400,
-          "family": "Segoe UI"
-         },
-         "locale": "Windowless.t.9c3098f3f4",
-         "anchor": "left"
-        },
-        "growth": "down"
        }
       ]
      },
@@ -5810,9 +5770,9 @@
       "id": "ms-foot",
       "kind": "Box",
       "layout": "row",
-      "box": [1, 272, 366, 34],
+      "box": [1, 248.25, 366, 34],
       "pw": [0, -15.75, 94, 0],
-      "ph": [0, 0, 0, 0],
+      "ph": [0, 0.0, 0, 0],
       "cls": "ms-foot",
       "pad": [0, 8, 0, 8],
       "border": [1, 0, 0, 0],
@@ -5830,7 +5790,7 @@
         "id": "btn.pri:abc58d8205",
         "kind": "Button",
         "layout": "text",
-        "box": [182.52, 277.5, 116.39, 24],
+        "box": [182.52, 253.75, 116.39, 24],
         "pw": [94.0, -15.75, 0.0, 0],
         "ph": [0.0, 0.0, 0.0, 0],
         "row": ".btn.pri",
@@ -5857,7 +5817,7 @@
          "role": "Body",
          "lineHeight": 13.42,
          "lines": [
-          [192.52, 280.78, 288.91, 296.78]
+          [192.52, 257.03, 288.91, 273.03]
          ],
          "maxContent": 116.39,
          "ellipsis": false,
@@ -5881,7 +5841,7 @@
         "id": "btn:77dfd2135f",
         "kind": "Button",
         "layout": "text",
-        "box": [304.91, 277.5, 54.09, 24],
+        "box": [304.91, 253.75, 54.09, 24],
         "pw": [94.0, -15.75, 0.0, 0],
         "ph": [0.0, 0.0, 0.0, 0],
         "row": ".btn",
@@ -5908,7 +5868,7 @@
          "role": "Body",
          "lineHeight": 13.42,
          "lines": [
-          [314.91, 280.78, 349, 296.78]
+          [314.91, 257.03, 349, 273.03]
          ],
          "maxContent": 54.09,
          "ellipsis": false,
