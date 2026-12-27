@@ -172,6 +172,8 @@ namespace EveOPreview.Services
 #if LINUX
 				// Did the ActivateWindow below post a restore (see SwitchActiveClient); read on its own thread
 				bool restorePosted = false;
+				// Before that thread takes the foreground from the client being left: SwitchActiveClient asks too late for it here
+				this.KeepFocusMarkersOf(this._activeClient.Handle);
 				this._platform.Run(() =>
 					{
 						this._windowManager.ActivateWindow(view.Id, view.WindowTitle, true);
@@ -351,6 +353,8 @@ namespace EveOPreview.Services
 				{
 					return;
 				}
+				// No SwitchActiveClient for this one: the client in front is left here
+				this.KeepFocusMarkersOf(this._activeClient.Handle);
 #if LINUX
 				// The window's own title: Wine compatibility mode's wmctrl finds a window by its title, and a null title drops
 				// the switch (WineActivateWindow)

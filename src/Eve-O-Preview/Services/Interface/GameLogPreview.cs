@@ -24,7 +24,7 @@ namespace EveOPreview.Services
 		void ShowMarkers(IReadOnlyList<GameLogMarker> markers);
 
 		// The markers that wait for their client to be looked at: is it now? Asked at each refresh of the manager's, as a hidden preview is
-		// refreshed no other way
+		// refreshed no other way, and at each switch, for the client being left and the new one; what changed is painted at once
 		void KeepFocusMarkers();
 
 		// The ISK counter's text (bottom left, moved if a label is there); empty takes it off

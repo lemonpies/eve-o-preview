@@ -373,6 +373,9 @@ namespace EveOPreview.Services
 				return;
 			}
 
+			// The client being left, while it still has the foreground: the activation below takes it
+			this.KeepFocusMarkersOf(this._activeClient.Handle);
+
 			// The cycle groups' places first (KeepPlace): the prewarm's decisions below (PrewarmKeepsLeftClient) follow them
 			this.NoteCycleGroupPlaces(this._activeClient);
 
@@ -496,8 +499,10 @@ namespace EveOPreview.Services
 			// on "is the foreground" in MinimizeRequiredClients: the client just left can still be the foreground while this
 			// switch's activation is on its way
 			this.GetClientByPointer(foregroundClientHandle)?.SetToMinimize(false);
-			// A preview hidden while its client is in front gets no refresh then. The markers that stay until their client is looked at end with
-			// this one, or, while the client has not taken the foreground yet, at the thumbnail refresh (IGameLogPreview.KeepFocusMarkers)
+			// The markers that stay until their client is looked at end here, or, while the client has not taken the foreground yet, at the
+			// thumbnail refresh or the switch away from it, whichever comes first
+			this.KeepFocusMarkersOf(foregroundClientHandle);
+			// A preview hidden while its client is in front gets no refresh then
 			if (this._configuration.HideActiveClientThumbnail || this._hideAllPreviews)
 			{
 				this.GetClientByPointer(foregroundClientHandle)?.Refresh(false);
@@ -513,7 +518,13 @@ namespace EveOPreview.Services
 			this.CheckPreviewLayers("switch");
 		}
 
-
+		// Asks a client's preview now whether its until-focus markers end (IGameLogPreview.KeepFocusMarkers). A client that comes to the front
+		// and is left again between two thumbnail refreshes (ThumbnailRefreshPeriod) is in front at none of them, and its marker would go on
+		// waiting: so each activation asks for the client being left before it takes the foreground from it
+		private void KeepFocusMarkersOf(IntPtr handle)
+		{
+			(this.GetClientByPointer(handle) as IGameLogPreview)?.KeepFocusMarkers();
+		}
 
 		// Checks whether currently active window belongs to an EVE client or its thumbnail
 		private bool IsClientWindowActive(IntPtr windowHandle)
