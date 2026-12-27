@@ -185,6 +185,10 @@ namespace EveOPreview.Services
 						{
 							view.ThumbnailLocation = this.ClampedLayoutLocation(view, size);
 						}
+						else if ((this._moveAllDragged == IntPtr.Zero) && this._placesAfterHover.Remove(view.Id, out Point placeAfterHover))
+						{
+							view.ThumbnailLocation = this.GetClampedThumbnailLocation(placeAfterHover, size);
+						}
 						view.ThumbnailSize = size;
 					}
 
@@ -440,6 +444,7 @@ namespace EveOPreview.Services
 
 			// A login screen's preview dragged off its spot of the strip lets it go: it stands where it is dropped, unsaved
 			this._loginSpots.Remove(view.Id);
+			this._placesAfterHover.Remove(view.Id);
 			view.Refresh(false);
 			this.EnqueueLocationChange(view);
 		}
@@ -543,6 +548,7 @@ namespace EveOPreview.Services
 			// (ThumbnailViewMoved, which this drag's moves never reach): it stands where it is dropped, unsaved (review,
 			// finding 2)
 			this._loginSpots.Remove(id);
+			this._placesAfterHover.Remove(id);
 			this.ClearMoveAll();
 			await this._mediator.Send(new SaveConfiguration());
 		}

@@ -144,9 +144,10 @@ namespace EveOPreview.Services
 			// A client that just logged in goes from the login spot to its own place now, not only on the next
 			// refresh with no thumbnail hovered (the hovered one itself stays under the pointer until it leaves).
 			// Its own place: its saved one, or with none a free spot next to the others (PlaceNamedPreview); the same for
-			// another program's window that just took an entry (HadNoPlaceOfItsOwn). Any other new name with none saved
-			// (a renamed character, a window that goes from one entry to another) stays where it is
-			bool firstOwnPlace = this.HadNoPlaceOfItsOwn(view, oldKey);
+			// another program's window that goes by another entry now (IsPlacedAsNew). A renamed character with none saved
+			// stays where it is
+			bool placedAsNew = this.IsPlacedAsNew(view, oldKey);
+			this._placesAfterHover.Remove(view.Id);
 			if (view.Id != this._hoveredThumbnail)
 			{
 				this.DisableViewEvents();
@@ -155,7 +156,7 @@ namespace EveOPreview.Services
 				if (this.IsManageableThumbnail(view))
 				{
 					Point clamped;
-					if (firstOwnPlace)
+					if (placedAsNew)
 					{
 						clamped = this.PlaceNamedPreview(view, size, view.ThumbnailLocation, viewsAdded, out fromSaved);
 					}
@@ -174,13 +175,21 @@ namespace EveOPreview.Services
 					this.PlaceBatchAgain(viewsAdded);
 				}
 			}
-			else if (firstOwnPlace && this.IsManageableThumbnail(view))
+			else if (placedAsNew && this.IsManageableThumbnail(view))
 			{
 				// The hovered one: its free spot is chosen and kept now (KeepPlacedLocation), and the next refresh with none
 				// hovered moves it there (a saved place it has already is found by that refresh); a preview placed meanwhile
 				// keeps clear of it (FindPreviewSpot). Its size unzoomed: its own, or everyone's
 				Size size = this._configuration.GetThumbnailSize(view.Title, this._configuration.ThumbnailSize);
 				this.PlaceNamedPreview(view, size, view.ThumbnailLocation, viewsAdded, out _);
+			}
+
+			// From an entry's place to a shared name, which has none. The label still tells whether the old name was shared too
+			if (this.IsSharedView(view) && !view.LabelsWindowTitle && (view.Title != oldKey))
+			{
+				this.DisableViewEvents();
+				this.LeaveEntryPlace(view, this._configuration.GetThumbnailSize(view.Title, this._configuration.ThumbnailSize));
+				this.EnableViewEvents();
 			}
 		}
 
@@ -202,6 +211,7 @@ namespace EveOPreview.Services
 			this._gameLog?.WindowGone(view.Id);
 			this.InvalidatePredictionsCache();
 			this._otherProgramWindows.Remove(view.Id);
+			this._placesAfterHover.Remove(view.Id);
 			// A layout kept pending for it goes too, unless another window has the title (a new one is placed anyway)
 			if (!this._thumbnailViews.Values.Any(other => other.Title == view.Title))
 			{
