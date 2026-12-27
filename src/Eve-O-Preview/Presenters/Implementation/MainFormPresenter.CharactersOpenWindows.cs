@@ -143,8 +143,9 @@ namespace EveOPreview.Presenters
 			this.View.OpenWindows = rows;
 		}
 
-		// The name of the entry that takes this window now, as the resolver matches one (WindowIdentity.Matches, among the usable entries of
-		// the window's program, which has to be on the list); null when none does
+		// The name of the entry made for this window: the first the resolver would give it (WindowIdentity.Matches, among the usable entries
+		// of the window's program, which has to be on the list); null when there is none. The entry for the whole program isn't one: it takes
+		// any window, and a tick here is for one
 		private string EntryNameOfOpenWindow(string program, string title, string appId)
 		{
 			if (!this._configuration.GetExecutablesToPreview().Any(listed => MainFormPresenter.IsSameProgram(listed, program)))
@@ -152,9 +153,8 @@ namespace EveOPreview.Presenters
 				return null;
 			}
 
-			return WindowIdentity.UsableEntries(this._configuration.OtherPrograms)
-				.Where(usable => MainFormPresenter.IsSameProgram(usable.Program, program))
-				.FirstOrDefault(usable => WindowIdentity.Matches(usable.Entry, title, appId)).Entry?.Name;
+			return WindowIdentity.EntriesOf(this._configuration.OtherPrograms, program)
+				.FirstOrDefault(entry => !entry.IsWholeProgram && WindowIdentity.Matches(entry, title, appId))?.Name;
 		}
 
 		// A window was ticked (it becomes an entry) or unticked (its entry goes). The list is shown again as the profile has it after
@@ -191,10 +191,9 @@ namespace EveOPreview.Presenters
 		}
 
 		// The entry a tick or a drop makes for an open window, through the checks and the edit of the Other programs page's code: the program
-		// is added showing only its windows with an entry when it is new to the list, the name is a free one made from the title (as "New
+		// is added when it is new to the list, the name is a free one made from the title (as "New
 		// entry from window…" suggests it), and the settings saved under the window's title go to the entry only when the entry takes that
-		// window (as "Create a permanent entry for this window" decides). The first entry of a listed program asks its one question
-		// (AskOnlyWindowsWithEntry). Null: nothing was made (a name a program has, a profile loaded meanwhile). The caller saves
+		// window (as "Create a permanent entry for this window" decides). Null: nothing was made (a name a program has, a profile loaded meanwhile). The caller saves
 		// (SaveOtherPrograms); moved: settings went to the entry
 		private string AddEntryForOpenWindow(OpenWindowRow row, int loads, out bool moved)
 		{

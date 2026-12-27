@@ -10,8 +10,8 @@ namespace EveOPreview.Presenters
 {
 	// The "Other…" window of an application row, part 2 (GUI G7 step 3): "Remove this entry…" of an entry's row, the Other programs page's
 	// question, asked here with the profile-load guard, and the page's clean-up (the entry goes; the settings saved under its name stay in
-	// the profile). The window closes: what it showed is gone. The last entry of a program on "only windows with an entry" takes the
-	// program with it: a program on it without an entry would never have a row
+	// the profile). The window closes: what it showed is gone. The last entry of a program takes the
+	// program with it: without one none of its windows has a preview, nor the program a row
 	public partial class MainFormPresenter
 	{
 		private void InitApplicationProgram()
@@ -28,7 +28,6 @@ namespace EveOPreview.Presenters
 				.Select(record => new OtherProgramConfiguration
 				{
 					Executable = record.Executable,
-					Preview = record.Preview,
 					Entries = record.Entries?.Where(entry => !ReferenceEquals(entry, except)).ToList()
 				});
 			return WindowIdentity.UsableEntries(records)
@@ -36,8 +35,8 @@ namespace EveOPreview.Presenters
 		}
 
 		// "Remove this entry…" of an entry's row, after the page's question: the entry leaves its program; the settings saved under its
-		// name stay in the profile (a row of its own while one does). The window closes. The last entry of a program on "only windows
-		// with an entry" takes the program off the list with it, and its question says so (No is its default): without an entry none of
+		// name stay in the profile (a row of its own while one does). The window closes. The last entry of a program takes the
+		// program off the list with it, and its question says so (No is its default): without an entry none of
 		// the program's windows gets a preview, and the program would have no row left whose window shows its settings
 		private void RemoveApplicationEntry(string title)
 		{
@@ -56,7 +55,7 @@ namespace EveOPreview.Presenters
 				return;
 			}
 
-			bool programGoes = (this._configuration.GetOtherProgramPreview(program) == OtherProgramPreview.WithEntry) && !this.ProgramHasEntryRows(program, entry);
+			bool programGoes = !this.ProgramHasEntryRows(program, entry);
 			int loads = this._profileLoads;
 			bool yes = ((heldByGroups != null) && (heldByGroups.Count > 0)) ? this.View.PromptUntickOpenWindow(entry.Name, heldByGroups, programGoes ? program : null)
 				: programGoes ? this.View.PromptRemoveLastOtherProgramEntry(entry.Name, program) : this.View.PromptRemoveOtherProgramEntry(entry.Name);

@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Drawing;
 using System.Globalization;
 using System.Linq;
+using EveOPreview.Services;
 using Newtonsoft.Json.Linq;
 
 namespace EveOPreview.Configuration.Import
@@ -100,7 +101,11 @@ namespace EveOPreview.Configuration.Import
 		{
 			if (otherPrograms.Count > 0)
 			{
-				eveoRoot["OtherPrograms"] = JArray.FromObject(otherPrograms.Select(name => new OtherProgramConfiguration { Executable = name, Preview = OtherProgramPreview.EveryWindow }));
+				eveoRoot["OtherPrograms"] = JArray.FromObject(otherPrograms.Select(name => new OtherProgramConfiguration
+				{
+					Executable = name,
+					Entries = new List<OtherProgramEntry> { new OtherProgramEntry { Name = WindowIdentity.ProgramKey(name), Match = EntryMatch.Process, Windows = EntryWindows.Every } }
+				}));
 			}
 		}
 
@@ -121,12 +126,13 @@ namespace EveOPreview.Configuration.Import
 			return rawName.Trim().EndsWith(ProgramFileEnding, StringComparison.OrdinalIgnoreCase);
 		}
 
-		// The name a listed program's windows go by, spelled as EVE-APM saved it (as Windows does); null for a program the file doesn't list
+		// The name a listed program's windows go by, as AddApmOtherPrograms names their entry; null for a program the file doesn't list
 		private static string ListedProgram(string rawName, List<string> otherPrograms)
 		{
 			string name = rawName.Trim();
 			name = name.Substring(0, name.Length - ProgramFileEnding.Length);
-			return otherPrograms.Contains(name, StringComparer.OrdinalIgnoreCase) ? name : null;
+			string listed = otherPrograms.FirstOrDefault(program => string.Equals(program, name, StringComparison.OrdinalIgnoreCase));
+			return (listed != null) ? WindowIdentity.ProgramKey(listed) : null;
 		}
 
 		private static ProfileImportEntry UnlistedProgram(ProfileImportSection section, string source, string rawName, string value)

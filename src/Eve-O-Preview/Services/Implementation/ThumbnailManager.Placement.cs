@@ -30,12 +30,17 @@ namespace EveOPreview.Services
 		private List<string> _placementBatch;
 		private readonly List<(IThumbnailView View, string Title)> _placedInBatch = new List<(IThumbnailView View, string Title)>();
 
+		// Where a hovered preview goes once none is hovered, when it left its entry's place for a shared name (LeaveEntryPlace), which
+		// has no place in the layout for the refresh to find. A drag lets it go
+		private readonly Dictionary<IntPtr, Point> _placesAfterHover = new Dictionary<IntPtr, Point>();
+
 		// The place of a preview that just got a name of its own (a new window, a login screen's client that logged in, or
 		// another program's window that took an entry):
-		// its saved place, kept on a monitor; with none, the first free spot next to the other previews, saved (for a window
-		// named by its title, or on a first start before its Default is touched, only kept: KeepPlacedLocation). With no free
+		// its saved place, kept on a monitor; with none, the first free spot next to the other previews, saved (on a first start
+		// before its Default is touched, only kept: KeepPlacedLocation). With no free
 		// spot left (the monitor is full) it goes where it went before (fallback, kept on a monitor) and nothing is saved, so
-		// it is placed again the next time it comes. fromSaved: the place is a saved one
+		// it is placed again the next time it comes; so does another program's window that finds only the places of its program's
+		// other entries free (EntryPlaces), on one of those. fromSaved: the place is a saved one
 		private Point PlaceNamedPreview(IThumbnailView view, Size size, Point fallback, List<string> batch, out bool fromSaved)
 		{
 			Point saved = this._configuration.GetThumbnailLocation(view.Title, this._activeClient.Title, ThumbnailManager.NO_SAVED_LOCATION);
@@ -48,7 +53,7 @@ namespace EveOPreview.Services
 			Point? spot = this.FindPreviewSpot(view, size, null);
 			if (!spot.HasValue)
 			{
-				return this.GetClampedThumbnailLocation(fallback, size);
+				return this.FindPreviewSpot(view, size, null, false) ?? this.GetClampedThumbnailLocation(fallback, size);
 			}
 
 			this.KeepPlacedLocation(view, spot.Value);
@@ -61,13 +66,34 @@ namespace EveOPreview.Services
 			return spot.Value;
 		}
 
-		// The name a preview had gave it no place of its own: a login screen's ("EVE"), or the name a program's windows
-		// without an entry share (WindowIdentity.ProgramKey); neither is placed nor saved (IsManageableThumbnail). Its new
-		// name is the first it has a place under, as for a new window (RenameClientView)
-		private bool HadNoPlaceOfItsOwn(IThumbnailView view, string oldKey)
+		// A renamed preview is placed as a new window's (RenameClientView) when it brings no place along to its new name:
+		// - a login screen's ("EVE") had none, nor had one under a name a program's windows share, which its label tells
+		//   (LabelsWindowTitle, still as it was under that name): neither is placed nor saved (IsManageableThumbnail)
+		// - another program's window that goes to another entry leaves its place to the entry it had, whose next window comes up there:
+		// two previews stood on one spot when it stayed
+		private bool IsPlacedAsNew(IThumbnailView view, string oldKey)
 		{
-			return (oldKey == ThumbnailManager.DEFAULT_CLIENT_TITLE)
-				|| (this._otherWindows.TryGetValue(view.Id, out OtherWindow other) && (oldKey == WindowIdentity.ProgramKey(other.Program)));
+			return (oldKey == ThumbnailManager.DEFAULT_CLIENT_TITLE) || view.LabelsWindowTitle || (this.IsOtherProgramWindow(view) && (view.Title != oldKey));
+		}
+
+		// Another program's window went from an entry with a place of its own to a name its program's windows share: it leaves that place
+		// too, for a free spot, which isn't saved. With no free spot it stays where it is. The hovered one goes when the pointer has left it
+		private void LeaveEntryPlace(IThumbnailView view, Size size)
+		{
+			Point? spot = this.FindPreviewSpot(view, size, null);
+			if (!spot.HasValue)
+			{
+				return;
+			}
+
+			if (view.Id == this._hoveredThumbnail)
+			{
+				this._placesAfterHover[view.Id] = spot.Value;
+			}
+			else
+			{
+				view.ThumbnailLocation = spot.Value;
+			}
 		}
 
 		// A preview at its saved place joined the batch: the previews placed in it so far are placed again, in the order
@@ -123,12 +149,17 @@ namespace EveOPreview.Services
 		// previews (but those in leftOut), on the monitor that holds the most previews with a place of their own, never over
 		// another preview (shown or hidden, one of a window in its vanish grace included) nor, while the login screens'
 		// previews are shown, over the login screens' strip: its first spot, where every client starts, and every spot of it
-		// a login screen's preview holds
-		private Point? FindPreviewSpot(IThumbnailView view, Size size, ICollection<IThumbnailView> leftOut)
+		// a login screen's preview holds. Another program's window keeps clear of its program's other entries' places too
+		// (EntryPlaces), but with clearOfEntries false
+		private Point? FindPreviewSpot(IThumbnailView view, Size size, ICollection<IThumbnailView> leftOut, bool clearOfEntries = true)
 		{
 			List<Rectangle> taken = new List<Rectangle>();
 			List<Rectangle> placed = new List<Rectangle>();
 			this.CollectOtherPreviews(view, leftOut, taken, placed, null);
+			if (clearOfEntries)
+			{
+				taken.AddRange(this.EntryPlaces(view, leftOut));
+			}
 
 			if (!this._configuration.HideLoginClientThumbnail)
 			{
@@ -151,6 +182,25 @@ namespace EveOPreview.Services
 			Point gridOrigin = PreviewMoveAll.GridOrigin(workArea, monitors.Select(monitor => monitor.Bounds).ToList());
 
 			return PreviewPlacement.FindSpot(size, placed, taken, workArea, ThumbnailManager.PREVIEW_PLACEMENT_GAP, grid, gridOrigin);
+		}
+
+		// The places saved for the other entries of another program's window's program (none for an EVE client), but those of the
+		// previews in leftOut: its windows go from one entry to another as their titles and their order change, so a place no preview
+		// stands on now is where the entry's next window comes up. An entry for every window has none
+		private IEnumerable<Rectangle> EntryPlaces(IThumbnailView view, ICollection<IThumbnailView> leftOut)
+		{
+			if (!this._otherWindows.TryGetValue(view.Id, out OtherWindow window))
+			{
+				return Enumerable.Empty<Rectangle>();
+			}
+
+			return WindowIdentity.EntriesOf(this._configuration.OtherPrograms, window.Program)
+				.Where(entry => !WindowIdentity.IsForEveryWindow(entry) && (entry.Name != view.Title) && (leftOut?.Any(other => other.Title == entry.Name) != true))
+				.SelectMany(entry =>
+				{
+					Size size = this._configuration.GetThumbnailSize(entry.Name, this._configuration.ThumbnailSize);
+					return this._configuration.GetThumbnailLocations(entry.Name).Select(place => new Rectangle(this.GetClampedThumbnailLocation(place, size), size));
+				});
 		}
 
 		// Where the other previews stand (shown or hidden, one of a window in its vanish grace included), but view and those in
@@ -203,6 +253,10 @@ namespace EveOPreview.Services
 						taken.Add(rect);
 					}
 					placed?.Add(rect);
+				}
+				else if (this._placesAfterHover.TryGetValue(other.Id, out Point placeAfterHover))
+				{
+					taken.Add(new Rectangle(placeAfterHover, this._configuration.GetThumbnailSize(other.Title, this._configuration.ThumbnailSize)));
 				}
 			}
 		}
@@ -306,30 +360,20 @@ namespace EveOPreview.Services
 		}
 
 		// A placed preview's place, kept: saved (SavePlacedLocation), but only for this run, in the clamp cache, where the
-		// refresh puts it, for another program's window named by its title ("Main window only (as before)", no entry matched)
-		// and on a first start while the Default it made is untouched (IsFirstStartDefaultUntouched). Such a window's title
-		// changes: a place saved under the title it first showed would stay in the profile, with a row on the Characters
-		// page, for every title it ever starts with (review, finding 1). A first start's untouched Default is replaced when
+		// refresh puts it, on a first start while the Default it made is untouched (IsFirstStartDefaultUntouched). That is replaced when
 		// the wizard's offer of a found config is answered "Use it", and removed when the wizard is closed without a choice;
 		// a saved spot made it touched, so "Use it" kept it and brought the found one in under a free name, and the offer was
-		// not made again (follow-up). Either is placed again the next time it comes, as on a full monitor; a drag still saves
+		// not made again (follow-up). It is placed again the next time it comes, as on a full monitor; a drag still saves
 		// it, as before
 		private void KeepPlacedLocation(IThumbnailView view, Point location)
 		{
-			if (this.IsNamedByItsTitle(view) || this._configurationStorage.IsFirstStartDefaultUntouched())
+			if (this._configurationStorage.IsFirstStartDefaultUntouched())
 			{
 				this._clampedThumbnailLocations[this.GetLocationKey(view.Title, this._activeClient.Title)] = location;
 				return;
 			}
 
 			this.SavePlacedLocation(view.Title, location);
-		}
-
-		// Another program's window named by its title (WindowNameKind.Title). An EVE client goes by its title too, but is no
-		// other program's window (_otherWindows)
-		private bool IsNamedByItsTitle(IThumbnailView view)
-		{
-			return this._otherWindows.TryGetValue(view.Id, out OtherWindow other) && (other.Name.Kind == WindowNameKind.Title);
 		}
 
 		// A placed preview's place, saved as a drag saves it (SaveThumbnailLocation): under the client in front with "Unique

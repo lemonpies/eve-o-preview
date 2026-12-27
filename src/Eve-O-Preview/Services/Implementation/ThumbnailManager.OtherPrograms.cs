@@ -18,122 +18,125 @@ namespace EveOPreview.Services
 	sealed partial class ThumbnailManager
 	{
 
-		// Another program's window, just found: its name, and a preview unless it gets none (only windows with an entry,
-		// none matched). Kept either way, so a later title can bind it
-		private void AddOtherProgramWindow(ProcessInfo process, List<string> viewsAdded, List<string> viewsRemoved)
+		// Another program's window, just found: named at the end of the refresh with the others (NameOtherWindows). Kept whether it
+		// gets a preview or not, as a later title or place in the z-order can give it an entry
+		private void AddOtherProgramWindow(ProcessInfo process, HashSet<IntPtr> found)
 		{
-			if (this._otherWindows.TryGetValue(process.Handle, out OtherWindow known) && this._thumbnailViews.ContainsKey(process.Handle))
-			{
-				// Known already, with its preview (not expected: see ProcessMonitor.Forget): named again, as at a title change
-				known.Title = process.Title ?? "";
-				this.UpdateOtherProgramWindow(process.Handle, known, viewsAdded, viewsRemoved, null);
-				return;
-			}
-
-			OtherWindow other = new OtherWindow { Program = process.ProgramName ?? "", Title = process.Title ?? "", ProcessId = process.Id };
-			this._otherWindows[process.Handle] = other;
-			other.Name = this.ResolveOtherWindow(process.Handle, other);
-			if (!other.Name.IsNone)
-			{
-				this.AddClientView(process, other.Name.Key, other, viewsAdded, true);
-			}
+			this._otherWindows[process.Handle] = new OtherWindow { Program = process.ProgramName ?? "", Title = process.Title ?? "", ProcessId = process.Id };
+			found.Add(process.Handle);
 		}
 
-		// Another program's window's name, again: its title changed, or the other programs' settings did. The thrash fix:
-		// a window whose name stays (bound to its entry whatever tab it shows, or one of the program's windows without an
-		// entry) only gets its new title for its label; no settings rows, hotkey, place, layout, caption or affinity. A new
-		// name goes through the re-key path as an EVE client's log-in does (without re-applying its window layout, caption
-		// or affinity); no name any more (no entry, only windows with an entry): its preview goes
-		private void UpdateOtherProgramWindow(IntPtr handle, OtherWindow other, List<string> viewsAdded, List<string> viewsRemoved, HashSet<string> freedPrograms)
+		// The other programs' windows' names, again: at every refresh (their titles and their order on the screen decide them) and when
+		// the settings changed. A window whose name stays only gets its new title for its label: no settings rows, hotkey, place, layout,
+		// caption or affinity. A new name goes through the re-key path as an EVE client's log-in does (without re-applying its window
+		// layout, caption or affinity); a window that no entry takes any more loses its preview. The windows that lose a name go first, so
+		// that its hotkey and place are free for the one that takes it. found: the windows this refresh found (see AddClientView).
+		// Returns whether a preview came, went or was renamed
+		private bool NameOtherWindows(HashSet<IntPtr> found, List<string> viewsAdded, List<string> viewsRemoved)
 		{
-			WindowName before = other.Name;
-			other.Name = this.ResolveOtherWindow(handle, other);
-			if ((before.Kind == WindowNameKind.Entry) && (other.Name.Entry != before.Entry))
+			List<(IntPtr Handle, OtherWindow Window, WindowName Name)> named = this.OtherWindowNames();
+			bool changed = false;
+			foreach ((IntPtr handle, OtherWindow other, WindowName name) in named.Where(window => window.Name.IsNone))
 			{
-				freedPrograms?.Add(other.Program);
-			}
-
-			bool hasView = this._thumbnailViews.TryGetValue(handle, out IThumbnailView view);
-			if (other.Name.IsNone)
-			{
-				if (hasView)
+				other.Name = name;
+				if (this._thumbnailViews.TryGetValue(handle, out IThumbnailView view))
 				{
 					this.RemoveClientView(view, viewsRemoved);
+					changed = true;
 				}
-				return;
 			}
 
-			if (!hasView)
+			foreach ((IntPtr handle, OtherWindow other, WindowName name) in named.Where(window => !window.Name.IsNone && this._thumbnailViews.ContainsKey(window.Handle)))
 			{
-				if (other.Name.Kind == WindowNameKind.Title)
+				IThumbnailView view = this._thumbnailViews[handle];
+				other.Name = name;
+				view.WindowTitle = other.Title;
+				// An entry that stands for one window now and for all of them the next moment keeps its name, but not whose hotkey and place it is
+				if ((name.Key != view.Title) || (name.IsShared != view.LabelsWindowTitle))
 				{
-					// Its program went back to "main window only (as before)", which shows one window per process, and
-					// this may not be it: ProcessMonitor reports it again as new if it is (no preview flashes up for the
-					// others until the next refresh drops them)
-					this._otherWindows.Remove(handle);
-					this._identity.Forget(handle.ToInt64());
-					this._processMonitor.Forget(handle);
-					return;
+					this.RenameClientView(view, name.Key, viewsAdded, viewsRemoved);
+					changed = true;
 				}
-
-				// A preview at a title or settings change: no window layout (see AddClientView)
-				this.AddClientView(new ProcessInfo(handle, other.Title, other.ProcessId, false, other.Program), other.Name.Key, other, viewsAdded, false);
-				return;
+				view.LabelsWindowTitle = name.IsShared;
 			}
 
-			view.WindowTitle = other.Title;
-			if (other.Name.Key != view.Title)
+			foreach ((IntPtr handle, OtherWindow other, WindowName name) in named.Where(window => !window.Name.IsNone && !this._thumbnailViews.ContainsKey(window.Handle)))
 			{
-				this.RenameClientView(view, other.Name.Key, viewsAdded, viewsRemoved);
+				other.Name = name;
+				this.AddClientView(new ProcessInfo(handle, other.Title, other.ProcessId, false, other.Program), name.Key, other, viewsAdded, found.Contains(handle));
+				changed = true;
 			}
-			view.LabelsWindowTitle = other.Name.IsShared;
+
+			return changed;
 		}
 
-		// Every window of a program (or of all programs: null) again; onlyUnbound: those not holding an entry (an entry
-		// was freed). Returns nothing; the settings window's rows are in viewsAdded / viewsRemoved
-		private void UpdateOtherProgramWindows(string program, bool onlyUnbound, List<string> viewsAdded, List<string> viewsRemoved)
+		// The name each window of the listed programs goes by now (WindowIdentity.ResolveProgram), in the order EVE-O found them. The windows of
+		// a program taken off the list go at the next refresh, as they are
+		private List<(IntPtr Handle, OtherWindow Window, WindowName Name)> OtherWindowNames()
 		{
-			HashSet<string> freedPrograms = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-			foreach (KeyValuePair<IntPtr, OtherWindow> window in this._otherWindows.ToList())
-			{
-				// A program taken off the list: its windows go at the next refresh, as they are
-				if (((program != null) && !string.Equals(window.Value.Program, program, StringComparison.OrdinalIgnoreCase))
-					|| (onlyUnbound && (window.Value.Name.Kind == WindowNameKind.Entry))
-					|| !this._configuration.IsExecutableToPreview(window.Value.Program))
-				{
-					continue;
-				}
+			Dictionary<IntPtr, (int Place, bool IsTopMost)> order = this._processMonitor.OtherProgramWindows
+				.Select((window, place) => (window.Handle, Place: place, window.IsTopMost))
+				.ToDictionary(window => window.Handle, window => (window.Place, window.IsTopMost));
+			(int Place, bool IsTopMost) PlaceOf(IntPtr handle) => order.TryGetValue(handle, out (int Place, bool IsTopMost) place) ? place : (int.MaxValue, false);
 
-				this.UpdateOtherProgramWindow(window.Key, window.Value, viewsAdded, viewsRemoved, freedPrograms);
+			List<(IntPtr Handle, OtherWindow Window, WindowName Name)> named = new List<(IntPtr Handle, OtherWindow Window, WindowName Name)>();
+			foreach (IGrouping<string, KeyValuePair<IntPtr, OtherWindow>> program in this._otherWindows
+				.Where(window => this._configuration.IsExecutableToPreview(window.Value.Program))
+				.GroupBy(window => window.Value.Program, StringComparer.OrdinalIgnoreCase))
+			{
+				bool byAppWindow = WindowIdentity.EntriesOf(this._configuration.OtherPrograms, program.Key).Any(entry => entry.IsByProcess && !entry.IsWholeProgram);
+				List<ProgramWindow> windows = program.OrderBy(window => PlaceOf(window.Key).Place)
+					.Select(window => new ProgramWindow(window.Key.ToInt64(), window.Value.Title, byAppWindow ? this.ReadAppId(window.Key, window.Value) : null, PlaceOf(window.Key).IsTopMost))
+					.ToList();
+				IReadOnlyDictionary<long, WindowName> names = this._identity.ResolveProgram(program.Key, windows, this._configuration.OtherPrograms);
+				named.AddRange(program.Select(window => (window.Key, window.Value, names[window.Key.ToInt64()])));
 			}
 
-			// An entry that moved from one window to another in this pass: once more for the windows left without one
-			if (!onlyUnbound)
-			{
-				foreach (string freed in freedPrograms)
-				{
-					this.UpdateOtherProgramWindows(freed, true, viewsAdded, viewsRemoved);
-				}
-			}
+			return named;
 		}
 
-		// The name another program's window goes by now (see WindowIdentity.Resolve; an entry whose preview is hidden keeps
-		// its window). Its AppUserModelID is read only when one of its program's entries matches by it: while none has been
-		// read, at most APP_ID_READS times (at its discovery, title changes and settings changes), only while the handle
-		// still belongs to the window's process, and never for an EVE client's window
-		private WindowName ResolveOtherWindow(IntPtr handle, OtherWindow other)
+		// The window's AppUserModelID, asked for only when an entry of its program matches by it: while none has been read, at most
+		// APP_ID_READS times, only while the handle still belongs to the window's process, and never for an EVE client's window
+		private string ReadAppId(IntPtr handle, OtherWindow other)
 		{
-			List<OtherProgramConfiguration> programs = this._configuration.OtherPrograms;
-			if ((other.AppId == null) && (other.AppIdReads < ThumbnailManager.APP_ID_READS) && !Implementation.ProcessMonitor.IsEveProcessName(other.Program)
-				&& WindowIdentity.UsableEntries(programs).Any(usable => string.Equals(usable.Program, other.Program, StringComparison.OrdinalIgnoreCase)
-					&& !string.IsNullOrWhiteSpace(usable.Entry.AppWindow)))
+			if ((other.AppId == null) && (other.AppIdReads < ThumbnailManager.APP_ID_READS) && !Implementation.ProcessMonitor.IsEveProcessName(other.Program))
 			{
 				other.AppId = Shell32NativeMethods.GetAppUserModelId(handle, other.ProcessId, this.IsKnownEveClientProcess);
 				other.AppIdReads++;
 			}
 
-			return this._identity.Resolve(handle.ToInt64(), false, other.Program, other.Title, other.AppId, programs,
-				entry => this._configuration.IsThumbnailDisabled(entry));
+			return other.AppId;
+		}
+
+		// Whether a preview's window may be switched to by its name: not one that goes by a title entry and shows another title since the last
+		// refresh (a browser with another tab in front)
+		private bool IsNameCurrent(IntPtr handle)
+		{
+			return this._identity.IsTitleCurrent(handle.ToInt64(), () => Implementation.ProcessMonitor.GetLiveTitle(handle));
+		}
+
+		// The windows whose name isn't current, as the predictions were worked out with them
+		private readonly HashSet<long> _staleNames = new HashSet<long>();
+
+		// The predictions are worked out again once a title entry's window stops showing its title, or shows it again, so that they always
+		// say where the keys go
+		private void FollowLiveTitles()
+		{
+			List<long> stale = this._identity.TitleWindows.Where(handle => !this.IsNameCurrent(new IntPtr(handle))).ToList();
+			if (!this._staleNames.SetEquals(stale))
+			{
+				this._staleNames.Clear();
+				this._staleNames.UnionWith(stale);
+				this.InvalidatePredictionsCache();
+			}
+		}
+
+		// The name of the client whose window is in front, for the hotkey hold (HotkeyHold): another program's window only when it has a
+		// preview itself, as the previews' hiding goes by; an EVE client's by its process, whichever of its windows it is
+		private string ClientInFront(IntPtr window, int processId)
+		{
+			return this._thumbnailViews.TryGetValue(window, out IThumbnailView view) ? view.Title
+				: this._thumbnailViews.Values.FirstOrDefault(client => (client.ProcessId == processId) && !this.IsOtherProgramWindow(client))?.Title;
 		}
 
 		// A process id of an EVE client EVE-O previews (an EVE client's view, not another program's): the app-ID read never
@@ -151,22 +154,20 @@ namespace EveOPreview.Services
 			List<string> viewsAdded = new List<string>();
 			List<string> viewsRemoved = new List<string>();
 			HashSet<string> listedBefore = this.ListedNames();
-			this.UpdateOtherProgramWindows(null, false, viewsAdded, viewsRemoved);
-
-			if ((viewsAdded.Count > 0) || (viewsRemoved.Count > 0))
+			if (this.NameOtherWindows(new HashSet<IntPtr>(), viewsAdded, viewsRemoved))
 			{
 				this.UpdatePriorityBoost();
 				await this.PublishRowChanges(listedBefore, viewsAdded, viewsRemoved);
 			}
 		}
 
-		// A name that stands for several windows at once (a program's windows without an entry)
+		// A name that stands for several windows at once (an entry for every window of its program)
 		private bool IsSharedName(string key)
 		{
 			return this._otherWindows.Values.Any(other => other.Name.IsShared && (other.Name.Key == key));
 		}
 
-		// A preview under a name several windows share (a program's windows without an entry)
+		// A preview under a name several windows share (an entry for every window of its program)
 		private bool IsSharedView(IThumbnailView view)
 		{
 			return this._otherWindows.TryGetValue(view.Id, out OtherWindow other) && other.Name.IsShared;

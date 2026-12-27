@@ -736,6 +736,18 @@ namespace EveOPreview.Configuration.Implementation
 			return this.FlatLayout.TryGetValue(currentClient, out location) ? location : defaultLocation;
 		}
 
+		// Every place saved for a preview, whichever client is in front: the shared layout's, and with a layout for each client theirs
+		public IReadOnlyList<Point> GetThumbnailLocations(string currentClient)
+		{
+			IEnumerable<Dictionary<string, Point>> layouts = new[] { this.FlatLayout };
+			if (this.EnablePerClientThumbnailLayouts)
+			{
+				layouts = layouts.Concat(this.PerClientLayout.Values);
+			}
+
+			return layouts.Where(layout => layout.ContainsKey(currentClient)).Select(layout => layout[currentClient]).Distinct().ToList();
+		}
+
 		public Size GetThumbnailSize(string currentClient, Size defaultSize)
 		{
 			Size sizeOfThumbnail;

@@ -174,8 +174,8 @@ namespace EveOPreview.Services
 		private readonly HashSet<IntPtr> _otherProgramWindows = new HashSet<IntPtr>();
 
 		// The window-identity layer (see WindowIdentity): the name each window goes by, and which window holds which entry.
-		// An EVE client goes by its title, as before. Another program's window goes by its entry, its program's name, its
-		// title ("main window only (as before)") or gets no preview (see ResolveOtherWindow)
+		// An EVE client goes by its title, as before. Another program's window goes by the entry that takes it, or gets no
+		// preview (see NameOtherWindows)
 		private readonly WindowIdentity _identity = new WindowIdentity();
 		// "Clients keep their character after logging off" as the windows' names were worked out with it (the profile's
 		// setting is looked at once per refresh, see SyncKeepCharacters), and whether the restart record has been read
@@ -188,7 +188,7 @@ namespace EveOPreview.Services
 			public string Program;
 			public string Title;
 			public int ProcessId;
-			// The window's AppUserModelID, and how often it was read while none was found (see ResolveOtherWindow)
+			// The window's AppUserModelID, and how often it was read while none was found (see ReadAppId)
 			public string AppId;
 			public int AppIdReads;
 			public WindowName Name;
@@ -196,7 +196,7 @@ namespace EveOPreview.Services
 		private readonly Dictionary<IntPtr, OtherWindow> _otherWindows = new Dictionary<IntPtr, OtherWindow>();
 		// How often a window's AppUserModelID is read while none is found (it may be set a moment after the window appears)
 		private const int APP_ID_READS = 5;
-		// A name several windows share (a program's windows without an entry): the window that holds its own hotkey. One
+		// A name several windows share (an entry for every window of its program): the window that holds its own hotkey. One
 		// key can be held by one window only, so it isn't asked for twice (see RegisterClientHotkey)
 		private readonly Dictionary<string, IntPtr> _sharedHotkeyHolders = new Dictionary<string, IntPtr>(StringComparer.Ordinal);
 
@@ -343,7 +343,7 @@ namespace EveOPreview.Services
 			HotkeyHandler.EnsureMessageWindow();
 
 			// Set up before the hotkeys are registered, so they are held back from the start if they are off
-			this._hotkeyHold = new HotkeyHold(processId => this._thumbnailViews.Values.FirstOrDefault(view => view.ProcessId == processId)?.Title, this._platform);
+			this._hotkeyHold = new HotkeyHold(this.ClientInFront, this._platform);
 
 			this._lazyMinimizeRetryTimer = this._platform.CreateTimer();
 			this._lazyMinimizeRetryTimer.Tick += (sender, e) => this.LazyMinimizeRetryTick();

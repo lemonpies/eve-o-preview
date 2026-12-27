@@ -2,12 +2,14 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using EveOPreview.Configuration;
+using EveOPreview.Services.Implementation;
 
 namespace EveOPreview.Services
 {
 	public sealed partial class WindowIdentity
 	{
-		// Does the window match the entry now: by its AppUserModelID when the entry names one, otherwise by its title
+		// Does the window (of the entry's program) match the entry now: by its title, or for an entry by its program by its
+		// AppUserModelID when the entry names one, and else always
 		public static bool Matches(OtherProgramEntry entry, string title, string appId)
 		{
 			if (entry == null)
@@ -15,12 +17,18 @@ namespace EveOPreview.Services
 				return false;
 			}
 
-			if (!string.IsNullOrWhiteSpace(entry.AppWindow))
+			if (!entry.IsByProcess)
 			{
-				return !string.IsNullOrEmpty(appId) && string.Equals(appId.Trim(), entry.AppWindow.Trim(), StringComparison.OrdinalIgnoreCase);
+				return WindowIdentity.TitleContains(title, entry.TitleContains);
 			}
 
-			return WindowIdentity.TitleContains(title, entry.TitleContains);
+			return entry.IsWholeProgram || (!string.IsNullOrEmpty(appId) && string.Equals(appId.Trim(), entry.AppWindow.Trim(), StringComparison.OrdinalIgnoreCase));
+		}
+
+		// The entry stands for all the windows it matches, not for one
+		public static bool IsForEveryWindow(OtherProgramEntry entry)
+		{
+			return entry.IsByProcess && (entry.Windows == EntryWindows.Every);
 		}
 
 		// "Title contains", without case; a * stands for any text in between ("Wander*Chrome"). An empty pattern matches
@@ -63,7 +71,7 @@ namespace EveOPreview.Services
 			return (last > 0) ? text.Substring(0, last).Trim() : text;
 		}
 
-		// The name of a program's windows that match no entry. A program named like an EVE title doesn't take it
+		// The name of an entry that goes by its program, when nobody chose one. A program named like an EVE title doesn't take it
 		public static string ProgramKey(string program)
 		{
 			program = program ?? "";
@@ -85,8 +93,8 @@ namespace EveOPreview.Services
 		}
 
 		// Why this name can't be an entry's: it must be a name no EVE client, program or other entry has, since it is the
-		// key of the window's settings. self: the entry being named (its own old name doesn't count); listedPrograms: the
-		// programs of ExecutablesToPreview, besides the ones with a record
+		// key of the window's settings; an entry that goes by its program may have that program's name. self: the entry being
+		// named (its own old name doesn't count); listedPrograms: the programs of ExecutablesToPreview, besides the ones with a record
 		public static EntryNameProblem ProblemWithEntryName(string name, IEnumerable<OtherProgramConfiguration> programs, OtherProgramEntry self, IEnumerable<string> listedPrograms = null)
 		{
 			if (string.IsNullOrWhiteSpace(name))
@@ -100,8 +108,9 @@ namespace EveOPreview.Services
 			}
 
 			List<OtherProgramConfiguration> records = (programs ?? Enumerable.Empty<OtherProgramConfiguration>()).Where(record => record != null).ToList();
-			if (records.Select(record => record.Executable).Concat(listedPrograms ?? Enumerable.Empty<string>())
-				.Any(program => string.Equals((program ?? "").Trim(), name.Trim(), StringComparison.OrdinalIgnoreCase)))
+			string own = (self?.IsByProcess == true) ? records.FirstOrDefault(record => record.Entries?.Contains(self) == true)?.Executable : null;
+			if (WindowIdentity.IsEveProgram(name) || (!WindowIdentity.IsNameOf(own, name)
+				&& records.Select(record => record.Executable).Concat(listedPrograms ?? Enumerable.Empty<string>()).Any(program => WindowIdentity.IsNameOf(program, name))))
 			{
 				return EntryNameProblem.ProgramName;
 			}
@@ -109,16 +118,6 @@ namespace EveOPreview.Services
 			bool duplicate = records.SelectMany(record => record.Entries ?? new List<OtherProgramEntry>())
 				.Any(entry => (entry != null) && !object.ReferenceEquals(entry, self) && string.Equals((entry.Name ?? "").Trim(), name.Trim(), StringComparison.OrdinalIgnoreCase));
 			return duplicate ? EntryNameProblem.Duplicate : EntryNameProblem.None;
-		}
-
-		// Whether the settings window asks, as a program gets its first entry, to show only its windows that have an entry
-		// (the design rule): only at the first one (entryCountBefore 0), and only while the program's windows are found as
-		// before (main window only: no record, or a number the setting doesn't have, reads so). A program on "only windows
-		// with an entry" is there already, and one on "every window" chose it
-		public static bool OffersEntryMode(OtherProgramConfiguration record, int entryCountBefore)
-		{
-			return (entryCountBefore == 0)
-				&& (OtherProgramPreviews.Effective(record?.Preview ?? OtherProgramPreview.MainWindowOnly) == OtherProgramPreview.MainWindowOnly);
 		}
 
 		// A window title settings may be moved from to a new entry ("New entry from window…"): a plain page title, not a
@@ -132,23 +131,32 @@ namespace EveOPreview.Services
 			return !programKey && (WindowIdentity.ProblemWithEntryName(title, records, null, listed) == EntryNameProblem.None);
 		}
 
-		// The entries the resolver uses, with their program, in the profile's order: a name that is empty, looks like an
-		// EVE title or is a program's name is left out, and of two entries with one name (any case, any program) the
-		// first counts. The settings window refuses such names; this covers a hand-edited profile
+		// The entries the resolver uses, with their program, in the profile's order. Left out: every entry of EVE's program; a name
+		// that is empty, looks like an EVE title, or is a program's (but for an entry that goes by that program); of two entries
+		// with one name (any case, any program), and of two for one whole program, the second. The settings window refuses such
+		// names; this covers a hand-edited profile
 		public static List<(string Program, OtherProgramEntry Entry)> UsableEntries(IEnumerable<OtherProgramConfiguration> programs)
 		{
 			List<OtherProgramConfiguration> records = (programs ?? Enumerable.Empty<OtherProgramConfiguration>()).Where(record => record != null).ToList();
 			HashSet<string> programNames = new HashSet<string>(records.Select(record => (record.Executable ?? "").Trim()), StringComparer.OrdinalIgnoreCase);
 			HashSet<string> seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+			HashSet<string> wholePrograms = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 			List<(string Program, OtherProgramEntry Entry)> usable = new List<(string Program, OtherProgramEntry Entry)>();
-			foreach (OtherProgramConfiguration record in records)
+			foreach (OtherProgramConfiguration record in records.Where(record => !WindowIdentity.IsEveProgram(record.Executable)))
 			{
+				string program = (record.Executable ?? "").Trim();
 				foreach (OtherProgramEntry entry in record.Entries ?? new List<OtherProgramEntry>())
 				{
-					if ((entry == null) || string.IsNullOrWhiteSpace(entry.Name) || WindowIdentity.LooksLikeEve(entry.Name)
-						|| programNames.Contains(entry.Name.Trim()) || !seen.Add(entry.Name.Trim()))
+					if ((entry == null) || string.IsNullOrWhiteSpace(entry.Name) || WindowIdentity.LooksLikeEve(entry.Name) || WindowIdentity.IsEveProgram(entry.Name)
+						|| (programNames.Contains(entry.Name.Trim()) && !(entry.IsByProcess && WindowIdentity.IsNameOf(program, entry.Name)))
+						|| (entry.IsWholeProgram && wholePrograms.Contains(program)) || !seen.Add(entry.Name.Trim()))
 					{
 						continue;
+					}
+
+					if (entry.IsWholeProgram)
+					{
+						wholePrograms.Add(program);
 					}
 
 					usable.Add((record.Executable, entry));
@@ -158,36 +166,25 @@ namespace EveOPreview.Services
 			return usable;
 		}
 
-		// A program's record, by its process name (any case), or null
-		public static OtherProgramConfiguration FindProgram(IEnumerable<OtherProgramConfiguration> programs, string program)
+		// A program's usable entries in the order they take its windows: by title, by app window, the whole program
+		public static List<OtherProgramEntry> EntriesOf(IEnumerable<OtherProgramConfiguration> programs, string program)
 		{
-			return (programs ?? Enumerable.Empty<OtherProgramConfiguration>()).FirstOrDefault(record => (record != null) && WindowIdentity.SameProgram(record.Executable, program));
+			return WindowIdentity.UsableEntries(programs)
+				.Where(usable => WindowIdentity.SameProgram(usable.Program, program))
+				.Select(usable => usable.Entry)
+				.OrderBy(entry => !entry.IsByProcess ? 0 : entry.IsWholeProgram ? 2 : 1)
+				.ToList();
 		}
 
-		// What an entry's window shows. The design rule: an entry whose preview is hidden (the Characters page, DisableThumbnail
-		// under the entry's name) stays hidden whatever the window shows, never a placeholder. Otherwise the live picture while
-		// its title matches, and the entry's "while another tab is in front" choice while it doesn't
-		public static EntryPreview PreviewOf(bool hidden, bool otherTabInFront, EntryBackground background)
+		// EVE's own program (the test client's in a suite build): no entry goes by it, nor by its name
+		public static bool IsEveProgram(string program)
 		{
-			if (hidden)
-			{
-				return EntryPreview.Hidden;
-			}
+			return WindowIdentity.SameProgram(program, EveProcess.Name);
+		}
 
-			if (!otherTabInFront)
-			{
-				return EntryPreview.Live;
-			}
-
-			switch (background)
-			{
-				case EntryBackground.Show:
-					return EntryPreview.Live;
-				case EntryBackground.Hide:
-					return EntryPreview.Hidden;
-				default:
-					return EntryPreview.Placeholder;
-			}
+		private static bool IsNameOf(string program, string name)
+		{
+			return (program != null) && WindowIdentity.SameProgram(program, name);
 		}
 
 		// Puts {0} and {1} into a text that came from the locale file. Not string.Format: a translation with a bad placeholder
@@ -199,30 +196,20 @@ namespace EveOPreview.Services
 				match => (match.Groups[1].Value == "0") ? (first ?? string.Empty) : (second ?? string.Empty));
 		}
 
-		// The settings window's text for a key other programs' windows can have: "Wanderer [chrome]" for an entry,
-		// "chrome (other windows)" for a program's windows without an entry (every window mode). Other keys (EVE clients,
-		// titles) aren't listed: they show as they are. entryFormat and otherWindowsFormat take {0} name, {1} program
+		// The settings window's text for a key other programs' windows can have: "Wanderer [chrome]" for an entry; for the one that
+		// has its program's name that name alone, or "chrome (other windows)" beside other entries, whose windows it doesn't take.
+		// Other keys (EVE clients) aren't listed: they show as they are. entryFormat and otherWindowsFormat take {0} name, {1} program
 		public static Dictionary<string, string> Labels(IEnumerable<OtherProgramConfiguration> programs, IEnumerable<string> executablesToPreview,
 			string entryFormat, string otherWindowsFormat)
 		{
-			List<OtherProgramConfiguration> records = (programs ?? Enumerable.Empty<OtherProgramConfiguration>()).Where(record => record != null).ToList();
 			HashSet<string> listed = new HashSet<string>(executablesToPreview ?? Enumerable.Empty<string>(), StringComparer.OrdinalIgnoreCase);
+			List<(string Program, OtherProgramEntry Entry)> usable = WindowIdentity.UsableEntries(programs).Where(entry => listed.Contains(entry.Program ?? "")).ToList();
 			Dictionary<string, string> labels = new Dictionary<string, string>(StringComparer.Ordinal);
-			foreach ((string program, OtherProgramEntry entry) in WindowIdentity.UsableEntries(records))
+			foreach ((string program, OtherProgramEntry entry) in usable)
 			{
-				if (listed.Contains(program ?? ""))
-				{
-					labels[entry.Name] = WindowIdentity.FillPlaceholders(entryFormat, entry.Name, program);
-				}
-			}
-
-			foreach (OtherProgramConfiguration record in records)
-			{
-				string key = WindowIdentity.ProgramKey(record.Executable);
-				if (listed.Contains(record.Executable ?? "") && !labels.ContainsKey(key))
-				{
-					labels[key] = WindowIdentity.FillPlaceholders(otherWindowsFormat, key, record.Executable);
-				}
+				bool programsName = entry.IsWholeProgram && string.Equals(entry.Name.Trim(), WindowIdentity.ProgramKey((program ?? "").Trim()), StringComparison.OrdinalIgnoreCase);
+				bool alone = usable.Count(other => WindowIdentity.SameProgram(other.Program, program)) == 1;
+				labels[entry.Name] = (programsName && alone) ? entry.Name : WindowIdentity.FillPlaceholders(programsName ? otherWindowsFormat : entryFormat, entry.Name, program);
 			}
 
 			return labels;

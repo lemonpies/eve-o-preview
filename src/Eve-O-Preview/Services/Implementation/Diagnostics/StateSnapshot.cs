@@ -55,7 +55,7 @@ namespace EveOPreview.Services.Diagnostics
 		// The preview's place and size as EVE-O's own preview window holds them
 		public Point Location { get; set; }
 		public Size Size { get; set; }
-		// Shown by EVE-O, and a placeholder instead of the client's picture (the profile's "do not display previews", or an entry's)
+		// Shown by EVE-O, and a placeholder instead of the client's picture (the profile's "do not display previews")
 		public bool Shown { get; set; }
 		public bool Placeholder { get; set; }
 		public bool Zoomed { get; set; }

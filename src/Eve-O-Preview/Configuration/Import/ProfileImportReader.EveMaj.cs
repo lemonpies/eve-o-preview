@@ -4,6 +4,7 @@ using System.Drawing;
 using System.Globalization;
 using System.Linq;
 using EveOPreview.Configuration.Implementation;
+using EveOPreview.Services;
 using Newtonsoft.Json.Linq;
 
 namespace EveOPreview.Configuration.Import
@@ -464,6 +465,7 @@ namespace EveOPreview.Configuration.Import
 
 				this._root.Remove("windowFilters");
 				List<string> programs = new List<string>();
+				List<(string Name, List<string> Executables)> shown = new List<(string Name, List<string> Executables)>();
 				foreach (JToken token in filters)
 				{
 					JObject filter = token as JObject;
@@ -488,6 +490,7 @@ namespace EveOPreview.Configuration.Import
 					}
 
 					programs.AddRange(executables);
+					shown.Add((name.Trim(), executables));
 					if (EveMajConversion.StringsOf(filter["classNames"] ?? filter["class_names"]).Count > 0)
 					{
 						this.NoEquivalent($"windowFilters[{name}].classNames", ProfileImportSection.Behaviour, null);
@@ -506,6 +509,38 @@ namespace EveOPreview.Configuration.Import
 					this._eveo["ExecutablesToPreview"] = JArray.FromObject(toPreview);
 					this._changed.Add(new ProfileImportEntry(ProfileImportSection.Behaviour, "ExecutablesToPreview", ImportEntryKind.Changed, string.Join(", ", programs),
 						string.Join(", ", toPreview), "converted", ProfileImportReader.FormatExecutablesReportDetail(others)));
+					this.NameProgramsByFilter(shown, others);
+				}
+			}
+
+			// A filter of one program names that program's entry, when an entry can have the name; the first filter of a program counts.
+			// Any other program gets an entry of its own name as the profile is made (OtherProgramMigration)
+			private void NameProgramsByFilter(List<(string Name, List<string> Executables)> filters, List<string> listed)
+			{
+				List<OtherProgramConfiguration> records = new List<OtherProgramConfiguration>();
+				HashSet<string> named = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+				HashSet<string> taken = new HashSet<string>(listed, StringComparer.OrdinalIgnoreCase);
+				foreach ((string name, List<string> executables) in filters)
+				{
+					ProfileImportReader.NormalizeExecutablesToPreview(executables, out List<string> programs, out _);
+					if ((programs.Count != 1) || named.Contains(programs[0]) || (taken.Contains(name) && !string.Equals(name, programs[0], StringComparison.OrdinalIgnoreCase)))
+					{
+						continue;
+					}
+
+					OtherProgramEntry entry = new OtherProgramEntry { Name = name, Match = EntryMatch.Process, Windows = EntryWindows.LastUsed };
+					OtherProgramConfiguration record = new OtherProgramConfiguration { Executable = programs[0], Entries = new List<OtherProgramEntry> { entry } };
+					if (WindowIdentity.ProblemWithEntryName(name, new[] { record }, entry) == EntryNameProblem.None)
+					{
+						records.Add(record);
+						named.Add(programs[0]);
+						taken.Add(name);
+					}
+				}
+
+				if (records.Count > 0)
+				{
+					this._eveo["OtherPrograms"] = JArray.FromObject(records);
 				}
 			}
 

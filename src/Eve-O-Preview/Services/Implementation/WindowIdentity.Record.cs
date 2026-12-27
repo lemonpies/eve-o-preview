@@ -421,7 +421,6 @@ namespace EveOPreview.Services
 			}
 
 			// Another program's window title is cut: a web page chooses it, and it is painted on every refresh (security pass 4, SP-1)
-			// (also the key of a program's window in the default main-window-only mode, which is the window's title)
 			string name = WindowIdentity.CutTitle((labelsWindowTitle && !string.IsNullOrEmpty(windowTitle)) ? windowTitle : (key ?? ""));
 			return name.Replace("EVE - ", "").Replace("EVE Frontier - ", "*");
 		}

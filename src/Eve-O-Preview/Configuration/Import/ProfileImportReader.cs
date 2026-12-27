@@ -292,6 +292,7 @@ namespace EveOPreview.Configuration.Import
 			ThumbnailConfiguration restrictedConfig = new ThumbnailConfiguration();
 			JsonConvert.PopulateObject(root.ToString(Formatting.None), restrictedConfig, SerializerSettings);
 			restrictedConfig.ApplyRestrictions();
+			rawConfig.BringOtherProgramsUpToDate();
 
 			// Step 4: Import-only clamp for per-client thumbnail sizes
 			ProfileImportHelpers.ClampPerClientSizes(restrictedConfig.PerClientThumbnailSize, kept, changed);

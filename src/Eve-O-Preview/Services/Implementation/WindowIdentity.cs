@@ -8,14 +8,13 @@ namespace EveOPreview.Services
 	// How a window is named (see WindowName.Kind)
 	public enum WindowNameKind
 	{
-		// By its title: every EVE client, and another program's window in "main window only (as before)" mode that matches
-		// no entry
+		// By its title: an EVE client
 		Title,
-		// By the entry it is bound to
+		// By the entry it is the one window of
 		Entry,
-		// By its program's name, shared by all such windows of the program, by window handle (every window mode)
+		// By an entry that stands for every window of its program (EntryWindows.Every), by window handle
 		Program,
-		// No preview ("only windows with an entry", no entry matched)
+		// Another program's window no entry takes: no preview
 		None,
 		// An EVE client that shows the login screen ("EVE") now, by the character it had last (it logged off; see
 		// WindowIdentity.ResolveEve)
@@ -26,27 +25,20 @@ namespace EveOPreview.Services
 		Launched
 	}
 
-	// What an entry's preview shows now (see WindowIdentity.PreviewOf)
-	public enum EntryPreview
-	{
-		Live,
-		Placeholder,
-		Hidden
-	}
+	// A window of another program as it is found: its title and its AppUserModelID (null while not read), and whether it is
+	// styled always-on-top
+	public readonly record struct ProgramWindow(long Handle, string Title, string AppId, bool IsTopMost);
 
 	// A window's name: the key every per-client setting, cycle group entry and settings-window row uses (the thumbnail
 	// view's Title), and how it came about
 	public readonly struct WindowName
 	{
-		private WindowName(string key, WindowNameKind kind, string program, OtherProgramEntry entry, bool otherTabInFront, bool byAccount = false, bool titleHadCharacter = false)
+		private WindowName(string key, WindowNameKind kind, string program, OtherProgramEntry entry, bool byAccount = false, bool titleHadCharacter = false)
 		{
 			this.ByAccount = byAccount;
 			this.Key = key;
 			this.Kind = kind;
 			this.Program = program;
-			this.Entry = entry?.Name;
-			this.OtherTabInFront = otherTabInFront;
-			this.Background = entry?.Background ?? EntryBackground.Placeholder;
 			this.RestorePosition = entry?.RestorePosition ?? false;
 			this.TitleHadCharacter = titleHadCharacter;
 		}
@@ -56,30 +48,24 @@ namespace EveOPreview.Services
 		public WindowNameKind Kind { get; }
 		// The process name of another program's window; null for an EVE client
 		public string Program { get; }
-		// The entry the window is bound to (WindowNameKind.Entry)
-		public string Entry { get; }
-		// Bound (keep until closed), but the window's title doesn't match its entry now: another tab in front
-		public bool OtherTabInFront { get; }
 		// WindowNameKind.Launched: the launch names the account, not the character, so the key is the account's preset or only
 		// character (the label reads "EVE (Name's account)")
 		public bool ByAccount { get; }
-		// The entry's "while another tab is in front" and "restore this window's position"
-		public EntryBackground Background { get; }
+		// The entry's "restore this window's position"
 		public bool RestorePosition { get; }
 		// The window had a character before its current title (set by ResolveEve)
 		public bool TitleHadCharacter { get; }
 
 		// No preview for this window
 		public bool IsNone => this.Kind == WindowNameKind.None;
-		// The name stands for several windows at once (the program's name), by window handle, as "EVE" does for login screens
+		// The name stands for several windows at once (an entry for every window), by window handle, as "EVE" does for login screens
 		public bool IsShared => this.Kind == WindowNameKind.Program;
 
-		public static WindowName OfTitle(string title, string program, bool titleHadCharacter = false) => new WindowName(title ?? "", WindowNameKind.Title, program, null, false, false, titleHadCharacter);
-		public static WindowName OfEntry(OtherProgramEntry entry, string program, bool otherTabInFront) => new WindowName(entry.Name, WindowNameKind.Entry, program, entry, otherTabInFront);
-		public static WindowName OfProgram(string program) => new WindowName(WindowIdentity.ProgramKey(program), WindowNameKind.Program, program, null, false);
-		public static WindowName NoPreview(string program) => new WindowName(null, WindowNameKind.None, program, null, false);
-		public static WindowName OfRemembered(string character) => new WindowName(character, WindowNameKind.Remembered, null, null, false);
-		public static WindowName OfLaunched(string character, bool byAccount) => new WindowName(character, WindowNameKind.Launched, null, null, false, byAccount);
+		public static WindowName OfTitle(string title, string program, bool titleHadCharacter = false) => new WindowName(title ?? "", WindowNameKind.Title, program, null, false, titleHadCharacter);
+		public static WindowName OfEntry(OtherProgramEntry entry, string program) => new WindowName(entry.Name, WindowIdentity.IsForEveryWindow(entry) ? WindowNameKind.Program : WindowNameKind.Entry, program, entry);
+		public static WindowName NoPreview(string program) => new WindowName(null, WindowNameKind.None, program, null);
+		public static WindowName OfRemembered(string character) => new WindowName(character, WindowNameKind.Remembered, null, null);
+		public static WindowName OfLaunched(string character, bool byAccount) => new WindowName(character, WindowNameKind.Launched, null, null, byAccount);
 	}
 
 	// Why an entry name can't be used (see WindowIdentity.EntryNameProblem)
@@ -89,7 +75,7 @@ namespace EveOPreview.Services
 		Empty,
 		// "EVE", "EVE - …" or "EVE Frontier - …": an EVE client's title, whose settings it would share
 		LooksLikeEve,
-		// A program's name: the name of that program's windows without an entry
+		// A program's name, which only an entry that goes by that program may have
 		ProgramName,
 		// Another entry has it (any program; names are compared without case)
 		Duplicate
@@ -97,141 +83,118 @@ namespace EveOPreview.Services
 
 	// The window-identity layer: which name a window goes by. Pure (no windows, no WinForms, no files), so unit tests can
 	// cover it (tests/unit/WindowIdentity.Tests). One instance, in ThumbnailManager, also keeps the bindings: which window
-	// holds which entry, one window per entry, runtime only.
+	// holds which title entry, one window per entry, runtime only.
 	//
 	// - An EVE client goes by its title, exactly as before, unless "Clients keep their character after logging off" is on
 	//   (the default): then by the last character its window showed, until the window closes (ResolveEve; the
 	//   client-identity design, docs/client-identity 3.3, on its branch). Those bindings (one window per character) are
 	//   in the registry beside the entries' (one window per entry). The launch line as one more input is not built.
-	// - Another program's window (a browser) goes by the entry it is bound to, or by its program's name (every window),
-	//   or gets no preview (only windows with an entry), or goes by its title ("main window only (as before)", which is
-	//   also what a program without an OtherPrograms record gets).
-	//
-	// Stage 2 (a tab per entry, not built): a window would hold several bindings, one per tab, and its key would be the
-	// active tab's entry. The registry below is then keyed by (window, tab); "one window per entry" becomes "one tab per
-	// entry" in IsTaken.
+	// - Another program's window (a browser) goes by the entry that takes it now, or gets no preview (ResolveProgram).
 	public sealed partial class WindowIdentity
 	{
-		// The login screen's title, the nameless entry: never given to another program's window (see Resolve)
+		// The login screen's title, the nameless entry: never given to another program's window (see LooksLikeEve)
 		public const string LoginTitle = "EVE";
 
-		// A window's entry: by its name, and the entry itself, so a rename in the settings window keeps the window (the
-		// name alone finds it again after a profile switch or a reload, which bring new objects)
+		// The title entry a window goes by: the entry itself, so a rename in the settings window keeps the window (its
+		// name finds it again after a profile switch or a reload, which bring new objects)
 		private readonly struct Binding
 		{
 			public Binding(string program, OtherProgramEntry entry)
 			{
 				this.Program = program;
-				this.Entry = entry.Name;
-				this.Same = entry;
+				this.Name = entry.Name;
+				this.Entry = entry;
 			}
 
 			public string Program { get; }
-			public string Entry { get; }
-			public OtherProgramEntry Same { get; }
+			public string Name { get; }
+			public OtherProgramEntry Entry { get; }
 		}
 
 		private readonly Dictionary<long, Binding> _bindings = new Dictionary<long, Binding>();
 
-		// The name a window goes by now; at its discovery and at each change of its title, and when the other programs'
-		// settings change. Binds a window of another program to the first free entry of its program it matches, and lets it
-		// go as the entry says. isEve: the window's process is EVE's (IsEveClient). isHidden: an entry's preview is hidden
-		// (on the Characters page): its window keeps it even with "keep until closed" off, so it never comes back as a
-		// visible preview under another name when its page changes (a hidden entry stays hidden)
-		public WindowName Resolve(long handle, bool isEve, string program, string liveTitle, string appId, IEnumerable<OtherProgramConfiguration> programs,
-			Func<string, bool> isHidden = null)
+		// The names a program's windows go by now, all of them at once (windows: top of the z-order first). Each entry in turn takes
+		// from the windows the ones before it left:
+		// 1. the title entries: a window that goes by one keeps it while its title still matches, and only then; a free one takes
+		//    the top window that matches
+		// 2. the entries for an app window, then the one for the whole program: the window used last, or every one
+		// A window no entry takes gets no preview. An EVE client is never named here: its program has no entries (UsableEntries)
+		public IReadOnlyDictionary<long, WindowName> ResolveProgram(string program, IReadOnlyList<ProgramWindow> windows, IEnumerable<OtherProgramConfiguration> programs)
 		{
-			string title = liveTitle ?? "";
-			if (isEve)
+			List<OtherProgramEntry> entries = WindowIdentity.EntriesOf(programs, program);
+			Dictionary<long, WindowName> names = new Dictionary<long, WindowName>();
+			HashSet<OtherProgramEntry> held = new HashSet<OtherProgramEntry>();
+			foreach (ProgramWindow window in windows)
 			{
-				// The registry is for ResolveEve: this is an EVE client by its title, as before
-				return WindowName.OfTitle(title, null);
-			}
-
-			List<OtherProgramConfiguration> records = (programs ?? Enumerable.Empty<OtherProgramConfiguration>()).Where(record => record != null).ToList();
-			OtherProgramConfiguration record = WindowIdentity.FindProgram(records, program);
-			List<OtherProgramEntry> entries = WindowIdentity.UsableEntries(records)
-				.Where(usable => WindowIdentity.SameProgram(usable.Program, program))
-				.Select(usable => usable.Entry)
-				.ToList();
-
-			if (this._bindings.TryGetValue(handle, out Binding binding))
-			{
-				OtherProgramEntry entry = WindowIdentity.SameProgram(binding.Program, program)
-					? (entries.FirstOrDefault(candidate => object.ReferenceEquals(candidate, binding.Same))
-						?? entries.FirstOrDefault(candidate => string.Equals(candidate.Name, binding.Entry, StringComparison.Ordinal)))
-					: null;
-				if ((entry != null) && !this.IsTaken(program, entry, handle))
+				names[window.Handle] = WindowName.NoPreview(program);
+				if (!this._bindings.TryGetValue(window.Handle, out Binding binding))
 				{
-					this._bindings[handle] = new Binding(program, entry);
-					if (WindowIdentity.Matches(entry, title, appId))
-					{
-						return WindowName.OfEntry(entry, program, false);
-					}
-
-					if (entry.KeepUntilClosed || (isHidden?.Invoke(entry.Name) ?? false))
-					{
-						return WindowName.OfEntry(entry, program, true);
-					}
+					continue;
 				}
 
-				// The entry is gone or renamed, or its window no longer matches it and doesn't keep it
-				this._bindings.Remove(handle);
+				OtherProgramEntry entry = WindowIdentity.SameProgram(binding.Program, program) ? WindowIdentity.EntryOf(binding, entries) : null;
+				this._bindings.Remove(window.Handle);
+				if ((entry != null) && WindowIdentity.Matches(entry, window.Title, window.AppId) && held.Add(entry))
+				{
+					Bind(window, entry);
+				}
 			}
 
 			foreach (OtherProgramEntry entry in entries)
 			{
-				if (!this.IsTaken(program, entry, handle) && WindowIdentity.Matches(entry, title, appId))
+				List<ProgramWindow> matching = windows.Where(window => names[window.Handle].IsNone && WindowIdentity.Matches(entry, window.Title, window.AppId)).ToList();
+				if ((matching.Count == 0) || held.Contains(entry))
 				{
-					this._bindings[handle] = new Binding(program, entry);
-					return WindowName.OfEntry(entry, program, false);
+					continue;
+				}
+
+				if (!entry.IsByProcess)
+				{
+					Bind(matching[0], entry);
+				}
+				else if (WindowIdentity.IsForEveryWindow(entry))
+				{
+					matching.ForEach(window => names[window.Handle] = WindowName.OfEntry(entry, program));
+				}
+				else
+				{
+					// An always-on-top window (a mini player) is above the others without being used
+					ProgramWindow last = matching.Any(window => !window.IsTopMost) ? matching.First(window => !window.IsTopMost) : matching[0];
+					names[last.Handle] = WindowName.OfEntry(entry, program);
 				}
 			}
 
-			switch (OtherProgramPreviews.Effective(record?.Preview ?? OtherProgramPreview.MainWindowOnly))
+			return names;
+
+			void Bind(ProgramWindow window, OtherProgramEntry entry)
 			{
-				case OtherProgramPreview.WithEntry:
-					return WindowName.NoPreview(program);
-				case OtherProgramPreview.EveryWindow:
-					return WindowName.OfProgram(program);
-				default:
-					// As before: by its title. Not by the login screen's name, though: a page titled "EVE" isn't a login
-					// screen (it would get the login place and cycle with the login screens), nor by an empty title
-					return ((title == WindowIdentity.LoginTitle) || (title.Length == 0)) ? WindowName.OfProgram(program) : WindowName.OfTitle(title, program);
+				this._bindings[window.Handle] = new Binding(program, entry);
+				names[window.Handle] = WindowName.OfEntry(entry, program);
 			}
 		}
-		// The window is gone: its entry, if it had one, is free for the next matching window. Returns the program whose
-		// entry was freed, or null
-		public string Forget(long handle)
-		{
-			if (!this._bindings.TryGetValue(handle, out Binding binding))
-			{
-				return null;
-			}
 
+		// The entry of a binding among the title entries there are now, or null when it is gone
+		private static OtherProgramEntry EntryOf(Binding binding, List<OtherProgramEntry> entries)
+		{
+			OtherProgramEntry entry = entries.FirstOrDefault(candidate => object.ReferenceEquals(candidate, binding.Entry))
+				?? entries.FirstOrDefault(candidate => string.Equals(candidate.Name, binding.Name, StringComparison.Ordinal));
+			return ((entry == null) || entry.IsByProcess) ? null : entry;
+		}
+
+		// The windows that go by a title entry
+		public IReadOnlyCollection<long> TitleWindows => this._bindings.Keys;
+
+		// Whether a window may still go by the name it has, with the title it shows now (read only for a title entry's window): false
+		// when a title entry's window stopped matching since its name was worked out
+		public bool IsTitleCurrent(long handle, Func<string> liveTitle)
+		{
+			return !this._bindings.TryGetValue(handle, out Binding binding) || WindowIdentity.TitleContains(liveTitle(), binding.Entry.TitleContains);
+		}
+
+		// The window is gone: its title entry, if it had one, is free
+		public void Forget(long handle)
+		{
 			this._bindings.Remove(handle);
-			return binding.Program;
 		}
-
-		// The entry a window is bound to, or null
-		public string EntryOf(long handle)
-		{
-			return this._bindings.TryGetValue(handle, out Binding binding) ? binding.Entry : null;
-		}
-
-		// Is the entry held by another window (by its name)
-		public bool IsTaken(string program, string entry, long exceptHandle)
-		{
-			return this._bindings.Any(pair => (pair.Key != exceptHandle) && WindowIdentity.SameProgram(pair.Value.Program, program)
-				&& string.Equals(pair.Value.Entry, entry, StringComparison.Ordinal));
-		}
-
-		// Is the entry held by another window: the entry itself (renamed since that window's name was worked out), or its name
-		private bool IsTaken(string program, OtherProgramEntry entry, long exceptHandle)
-		{
-			return this._bindings.Any(pair => (pair.Key != exceptHandle) && WindowIdentity.SameProgram(pair.Value.Program, program)
-				&& (object.ReferenceEquals(pair.Value.Same, entry) || string.Equals(pair.Value.Entry, entry.Name, StringComparison.Ordinal)));
-		}
-
 	}
 }

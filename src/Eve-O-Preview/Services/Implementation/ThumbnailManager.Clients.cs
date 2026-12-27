@@ -28,9 +28,8 @@ namespace EveOPreview.Services
 			List<string> viewsRemoved = new List<string>();
 			// The names with a row in the settings window now: the rows change by the net change (see PublishRowChanges)
 			HashSet<string> listedBefore = this.ListedNames();
-			// Programs whose entry a window let go of this round (closed, or no longer matching): their other windows may
-			// take it now
-			HashSet<string> freedPrograms = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+			// The other programs' windows this round found
+			HashSet<IntPtr> foundOthers = new HashSet<IntPtr>();
 
 			this.SyncKeepCharacters(viewsAdded, viewsRemoved);
 			this.SyncLoginOptOuts(viewsAdded, viewsRemoved);
@@ -49,7 +48,7 @@ namespace EveOPreview.Services
 				{
 					// A vanished EVE client window whose handle this is now counts as closed first, before this window takes the slot
 					this.FreeVanishedHandleTaken(process, viewsRemoved);
-					this.AddOtherProgramWindow(process, viewsAdded, viewsRemoved);
+					this.AddOtherProgramWindow(process, foundOthers);
 					continue;
 				}
 
@@ -89,7 +88,6 @@ namespace EveOPreview.Services
 				if (knownAsOther && sameWindow)
 				{
 					other.Title = process.Title;
-					this.UpdateOtherProgramWindow(process.Handle, other, viewsAdded, viewsRemoved, freedPrograms);
 					continue;
 				}
 
@@ -105,11 +103,7 @@ namespace EveOPreview.Services
 					if (knownAsOther)
 					{
 						this._otherWindows.Remove(process.Handle);
-						string freed = this._identity.Forget(process.Handle.ToInt64());
-						if (freed != null)
-						{
-							freedPrograms.Add(freed);
-						}
+						this._identity.Forget(process.Handle.ToInt64());
 					}
 
 					if (this._thumbnailViews.TryGetValue(process.Handle, out IThumbnailView previous))
@@ -123,7 +117,7 @@ namespace EveOPreview.Services
 					}
 					else
 					{
-						this.AddOtherProgramWindow(process, viewsAdded, viewsRemoved);
+						this.AddOtherProgramWindow(process, foundOthers);
 					}
 					continue;
 				}
@@ -166,15 +160,10 @@ namespace EveOPreview.Services
 
 				if (this._otherWindows.Remove(process.Handle))
 				{
-					string freed = this._identity.Forget(process.Handle.ToInt64());
-					if (freed != null)
-					{
-						freedPrograms.Add(freed);
-					}
-
+					this._identity.Forget(process.Handle.ToInt64());
 					if (!this._thumbnailViews.ContainsKey(process.Handle))
 					{
-						// It had no preview (no entry matched it)
+						// It had no preview (no entry took it)
 						continue;
 					}
 				}
@@ -188,14 +177,10 @@ namespace EveOPreview.Services
 				this.RemoveClientView(view, viewsRemoved);
 			}
 
-			// An entry let go: the next matching window of its program, not bound yet, takes it
-			foreach (string program in freedPrograms)
-			{
-				this.UpdateOtherProgramWindows(program, true, viewsAdded, viewsRemoved);
-			}
+			bool othersChanged = this.NameOtherWindows(foundOthers, viewsAdded, viewsRemoved);
 
 			// Clients logged in, renamed or closed: the next client in the cycle may have changed
-			if ((addedProcesses.Count > 0) || (updatedProcesses.Count > 0) || (removedProcesses.Count > 0))
+			if (othersChanged || (addedProcesses.Count > 0) || (updatedProcesses.Count > 0) || (removedProcesses.Count > 0))
 			{
 				this.UpdatePriorityBoost();
 			}

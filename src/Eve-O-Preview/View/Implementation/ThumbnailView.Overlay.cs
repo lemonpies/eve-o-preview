@@ -108,7 +108,7 @@ namespace EveOPreview.View
 			this.KeepRefusals();
 			this.KeepMarkerStyle();
 			this.ApplyClientLabel();
-			this._overlay.EnableOverlayLabel((this.IsOverlayEnabled || this._placeholder) && this.Visible);
+			this._overlay.EnableOverlayLabel(this.IsOverlayEnabled && this.Visible);
 			this._overlay.ShowStatusEvents(this._config.GameLogEnabled);
 			this._overlay.SetPropertiesOverlayLabel(_config.OverlayLabelFont, _config.OverlayLabelColor, _config.OverlayLabelOutlineColor, _config.OverlayLabelOutlineSize, this.OverlayLabelPlace);
 			this._overlay.SetPropertiesSystemNameLabel(_config.SystemNameLabelFont, _config.SystemNameLabelColor, _config.SystemNameLabelOutlineColor, _config.SystemNameLabelOutlineSize, this.SystemNameLabelPlace);
@@ -127,7 +127,7 @@ namespace EveOPreview.View
 		private bool NeedsOverlayWindow(bool visible)
 		{
 			bool parts = this.IsOverlayEnabled || this._hasClientLabel || this.NeedsOverlayForHighlight() || this._overlay.ShowsCycleGroupIndicator || this.NeedsOverlayForGameLog();
-			return (parts && visible) || (this._preventPreviews.Value && visible) || (this._placeholder && visible);
+			return (parts && visible) || (this._preventPreviews.Value && visible);
 		}
 
 		// The game log's components on the Previews page, Status markers, System name and DPS meter: while one of them is on the window
@@ -214,9 +214,8 @@ namespace EveOPreview.View
 
 			bool wasVisible = this._isOverlayVisible;
 
-			// Only show overlay if enabled AND thumbnail is active/visible. A placeholder always has its label: it is the
-			// only way to tell which entry it stands for
-			this._overlay.EnableOverlayLabel((this.IsOverlayEnabled || this._placeholder) && this.Visible);
+			// Only show overlay if enabled AND thumbnail is active/visible
+			this._overlay.EnableOverlayLabel(this.IsOverlayEnabled && this.Visible);
 			this._overlay.ShowStatusEvents(this._config.GameLogEnabled);
 
 			if (!this._isOverlayVisible && this.NeedsOverlayWindow(this.Visible) && !_config.IsThumbnailDisabled(this.Title))

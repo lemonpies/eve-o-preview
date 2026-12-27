@@ -20,9 +20,9 @@ namespace EveOPreview.Services
 	{
 
 		// A new window's preview, under its name (key): an EVE client's title, or the name another program's window goes by
-		// (other: that window, see AddOtherProgramWindow). firstFound: the window was just found, which is when a window
+		// (other: that window, see NameOtherWindows). firstFound: the window was just found, which is when a window
 		// layout is applied (an EVE client's, or an entry's "Restore this window's position"); never when a window gets a
-		// preview at a title change or a settings change
+		// preview at a title change, a settings change or as the program's last used one
 		private IThumbnailView AddClientView(ProcessInfo process, string key, OtherWindow other, List<string> viewsAdded, bool firstFound, WindowName? eveName = null)
 		{
 			Size initialSize = this._configuration.GetThumbnailSize(key, this._configuration.ThumbnailSize);
@@ -39,7 +39,7 @@ namespace EveOPreview.Services
 			// creation opacity (10%) until the pointer left (review bin 3, p06, finding 10)
 			view.SetOpacity(this._configuration.GetThumbnailOpacity(view.Title));
 
-			// A program's windows without an entry (a shared name) start where Windows puts a new window, one apart
+			// A program's windows that share an entry's name start where Windows puts a new window, one apart
 			// from the other, and are neither placed nor saved from then on, like the login screens (IsManageableThumbnail).
 			// A login screen's goes to the first free spot of the login screens' strip, its own by window (TakeLoginSpot), not
 			// under "EVE" in the clamp cache, where every one had the same spot.
@@ -144,9 +144,10 @@ namespace EveOPreview.Services
 			// A client that just logged in goes from the login spot to its own place now, not only on the next
 			// refresh with no thumbnail hovered (the hovered one itself stays under the pointer until it leaves).
 			// Its own place: its saved one, or with none a free spot next to the others (PlaceNamedPreview); the same for
-			// another program's window that just took an entry (HadNoPlaceOfItsOwn). Any other new name with none saved
-			// (a renamed character, a window named by its title showing another one) stays where it is
-			bool firstOwnPlace = this.HadNoPlaceOfItsOwn(view, oldKey);
+			// another program's window that goes by another entry now (IsPlacedAsNew). A renamed character with none saved
+			// stays where it is
+			bool placedAsNew = this.IsPlacedAsNew(view, oldKey);
+			this._placesAfterHover.Remove(view.Id);
 			if (view.Id != this._hoveredThumbnail)
 			{
 				this.DisableViewEvents();
@@ -155,7 +156,7 @@ namespace EveOPreview.Services
 				if (this.IsManageableThumbnail(view))
 				{
 					Point clamped;
-					if (firstOwnPlace)
+					if (placedAsNew)
 					{
 						clamped = this.PlaceNamedPreview(view, size, view.ThumbnailLocation, viewsAdded, out fromSaved);
 					}
@@ -174,13 +175,21 @@ namespace EveOPreview.Services
 					this.PlaceBatchAgain(viewsAdded);
 				}
 			}
-			else if (firstOwnPlace && this.IsManageableThumbnail(view))
+			else if (placedAsNew && this.IsManageableThumbnail(view))
 			{
 				// The hovered one: its free spot is chosen and kept now (KeepPlacedLocation), and the next refresh with none
 				// hovered moves it there (a saved place it has already is found by that refresh); a preview placed meanwhile
 				// keeps clear of it (FindPreviewSpot). Its size unzoomed: its own, or everyone's
 				Size size = this._configuration.GetThumbnailSize(view.Title, this._configuration.ThumbnailSize);
 				this.PlaceNamedPreview(view, size, view.ThumbnailLocation, viewsAdded, out _);
+			}
+
+			// From an entry's place to a shared name, which has none. The label still tells whether the old name was shared too
+			if (this.IsSharedView(view) && !view.LabelsWindowTitle && (view.Title != oldKey))
+			{
+				this.DisableViewEvents();
+				this.LeaveEntryPlace(view, this._configuration.GetThumbnailSize(view.Title, this._configuration.ThumbnailSize));
+				this.EnableViewEvents();
 			}
 		}
 
@@ -202,6 +211,7 @@ namespace EveOPreview.Services
 			this._gameLog?.WindowGone(view.Id);
 			this.InvalidatePredictionsCache();
 			this._otherProgramWindows.Remove(view.Id);
+			this._placesAfterHover.Remove(view.Id);
 			// A layout kept pending for it goes too, unless another window has the title (a new one is placed anyway)
 			if (!this._thumbnailViews.Values.Any(other => other.Title == view.Title))
 			{
@@ -233,7 +243,7 @@ namespace EveOPreview.Services
 		}
 
 		// We shouldn't manage some thumbnails (like thumbnail of the EVE client sitting on the login screen), nor the ones of a
-		// program's windows without an entry, which share its name: one saved place would pile them all on one spot
+		// program's windows that share an entry's name: one saved place would pile them all on one spot
 		private bool IsManageableThumbnail(IThumbnailView view)
 		{
 			return (view.Title != ThumbnailManager.DEFAULT_CLIENT_TITLE) && !this.IsSharedView(view);

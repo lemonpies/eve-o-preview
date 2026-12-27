@@ -139,17 +139,7 @@ namespace EveOPreview.Services
 
 				bool isDisabled = this._configuration.IsThumbnailDisabled(view.Title);
 
-				// Another program's window bound to an entry while another tab is in front: the entry's choice (a
-				// placeholder by default, the window, or no preview). An entry whose preview is hidden stays hidden,
-				// never a placeholder (see WindowIdentity.PreviewOf)
-				EntryPreview entryPreview = EntryPreview.Live;
-				if (this._otherWindows.TryGetValue(view.Id, out OtherWindow other))
-				{
-					entryPreview = WindowIdentity.PreviewOf(isDisabled, other.Name.OtherTabInFront, other.Name.Background);
-					view.SetPlaceholder(entryPreview == EntryPreview.Placeholder);
-				}
-
-				if (hideAllThumbnails || isDisabled || (entryPreview == EntryPreview.Hidden))
+				if (hideAllThumbnails || isDisabled)
 				{
 					if (view.IsActive)
 					{
@@ -194,6 +184,10 @@ namespace EveOPreview.Services
 						if (this.IsManageableThumbnail(view) && (this._moveAllDragged == IntPtr.Zero))
 						{
 							view.ThumbnailLocation = this.ClampedLayoutLocation(view, size);
+						}
+						else if ((this._moveAllDragged == IntPtr.Zero) && this._placesAfterHover.Remove(view.Id, out Point placeAfterHover))
+						{
+							view.ThumbnailLocation = this.GetClampedThumbnailLocation(placeAfterHover, size);
 						}
 						view.ThumbnailSize = size;
 					}
@@ -450,6 +444,7 @@ namespace EveOPreview.Services
 
 			// A login screen's preview dragged off its spot of the strip lets it go: it stands where it is dropped, unsaved
 			this._loginSpots.Remove(view.Id);
+			this._placesAfterHover.Remove(view.Id);
 			view.Refresh(false);
 			this.EnqueueLocationChange(view);
 		}
@@ -553,6 +548,7 @@ namespace EveOPreview.Services
 			// (ThumbnailViewMoved, which this drag's moves never reach): it stands where it is dropped, unsaved (review,
 			// finding 2)
 			this._loginSpots.Remove(id);
+			this._placesAfterHover.Remove(id);
 			this.ClearMoveAll();
 			await this._mediator.Send(new SaveConfiguration());
 		}
