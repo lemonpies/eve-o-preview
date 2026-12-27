@@ -60,7 +60,7 @@ namespace EveOPreview.View.Windowless.Pages
 		};
 
 		private readonly Dictionary<ProfileImportSection, bool> _sections = new Dictionary<ProfileImportSection, bool>();
-		private readonly HashSet<string> _ticked = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+		private readonly HashSet<string> _ticked = new HashSet<string>(StringComparer.Ordinal);
 		private readonly HashSet<CheckBoxElement> _wiredTicks = new HashSet<CheckBoxElement>();
 		private readonly Dictionary<string, bool> _cutPaths = new Dictionary<string, bool>(StringComparer.Ordinal);
 
@@ -189,7 +189,7 @@ namespace EveOPreview.View.Windowless.Pages
 			this._shown = report;
 			if (this.IsSeveral)
 			{
-				this._selected = report.AvailableProfiles.FirstOrDefault(p => string.Equals(p, report.DefaultProfileName, StringComparison.OrdinalIgnoreCase))
+				this._selected = report.AvailableProfiles.FirstOrDefault(p => string.Equals(p, report.DefaultProfileName, StringComparison.Ordinal))
 					?? report.AvailableProfiles[0];
 				this._ticked.Add(this._selected);
 				this._shown = report.GetReportForProfile(this._selected);

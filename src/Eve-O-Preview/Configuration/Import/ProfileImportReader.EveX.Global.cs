@@ -110,7 +110,7 @@ namespace EveOPreview.Configuration.Import
 					continue;
 				}
 
-				string title = ProfileImportHelpers.NormalizeClientTitle(annotation.Name);
+				string title = NormalizeEveXTitle(annotation.Name);
 				labels[title] = ThumbnailConfiguration.CapClientLabel(text);
 				kept.Add(new ProfileImportEntry(ProfileImportSection.PerClient, $"PerClientLabels[{title}]", ImportEntryKind.Kept, null, labels[title], null, null));
 			}

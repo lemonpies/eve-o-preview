@@ -23,6 +23,9 @@ namespace EveOPreview.Configuration.Import
 		private readonly Dictionary<string, Dictionary<string, string>> _sections =
 			new Dictionary<string, Dictionary<string, string>>(StringComparer.OrdinalIgnoreCase);
 
+		// "Section/Key" -> the value as the file has it, its quotes and escapes still in it: a list's items can only be told apart there
+		private readonly Dictionary<string, string> _rawValues = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+
 		private readonly List<string> _unreadableLines = new List<string>();
 		private int _omittedUnreadableLinesCount;
 
@@ -54,8 +57,8 @@ namespace EveOPreview.Configuration.Import
 
 			for (int i = 0; i < lines.Length; i++)
 			{
-				string line = lines[i].Trim();
-				if (line.Length == 0 || line.StartsWith(";") || line.StartsWith("#"))
+				string line = WithoutComment(lines[i].Trim());
+				if (line.Length == 0 || line.StartsWith("#"))
 				{
 					continue;
 				}
@@ -112,12 +115,45 @@ namespace EveOPreview.Configuration.Import
 				{
 					// Qt's "no value": the key counts as not in the file
 					dict.Remove(unescapedKey);
+					this._rawValues.Remove(section + "/" + unescapedKey);
 				}
 				else
 				{
 					dict[unescapedKey] = unquotedVal;
+					this._rawValues[section + "/" + unescapedKey] = rawVal;
 				}
 			}
+		}
+
+		// A line up to its comment, as QSettings reads it: a semicolon outside quotes starts one, also behind a value. QSettings quotes every
+		// value it writes a semicolon in
+		private static string WithoutComment(string line)
+		{
+			int end = IndexOutsideQuotes(line, ';', 0);
+			return end < 0 ? line : line.Substring(0, end).TrimEnd();
+		}
+
+		// The first place of a character from start on that is in no quotes, or -1. A backslash takes the character after it along
+		private static int IndexOutsideQuotes(string text, char wanted, int start)
+		{
+			bool isQuoted = false;
+			for (int i = start; i < text.Length; i++)
+			{
+				if (text[i] == '\\')
+				{
+					i++;
+				}
+				else if (text[i] == '"')
+				{
+					isQuoted = !isQuoted;
+				}
+				else if (text[i] == wanted && !isQuoted)
+				{
+					return i;
+				}
+			}
+
+			return -1;
 		}
 
 		// A key as QSettings writes it: a letter up to U+00FF outside A-Z, a-z, 0-9, "_", "-" and "." is %XX (its code, not UTF-8), a later one
@@ -294,6 +330,34 @@ namespace EveOPreview.Configuration.Import
 			}
 
 			return false;
+		}
+
+		// The items of a list. A comma inside an item's quotes belongs to the item: "Smith, John", Rhea Falk is two names
+		public bool TryGetList(string section, string key, out IReadOnlyList<string> items)
+		{
+			items = null;
+			if (!this._rawValues.TryGetValue(section + "/" + key, out string raw))
+			{
+				return false;
+			}
+
+			List<string> read = new List<string>();
+			int start = 0;
+			while (start <= raw.Length)
+			{
+				int comma = IndexOutsideQuotes(raw, ',', start);
+				int end = comma < 0 ? raw.Length : comma;
+				string item = UnquoteValue(raw.Substring(start, end - start));
+				if (!string.IsNullOrWhiteSpace(item))
+				{
+					read.Add(item);
+				}
+
+				start = end + 1;
+			}
+
+			items = read;
+			return true;
 		}
 
 		public string GetString(string section, string key, string defaultValue = "")

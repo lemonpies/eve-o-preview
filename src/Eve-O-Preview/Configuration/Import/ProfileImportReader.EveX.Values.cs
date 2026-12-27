@@ -3,16 +3,28 @@ using System.Collections.Generic;
 using System.Drawing;
 using System.Globalization;
 using System.Linq;
+using System.Text.RegularExpressions;
 using EveOPreview.Configuration.Implementation;
 using Newtonsoft.Json.Linq;
 
 namespace EveOPreview.Configuration.Import
 {
-	// How EVE-X-Preview and EVE MultiPreview write a value: on/off, opacity, colours and hotkeys
+	// How EVE-X-Preview and EVE MultiPreview write a value: a character's name, on/off, opacity, colours, the font and hotkeys
 	public static partial class ProfileImportReader
 	{
 		// A switch that is off in the file with values behind it: they are not taken, and the report says so
 		internal const string TurnedOffDetail = "turned off in the file";
+
+		// What stands before a character's name in a file. Both programs save the name alone, but EVE-X-Preview's CleanTitle leaves the " - " of a
+		// window title before a name whose first letter is outside ASCII, and a player types the title's start in several ways. "EVE-" without a
+		// space is one only in capitals: "Eve-Marie Falk" is a name
+		private static readonly Regex EveXTitleStart = new Regex(@"^(?:EVE-|(?i:eve)\s*-\s+|(?i:eve)\s+-|-\s+)\s*(?=\S)", RegexOptions.CultureInvariant);
+
+		// The window title of a character the file names ("EVE - Name")
+		private static string NormalizeEveXTitle(string rawName)
+		{
+			return ProfileImportHelpers.NormalizeClientTitle(EveXTitleStart.Replace(rawName.Trim(), string.Empty));
+		}
 
 		// The global settings every EVE MultiPreview file has (its AutoHotkey versions' too) and no EVE-X-Preview file
 		private static readonly string[] MultiPreviewKeys = { "ThumbnailAnnotations", "LockPositions", "HideActiveThumbnail", "CharSelect_CyclingEnabled" };
@@ -77,6 +89,23 @@ namespace EveOPreview.Configuration.Import
 			return ProfileImportHelpers.TryParseColor(text, out color);
 		}
 
+		// ThumbnailTextFont and ThumbnailTextSize -> OverlayLabelFont. What the file leaves out of the two is EVE-O's own default
+		private static void TakeEveXFont(JObject thumbSettings, JObject eveoRoot, List<ProfileImportEntry> changed, List<ProfileImportEntry> dropped)
+		{
+			string family = thumbSettings["ThumbnailTextFont"]?.ToString();
+			bool hasSize = TryReadProperty(thumbSettings, "ThumbnailTextSize", ProfileImportSection.ColorsAndOverlay, dropped, out float stored);
+			if (string.IsNullOrWhiteSpace(family) && !hasSize)
+			{
+				return;
+			}
+
+			// An infinite, huge or non-positive size would make the Font below throw, in its fallback too
+			float size = hasSize ? ImportedFontSizeOrDefault(stored) : ThumbnailLimits.DefaultFontSize;
+			Font font = ProfileImportHelpers.ImportedFont(family, size, FontStyle.Bold);
+			eveoRoot["OverlayLabelFont"] = JToken.FromObject(font);
+			changed.Add(new ProfileImportEntry(ProfileImportSection.ColorsAndOverlay, "ThumbnailTextFont/Size", ImportEntryKind.Changed, string.Create(CultureInfo.InvariantCulture, $"{family ?? "default"} {size}pt"), string.Create(CultureInfo.InvariantCulture, $"{font.FontFamily.Name} {font.Size}pt"), "converted", "converted to OverlayLabelFont"));
+		}
+
 		// Custom Colors -> PerClientActiveClientHighlightColor: the lists stand under cColors, one place per character, and count only while
 		// cColorActive is on
 		private static Dictionary<string, Color> ReadEveXCustomColors(JToken customColors, List<ProfileImportEntry> kept, List<ProfileImportEntry> dropped)
@@ -114,7 +143,7 @@ namespace EveOPreview.Configuration.Import
 					continue;
 				}
 
-				characters.Add((i, ProfileImportHelpers.NormalizeClientTitle(rawName)));
+				characters.Add((i, NormalizeEveXTitle(rawName)));
 			}
 
 			if (characters.Count == 0)
@@ -128,11 +157,20 @@ namespace EveOPreview.Configuration.Import
 				return highlight;
 			}
 
+			// A character's first place counts, whatever it holds: EVE-X-Preview stops looking there (CustomColorsGet)
+			HashSet<string> seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 			foreach ((int index, string title) in characters)
 			{
+				bool isFirst = seen.Add(title);
 				string raw = ColorAt(lists["Bordercolor"], index);
 				if (string.IsNullOrWhiteSpace(raw))
 				{
+					continue;
+				}
+
+				if (!isFirst)
+				{
+					dropped.Add(new ProfileImportEntry(ProfileImportSection.PerClient, $"PerClientActiveClientHighlightColor[{title}]", ImportEntryKind.Dropped, raw, null, "unparseable", "the character is listed twice: the first entry is kept"));
 					continue;
 				}
 

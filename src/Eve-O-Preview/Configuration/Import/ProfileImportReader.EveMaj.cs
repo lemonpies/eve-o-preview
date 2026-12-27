@@ -99,10 +99,49 @@ namespace EveOPreview.Configuration.Import
 					EveMajConversion.MoveTextKeys(thumbnail, "systemName", "systemNameText", "showSystemName", "useUniqueSystemColors");
 				}
 
+				if (this._formatVersion < 10)
+				{
+					this.MoveDamageColors(thumbnail);
+				}
+
 				// Before format 5 an untouched border colour was written out as the accent colour of a new profile
 				if ((this._formatVersion < 5) && EveMajConversion.TryParseMajColor(thumbnail["borderColor"], out Color border) && (border.ToArgb() == EveMajConversion.DefaultAccent))
 				{
 					thumbnail.Remove("borderColor");
+				}
+			}
+
+			// The damage meter's two colours: under thumbnail.combatText itself up to format 9 (in snake_case up to 8), and in the combat section up
+			// to 7. Only the colours, as in the later formats: the meter stays off, and the other keys are left to be reported
+			private void MoveDamageColors(JObject thumbnail)
+			{
+				JObject tracker = EveMajConversion.Section(this._root, "combat");
+				foreach (string text in new[] { "incoming", "outgoing" })
+				{
+					JObject color = new JObject();
+					if (thumbnail["combatText"] is JObject combat)
+					{
+						EveMajConversion.MoveKey(combat, text + "Color", color, "color");
+						EveMajConversion.MoveKey(combat, text + "_color", color, "color");
+					}
+
+					EveMajConversion.MoveKey(tracker, text + "_color", color, "color");
+					if (!color.HasValues)
+					{
+						continue;
+					}
+
+					if (!(thumbnail["combatText"] is JObject combatText))
+					{
+						thumbnail["combatText"] = combatText = new JObject();
+					}
+
+					if (!(combatText[text] is JObject section))
+					{
+						combatText[text] = section = new JObject();
+					}
+
+					EveMajConversion.MoveKey(color, "color", section, "color");
 				}
 			}
 

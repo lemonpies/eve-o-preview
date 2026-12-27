@@ -19,14 +19,19 @@ namespace EveOPreview.Configuration.Import
 		// The value of the "app" key EVE-Maj Preview writes in each profile and asks for when it reads one
 		private const string EveMajApp = "eve-maj-preview";
 
-		// Keys of EVE-Maj Preview's global.settings.json, which has no "app" key; two of them together are that file
+		// EVE-Maj Preview's file of its own settings, and keys of it, its early versions' too. It has no "app" key; two of the keys together
+		// are that file under any name, one is under its own name
+		private const string EveMajAppSettingsFile = "global.settings.json";
+
 		private static readonly string[] EveMajAppSettingsKeys = new[]
 		{
 			"lastUsedProfile",
 			"protocolLinks",
 			"cpuPriority",
 			"profileSwitchHotkeys",
-			"logNameKey"
+			"logNameKey",
+			"logLevel",
+			"advancedMode"
 		};
 
 		private static readonly string[] EveOPlusSignatures = new[]
@@ -44,6 +49,9 @@ namespace EveOPreview.Configuration.Import
 			"MinimizeAllClientsHotkey",
 			"ToggleHideActiveClientsHotkey"
 		};
+
+		// The refusal of a file that holds nothing any reader knows
+		internal const string NoKnownKeysReason = "Not an EVE-O profile (no known configuration keys found).";
 
 		public static bool Detect(JObject root, string sourcePath, out string dialect, out string refusalReason)
 		{
@@ -70,14 +78,15 @@ namespace EveOPreview.Configuration.Import
 				return true;
 			}
 
-			if (EveMajAppSettingsKeys.Count(key => root[key] != null) >= 2)
+			string fileName = !string.IsNullOrEmpty(sourcePath) ? Path.GetFileName(sourcePath) : "";
+			int eveMajKeys = EveMajAppSettingsKeys.Count(key => root[key] != null);
+			if (eveMajKeys >= 2 || (eveMajKeys == 1 && fileName.Equals(EveMajAppSettingsFile, StringComparison.OrdinalIgnoreCase)))
 			{
 				refusalReason = "EVE-Maj app settings, not a profile";
 				return false;
 			}
 
 			// 1. Refuse EveOPlus global app settings files
-			string fileName = !string.IsNullOrEmpty(sourcePath) ? Path.GetFileName(sourcePath) : "";
 			if (fileName.Equals("EVE-O Preview.settings.json", StringComparison.OrdinalIgnoreCase) ||
 				fileName.EndsWith(".settings.json", StringComparison.OrdinalIgnoreCase))
 			{
@@ -165,7 +174,7 @@ namespace EveOPreview.Configuration.Import
 				return true;
 			}
 
-			refusalReason = "Not an EVE-O profile (no known configuration keys found).";
+			refusalReason = NoKnownKeysReason;
 			return false;
 		}
 
@@ -231,7 +240,7 @@ namespace EveOPreview.Configuration.Import
 				return true;
 			}
 
-			refusalReason = "Not an EVE-O profile (no known configuration keys found).";
+			refusalReason = NoKnownKeysReason;
 			return false;
 		}
 	}

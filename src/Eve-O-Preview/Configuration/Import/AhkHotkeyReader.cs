@@ -9,6 +9,8 @@ namespace EveOPreview.Configuration.Import
 {
 	public static class AhkHotkeyReader
 	{
+		private const string WindowsKeyRefusal = "Windows key modifier is not supported";
+
 		// AutoHotkey's names of keys that Windows Forms names otherwise. The punctuation keys stand at their US places, as EVE MultiPreview
 		// reads and writes them. NumpadEnter has no Keys value of its own and is refused: read as Enter it would take the main Enter key
 		private static readonly FrozenDictionary<string, string> AhkKeyNames = new Dictionary<string, Keys>
@@ -75,7 +77,7 @@ namespace EveOPreview.Configuration.Import
 
 				if (isWinKey)
 				{
-					refusalReason = "Windows key modifier is not supported";
+					refusalReason = WindowsKeyRefusal;
 					return false;
 				}
 
@@ -87,7 +89,7 @@ namespace EveOPreview.Configuration.Import
 
 				if (second.Contains("#"))
 				{
-					refusalReason = "Windows key modifier is not supported";
+					refusalReason = WindowsKeyRefusal;
 					return false;
 				}
 
@@ -104,7 +106,7 @@ namespace EveOPreview.Configuration.Import
 			// 2. The Windows key check. A leading '*' (the key acts with any modifier held too) is left off below: the key itself is taken
 			if (trimmed.Contains("#"))
 			{
-				refusalReason = "Windows key modifier is not supported";
+				refusalReason = WindowsKeyRefusal;
 				return false;
 			}
 
@@ -164,6 +166,12 @@ namespace EveOPreview.Configuration.Import
 				}
 			}
 
+			if (normalizedTokens.Exists(IsWindowsKey))
+			{
+				refusalReason = WindowsKeyRefusal;
+				return false;
+			}
+
 			return ProfileImportHelpers.TryHotkeyOf(string.Join("+", normalizedTokens), _ => $"unparseable hotkey '{rawOriginal}'", out keys, out formatted, out refusalReason);
 		}
 
@@ -176,6 +184,12 @@ namespace EveOPreview.Configuration.Import
 			if (string.IsNullOrWhiteSpace(keyName))
 			{
 				refusalReason = $"unparseable hotkey '{rawOriginal}'";
+				return false;
+			}
+
+			if (IsWindowsKey(keyName.Trim()))
+			{
+				refusalReason = WindowsKeyRefusal;
 				return false;
 			}
 
@@ -270,6 +284,12 @@ namespace EveOPreview.Configuration.Import
 
 			keyName = input;
 			return false;
+		}
+
+		// The Windows key as the key itself (LWin, RWin), which no EVE-O hotkey can have
+		private static bool IsWindowsKey(string token)
+		{
+			return IsAhkModifierKey(token, out _, out bool isWinKey) && isWinKey;
 		}
 
 		private static bool IsAhkModifierKey(string token, out string modifierName, out bool isWinKey)
