@@ -35,7 +35,8 @@ namespace EveOPreview.Services
 
 	// Which key the player is most likely to press next, without any windows or WinForms. ThumbnailManager.PredictNextClients
 	// hands over the keys in use and the client each would switch to; the stack order, the prewarm and the priority boost
-	// prepare those clients in this order, the most likely first:
+	// prepare those clients in this order, the most likely first (the stack order puts the client to go back to before them
+	// while the player goes back and forth between two clients, see ThumbnailManager.PutReturnFirst):
 	// 1. the cycle keys of the groups the client in front is in: the most recently used first, then forward before
 	//    backward, then profile order
 	// 2. every other key, the most recently used first: the other groups' cycle keys and the clients' own hotkeys (such as

@@ -166,6 +166,14 @@ namespace EveOPreview.Services
 		// With nothing else changed, a settled stack is looked at this often: for a window another program raised or moved
 		// without taking the foreground
 		private const int STACK_LOOK_MS = 200;
+		// The client in front, the one in front before it, and how many switches in a row went straight back to the client
+		// just left (see NoteStackFront)
+		private IntPtr _stackFront;
+		private IntPtr _stackLeft;
+		private int _stackReturns;
+		// From this many on the player goes back and forth between two clients. One alone is as often a sweep turning
+		// round (1, 2, 3, 2, 1), where the client after it is the next one in that direction
+		private const int STACK_RETURNS = 2;
 #endif
 		// The previewed windows that are not EVE clients (another program's window in ExecutablesToPreview, such as a
 		// browser), by their process name when found. The stack order moves nothing around them (see KeepStackOrder), and

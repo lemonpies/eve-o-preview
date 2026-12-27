@@ -27,6 +27,7 @@ namespace EveOPreview.Services
 		//   their stack, the most likely first, at most STACK_MAX_DEPTH deep. A stack is the pile of clients on one spot
 		//   (usually one monitor), so a client on another monitor goes under the last client shown there. This repairs
 		//   the order at once after any detour (FC hotkey, another group's key, backward key, alt-tab)
+		// - while the player goes back and forth between two clients, the one to go back to goes first (see PutReturnFirst)
 		// SetActive can then uncover the next client at the key press even while it is busy. Moves happen only while the
 		// active client really is in front, and only under an EVE client's window that is on top, so they stay hidden.
 		// Another program's window previewed through ExecutablesToPreview (such as a browser) may cover the clients only
@@ -56,6 +57,7 @@ namespace EveOPreview.Services
 				this._stackSettled = null;
 				return;
 			}
+			this.NoteStackFront(active);
 
 			// Another program's window in front: the clients left sink no further, since they would show where it doesn't
 			// cover them
@@ -102,6 +104,7 @@ namespace EveOPreview.Services
 					targets.Add(next);
 				}
 			}
+			this.PutReturnFirst(targets);
 
 			if (targets.Count == 0)
 			{
@@ -181,6 +184,41 @@ namespace EveOPreview.Services
 		}
 
 #if !LINUX
+		// Counts the switches in a row that went straight back to the client just left. Only a client that really is in
+		// front counts, so a switch Windows refused doesn't; a switch to any other client ends the run at once
+		private void NoteStackFront(IntPtr active)
+		{
+			if (this._stackFront == active)
+			{
+				return;
+			}
+
+			this._stackReturns = (this._stackLeft == active) ? this._stackReturns + 1 : 0;
+			this._stackLeft = this._stackFront;
+			this._stackFront = active;
+		}
+
+		// The keys' ranking puts the next client in the same direction first (KeyRanking), so each switch back would have two
+		// clients over its target, and the one between could show for a frame while they sink. Going back and forth, the client
+		// to go back to is placed directly under the one in front instead: nothing lies between the two. Only the order of the
+		// clients the keys go to changes, and only here: the priority boost and the prewarm keep the keys' ranking, so with the
+		// prewarm on the client it prepares stays first
+		private void PutReturnFirst(List<IThumbnailView> targets)
+		{
+			if ((this._stackReturns < ThumbnailManager.STACK_RETURNS) || this.PrewarmEnabled)
+			{
+				return;
+			}
+
+			int at = targets.FindIndex(t => t.Id == this._stackLeft);
+			if (at > 0)
+			{
+				IThumbnailView back = targets[at];
+				targets.RemoveAt(at);
+				targets.Insert(0, back);
+			}
+		}
+
 		private void SinkClient(IntPtr handle)
 		{
 			// Only EVE clients sink: another program's window (a browser) over the new client, or the one just left, stays
