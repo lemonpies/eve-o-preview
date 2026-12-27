@@ -234,6 +234,12 @@ namespace EveOPreview.Configuration.Import
 				return ReadEveX(root, sourcePath).WithBrokenSettings(brokenSettings);
 			}
 
+			// EVE-Maj Preview has a dedicated reader
+			if (dialect == ProfileImportDialect.EveMaj)
+			{
+				return ReadEveMaj(root, sourcePath).WithBrokenSettings(brokenSettings);
+			}
+
 			List<ProfileImportEntry> kept = new List<ProfileImportEntry>();
 			List<ProfileImportEntry> changed = new List<ProfileImportEntry>();
 			List<ProfileImportEntry> dropped = new List<ProfileImportEntry>();
