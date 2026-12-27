@@ -316,7 +316,7 @@ namespace EveOPreview.Configuration.Import
 				AddApmOtherPrograms(otherPrograms, eveoRoot);
 			}
 
-			ConvertApmLoginPreviews(reader, eveoRoot, kept, changed);
+			ConvertApmLoginPreviews(reader, eveoRoot, kept);
 
 			// Hidden characters -> DisableThumbnail
 			Dictionary<string, bool> disableThumbnail = new Dictionary<string, bool>(StringComparer.OrdinalIgnoreCase);
@@ -469,6 +469,13 @@ namespace EveOPreview.Configuration.Import
 			{
 				eveoRoot["ShowThumbnailOverlays"] = showName;
 				changed.Add(new ProfileImportEntry(ProfileImportSection.ColorsAndOverlay, "overlay/showCharacterName", ImportEntryKind.Changed, showName.ToString(), showName.ToString(), "renamed", "renamed to ShowThumbnailOverlays"));
+			}
+
+			if (reader.TryGetColor("overlay", "characterNameColor", out Color nameColor))
+			{
+				eveoRoot["OverlayLabelColor"] = JToken.FromObject(nameColor);
+				string nameColorText = FormatValue(nameColor);
+				changed.Add(new ProfileImportEntry(ProfileImportSection.ColorsAndOverlay, "overlay/characterNameColor", ImportEntryKind.Changed, nameColorText, nameColorText, "renamed", "renamed to OverlayLabelColor"));
 			}
 
 			ConvertApmLabelLook(reader, "characterName", "OverlayLabel", eveoRoot, changed, dropped);

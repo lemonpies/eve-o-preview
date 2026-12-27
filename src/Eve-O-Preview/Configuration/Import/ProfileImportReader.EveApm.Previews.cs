@@ -10,39 +10,37 @@ namespace EveOPreview.Configuration.Import
 	// What an EVE-APM file says of the previews other than the characters': the names' look, the login screens and the other programs
 	public static partial class ProfileImportReader
 	{
+		// A value EVE-O takes as EVE-APM saved it, reported under EVE-O's own key: the import window's Summary names a setting by that key, and
+		// would write EVE-APM's key out in English words in every language
+		private static void KeepApmValue(ProfileImportSection reportSection, string target, JToken value, string text, JObject eveoRoot, List<ProfileImportEntry> kept)
+		{
+			eveoRoot[target] = value;
+			kept.Add(new ProfileImportEntry(reportSection, target, ImportEntryKind.Kept, null, text, null, null));
+		}
+
 		// An on/off setting that is off in EVE-APM until the player switches it on, also when the file doesn't hold it, and on by default in EVE-O
 		private static void ConvertApmFlag(QtIniReader reader, string section, string key, string target, ProfileImportSection reportSection,
-			JObject eveoRoot, List<ProfileImportEntry> kept, List<ProfileImportEntry> changed)
+			JObject eveoRoot, List<ProfileImportEntry> kept)
 		{
-			if (reader.TryGetBool(section, key, out bool value))
-			{
-				changed.Add(new ProfileImportEntry(reportSection, $"{section}/{key}", ImportEntryKind.Changed, value.ToString(), value.ToString(), "renamed", $"renamed to {target}"));
-			}
-			else
-			{
-				kept.Add(new ProfileImportEntry(reportSection, target, ImportEntryKind.Kept, null, value.ToString(), null, null));
-			}
-
-			eveoRoot[target] = value;
+			bool value = reader.TryGetBool(section, key, out bool saved) && saved;
+			KeepApmValue(reportSection, target, value, value.ToString(), eveoRoot, kept);
 		}
 
 		// Only the switch and the look: whether EVE-O may read the logs the name comes from stays the player's own answer
 		private static void ConvertApmSystemName(QtIniReader reader, JObject eveoRoot, List<ProfileImportEntry> kept, List<ProfileImportEntry> changed, List<ProfileImportEntry> dropped)
 		{
-			ConvertApmFlag(reader, "overlay", "showSystemName", "GameLogSystemName", ProfileImportSection.ColorsAndOverlay, eveoRoot, kept, changed);
+			ConvertApmFlag(reader, "overlay", "showSystemName", "GameLogSystemName", ProfileImportSection.ColorsAndOverlay, eveoRoot, kept);
+			if (reader.TryGetColor("overlay", "systemNameColor", out Color color))
+			{
+				KeepApmValue(ProfileImportSection.ColorsAndOverlay, "SystemNameLabelColor", JToken.FromObject(color), FormatValue(color), eveoRoot, kept);
+			}
+
 			ConvertApmLabelLook(reader, "systemName", "SystemNameLabel", eveoRoot, changed, dropped);
 		}
 
-		// The colour, font and place of one of EVE-APM's two texts on a preview (characterName, systemName), as EVE-O's settings of that label
+		// The font and place of one of EVE-APM's two texts on a preview (characterName, systemName), as EVE-O's settings of that label
 		private static void ConvertApmLabelLook(QtIniReader reader, string source, string label, JObject eveoRoot, List<ProfileImportEntry> changed, List<ProfileImportEntry> dropped)
 		{
-			if (reader.TryGetColor("overlay", source + "Color", out Color color))
-			{
-				eveoRoot[label + "Color"] = JToken.FromObject(color);
-				string text = FormatValue(color);
-				changed.Add(new ProfileImportEntry(ProfileImportSection.ColorsAndOverlay, $"overlay/{source}Color", ImportEntryKind.Changed, text, text, "renamed", $"renamed to {label}Color"));
-			}
-
 			if (reader.TryGetString("overlay", source + "Font", out string fontText))
 			{
 				Font font = ParseApmFont(fontText);
@@ -86,17 +84,14 @@ namespace EveOPreview.Configuration.Import
 		}
 
 		// EVE-APM shows the login screens' previews unless the file says no
-		private static void ConvertApmLoginPreviews(QtIniReader reader, JObject eveoRoot, List<ProfileImportEntry> kept, List<ProfileImportEntry> changed)
+		private static void ConvertApmLoginPreviews(QtIniReader reader, JObject eveoRoot, List<ProfileImportEntry> kept)
 		{
 			bool hidden = reader.TryGetBool("thumbnail", "showNotLoggedInClients", out bool shown) && !shown;
-			eveoRoot["HideLoginClientThumbnail"] = hidden;
-			kept.Add(new ProfileImportEntry(ProfileImportSection.Previews, "HideLoginClientThumbnail", ImportEntryKind.Kept, null, hidden.ToString(), null, null));
+			KeepApmValue(ProfileImportSection.Previews, "HideLoginClientThumbnail", hidden, hidden.ToString(), eveoRoot, kept);
 
 			if (reader.TryGetPoint("thumbnail", "notLoggedInReferencePosition", out Point place))
 			{
-				eveoRoot["LoginThumbnailLocation"] = JToken.FromObject(place);
-				string text = FormatValue(place);
-				changed.Add(new ProfileImportEntry(ProfileImportSection.Previews, "thumbnail/notLoggedInReferencePosition", ImportEntryKind.Changed, text, text, "renamed", "renamed to LoginThumbnailLocation"));
+				KeepApmValue(ProfileImportSection.Previews, "LoginThumbnailLocation", JToken.FromObject(place), FormatValue(place), eveoRoot, kept);
 			}
 		}
 

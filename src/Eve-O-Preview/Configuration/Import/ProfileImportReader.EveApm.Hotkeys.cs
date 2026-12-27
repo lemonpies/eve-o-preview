@@ -246,11 +246,10 @@ namespace EveOPreview.Configuration.Import
 
 			if (reader.TryGetBool("hotkey", "onlyWhenEVEFocused", out bool onlyWhenFocused))
 			{
-				eveoRoot["ContextualDisable"] = onlyWhenFocused;
-				changed.Add(new ProfileImportEntry(ProfileImportSection.CycleAndHotkeys, "hotkey/onlyWhenEVEFocused", ImportEntryKind.Changed, onlyWhenFocused.ToString(), onlyWhenFocused.ToString(), "renamed", "renamed to ContextualDisable"));
+				KeepApmValue(ProfileImportSection.CycleAndHotkeys, "ContextualDisable", onlyWhenFocused, onlyWhenFocused.ToString(), eveoRoot, kept);
 			}
 
-			ConvertApmFlag(reader, "hotkey", "wildcardMode", "SwitchKeysWithHeldModifiers", ProfileImportSection.CycleAndHotkeys, eveoRoot, kept, changed);
+			ConvertApmFlag(reader, "hotkey", "wildcardMode", "SwitchKeysWithHeldModifiers", ProfileImportSection.CycleAndHotkeys, eveoRoot, kept);
 		}
 
 		// What EVE-O has no setting for, reported when the player used it
