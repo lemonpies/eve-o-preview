@@ -22,6 +22,9 @@ namespace EveOPreview.Services.Diagnostics
 
 		// The columns of the logs that hold a client's title and nothing else, by the names in their header rows
 		private static readonly string[] TitleColumns = { "client", "from", "to", "target", "in_front" };
+		// Never a window's title: the words HotkeyHold.Check writes in in_front for a window that is no client's, which stand in the logs' own
+		// lines too, and the user's folder, which is all UserProfilePath.Hide leaves of some titles and starts other paths as well
+		private static readonly HashSet<string> NotTitles = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "EVE-O", "desktop", "another application", "%USERPROFILE%" };
 		// The first column of every log's header row
 		private static readonly string[] FirstColumns = { "time", "key_time" };
 		// A title inside a detail: of the window log's rows (ThumbnailManager.VanishGrace), and of the prewarm log's, where it is the last value
@@ -91,13 +94,17 @@ namespace EveOPreview.Services.Diagnostics
 				return;
 			}
 
-			string known = named.FirstOrDefault(text => this._windows.ContainsKey(text));
+			string known = named.Concat(named.Select(UserProfilePath.Hide)).FirstOrDefault(text => this._windows.ContainsKey(text));
 			string stand = (known != null) ? this._windows[known] : WindowStand + (++this._windowCount).ToString(CultureInfo.InvariantCulture);
 			foreach (string text in added)
 			{
-				// The logs cut a title: the part they hold is the same window
+				// The logs cut a title, and CsvLog.Write then hides the user's folder in the line: what they hold is the same window
 				this._windows[text] = stand;
-				this._windows.TryAdd(CsvLog.Cut(text).Trim(), stand);
+				string cut = CsvLog.Cut(text);
+				foreach (string logged in new[] { cut, UserProfilePath.Hide(text), UserProfilePath.Hide(cut) }.Select(form => form.Trim()).Where(DiagnosticsNames.IsWindowName))
+				{
+					this._windows.TryAdd(logged, stand);
+				}
 			}
 
 			this.Forget();
@@ -234,10 +241,10 @@ namespace EveOPreview.Services.Diagnostics
 			return @"(?<![\p{L}\p{N}])" + pattern + @"(?![\p{L}\p{N}])";
 		}
 
-		// Not the login screens' title, and not a pattern that says nothing of a window ("*": every window)
+		// Not the login screens' title, not one of NotTitles, and not a pattern that says nothing of a window ("*": every window)
 		private static bool IsWindowName(string text)
 		{
-			return !string.IsNullOrWhiteSpace(text) && (text.Trim(' ', '*').Length > 0) && (KnownCharacters.KindOf(text) == KnownCharacterKind.OtherProgram);
+			return !string.IsNullOrWhiteSpace(text) && (text.Trim(' ', '*').Length > 0) && !DiagnosticsNames.NotTitles.Contains(text.Trim()) && (KnownCharacters.KindOf(text) == KnownCharacterKind.OtherProgram);
 		}
 
 		private bool StartsWithACharacter(string name)
