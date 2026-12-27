@@ -498,19 +498,17 @@ namespace EveOPreview.View.Windowless.Pages
 			this.ShowStep(step == Step.PreviewSettings && !markers ? Step.LoginIntel : step + 1);
 		}
 
-		/// <summary>Step 5's tab strip: a tab chosen shows its step; Status markers, unticked, keeps the first (W23).</summary>
+		/// <summary>
+		/// Step 5's tab strip: a tab chosen shows its step. Status markers opens unticked too, greyed, its line at the bottom saying where to tick
+		/// it (only Next and Back pass it over: W23)
+		/// </summary>
 		internal void ChooseTab(int tab)
 		{
-			bool markers = this.StatusMarkersOn?.Invoke() ?? true;
-			Step step = tab == 1 && markers ? Step.StatusMarkers : Step.PreviewSettings;
+			Step step = tab == 1 ? Step.StatusMarkers : Step.PreviewSettings;
 			if (step != this.Shown)
 			{
 				this.ShowStep(step);
-				return;
 			}
-
-			// a refused tab: the strip shows the tab shown again
-			this.ShowTab();
 		}
 
 		// Step 5's tab strip on the tab of the step shown (as PreviewsTabs.ShowTab puts each canvas's strip on its own tab): a strip starts on its
