@@ -191,15 +191,15 @@ namespace EveOPreview.View
 		}
 		public void SetBorder(bool showBorder, Color borderColor, int borderWidth, OutlineStyle ds)
 		{
-			bool cometsRan = this.HasMovingComets;
+			bool showedComets = this.ShowsComets;
 			this._showBorder = showBorder;
 			this._showBorderColour = borderColor;
 			this._showBorderWidth = borderWidth;
 			this._showBorderStyle = ds;
-			// Comets that run already keep the place they are painted at, which the next step cleans up behind
-			if ((ds == OutlineStyle.DualComet) && !cometsRan)
+			// Comets that are shown already keep the place they are painted at, which the next step cleans up behind
+			if ((ds == OutlineStyle.DualComet) && !showedComets)
 			{
-				this._cometLap = this.CometLapNow();
+				this.StartComets();
 			}
 
 			this.UpdateMarkerFadeSubscription();

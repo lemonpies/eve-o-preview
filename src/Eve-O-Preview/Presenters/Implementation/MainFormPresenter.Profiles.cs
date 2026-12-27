@@ -71,11 +71,16 @@ namespace EveOPreview.Presenters
 			this.ShowDebugMode();
 		}
 
-		// The clients the active profile has settings for, asked for when Collect diagnostics is to leave character names out. A
-		// configuration that is not EVE-O's own has none to give
+		// The clients the active profile has settings for, the ones open now and the titles of the other programs' windows EVE-O shows now, asked
+		// for when Collect diagnostics is to leave names and window titles out. A configuration that is not EVE-O's own has no settings to give
 		private IReadOnlyList<string> ClientTitlesForDiagnostics()
 		{
-			return (this._configuration as ThumbnailConfiguration)?.GetClientSettingTitles() ?? (IReadOnlyList<string>)Array.Empty<string>();
+			List<string> open = this.OpenClientTitles();
+			Services.IThumbnailManager previews = this.Previews();
+			return ((this._configuration as ThumbnailConfiguration)?.GetClientSettingTitles() ?? Enumerable.Empty<string>())
+				.Concat(open)
+				.Concat(open.Where(title => KnownCharacters.KindOf(title) == KnownCharacterKind.OtherProgram).Select(title => previews?.GetClientByTitle(title)?.WindowTitle))
+				.Where(title => !string.IsNullOrEmpty(title)).Distinct(StringComparer.Ordinal).ToList();
 		}
 
 		private void ShowDebugMode()

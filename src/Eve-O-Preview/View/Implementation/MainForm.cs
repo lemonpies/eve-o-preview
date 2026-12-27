@@ -47,7 +47,7 @@ namespace EveOPreview.View
 			this._initialized = true;
 		}
 
-		// The locale code of the window's language (the "Preferences and look…" window shows its name, MainForm.Preferences.cs)
+		// The locale code of the window's language (the "Preferences and appearance…" window shows its name, MainForm.Preferences.cs)
 		public string Language
 		{
 			get => this._language;

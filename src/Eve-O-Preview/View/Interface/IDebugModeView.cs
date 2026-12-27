@@ -11,8 +11,8 @@ namespace EveOPreview.View
 		Action DeleteLogsRequested { get; set; }
 		// The card was made (its window opened): the card's folder size is read again
 		Action DebugModeCardShown { get; set; }
-		// The clients the active profile has settings for ("EVE - Name"), asked for when Collect diagnostics leaves character names
-		// out. A default member, like the view's others: a view with no card ignores it
+		// The clients the active profile has settings for ("EVE - Name") and the windows open now, asked for when Collect diagnostics leaves
+		// character names and window titles out. A default member, like the view's others: a view with no card ignores it
 		Func<IReadOnlyList<string>> DiagnosticsClientTitles { get => null; set { } }
 		// The setting, the log folder, how many log files it holds and their size
 		void SetDebugMode(bool on, string folder, int logFiles, long folderBytes);

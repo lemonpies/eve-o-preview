@@ -78,7 +78,7 @@ namespace EveOPreview.View.Windowless.Pages
 			/// <summary>Button in dialog-character-selection-screen</summary>
 			internal const string MsX596436183c = "ms-x@596436183c";
 			/// <summary>CheckBox in dialog-character-selection-screen</summary>
-			internal const string CkF9f7b3531e = "ck@f9f7b3531e";
+			internal const string Ck4d44eaf6ba = "ck@4d44eaf6ba";
 			/// <summary>CheckBox in dialog-character-selection-screen</summary>
 			internal const string Ck39fa96fd2c = "ck@39fa96fd2c";
 			/// <summary>CheckBox in dialog-character-selection-screen</summary>
