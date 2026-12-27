@@ -42,11 +42,11 @@ namespace EveOPreview.Configuration
 			RegisterCharacters("PerClientPreventPreviewImage", MoreSettingsHit + "0:tb@5266132aab", "5266132aab", PreviewModeTitle, c => c.PerClientPreventPreviewImage, null);
 			RegisterCharacters("PerClientThumbnailSize", MoreSettingsHit + "1:cb.sm@07a65dd648", "b7152342a2", CustomPreviewTitle, c => c.PerClientThumbnailSize,
 				"CharactersTabPage.CharacterSizeCheckBox");
-			RegisterCharacters("PerClientZoomAnchor", MoreSettingsHit + "1:cb.sm@fed8e03a98", "9b3cbed5c4", CustomPreviewTitle, c => c.PerClientZoomAnchor,
+			RegisterCharacters("PerClientZoomAnchor", MoreSettingsHit + "1:cb.sm@fed8e03a98", "b7ac1c49db", CustomPreviewTitle, c => c.PerClientZoomAnchor,
 				"CharactersTabPage.CharacterZoomAnchorCheckBox");
 			RegisterCharacters("PerClientOpacity", MoreSettingsHit + "1:cb.sm#0", "f0fa69f38b", CustomPreviewTitle, c => c.PerClientOpacity, null);
 			// The zoom factor and its anchor share the Zoom row: the row is found by the anchor's entry
-			RegisterCharacters("PerClientZoomFactor", MoreSettingsHit + "1:cb.sm@fed8e03a98", "9b3cbed5c4", CustomPreviewTitle, c => c.PerClientZoomFactor, null, searchable: false);
+			RegisterCharacters("PerClientZoomFactor", MoreSettingsHit + "1:cb.sm@fed8e03a98", "b7ac1c49db", CustomPreviewTitle, c => c.PerClientZoomFactor, null, searchable: false);
 			RegisterCharacters("PerClientActiveClientHighlightColor", MoreSettingsHit + "1:cb.sm#1", "eeffa83765", CustomPreviewTitle, c => c.PerClientActiveClientHighlightColor,
 				"CharactersTabPage.CharacterHighlightColorCheckBox");
 			RegisterCharacters("PerClientCoreAffinity", MoreSettingsHit + "2", "47bfa5db6f", null, c => c.PerClientCoreAffinity, "CharactersTabPage.CharacterCoreMaskCheckBox");

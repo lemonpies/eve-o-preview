@@ -44,7 +44,7 @@ namespace EveOPreview.View.Windowless.Pages
 			/// <summary>NumberBox in dialog-more-settings-borin-kestrel</summary>
 			internal const string Num2 = "num#2";
 			/// <summary>DropDown in dialog-more-settings-borin-kestrel</summary>
-			internal const string Cmb9b3cbed5c4 = "cmb@9b3cbed5c4";
+			internal const string CmbB7ac1c49db = "cmb@b7ac1c49db";
 			/// <summary>CheckBox in dialog-more-settings-borin-kestrel</summary>
 			internal const string CbSm1 = "cb.sm#1";
 			/// <summary>ColorTile in dialog-more-settings-borin-kestrel</summary>
