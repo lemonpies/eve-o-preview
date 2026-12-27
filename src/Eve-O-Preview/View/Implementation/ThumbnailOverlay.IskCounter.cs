@@ -12,7 +12,7 @@ namespace EveOPreview.View
 
 		public string IskText => this._iskText;
 
-		// The text and the size percentage of the icon row, which the text follows (GameLogIconSizePercent). The call paints again only
+		// The text and its own size percentage, which follows the icon row's (OverlayLayout.IskTextSizePercent). The call paints again only
 		// when either changed
 		public void SetIskText(string text, int sizePercent)
 		{

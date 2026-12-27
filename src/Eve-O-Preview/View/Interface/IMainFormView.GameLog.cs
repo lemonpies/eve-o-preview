@@ -41,11 +41,11 @@ namespace EveOPreview.View
 		// Its incoming and outgoing lines' colours (GameLogDamageIncomingColor and GameLogDamageOutgoingColor, else the red and the cyan)
 		public Color DamageIncomingColor { get; set; } = EveOPreview.Configuration.Implementation.ThumbnailLimits.GameLogDamageIncomingColorDefault;
 		public Color DamageOutgoingColor { get; set; } = EveOPreview.Configuration.Implementation.ThumbnailLimits.GameLogDamageOutgoingColorDefault;
-		// The wormhole class's switch, its font and where it stands on a preview (WormholeClassPlace, else the bottom middle)
+		// The wormhole class's switch, its font and where it stands on a preview (WormholeClassPlace, else its default place)
 		public bool WormholeClass { get; set; }
-		public PartPlace WormholeClassPlace { get; set; } = PartPlace.FromAnchor(EveOPreview.Configuration.Implementation.ThumbnailLimits.WormholeClassAnchorDefault);
+		public PartPlace WormholeClassPlace { get; set; } = EveOPreview.Configuration.Implementation.ThumbnailLimits.WormholeClassPlaceDefault;
 		public Font WormholeClassFont { get; set; }
-		// Whether the row shows only the most urgent MaxSymbols of its symbols (GameLogLimitSimultaneousSymbols, unticked: all of them) and how many
+		// Whether the row shows only the most urgent MaxSymbols of its symbols (GameLogLimitSimultaneousSymbols; unticked, all of them) and how many
 		// (GameLogMaxSimultaneousSymbols)
 		public bool LimitSymbols { get; set; }
 		public int MaxSymbols { get; set; } = EveOPreview.Configuration.Implementation.ThumbnailLimits.GameLogMaxSymbolsDefault;

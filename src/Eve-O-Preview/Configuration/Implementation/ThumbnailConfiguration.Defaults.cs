@@ -47,13 +47,14 @@ namespace EveOPreview.Configuration.Implementation
 			this.FlatLayout = new Dictionary<string, Point>();
 			this.ClientLayout = new Dictionary<string, ClientLayout>();
 			this.ClientHotkey = new Dictionary<string, string>();
-			this.MinimizeAllClientsHotkeys = new List<string> { "Control+F22" };
-			this.RefreshMinimizedClientsHotkeys = new List<string> { "Control+F21" };
-			this.ToggleHideAllPreviewsHotkeys = new List<string> { "Control+F20" };
-			this.ToggleHotkeysHotkeys = new List<string> { "Control+F19" };
-			this.CaretDisable = true;
+			// The four window hotkeys start with no key
+			this.MinimizeAllClientsHotkeys = new List<string>();
+			this.RefreshMinimizedClientsHotkeys = new List<string>();
+			this.ToggleHideAllPreviewsHotkeys = new List<string>();
+			this.ToggleHotkeysHotkeys = new List<string>();
+			this.CaretDisable = false;
 			this.ContextualDisable = false;
-			this.SwitchKeysWithHeldModifiers = true;
+			this.SwitchKeysWithHeldModifiers = false;
 			this.DisableThumbnail = new Dictionary<string, bool>();
 			this.CycleGroupExclusions = new Dictionary<string, bool>();
 			this.PerClientRefusedMarkers = new Dictionary<string, List<string>>();
@@ -84,7 +85,7 @@ namespace EveOPreview.Configuration.Implementation
 
 			this.EnableClientLayoutTracking = false;
 			this.HideActiveClientThumbnail = false;
-			this.HideLoginClientThumbnail = true;
+			this.HideLoginClientThumbnail = false;
 			this.MinimizeInactiveClients = false;
 			this.CaptionOnClientsStyle = CaptionBarStyle.DoNothing;
 			this.WindowsAnimationStyle = AnimationStyle.OriginalAnimation;
@@ -96,9 +97,9 @@ namespace EveOPreview.Configuration.Implementation
 
 			this.CycleKeepStackOrder = true;
 
-			this.PriorityBoostEnabled = true;
-			this.PriorityBoostNextInCycle = true;
-			this.EveOPriorityHigh = true;
+			this.PriorityBoostEnabled = false;
+			this.PriorityBoostNextInCycle = false;
+			this.EveOPriorityHigh = false;
 
 			this.HideThumbnailsOnLostFocus = false;
 			this.PreventPreviews = false;
@@ -113,6 +114,7 @@ namespace EveOPreview.Configuration.Implementation
 			this.ThumbnailZoomFactor = ThumbnailLimits.ZoomFactorDefault;
 			this.ThumbnailZoomAnchor = ThumbnailLimits.ThumbnailZoomAnchorDefault;
 			this.OverlayLabelAnchor = ThumbnailLimits.OverlayLabelAnchorDefault;
+			this.OverlayLabelPlace = ThumbnailLimits.OverlayLabelPlaceDefault;
 			this.SystemNameLabelAnchor = ThumbnailLimits.SystemNameLabelAnchorDefault;
 			this.ClientLabelAnchor = ThumbnailLimits.ClientLabelAnchorDefault;
 			this.CycleGroupIndicatorEnabled = true;
@@ -120,7 +122,7 @@ namespace EveOPreview.Configuration.Implementation
 			this.ShowThumbnailOverlays = true;
 			this.LockThumbnailLocation = false;
 
-			this.ThumbnailSnapToGrid = true;
+			this.ThumbnailSnapToGrid = false;
 
 			this.EnableActiveClientHighlight = true;
 			this.ActiveClientHighlightColor = Color.GreenYellow;
@@ -161,10 +163,11 @@ namespace EveOPreview.Configuration.Implementation
 			this.GameLogDamageOutgoingColor = null;
 			// The font is left unset, as the custom label's is: its property answers the default font
 			this.GameLogWormholeClass = false;
-			this.WormholeClassPlace = null;
+			this.WormholeClassPlace = ThumbnailLimits.WormholeClassPlaceDefault;
 			this.GameLogIconAnchor = ThumbnailLimits.GameLogIconAnchorDefault;
+			this.GameLogIconPlace = ThumbnailLimits.GameLogIconPlaceDefault;
 			this.GameLogIconSizePercent = ThumbnailLimits.GameLogIconSizePercentDefault;
-			this.GameLogLimitSimultaneousSymbols = false;
+			this.GameLogLimitSimultaneousSymbols = true;
 			this.GameLogMaxSimultaneousSymbols = ThumbnailLimits.GameLogMaxSymbolsDefault;
 			this.GameLogFolder = "";
 			this.GameLogWarpScramble = true;

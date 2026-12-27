@@ -7,8 +7,8 @@ namespace EveOPreview.Configuration.Implementation
 	// The Status markers tab's settings beside the boxes the profile had before (ThumbnailConfiguration.cs): each of the 19 statuses has a
 	// Symbol box and a Bleed box, a symbol colour where it draws a symbol and a bleed colour; one priority order ranks them all, the Bleed
 	// effects card's Static | Pulse choice and its two sliders (the whole preview's wash and the border's strength) hold for every bleed,
-	// and the Status symbols card's Static | Pulse choice and the opt-in cap on simultaneous symbols for every symbol. A status's Symbol
-	// box is the box it had where it drew a symbol (GameLogDisconnected and the others; the Neutralizer's is GameLogEnergyOnYou and the
+	// and the Status symbols card's Static | Pulse choice and the cap on simultaneous symbols for every symbol. A status's Symbol box is
+	// the box it had where it drew a symbol (GameLogDisconnected and the others; the Neutralizer's is GameLogEnergyOnYou and the
 	// Nosferatu's GameLogNosferatuOnYou, two statuses by design), its Bleed box the one it had where it was a bleed only (GameLogUnderFire,
 	// GameLogDecloakEffect); every other box is new here, ticked where the status bled before. A box, colour or order at its default is not
 	// written
@@ -158,8 +158,9 @@ namespace EveOPreview.Configuration.Implementation
 		public Color? GameLogNosferatuBleedColorChoice { get; set; }
 
 		// "Only show N symbols simultaneously per preview" (the Status symbols card): unticked, every active symbol shows; ticked, the
-		// most urgent GameLogMaxSimultaneousSymbols of them do, on the live previews and the Dummy preview alike. Written only when ticked
-		[JsonProperty(Order = 2132, DefaultValueHandling = DefaultValueHandling.Ignore)]
+		// most urgent GameLogMaxSimultaneousSymbols of them do, on the live previews and the Dummy preview alike. Ticked by default, written only
+		// when unticked
+		[JsonProperty(Order = 2132, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(true)]
 		public bool GameLogLimitSimultaneousSymbols { get; set; }
 
 		// The damage meter (Tab 1's DPS meter box, under Status markers), off until the player turns it on, and where its block stands on a
@@ -177,12 +178,13 @@ namespace EveOPreview.Configuration.Implementation
 		public Color? GameLogDamageOutgoingColor { get; set; }
 
 		// The class of a wormhole system (Tab 1's Wormhole class box, under System name), off until the player turns it on and shown only while
-		// System name is on, its font and where it stands on a preview (null: the bottom middle, ThumbnailLimits.WormholeClassAnchorDefault).
+		// System name is on, its font and where it stands on a preview (null, as a place that is no number loads: ThumbnailLimits.WormholeClassPlaceDefault).
 		// It has no colour setting: each class is drawn in its fixed one (WormholeClasses). Each key is written only off its default
 		[JsonProperty(Order = 2137, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(false)]
 		public bool GameLogWormholeClass { get; set; }
 		[JsonProperty(Order = 2138, NullValueHandling = NullValueHandling.Ignore)]
 		public PartPlace? WormholeClassPlace { get; set; }
+		public bool ShouldSerializeWormholeClassPlace() => this.WormholeClassPlace != ThumbnailLimits.WormholeClassPlaceDefault;
 
 		[JsonProperty("WormholeClassFont", Order = 2139, NullValueHandling = NullValueHandling.Ignore)]
 		internal Font WormholeClassFontSaved { get; set; }

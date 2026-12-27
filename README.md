@@ -100,16 +100,16 @@ The tray icon's menu has **Profiles**, **Hide all previews**, **Hotkeys on**, **
 
 ### Hotkeys
 
-| Hotkey | Default | Set on |
-| --- | --- | --- |
-| Minimize all clients | `Control+F22` | General |
-| Refresh all clients | `Control+F21` | General |
-| Hide all previews (toggle) | `Control+F20` | General |
-| Toggle hotkeys | `Control+F19` | General |
-| A character's own hotkey | none | Characters |
-| Cycle group Forward / Backward | none | Cycle groups |
-| Profile hotkey | none | Profiles |
-| Intel and Dotlan hotkeys | none | Intel |
+| Hotkey | Set on |
+| --- | --- |
+| Minimize all clients | General |
+| Refresh all clients | General |
+| Hide all previews (toggle) | General |
+| Toggle hotkeys | General |
+| A character's own hotkey | Characters |
+| Cycle group Forward / Backward | Cycle groups |
+| Profile hotkey | Profiles |
+| Intel and Dotlan hotkeys | Intel |
 
 - Click a key box and press the keys, a mouse button or turn the wheel. The left and right mouse buttons can't be hotkeys.
 - **Keys…** gives a global hotkey or a cycle group key more than one key.

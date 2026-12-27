@@ -317,13 +317,13 @@ namespace EveOPreview.Configuration.Implementation
 		public bool CycleKeepStackOrder { get; set; }
 
 		// Priority boost (see PriorityBooster): the client in front and the client the cycle key will switch to next get CPU
-		// Above Normal.
-		[JsonProperty(Order = 1005, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(true)]
+		// Above Normal. Off by default, as EveOPriorityHigh is
+		[JsonProperty(Order = 1005, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(false)]
 		public bool PriorityBoostEnabled { get; set; }
-		[JsonProperty(Order = 1006, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(true)]
+		[JsonProperty(Order = 1006, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(false)]
 		public bool PriorityBoostNextInCycle { get; set; }
 		// EVE-O itself at High, so its hotkeys and switches are never delayed by a busy CPU
-		[JsonProperty(Order = 1007, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(true)]
+		[JsonProperty(Order = 1007, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(false)]
 		public bool EveOPriorityHigh { get; set; }
 
 		[JsonProperty(Order = 2011)]
@@ -373,6 +373,8 @@ namespace EveOPreview.Configuration.Implementation
 
 		// Where each preview component stands anywhere on the preview (PartPlace): written only for a place off the nine anchors, which
 		// the anchor keys above keep (PlaceOf, Stored), so an older EVE-O still finds every component at an anchor of its own
+		// The character name and the status markers start at a place off the anchors: ThumbnailConfiguration.Places.cs has how a file says that
+		// one of them stands at its anchor
 		[JsonProperty(Order = 2110, NullValueHandling = NullValueHandling.Ignore)]
 		public PartPlace? OverlayLabelPlace { get; set; }
 		[JsonProperty(Order = 2111, NullValueHandling = NullValueHandling.Ignore)]
@@ -483,7 +485,7 @@ namespace EveOPreview.Configuration.Implementation
 		public bool GameLogIskCounter { get; set; }
 		[JsonProperty(Order = 2101, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(false)]
 		public bool GameLogRattingIdle { get; set; }
-		[JsonProperty(Order = 2042, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(ThumbnailLimits.GameLogIconAnchorDefault)]
+		[JsonProperty(Order = 2042)]
 		public ZoomAnchor GameLogIconAnchor { get; set; }
 		[JsonProperty(Order = 2041, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(ThumbnailLimits.GameLogIconSizePercentDefault)]
 		public int GameLogIconSizePercent { get; set; }
@@ -694,14 +696,14 @@ namespace EveOPreview.Configuration.Implementation
 		[JsonProperty(Order = 1011)]
 		public List<string> ToggleHotkeysHotkeys { get; set; }
 		// Hotkeys off while typing in a text box outside EVE (CaretDisable), and while neither a client nor EVE-O is in front
-		// (ContextualDisable, off by default by design: a profile that does not set it has the keys act everywhere); see HotkeyHold
-		[JsonProperty(Order = 1013, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(true)]
+		// (ContextualDisable), both off by default: a profile that sets neither has the keys act everywhere; see HotkeyHold
+		[JsonProperty(Order = 1013, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(false)]
 		public bool CaretDisable { get; set; }
 		[JsonProperty(Order = 1012, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(false)]
 		public bool ContextualDisable { get; set; }
 		// The cycle group hotkeys also work while Ctrl, Shift or Alt is held (HotkeyHandler.TakeHeldModifiers); a character's own hotkey
 		// never does, so Alt and Ctrl combinations on its key stay with the game
-		[JsonProperty(Order = 1019, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(true)]
+		[JsonProperty(Order = 1019, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(false)]
 		public bool SwitchKeysWithHeldModifiers { get; set; }
 		[JsonProperty(Order = 3004)]
 		private Dictionary<string, bool> DisableThumbnail { get; set; }
