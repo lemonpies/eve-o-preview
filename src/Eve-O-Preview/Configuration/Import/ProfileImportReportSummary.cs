@@ -54,6 +54,7 @@ namespace EveOPreview.Configuration.Import
 		// Settings whose page control (the Characters grid's "Show name" column, Login screens' "Show preview" box) shows the opposite of the stored value
 		private static readonly HashSet<string> InvertedSettings = new HashSet<string>(StringComparer.Ordinal) { "PerClientHideName", "HideLoginClientThumbnail" };
 		private static readonly ThumbnailConfiguration Defaults = new ThumbnailConfiguration();
+		private const string RenamedDetailPrefix = "renamed to ";
 
 		private ProfileImportReportSummary(IReadOnlyList<ProfileImportSummaryItem> items, int droppedCount)
 		{
@@ -94,9 +95,10 @@ namespace EveOPreview.Configuration.Import
 			}
 
 			List<ProfileImportSummaryItem> items = new List<ProfileImportSummaryItem>();
+			HashSet<string> keys = report.Changed.Concat(report.Kept).Select(entry => entry.Key).ToHashSet(StringComparer.Ordinal);
 			foreach (ProfileImportEntry entry in report.Changed.Concat(report.Kept))
 			{
-				if (enabledSections != null && !enabledSections.Contains(entry.Section))
+				if ((enabledSections != null && !enabledSections.Contains(entry.Section)) || IsListedUnderItsNewKey(entry, keys))
 				{
 					continue;
 				}
@@ -112,6 +114,15 @@ namespace EveOPreview.Configuration.Import
 
 			items.AddRange(groupItems);
 			return new ProfileImportReportSummary(items, report.DroppedCount);
+		}
+
+		// A renamed setting that kept its value and has an entry under its new key too: that entry stands for it, by the name the settings window
+		// gives it. The readers that list only the old key (EVE-X, EVE-APM) keep their row, the only one with the value
+		private static bool IsListedUnderItsNewKey(ProfileImportEntry entry, HashSet<string> keys)
+		{
+			return entry.Reason == "renamed" && string.Equals(entry.OldValue, entry.NewValue, StringComparison.Ordinal)
+				&& entry.Detail != null && entry.Detail.StartsWith(RenamedDetailPrefix, StringComparison.Ordinal)
+				&& keys.Contains(entry.Detail.Substring(RenamedDetailPrefix.Length));
 		}
 
 		private static IEnumerable<ProfileImportSummaryItem> GroupItems(CycleGroupConfiguration group)

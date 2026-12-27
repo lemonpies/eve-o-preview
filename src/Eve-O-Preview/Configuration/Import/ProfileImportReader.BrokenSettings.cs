@@ -25,6 +25,9 @@ namespace EveOPreview.Configuration.Import
 
 		private const string BrokenDetailPrefix = "line ";
 
+		// A setting's name with its colon, as every setting of a profile starts. A licence key's text never does: it holds a | or stands alone
+		private static readonly Regex SettingStart = new Regex(@"\G[""']?[A-Za-z_]\w*[""']?\s*:", RegexOptions.CultureInvariant);
+
 		// A top-level property of the file's root object as the text has it: where it starts, where it ends (just after its last character,
 		// comments and spaces not counted), the comma that follows it (-1 for none) and its name as written
 		private sealed class TopLevelProperty
@@ -53,7 +56,7 @@ namespace EveOPreview.Configuration.Import
 				// holds (or the eleventh) is thrown on, and the file is refused. Other failures are not caught here
 				catch (JsonReaderException ex) when (cut.Count < MaxBrokenSettings)
 				{
-					properties ??= ScanTopLevelProperties(json);
+					properties ??= WithTheLicenceKeyWhole(json, ScanTopLevelProperties(json));
 					int index = PropertyHolding(json, properties, cut, ex.LineNumber, ex.LinePosition);
 					if (index < 0)
 					{
@@ -94,11 +97,42 @@ namespace EveOPreview.Configuration.Import
 			return report;
 		}
 
+		// A comma typed for the licence key's colon, or one inside its value, makes the rest of the key look like properties of their own, and
+		// the key's text like a setting's name. So what follows the licence key belongs to it, up to the next text that starts as a setting does
+		private static List<TopLevelProperty> WithTheLicenceKeyWhole(string json, List<TopLevelProperty> properties)
+		{
+			List<TopLevelProperty> whole = new List<TopLevelProperty>();
+			bool afterLicenceKey = false;
+			foreach (TopLevelProperty property in properties)
+			{
+				if (afterLicenceKey && !SettingStart.IsMatch(json, property.Start))
+				{
+					whole[^1].End = property.End;
+					whole[^1].Comma = property.Comma;
+					continue;
+				}
+
+				whole.Add(property);
+				afterLicenceKey = NamesLicenceKey(json.Substring(property.Start, property.End - property.Start));
+			}
+
+			return whole;
+		}
+
 		private static ProfileImportEntry BrokenEntry(string json, TopLevelProperty property, int line)
 		{
+			string source = json.Substring(property.Start, property.End - property.Start);
+			// A licence key is never listed: not as the broken setting, and not where a missing quote or comma made it part of another's text
+			if (NamesLicenceKey(source))
+			{
+				string otherName = SettingStart.IsMatch(json, property.Start) ? property.Name : "?";
+				string shownName = NamesLicenceKey(property.Name) ? LicenceKeyName : otherName;
+				return new ProfileImportEntry(ProfileImportSection.Behaviour, shownName, ImportEntryKind.Dropped, null, null, "broken", BrokenDetailPrefix + line);
+			}
+
 			string key = string.IsNullOrEmpty(property.Name) ? "?" : property.Name;
 			ProfileImportSection section = ProfileImportSections.TryGetSection(key, out ProfileImportSection known) ? known : ProfileImportSection.Behaviour;
-			string text = Regex.Replace(json.Substring(property.Start, property.End - property.Start), @"\s+", " ");
+			string text = Regex.Replace(source, @"\s+", " ");
 			if (text.Length > BrokenTextMaxLength)
 			{
 				text = text.Substring(0, BrokenTextMaxLength - 1) + "…";

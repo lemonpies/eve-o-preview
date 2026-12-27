@@ -28,7 +28,8 @@ namespace EveOPreview.Configuration.Import
 
 		// Only through Read. The picked folder is searched, top level only, and when it holds no profile there, its Profiles subfolder is searched the same
 		// way: EVE-O keeps its profiles in a Profiles folder of its config folder, which is the folder a player calls "where the config is".
-		// That is the one hop made, and only for that one name: no other subfolder is looked into, and nothing below the Profiles folder is entered either
+		// That is the one hop made, and only for that one name: no other subfolder is looked into. Of the folders in a Profiles folder, the
+		// subfolder or the picked folder itself, only EVE-O Plus's own profile file is read (EveOPlusProfileFiles)
 		private static ProfileImportReport ReadDirectory(string directoryPath)
 		{
 			if (!Directory.Exists(directoryPath))
@@ -36,7 +37,7 @@ namespace EveOPreview.Configuration.Import
 				return new ProfileImportReport(directoryPath, false, "Directory does not exist.", null, null, null, null);
 			}
 
-			ProfileImportReport found = ReadFolderLevel(directoryPath);
+			ProfileImportReport found = ReadFolderLevel(directoryPath, IsProfilesFolder(directoryPath));
 			if (found != null)
 			{
 				return found;
@@ -45,7 +46,7 @@ namespace EveOPreview.Configuration.Import
 			string profilesPath = Path.Combine(directoryPath, ConfigurationStorage.PROFILES_FOLDER_NAME);
 			if (Directory.Exists(profilesPath))
 			{
-				found = ReadFolderLevel(profilesPath);
+				found = ReadFolderLevel(profilesPath, true);
 				if (found != null)
 				{
 					return found;
@@ -55,11 +56,11 @@ namespace EveOPreview.Configuration.Import
 			return new ProfileImportReport(directoryPath, false, NoFolderProfilesReason, null, null, null, null);
 		}
 
-		// One folder's own files, as ReadDirectory lists them (the subfolders are not entered). The folder is searched for every shape the
-		// file import takes: EVE-O Preview configs, EVE-X-Preview.json and EVE MultiPreview.json (all *.json) and EVE-APM *.ini files.
+		// One folder's own files, as ReadDirectory lists them (the subfolders are not entered, but for EVE-O Plus's in a Profiles folder).
+		// The folder is searched for every shape the file import takes: EVE-O Preview configs, EVE-X-Preview.json and EVE MultiPreview.json (all *.json) and EVE-APM *.ini files.
 		// What is found goes into one report, whose profiles are the preview's list: the EVE-O Preview configs first (the one a player
 		// most likely means, and the one preselected), then the EVE-X profiles, then the EVE-APM ones. null: the folder holds no profile
-		private static ProfileImportReport ReadFolderLevel(string directoryPath)
+		private static ProfileImportReport ReadFolderLevel(string directoryPath, bool isProfilesFolder)
 		{
 			string[] iniFiles;
 			string[] jsonFiles;
@@ -67,7 +68,8 @@ namespace EveOPreview.Configuration.Import
 			{
 				// At most MaxFolderIniFiles and MaxFolderJsonFiles are read, so a folder of thousands of files isn't parsed on the window thread
 				iniFiles = Directory.EnumerateFiles(directoryPath, "*.ini", SearchOption.TopDirectoryOnly).Take(MaxFolderIniFiles).ToArray();
-				jsonFiles = Directory.EnumerateFiles(directoryPath, "*.json", SearchOption.TopDirectoryOnly).Take(MaxFolderJsonFiles).OrderBy(f => f, StringComparer.OrdinalIgnoreCase).ToArray();
+				jsonFiles = Directory.EnumerateFiles(directoryPath, "*.json", SearchOption.TopDirectoryOnly).Take(MaxFolderJsonFiles).OrderBy(f => f, StringComparer.OrdinalIgnoreCase)
+					.Concat(isProfilesFolder ? EveOPlusProfileFiles(directoryPath) : Enumerable.Empty<string>()).ToArray();
 			}
 			catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException) // Directory read or permission failure
 			{
@@ -86,7 +88,7 @@ namespace EveOPreview.Configuration.Import
 
 			foreach (KeyValuePair<string, ProfileImportReport> found in jsonReports)
 			{
-				string stem = Path.GetFileNameWithoutExtension(found.Key);
+				string stem = ProfileNameOf(found.Key);
 				ProfileImportReport report = found.Value;
 				if (report.Dialect == ProfileImportDialect.EveX)
 				{

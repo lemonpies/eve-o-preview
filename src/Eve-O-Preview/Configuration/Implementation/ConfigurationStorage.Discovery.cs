@@ -7,7 +7,7 @@ namespace EveOPreview.Configuration.Implementation
 {
 	sealed partial class ConfigurationStorage
 	{
-		private const string LEGACY_SPACE_CONFIG_FILE_NAME = "EVE-O Preview.json";
+		internal const string LEGACY_SPACE_CONFIG_FILE_NAME = "EVE-O Preview.json";
 
 		public IReadOnlyList<DiscoveredConfigFile> DiscoverImportableFiles()
 		{
@@ -72,12 +72,14 @@ namespace EveOPreview.Configuration.Implementation
 				// Other profiles directory unreadable
 			}
 
-			// 4. EveOPlus profiles: %LOCALAPPDATA%\Eve-O Preview\Profiles\*\EVE-O Preview.json
+			// 4. EveOPlus profiles: Profiles\*\EVE-O Preview.json in %LOCALAPPDATA%\Eve-O Preview, or beside the exe when it shares a portable
+			// EveOPlus's folder
 			string localAppData = GetLocalAppDataDirectory();
 			string[] candidateRoots = new[]
 			{
 				Path.Combine(localAppData, "Eve-O Preview", PROFILES_FOLDER_NAME),
-				Path.Combine(localAppData, CONFIG_FOLDER_NAME, PROFILES_FOLDER_NAME)
+				Path.Combine(localAppData, CONFIG_FOLDER_NAME, PROFILES_FOLDER_NAME),
+				Path.Combine(exeDir, PROFILES_FOLDER_NAME)
 			};
 
 			foreach (string eveOPlusProfiles in candidateRoots)
