@@ -403,6 +403,7 @@ namespace EveOPreview.Configuration.Import
 
 			// 7. Hotkey Groups -> CycleGroups
 			List<CycleGroupConfiguration> cycleGroups = new List<CycleGroupConfiguration>();
+			bool groupKeyHasWildcard = false;
 			if (profObj["Hotkey Groups"] is JObject groupsObj)
 			{
 				foreach (JProperty prop in groupsObj.Properties())
@@ -439,10 +440,10 @@ namespace EveOPreview.Configuration.Import
 						if (clientsOrder.Count > 0)
 						{
 							string rawFwd = grpObj["ForwardsHotkey"]?.ToString() ?? grpObj["ForwardHotkey"]?.ToString();
-							List<string> fwdKeys = ReadEveXGroupKey(rawFwd, $"{groupName}.ForwardHotkeys", changed, dropped);
+							List<string> fwdKeys = ReadEveXGroupKey(rawFwd, $"{groupName}.ForwardHotkeys", ref groupKeyHasWildcard, changed, dropped);
 
 							string rawBwd = grpObj["BackwardsHotkey"]?.ToString() ?? grpObj["BackwardHotkey"]?.ToString();
-							List<string> bwdKeys = ReadEveXGroupKey(rawBwd, $"{groupName}.BackwardHotkeys", changed, dropped);
+							List<string> bwdKeys = ReadEveXGroupKey(rawBwd, $"{groupName}.BackwardHotkeys", ref groupKeyHasWildcard, changed, dropped);
 
 							cycleGroups.Add(new CycleGroupConfiguration
 							{
@@ -470,7 +471,7 @@ namespace EveOPreview.Configuration.Import
 				dropped.Add(new ProfileImportEntry(ProfileImportSection.CycleAndHotkeys, "Hotkey Groups", ImportEntryKind.Dropped, profObj["Hotkey Groups"]?.ToString(Newtonsoft.Json.Formatting.None), null, "unparseable", "property value could not be parsed"));
 			}
 
-			AddEveXLoginScreenGroup(globalSettings, cycleGroups, kept, changed, dropped);
+			AddEveXLoginScreenGroup(globalSettings, cycleGroups, ref groupKeyHasWildcard, kept, changed, dropped);
 
 			// 8. Thumbnail Visibility -> DisableThumbnail
 			Dictionary<string, bool> disableThumbnail = new Dictionary<string, bool>(StringComparer.OrdinalIgnoreCase);
@@ -512,6 +513,7 @@ namespace EveOPreview.Configuration.Import
 			eveoRoot["CycleGroups"] = JArray.FromObject(cycleGroups);
 			eveoRoot["ToggleHotkeysHotkeys"] = JArray.FromObject(toggleHotkeys);
 			TakeEveXGlobalSettings(globalSettings, eveoRoot, kept, changed, dropped);
+			TakeEveXHeldModifiers(globalSettings, groupKeyHasWildcard, eveoRoot, kept, dropped);
 
 			Func<ISet<ProfileImportSection>, ThumbnailConfiguration> factory = ProfileImportHelpers.CreateFilteredConfigFactory(eveoRoot);
 

@@ -37,6 +37,22 @@ namespace EveOPreview.Configuration.Import
 			}
 		}
 
+		// Whether the cycle keys also work while a modifier they don't name is held. EVE-X-Preview says it per key, with AutoHotkey's leading
+		// '*'; EVE MultiPreview has one setting for every hotkey, on by default (HotkeyWildcardModifiers). EVE-O has one for the cycle groups'
+		// keys: a '*' on any of them turns it on. A character's own key never works so in EVE-O, and its '*' is only left off
+		private static void TakeEveXHeldModifiers(JObject globalSettings, bool groupKeyHasWildcard, JObject eveoRoot, List<ProfileImportEntry> kept, List<ProfileImportEntry> dropped)
+		{
+			const string target = "SwitchKeysWithHeldModifiers";
+			if (!groupKeyHasWildcard)
+			{
+				TakeEveXFlag(globalSettings, "HotkeyWildcardModifiers", target, false, eveoRoot, kept, dropped);
+				return;
+			}
+
+			eveoRoot[target] = true;
+			kept.Add(new ProfileImportEntry(ProfileImportSection.CycleAndHotkeys, target, ImportEntryKind.Kept, null, true.ToString(), null, null));
+		}
+
 		private static void TakeEveXFlag(
 			JObject globalSettings,
 			string key,
@@ -127,6 +143,7 @@ namespace EveOPreview.Configuration.Import
 		private static void AddEveXLoginScreenGroup(
 			JObject globalSettings,
 			List<CycleGroupConfiguration> cycleGroups,
+			ref bool groupKeyHasWildcard,
 			List<ProfileImportEntry> kept,
 			List<ProfileImportEntry> changed,
 			List<ProfileImportEntry> dropped)
@@ -154,8 +171,8 @@ namespace EveOPreview.Configuration.Import
 			{
 				Name = name,
 				ClientsOrder = new Dictionary<string, int> { { "EVE", 1 } },
-				ForwardHotkeys = ReadEveXGroupKey(forward, $"{name}.ForwardHotkeys", changed, dropped),
-				BackwardHotkeys = ReadEveXGroupKey(backward, $"{name}.BackwardHotkeys", changed, dropped)
+				ForwardHotkeys = ReadEveXGroupKey(forward, $"{name}.ForwardHotkeys", ref groupKeyHasWildcard, changed, dropped),
+				BackwardHotkeys = ReadEveXGroupKey(backward, $"{name}.BackwardHotkeys", ref groupKeyHasWildcard, changed, dropped)
 			};
 			if (login.ForwardHotkeys.Count + login.BackwardHotkeys.Count == 0)
 			{

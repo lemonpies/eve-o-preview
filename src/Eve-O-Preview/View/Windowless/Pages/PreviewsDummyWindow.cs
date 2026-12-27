@@ -45,7 +45,8 @@ namespace EveOPreview.View.Windowless.Pages
 		// The Active client border box between the canvas and the chips (#dprev-ac)
 		private const string BorderBoxKey = "dprev-ac";
 
-		// A symbol put in the block, by its chip: the slot it is taken from, at the Dummy's slot size (null: no drawing has it)
+		// A symbol put in the block, by its chip: the slot it is taken from, at the Dummy's slot size (null: no drawing has it). Shared by every
+		// window, and locked: EVE-O fills it on its one UI thread, but each test builds its windows on a thread of its own
 		private static readonly Dictionary<string, ElementData> SymbolDonors = new Dictionary<string, ElementData>(StringComparer.Ordinal);
 
 		// The symbols in the symbol block, by the chip whose symbol each is, and each one's key in the build
@@ -542,11 +543,20 @@ namespace EveOPreview.View.Windowless.Pages
 		// the Dummy's drawn slot size; null where neither is drawn
 		private static ElementData SymbolDonor(string chip)
 		{
-			if (PreviewsDummyWindow.SymbolDonors.TryGetValue(chip, out ElementData known))
+			lock (PreviewsDummyWindow.SymbolDonors)
 			{
-				return known;
-			}
+				if (!PreviewsDummyWindow.SymbolDonors.TryGetValue(chip, out ElementData donor))
+				{
+					donor = PreviewsDummyWindow.FindSymbolDonor(chip);
+					PreviewsDummyWindow.SymbolDonors[chip] = donor;
+				}
 
+				return donor;
+			}
+		}
+
+		private static ElementData FindSymbolDonor(string chip)
+		{
 			IEnumerable<ViewData> dummies = PreviewsDummyWindow.Data.Views.Concat(new[] { PreviewsPage.Data.View(PreviewsTabs.DummyView) });
 			List<ElementData> drawn = dummies
 				.SelectMany(v => v.Elements.Where(e => NineCellElement.PartOf(e) == NinePart.Markers))
@@ -557,9 +567,7 @@ namespace EveOPreview.View.Windowless.Pages
 			// the page view draws the first rows only, the 1280 x 800 stand-in all of them
 			ElementData from = own ?? new[] { PreviewsTabs.MarkersView, "standin" }.SelectMany(name => PreviewsPage.Data.View(name).Elements)
 				.FirstOrDefault(e => PreviewsDummyWindow.IsPlainSlot(e) && PreviewsDummyWindow.IsSymbolOf(PreviewsDummyWindow.IconIn(e), chip));
-			ElementData donor = from != null && size != null ? PreviewsDummyWindow.SlotAt(from, size) : null;
-			PreviewsDummyWindow.SymbolDonors[chip] = donor;
-			return donor;
+			return from != null && size != null ? PreviewsDummyWindow.SlotAt(from, size) : null;
 		}
 
 		// A slot's copy at another slot's size (scaled about its top left, so its symbol stays centred) and with its probes, without the box

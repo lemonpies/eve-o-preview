@@ -19,7 +19,8 @@ namespace EveOPreview.Configuration.Import
 			kept.Add(new ProfileImportEntry(reportSection, target, ImportEntryKind.Kept, null, text, null, null));
 		}
 
-		// An on/off setting that is off in EVE-APM until the player switches it on, also when the file doesn't hold it, and on by default in EVE-O
+		// An on/off setting that is off in EVE-APM until the player switches it on, also when the file doesn't hold it, so the value is
+		// always written, whatever EVE-O's own default is
 		private static void ConvertApmFlag(QtIniReader reader, string section, string key, string target, ProfileImportSection reportSection,
 			JObject eveoRoot, List<ProfileImportEntry> kept)
 		{

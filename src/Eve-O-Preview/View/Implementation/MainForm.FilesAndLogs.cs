@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
+using System.Threading.Tasks;
 using System.Windows.Forms;
 using EveOPreview.Configuration;
 using EveOPreview.Configuration.Implementation;
@@ -59,6 +60,12 @@ namespace EveOPreview.View
 		/// <summary>Shows a zip in Explorer, selected; a test gives its own so no window opens (test seam).</summary>
 		internal Action<string> RevealFile { get; set; } = DiagnosticsCollect.RevealInExplorer;
 
+		/// <summary>Runs the reading and scrubbing of the zip's files off the UI thread; a test runs it at once or holds it (test seam).</summary>
+		internal Func<Func<(DiagnosticsZipPlan Plan, string Error)>, Task<(DiagnosticsZipPlan Plan, string Error)>> DiagnosticsPlanRunner { get; set; } = work => Task.Run(work);
+
+		// The files and logs window a Collect diagnostics is under way for, from its click until the zip is written or refused: another click there does nothing
+		private SetupFilesAndLogsWindow _collecting;
+
 		/// <summary>The window as its button makes it: built in the window's language, filled and wired; shown by ShowFilesAndLogsWindow.</summary>
 		internal SetupFilesAndLogsWindow BuildFilesAndLogsWindow()
 		{
@@ -78,7 +85,7 @@ namespace EveOPreview.View
 			window.DebugModeChanged = on => this.DebugModeChanged?.Invoke(on);
 			window.DeleteLogsClicked = () => this.RunAfterClick(this.AskDeleteLogs);
 			window.WriteSnapshotClicked = () => this.WriteSnapshot(CsvLog.Folder, StateSnapshotFile.DisplayList());
-			window.CollectClicked = () => this.RunAfterClick(() => this.CollectDiagnostics(this.DiagnosticsInputs()));
+			window.CollectClicked = () => this.RunAfterClick(this.CollectFromWindow);
 			window.ShowStorage(this._profilesDirectory, this._appSettingsDirectory, this._storageSource);
 			window.ShowDebugMode(this._debugModeOn, this._logFolder, this._logFiles, this._logFolderBytes);
 			// The folder's size is read again whenever the window is made, so a player sees what has built up since
@@ -166,12 +173,50 @@ namespace EveOPreview.View
 			return path;
 		}
 
-		// Collect diagnostics, for the files and settings given (a test gives its own): the zip's question with its files, then the folder (the
-		// desktop offered first), the zip written there and shown in Explorer; the window's line says which file was written or what failed.
-		// The zip's path, or null when none was written (the player said no, or the line says what failed)
-		internal string CollectDiagnostics(DiagnosticsZipInputs inputs)
+		// The window's Collect diagnostics: what the zip is made from is taken here, on the UI thread. A click while one is under way for this
+		// window is dropped, also one that waited in the message queue behind it
+		private async void CollectFromWindow()
 		{
-			DiagnosticsZipPlan plan = DiagnosticsZip.Plan(inputs, out string error);
+			SetupFilesAndLogsWindow window = this._filesAndLogsWindow;
+			if ((window == null) || ReferenceEquals(this._collecting, window))
+			{
+				return;
+			}
+
+			this._collecting = window;
+			try
+			{
+				await this.CollectDiagnostics(this.DiagnosticsInputs());
+			}
+			finally
+			{
+				if (ReferenceEquals(this._collecting, window))
+				{
+					this._collecting = null;
+				}
+			}
+		}
+
+		// Collect diagnostics, for the files and settings given (a test gives its own): the files read and the names taken out of them on a
+		// worker, as full logs take seconds and the hotkeys, switching and previews run on this thread; then, back on it, the zip's question
+		// with its files, the folder (the desktop offered first), the zip written there and shown in Explorer; the window's line says which
+		// file was written or what failed. The zip's path, or null when none was written (the player said no, closed or hid the
+		// window meanwhile, or the line says what failed)
+		internal async Task<string> CollectDiagnostics(DiagnosticsZipInputs inputs)
+		{
+			SetupFilesAndLogsWindow window = this._filesAndLogsWindow;
+			bool wasVisible = this.Visible;
+			(DiagnosticsZipPlan plan, string error) = await this.DiagnosticsPlanRunner(() =>
+			{
+				DiagnosticsZipPlan made = DiagnosticsZip.Plan(inputs, out string why);
+				return (made, why);
+			});
+			// Closed or hidden while the files were read: no question comes up over what the player does now
+			if (this.IsDisposed || !ReferenceEquals(this._filesAndLogsWindow, window) || (wasVisible && !this.Visible))
+			{
+				return null;
+			}
+
 			if (plan == null)
 			{
 				this._filesAndLogsWindow?.ShowZipResult(null, error);

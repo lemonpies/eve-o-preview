@@ -22,8 +22,8 @@ namespace EveOPreview.Services
 		// counts them in a burst of launches. Only their ids; nothing is asked of Windows for them
 		IReadOnlyCollection<int> EveProcessesWithoutWindow { get; }
 
-		// The other programs' windows of the last GetUpdatedProcesses, top of the z-order first across all processes, and whether each
-		// is styled always-on-top
-		IReadOnlyList<(System.IntPtr Handle, bool IsTopMost)> OtherProgramWindows { get; }
+		// The other programs' windows of the last GetUpdatedProcesses, top of the z-order first across all processes, whether each is
+		// styled always-on-top, and whether it is cloaked (listed before, and now on another virtual desktop or suspended)
+		IReadOnlyList<(System.IntPtr Handle, bool IsTopMost, bool IsCloaked)> OtherProgramWindows { get; }
 	}
 }

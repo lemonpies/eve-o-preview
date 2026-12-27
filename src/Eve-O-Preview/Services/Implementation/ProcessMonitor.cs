@@ -143,7 +143,7 @@ namespace EveOPreview.Services.Implementation
 		public IReadOnlyCollection<int> EveProcessesWithoutWindow { get; private set; } = new List<int>();
 
 		// See IProcessMonitor
-		public IReadOnlyList<(IntPtr Handle, bool IsTopMost)> OtherProgramWindows { get; private set; } = new List<(IntPtr Handle, bool IsTopMost)>();
+		public IReadOnlyList<(IntPtr Handle, bool IsTopMost, bool IsCloaked)> OtherProgramWindows { get; private set; } = new List<(IntPtr Handle, bool IsTopMost, bool IsCloaked)>();
 
 		public ProcessInfo GetMainProcess()
 		{
@@ -187,7 +187,7 @@ namespace EveOPreview.Services.Implementation
 			List<(Process Process, string Name, bool IsEve)> monitored = new List<(Process Process, string Name, bool IsEve)>();
 			HashSet<int> allMonitoredProcesses = new HashSet<int>();
 			HashSet<int> eveProcessIds = new HashSet<int>();
-			List<(IntPtr Handle, bool IsTopMost)> otherWindows = new List<(IntPtr Handle, bool IsTopMost)>();
+			List<(IntPtr Handle, bool IsTopMost, bool IsCloaked)> otherWindows = new List<(IntPtr Handle, bool IsTopMost, bool IsCloaked)>();
 			// Only the listed programs' processes are looked up, by name, not every process of the PC. Every process object
 			// that comes back is disposed at the end, whether it is kept or not
 			List<Process> found = new List<Process>();
@@ -214,7 +214,7 @@ namespace EveOPreview.Services.Implementation
 				}
 
 				Dictionary<int, List<(IntPtr Handle, string Title, bool IsOverlayStyle)>> windows = (allMonitoredProcesses.Count > 0)
-					? ProcessMonitor.GetTopLevelWindows(allMonitoredProcesses, eveProcessIds, otherWindows)
+					? ProcessMonitor.GetTopLevelWindows(allMonitoredProcesses, eveProcessIds, otherWindows, this.IsListed)
 					: new Dictionary<int, List<(IntPtr Handle, string Title, bool IsOverlayStyle)>>();
 
 				foreach ((Process process, string processName, bool isEve) in monitored)
@@ -247,6 +247,12 @@ namespace EveOPreview.Services.Implementation
 			this.OtherProgramWindows = otherWindows;
 			this.EveProcessesWithoutWindow = withoutWindow;
 			this.CollectRemoved(knownProcesses, new HashSet<int>(withoutWindow), removedProcesses);
+		}
+
+		// A window the last scan reported, still of the same process (Windows gives a closed window's handle to others)
+		private bool IsListed(IntPtr window, int processId)
+		{
+			return this._processIds.TryGetValue(window, out int listedProcessId) && (listedProcessId == processId);
 		}
 
 		// An EVE client's window among its process's candidates (top of the z-order first). An overlay drawing from inside
@@ -445,10 +451,11 @@ namespace EveOPreview.Services.Implementation
 
 		// The top-level windows of these processes. For EVE processes, every visible unowned window (EveWindowOf picks
 		// one). For other programs, takes windows that a user sees as windows of their own: visible, not owned by another
-		// window, not tool windows, titled, and not cloaked. By process id, top of the z-order first; otherWindows takes the
-		// other programs' in one order for all their processes.
+		// window, not tool windows, titled, and not cloaked. isListed: a window EVE-O lists already stays while it is cloaked, as
+		// Windows cloaks it on another virtual desktop, where its hotkey still brings it up. By process id, top of the z-order
+		// first; otherWindows takes the other programs' in one order for all their processes.
 		private static Dictionary<int, List<(IntPtr Handle, string Title, bool IsOverlayStyle)>> GetTopLevelWindows(ICollection<int> processIds, ISet<int> eveProcessIds = null,
-			List<(IntPtr Handle, bool IsTopMost)> otherWindows = null)
+			List<(IntPtr Handle, bool IsTopMost, bool IsCloaked)> otherWindows = null, Func<IntPtr, int, bool> isListed = null)
 		{
 			const uint overlayStyles = InteropConstants.WS_EX_TOOLWINDOW | InteropConstants.WS_EX_NOACTIVATE | InteropConstants.WS_EX_TRANSPARENT;
 			Dictionary<int, List<(IntPtr Handle, string Title, bool IsOverlayStyle)>> result = new Dictionary<int, List<(IntPtr Handle, string Title, bool IsOverlayStyle)>>();
@@ -477,12 +484,18 @@ namespace EveOPreview.Services.Implementation
 						return true;
 					}
 
-					if (string.IsNullOrEmpty(title) || WindowManager.IsCloaked(window))
+					if (string.IsNullOrEmpty(title))
 					{
 						return true;
 					}
 
-					otherWindows?.Add((window, (exStyle & InteropConstants.WS_EX_TOPMOST) != 0));
+					bool isCloaked = WindowManager.IsCloaked(window);
+					if (isCloaked && !(isListed?.Invoke(window, pid) ?? false))
+					{
+						return true;
+					}
+
+					otherWindows?.Add((window, (exStyle & InteropConstants.WS_EX_TOPMOST) != 0, isCloaked));
 				}
 
 				if (!result.TryGetValue(pid, out List<(IntPtr Handle, string Title, bool IsOverlayStyle)> list))

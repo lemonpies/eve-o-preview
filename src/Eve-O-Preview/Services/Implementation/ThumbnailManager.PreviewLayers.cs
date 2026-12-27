@@ -121,25 +121,12 @@ namespace EveOPreview.Services
 			{
 				if (view.IsActive && (view.WindowHandle != IntPtr.Zero) && (view.Id != this._hoveredThumbnail))
 				{
-					this.ReapplyTopMost(view, true, true);
+					view.ReapplyTopMost(true, true);
 				}
 			}
 			if (this._thumbnailViews.TryGetValue(this._hoveredThumbnail, out IThumbnailView hovered) && hovered.IsActive && (hovered.WindowHandle != IntPtr.Zero))
 			{
-				this.ReapplyTopMost(hovered, true, true);
-			}
-		}
-
-		private void ReapplyTopMost(IThumbnailView view, bool preview, bool overlay)
-		{
-			// The preview before its owned overlay, as SetTopMost does (Windows 11 suppresses the preview's bit otherwise)
-			if (preview)
-			{
-				this._windowManager.SetTopMostNoActivate(view.WindowHandle);
-			}
-			if (overlay && (view.OverlayHandle != IntPtr.Zero))
-			{
-				this._windowManager.SetTopMostNoActivate(view.OverlayHandle);
+				hovered.ReapplyTopMost(true, true);
 			}
 		}
 
@@ -176,7 +163,7 @@ namespace EveOPreview.Services
 			{
 				// Only the window that lost it, but the overlay after a preview that did, and both for a covered preview
 				bool both = !reading.PreviewTopMost || reading.IsCovered;
-				this.ReapplyTopMost(view, both, both || !reading.OverlayTopMost);
+				view.ReapplyTopMost(both, both || !reading.OverlayTopMost);
 			}
 
 			if ((verdict.Repair & LayerRepair.HideShow) != 0)

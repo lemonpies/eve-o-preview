@@ -74,10 +74,10 @@ namespace EveOPreview.Services
 		// a program taken off the list go at the next refresh, as they are
 		private List<(IntPtr Handle, OtherWindow Window, WindowName Name)> OtherWindowNames()
 		{
-			Dictionary<IntPtr, (int Place, bool IsTopMost)> order = this._processMonitor.OtherProgramWindows
-				.Select((window, place) => (window.Handle, Place: place, window.IsTopMost))
-				.ToDictionary(window => window.Handle, window => (window.Place, window.IsTopMost));
-			(int Place, bool IsTopMost) PlaceOf(IntPtr handle) => order.TryGetValue(handle, out (int Place, bool IsTopMost) place) ? place : (int.MaxValue, false);
+			Dictionary<IntPtr, (int Place, bool IsTopMost, bool IsCloaked)> order = this._processMonitor.OtherProgramWindows
+				.Select((window, place) => (window.Handle, Place: place, window.IsTopMost, window.IsCloaked))
+				.ToDictionary(window => window.Handle, window => (window.Place, window.IsTopMost, window.IsCloaked));
+			(int Place, bool IsTopMost, bool IsCloaked) PlaceOf(IntPtr handle) => order.TryGetValue(handle, out (int Place, bool IsTopMost, bool IsCloaked) place) ? place : (int.MaxValue, false, false);
 
 			List<(IntPtr Handle, OtherWindow Window, WindowName Name)> named = new List<(IntPtr Handle, OtherWindow Window, WindowName Name)>();
 			foreach (IGrouping<string, KeyValuePair<IntPtr, OtherWindow>> program in this._otherWindows
@@ -86,7 +86,7 @@ namespace EveOPreview.Services
 			{
 				bool byAppWindow = WindowIdentity.EntriesOf(this._configuration.OtherPrograms, program.Key).Any(entry => entry.IsByProcess && !entry.IsWholeProgram);
 				List<ProgramWindow> windows = program.OrderBy(window => PlaceOf(window.Key).Place)
-					.Select(window => new ProgramWindow(window.Key.ToInt64(), window.Value.Title, byAppWindow ? this.ReadAppId(window.Key, window.Value) : null, PlaceOf(window.Key).IsTopMost))
+					.Select(window => new ProgramWindow(window.Key.ToInt64(), window.Value.Title, byAppWindow ? this.ReadAppId(window.Key, window.Value) : null, PlaceOf(window.Key).IsTopMost, PlaceOf(window.Key).IsCloaked))
 					.ToList();
 				IReadOnlyDictionary<long, WindowName> names = this._identity.ResolveProgram(program.Key, windows, this._configuration.OtherPrograms);
 				named.AddRange(program.Select(window => (window.Key, window.Value, names[window.Key.ToInt64()])));

@@ -49,6 +49,13 @@ namespace EveOPreview.Configuration.Import
 			{ "Browser_Home", Keys.BrowserHome }
 		}.ToFrozenDictionary(name => name.Key, name => name.Value.ToString(), StringComparer.OrdinalIgnoreCase);
 
+		// A leading '*' among the key's symbols: AutoHotkey's word for a key that also acts while modifiers it doesn't name are held.
+		// TryRead leaves it off, as an EVE-O hotkey has no such part: SwitchKeysWithHeldModifiers says it for the cycle groups' keys
+		internal static bool HasWildcard(string raw)
+		{
+			return ParseAhkSymbols((raw ?? string.Empty).Trim(), out _, out _, out _, out _, out bool hasWildcard, out _) && hasWildcard;
+		}
+
 		public static bool TryRead(string raw, out Keys keys, out string formatted, out string refusalReason)
 		{
 			keys = Keys.None;
@@ -103,7 +110,7 @@ namespace EveOPreview.Configuration.Import
 				return BuildAndValidate(hasCtrl, hasAlt, hasShift, keyName, raw, out keys, out formatted, out refusalReason);
 			}
 
-			// 2. The Windows key check. A leading '*' (the key acts with any modifier held too) is left off below: the key itself is taken
+			// 2. The Windows key check. A leading '*' (the key acts with any modifier held too) is left off below: the key itself is taken (HasWildcard)
 			if (trimmed.Contains("#"))
 			{
 				refusalReason = WindowsKeyRefusal;

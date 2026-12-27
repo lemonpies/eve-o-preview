@@ -5,6 +5,7 @@ using System.IO.Compression;
 using System.Linq;
 using System.Security;
 using System.Text;
+using EveOPreview.UI.Hotkeys;
 
 namespace EveOPreview.Services.Diagnostics
 {
@@ -37,7 +38,8 @@ namespace EveOPreview.Services.Diagnostics
 
 		// What the zip will hold: null and why in error when the profile is missing or a file can't be read. The profile is read now (and
 		// held in memory) so the list is exact; the logs and the dump are measured now and read when the zip is written. With the names left out
-		// the logs are read and held as the profile is: what goes in is what the names were taken out of
+		// the logs are read and held as the profile is, each once: what goes in is what the names were taken out of. Full logs take seconds,
+		// so the window has this run off the UI thread (MainForm.CollectDiagnostics): nothing here touches a window or a setting EVE-O holds
 		internal static DiagnosticsZipPlan Plan(DiagnosticsZipInputs inputs, out string error)
 		{
 			error = null;
@@ -72,6 +74,8 @@ namespace EveOPreview.Services.Diagnostics
 			}
 
 			DiagnosticsNames names = null;
+			// The logs' bytes, in the order of logs; each is let go once it is scrubbed
+			byte[][] logTexts = null;
 			if (inputs.LeaveNamesOut)
 			{
 				var characterNames = new List<string>();
@@ -92,15 +96,17 @@ namespace EveOPreview.Services.Diagnostics
 					return null;
 				}
 
-				// Every log is read for the names it holds before one is replaced in any file: a name only one log knows goes from all of them
-				foreach (string log in logs)
+				// Every log is read for the names it holds before one is replaced in any file: a name only one log knows goes from all of them.
+				// Learned with the user's folder hidden, as DiagnosticsScrub.Log swaps: a title may hold a path in it
+				logTexts = new byte[logs.Count][];
+				for (int at = 0; at < logs.Count; at++)
 				{
-					if (!DiagnosticsZip.ReadAll(log, DiagnosticsZip.LogWhat(log), out byte[] text, out error))
+					if (!DiagnosticsZip.ReadAll(logs[at], DiagnosticsZip.LogWhat(logs[at]), out logTexts[at], out error))
 					{
 						return null;
 					}
 
-					names.LearnFrom(Encoding.UTF8.GetString(text));
+					names.LearnFrom(UserProfilePath.Hide(Encoding.UTF8.GetString(logTexts[at])));
 				}
 
 				profile = DiagnosticsScrub.Profile(profile, names);
@@ -149,18 +155,15 @@ namespace EveOPreview.Services.Diagnostics
 				crashNote = "Crash dump: included.";
 			}
 
-			foreach (string log in logs)
+			for (int at = 0; at < logs.Count; at++)
 			{
+				string log = logs[at];
 				string logWhat = DiagnosticsZip.LogWhat(log);
 				string entryName = DiagnosticsZip.LogsFolder + Path.GetFileName(log);
 				if (names != null)
 				{
-					if (!DiagnosticsZip.ReadAll(log, logWhat, out byte[] text, out error))
-					{
-						return null;
-					}
-
-					text = DiagnosticsScrub.Log(text, names);
+					byte[] text = DiagnosticsScrub.Log(logTexts[at], names);
+					logTexts[at] = null;
 					entries.Add(new DiagnosticsZipEntry(entryName, logWhat, text.Length, null, text));
 					continue;
 				}

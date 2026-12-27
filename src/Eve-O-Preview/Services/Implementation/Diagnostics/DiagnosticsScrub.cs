@@ -27,7 +27,7 @@ namespace EveOPreview.Services.Diagnostics
 		internal static readonly string[] ProfileNameLists = { "CharacterOrder", LoginScreensKey };
 
 		// The profile's keys that hold a client's title as their key or entry, beside every "PerClient..." one (IsClientKeyed)
-		private static readonly string[] ClientKeyed = { "ClientHotkey", "ClientLayout", "CycleGroupExclusions", "DisableThumbnail", "FlatLayout", "PriorityClients" };
+		private static readonly string[] ClientKeyed = { "ClientHotkey", ClientLayoutKey, "CycleGroupExclusions", "DisableThumbnail", "FlatLayout", "PriorityClients" };
 
 		// The profile's keys whose values are the player's own words or a file's path: a name inside one goes too
 		private static readonly string[] FreeTexts = { "PerClientLabels", "PerClientAliases", "PerClientPreventPreviewImage", "PreventPreviewImage" };
@@ -42,6 +42,8 @@ namespace EveOPreview.Services.Diagnostics
 		private const string PerClientPrefix = "PerClient";
 		// Its keys are the active client's titles, and each holds a map of the other clients' places, by title too
 		private const string PerClientLayoutKey = "PerClientLayout";
+		// Its keys are clients' titles too, and each holds one window's place under EVE-O's own words (X, Y, Width, Height, IsMaximized)
+		private const string ClientLayoutKey = "ClientLayout";
 		private const string LoginScreensKey = "LoginScreenCharacters";
 		private const string CycleGroupsKey = "CycleGroups";
 		private const string GroupNameKey = "Name";
@@ -91,12 +93,10 @@ namespace EveOPreview.Services.Diagnostics
 			return DiagnosticsScrub.Bytes(DiagnosticsScrub.ReplaceIn(DiagnosticsScrub.Parse(profile), names));
 		}
 
-		// A log with the names and the user's profile folder replaced. What it holds by now is learned first: it may have grown since the names were read
+		// A log the names were learned from (DiagnosticsNames.LearnFrom), with them and the user's profile folder replaced
 		internal static byte[] Log(byte[] log, DiagnosticsNames names)
 		{
-			string text = UserProfilePath.Hide(Encoding.UTF8.GetString(log));
-			names.LearnFrom(text);
-			return new UTF8Encoding(false).GetBytes(names.SwapInLog(text));
+			return new UTF8Encoding(false).GetBytes(names.SwapInLog(UserProfilePath.Hide(Encoding.UTF8.GetString(log))));
 		}
 
 		// A file's text with the user's profile folder, which holds the Windows user name, named %USERPROFILE% (the image and
@@ -216,12 +216,14 @@ namespace EveOPreview.Services.Diagnostics
 			return string.Equals(key, other, StringComparison.OrdinalIgnoreCase);
 		}
 
-		// What a value may be: any setting's (a character's name goes), a client's title or a window's (a window's goes too), or a text of the player's (each name inside it goes)
+		// What a value or a key may be: any setting's (a character's name goes), a client's title or a window's (a window's goes too), a text
+		// of the player's (each name inside it goes), or a word of EVE-O's own, which stays whatever a character or a window is called
 		private enum Holds
 		{
 			Value,
 			Client,
-			Text
+			Text,
+			OwnWord
 		}
 
 		// The profile with the names replaced. Its own keys, and those of a cycle group, are EVE-O's words and stay, whatever a character is called
@@ -233,7 +235,7 @@ namespace EveOPreview.Services.Diagnostics
 				bool freeText = isGroup ? DiagnosticsScrub.Is(property.Name, GroupNameKey) : DiagnosticsScrub.FreeTexts.Contains(property.Name, StringComparer.OrdinalIgnoreCase);
 				if (!isGroup && DiagnosticsScrub.Is(property.Name, CycleGroupsKey) && (property.Value is JArray groups))
 				{
-					copy[property.Name] = new JArray(groups.Select(group => (group is JObject one) ? DiagnosticsScrub.ReplaceIn(one, names, true) : DiagnosticsScrub.Replace(group, names, Holds.Value, Holds.Value)));
+					copy[property.Name] = new JArray(groups.Select(group => (group is JObject one) ? DiagnosticsScrub.ReplaceIn(one, names, true) : DiagnosticsScrub.Replace(group, names, Holds.Value, Holds.Value, Holds.Value)));
 				}
 				else if (!isGroup && DiagnosticsScrub.IsOtherPrograms(property.Name))
 				{
@@ -242,15 +244,17 @@ namespace EveOPreview.Services.Diagnostics
 				else
 				{
 					Holds keys = (DiagnosticsScrub.IsClientKeyed(property.Name) || DiagnosticsScrub.ProfileNameLists.Contains(property.Name, StringComparer.OrdinalIgnoreCase)) ? Holds.Client : Holds.Value;
-					copy[property.Name] = DiagnosticsScrub.Replace(property.Value, names, keys, freeText ? Holds.Text : (property.Value is JArray) ? keys : Holds.Value);
+					// Only the places per client in front have clients' titles for keys on both levels
+					Holds innerKeys = DiagnosticsScrub.Is(property.Name, PerClientLayoutKey) ? Holds.Client : DiagnosticsScrub.Is(property.Name, ClientLayoutKey) ? Holds.OwnWord : Holds.Value;
+					copy[property.Name] = DiagnosticsScrub.Replace(property.Value, names, keys, innerKeys, freeText ? Holds.Text : (property.Value is JArray) ? keys : Holds.Value);
 				}
 			}
 
 			return copy;
 		}
 
-		// keys: what the keys of a map are; values: what its values, or the entries of a list, are
-		private static JToken Replace(JToken token, DiagnosticsNames names, Holds keys, Holds values)
+		// keys: what the keys of a map are; innerKeys: what those of the maps in it are; values: what its values, or the entries of a list, are
+		private static JToken Replace(JToken token, DiagnosticsNames names, Holds keys, Holds innerKeys, Holds values)
 		{
 			switch (token)
 			{
@@ -258,12 +262,12 @@ namespace EveOPreview.Services.Diagnostics
 					var copy = new JObject();
 					foreach (JProperty property in obj.Properties())
 					{
-						copy[DiagnosticsScrub.Swap(property.Name, names, keys)] = DiagnosticsScrub.Replace(property.Value, names, keys, values);
+						copy[DiagnosticsScrub.Swap(property.Name, names, keys)] = DiagnosticsScrub.Replace(property.Value, names, innerKeys, innerKeys, values);
 					}
 
 					return copy;
 				case JArray array:
-					return new JArray(array.Select(item => DiagnosticsScrub.Replace(item, names, keys, values)));
+					return new JArray(array.Select(item => DiagnosticsScrub.Replace(item, names, keys, innerKeys, values)));
 				case JValue value when value.Type == JTokenType.String:
 					return new JValue(DiagnosticsScrub.Swap((string)value.Value, names, values));
 				default:
@@ -301,6 +305,8 @@ namespace EveOPreview.Services.Diagnostics
 					return names.SwapClient(text);
 				case Holds.Text:
 					return names.SwapInText(text);
+				case Holds.OwnWord:
+					return text;
 				default:
 					return names.SwapCharacter(text);
 			}

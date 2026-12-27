@@ -41,6 +41,9 @@ namespace EveOPreview.View
 		void SetOverlayLabel();
 		void SetCycleGroupIndicator(bool displayCycleGroup);
 		void SetTopMost(bool enableTopmost);
+		// HWND_TOPMOST again for the preview, its overlay with the windows that go with it, or both: no move, no size, no activation. For
+		// what something outside EVE-O took from them (see ThumbnailManager.CheckPreviewLayers); SetTopMost does nothing while the setting stays
+		void ReapplyTopMost(bool preview, bool overlay);
 		void SetHighlight(bool forceSet = false);
 		void SetHighlight(bool enabled, int width, OutlineStyle ds, bool forceSet = false);
 		bool IsPreventPreviews();

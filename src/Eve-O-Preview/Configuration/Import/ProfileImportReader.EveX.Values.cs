@@ -201,10 +201,12 @@ namespace EveOPreview.Configuration.Import
 			return list is JArray colors && index < colors.Count ? colors[index]?.ToString() : null;
 		}
 
-		// A cycle group's forward or backward key
-		private static List<string> ReadEveXGroupKey(string raw, string entryKey, List<ProfileImportEntry> changed, List<ProfileImportEntry> dropped)
+		// A cycle group's forward or backward key. hasWildcard is set when a key that is taken has AutoHotkey's leading '*' (TakeEveXHeldModifiers)
+		private static List<string> ReadEveXGroupKey(string raw, string entryKey, ref bool hasWildcard, List<ProfileImportEntry> changed, List<ProfileImportEntry> dropped)
 		{
-			return ReadEveXHotkey(raw, entryKey, "converted hotkey", changed, dropped);
+			List<string> keys = ReadEveXHotkey(raw, entryKey, "converted hotkey", changed, dropped);
+			hasWildcard |= (keys.Count > 0) && AhkHotkeyReader.HasWildcard(raw);
+			return keys;
 		}
 
 		// A program's one hotkey as an EVE-O hotkey list: empty when the file has none or EVE-O can't take it

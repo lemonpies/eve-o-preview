@@ -27,9 +27,16 @@ namespace EveOPreview.Services.Diagnostics
 		private static readonly HashSet<string> NotTitles = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "EVE-O", "desktop", "another application", "%USERPROFILE%" };
 		// The first column of every log's header row
 		private static readonly string[] FirstColumns = { "time", "key_time" };
-		// A title inside a detail: of the window log's rows (ThumbnailManager.VanishGrace), and of the prewarm log's, where it is the last value
-		private static readonly Regex TitleInDetail = new Regex(@"^(?<title>.+?): (?:main window not found while|the same window is back after) |(?:^| )(?:front|from)=(?<title>.+?)(?: pending_ms=\d+)?$",
-			RegexOptions.CultureInvariant);
+		// A title inside a detail: of the window log's rows (ThumbnailManager.VanishGrace: vanished, returned and freed), and of the prewarm
+		// log's, where it is the last value
+		private static readonly Regex TitleInDetail = new Regex(@"^(?<title>.+?): (?:main window not found while|the same window is back after) "
+			+ @"|^(?<title>.+): [^:]+ \(-?\d+ ms after it vanished\); closed$|(?:^| )(?:front|from)=(?<title>.+?)(?: pending_ms=\d+)?$", RegexOptions.CultureInvariant);
+		// A character's bare name inside a detail of the identity log: what a launch was matched to (LaunchLineRoute.Describe) and what the
+		// identity store learned (LauncherIdentityStore). A name that was replaced or forgotten stands nowhere else
+		private static readonly Regex NameInDetail = new Regex(@"^(?:character launch of (?!a character not seen before$)(?<name>.+)|login launch of the account of (?<name>.+)"
+			+ @"|(?:Launcher identity: )?(?:a launch's first title named another known character \((?<name>.+)\); no name was replaced"
+			+ @"|a character's name was replaced \(was (?<name>.+), now (?<name>.+)\)|the character (?<name>.+) moved to another account"
+			+ @"|the name (?<name>.+) was another character's entry, which was dropped))$", RegexOptions.CultureInvariant);
 		// A character's title anywhere: EVE's names are up to three words
 		private static readonly Regex CharacterTitle = new Regex(@"\bEVE(?: Frontier)? - +(?<name>[\p{L}\p{N}][\p{L}\p{N}'.\-]*(?: [\p{L}\p{N}][\p{L}\p{N}'.\-]*){0,2})", RegexOptions.CultureInvariant);
 
@@ -120,7 +127,8 @@ namespace EveOPreview.Services.Diagnostics
 			}
 		}
 
-		// The names a log holds that nobody else knows: the titles in its columns and details, then every character's title in its other texts.
+		// The names a log holds that nobody else knows: the titles in its columns and details, the bare names in the identity log's details,
+		// then every character's title in its other texts.
 		// A window's title changes as its program works, so a log names windows that are open no more
 		internal void LearnFrom(string log)
 		{
@@ -144,10 +152,16 @@ namespace EveOPreview.Services.Diagnostics
 					this.LearnTitle(fields[at]);
 				}
 
-				Match inDetail = DiagnosticsNames.TitleInDetail.Match(fields[fields.Count - 1]);
+				string detail = fields[fields.Count - 1];
+				Match inDetail = DiagnosticsNames.TitleInDetail.Match(detail);
 				if (inDetail.Success)
 				{
 					this.LearnTitle(inDetail.Groups["title"].Value);
+				}
+
+				foreach (Capture name in DiagnosticsNames.NameInDetail.Match(detail).Groups["name"].Captures)
+				{
+					this.AddCharacter(name.Value);
 				}
 			}
 

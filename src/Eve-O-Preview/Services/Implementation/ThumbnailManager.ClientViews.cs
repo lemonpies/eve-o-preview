@@ -184,8 +184,9 @@ namespace EveOPreview.Services
 				this.PlaceNamedPreview(view, size, view.ThumbnailLocation, viewsAdded, out _);
 			}
 
-			// From an entry's place to a shared name, which has none. The label still tells whether the old name was shared too
-			if (this.IsSharedView(view) && !view.LabelsWindowTitle && (view.Title != oldKey))
+			// From an entry's place to a shared name, which has none: another entry's, or the same one's that now stands for every window. The
+			// label still tells whether the old name was shared too
+			if (this.IsSharedView(view) && !view.LabelsWindowTitle)
 			{
 				this.DisableViewEvents();
 				this.LeaveEntryPlace(view, this._configuration.GetThumbnailSize(view.Title, this._configuration.ThumbnailSize));

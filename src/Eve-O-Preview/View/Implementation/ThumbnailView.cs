@@ -611,8 +611,29 @@ namespace EveOPreview.View
 			}
 
 			this._isRaisedUnderPointer = true;
-			// The preview first, then the glow, the overlay and the symbols it owns, as SetTopMost does
-			ThumbnailView.SetTopMostAction(this, true);
+			this.ReapplyTopMost(true, true);
+		}
+
+		// The preview first, then what it owns, as SetTopMost does (Windows 11 suppresses the preview's bit otherwise). preview, overlay:
+		// which of the two to re-apply; the glow and the symbols go with the overlay, which would otherwise cover the symbols and leave
+		// them without a topmost bit another program took from them too
+		public void ReapplyTopMost(bool preview, bool overlay)
+		{
+			if (preview)
+			{
+				ThumbnailView.SetTopMostAction(this, true);
+			}
+
+			if (overlay)
+			{
+				this.RaiseOwnedWindows();
+			}
+		}
+
+		// The windows the preview owns, each to the top of the topmost band, the lowest first: the glow, the overlay, the glow again where it
+		// lies over the overlay, the symbols
+		private void RaiseOwnedWindows()
+		{
 			this.SetGlowTopMost(true);
 			ThumbnailView.SetTopMostAction(this._overlay, true);
 			this.RaiseGlowOverOverlay();
@@ -630,11 +651,7 @@ namespace EveOPreview.View
 			ThumbnailView.SetTopMostAction(this._overlay, false);
 			this.SetGlowTopMost(false);
 			ThumbnailView.SetTopMostAction(this, false);
-			ThumbnailView.SetTopMostAction(this, true);
-			this.SetGlowTopMost(true);
-			ThumbnailView.SetTopMostAction(this._overlay, true);
-			this.RaiseGlowOverOverlay();
-			this.SetSymbolsTopMost(true);
+			this.ReapplyTopMost(true, true);
 
 			ThumbnailManager.WriteTopMostRetry(this.Title, ThumbnailView.ReadTopMostAction(this), ThumbnailView.ReadTopMostAction(this._overlay), this.Visible);
 		}

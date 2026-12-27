@@ -26,8 +26,8 @@ namespace EveOPreview.Services
 	}
 
 	// A window of another program as it is found: its title and its AppUserModelID (null while not read), and whether it is
-	// styled always-on-top
-	public readonly record struct ProgramWindow(long Handle, string Title, string AppId, bool IsTopMost);
+	// styled always-on-top or cloaked (on another virtual desktop, or kept suspended by Windows)
+	public readonly record struct ProgramWindow(long Handle, string Title, string AppId, bool IsTopMost, bool IsCloaked = false);
 
 	// A window's name: the key every per-client setting, cycle group entry and settings-window row uses (the thumbnail
 	// view's Title), and how it came about
@@ -142,7 +142,9 @@ namespace EveOPreview.Services
 
 			foreach (OtherProgramEntry entry in entries)
 			{
-				List<ProgramWindow> matching = windows.Where(window => names[window.Handle].IsNone && WindowIdentity.Matches(entry, window.Title, window.AppId)).ToList();
+				// The cloaked ones (on another virtual desktop) last: a free entry takes one only when no other window matches
+				List<ProgramWindow> matching = windows.Where(window => names[window.Handle].IsNone && WindowIdentity.Matches(entry, window.Title, window.AppId))
+					.OrderBy(window => window.IsCloaked).ToList();
 				if ((matching.Count == 0) || held.Contains(entry))
 				{
 					continue;
@@ -158,8 +160,8 @@ namespace EveOPreview.Services
 				}
 				else
 				{
-					// An always-on-top window (a mini player) is above the others without being used
-					ProgramWindow last = matching.Any(window => !window.IsTopMost) ? matching.First(window => !window.IsTopMost) : matching[0];
+					// An always-on-top window (a mini player) is above the others without being used, but comes before a cloaked one
+					ProgramWindow last = matching.OrderBy(window => window.IsCloaked).ThenBy(window => window.IsTopMost).First();
 					names[last.Handle] = WindowName.OfEntry(entry, program);
 				}
 			}

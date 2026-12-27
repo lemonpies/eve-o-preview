@@ -31,8 +31,6 @@ namespace EveOPreview.Services
 		bool IsTopMost(IntPtr handle);
 		// Every window above handle in the z-order, EVE-O's own included; null when handle is gone
 		HashSet<IntPtr> GetZOrderAbove(IntPtr handle);
-		// HWND_TOPMOST again for one of EVE-O's own windows: no move, no size, no activation
-		void SetTopMostNoActivate(IntPtr handle);
 		IntPtr GetFirstVisibleWindowBelow(IntPtr handle);
 		IntPtr GetLowestClientInRunBelow(IntPtr handle, Func<IntPtr, bool> isClient);
 		IntPtr[] GetWindowsAbove(IntPtr handle);

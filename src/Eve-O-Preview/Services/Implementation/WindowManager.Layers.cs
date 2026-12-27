@@ -36,11 +36,5 @@ namespace EveOPreview.Services.Implementation
 
 			return new HashSet<IntPtr>(WindowManager.WalkZOrder(handle, User32NativeMethods.GW_HWNDPREV));
 		}
-
-		public void SetTopMostNoActivate(IntPtr handle)
-		{
-			User32NativeMethods.SetWindowPos(handle, User32NativeMethods.HWND_TOPMOST, 0, 0, 0, 0,
-				User32NativeMethods.SWP_NOMOVE | User32NativeMethods.SWP_NOSIZE | User32NativeMethods.SWP_NOACTIVATE);
-		}
 	}
 }

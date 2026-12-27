@@ -9,7 +9,7 @@ namespace EveOPreview.View
 	// - made and placed at each refresh right after the overlay was (Refresh, after RefreshOverlay): over the overlay's bounds as
 	//   RefreshOverlay set them, which are the preview's client area on the screen, so it moves and sizes with the overlay;
 	// - shown right under the overlay (ShowGlow; over it on a fake preview, whose opaque fill would hide it), owned by the preview as the overlay is, topmost when the overlay is (IsTopMost at its
-	//   creation, then SetTopMost, RaiseUnderPointer and RetryTopMost move it between the preview and the overlay);
+	//   creation, then SetTopMost, ReapplyTopMost and RetryTopMost move it between the preview and the overlay);
 	// - closed where the overlay is hidden or closed (Hide, Close, Dispose, and HideOverlayWhenUnneeded through the next RefreshGlow), and
 	//   as soon as no bleed is shown: the bleed's switch off, its effect over, or the overlay window not up. With the bleed off it never exists.
 	//   The bleed of a status that waited for its client dims first, step by step (FadeGlow, ThumbnailOverlay.BleedFade)
@@ -107,7 +107,7 @@ namespace EveOPreview.View
 		}
 
 		// Test seam: puts the glow right over the overlay, as the view does at its creation, after each re-raise of the overlay (the
-		// topmost paths here and the manager's ReapplyTopMost) and at each refresh while the preview is a fake one
+		// topmost paths) and at each refresh while the preview is a fake one
 		internal static Action<BleedGlowWindow, ThumbnailOverlay> PlaceOverAction = ThumbnailView.PlaceGlowOverOverlay;
 
 		private static void PlaceGlowOverOverlay(BleedGlowWindow glow, ThumbnailOverlay overlay)
@@ -118,8 +118,7 @@ namespace EveOPreview.View
 			}
 		}
 
-		// A glow over the overlay is put back over it whenever the overlay was raised: by the topmost paths, and at each refresh for the
-		// manager's re-raise, which moves the preview and the overlay only
+		// A glow over the overlay is put back over it whenever the overlay was raised by the topmost paths, and at each refresh
 		private void RaiseGlowOverOverlay()
 		{
 			if ((this._glow != null) && this._glowOverOverlay)

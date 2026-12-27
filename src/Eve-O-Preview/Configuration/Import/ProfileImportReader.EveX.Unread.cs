@@ -14,7 +14,7 @@ namespace EveOPreview.Configuration.Import
 		private static readonly FrozenSet<string> EveXReadGlobalKeys = KeySet(
 			"Suspend_Hotkeys_Hotkey", "Global_Hotkeys", "LastUsedProfile", "Minimize_Delay", "ThumbnailStartLocation", "ThumbnailSnap", "ThumbnailSnap_Distance",
 			"ThumbnailMinimumSize", "HideActiveThumbnail", "LockPositions", "LockResizeAspect", "ShowSystemName", "MinimizeToTray", "HideShowThumbnailsHotkey",
-			"ThumbnailAnnotations", "CharSelect_CyclingEnabled", "CharSelect_ForwardHotkey", "CharSelect_BackwardHotkey", "Language");
+			"ThumbnailAnnotations", "CharSelect_CyclingEnabled", "CharSelect_ForwardHotkey", "CharSelect_BackwardHotkey", "Language", "HotkeyWildcardModifiers");
 
 		private static readonly FrozenSet<string> EveXReadProfileKeys = KeySet(
 			"Client Settings", "Thumbnail Settings", "Hotkeys", "Client Possitions", "Client Positions", "Thumbnail Positions", "Hotkey Groups", "Thumbnail Visibility",

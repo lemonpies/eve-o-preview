@@ -8,9 +8,8 @@ namespace EveOPreview.View
 	// each part of its life, as the bleed's window does (ThumbnailView.Glow.cs):
 	// - made, placed and drawn at each refresh right after the overlay was, as the game log hands its news (PaintGameLogNews), and at each step
 	//   of a pulse or a fade (ThumbnailOverlay.SymbolsStepped): over the row's place on the overlay (ThumbnailOverlay.ShownSymbols);
-	// - shown right over the overlay, topmost when the overlay is, and put back over it at each refresh: the manager's re-raise
-	//   (ReapplyTopMost, at the switch back from another program) moves the preview and the overlay only, and the overlay is opaque where a
-	//   label crosses the row, or everywhere on a fake preview (RaiseSymbolsOverOverlay);
+	// - shown right over the overlay, topmost when the overlay is, raised after it whenever the overlay is (SetSymbolsTopMost), and put back over it at
+	//   each refresh (RaiseSymbolsOverOverlay): the overlay is opaque where a label crosses the row, or everywhere on a fake preview;
 	// - closed where the overlay is hidden or closed (Hide, Close, Dispose, and HideOverlayWhenUnneeded through the next refresh), and as soon
 	//   as no symbol is shown
 	public abstract partial class ThumbnailView
@@ -62,8 +61,8 @@ namespace EveOPreview.View
 			}
 		}
 
-		// The topmost paths move the symbols after the overlay themselves (SetSymbolsTopMost); this is for the manager's re-raise, as
-		// RaiseGlowOverOverlay is for a glow that lies over the overlay
+		// At each refresh, as RaiseGlowOverOverlay for a glow that lies over the overlay. The topmost paths move the symbols after the overlay
+		// themselves (SetSymbolsTopMost)
 		private void RaiseSymbolsOverOverlay()
 		{
 			if (this._symbols != null)
