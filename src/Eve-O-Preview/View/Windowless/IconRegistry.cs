@@ -218,9 +218,10 @@ namespace EveOPreview.View.Windowless
 
 		/// <summary>
 		/// Draws an icon into a device rectangle in a colour. A vector icon fills the square; a drawn glyph stands at the rectangle's top left at
-		/// the scale of the rectangle's width to the glyph's own (6 px at 100 %)
+		/// the scale of the rectangle's width to the glyph's own (6 px at 100 %). Tinted, a vector icon of several colours takes the colour too
+		/// (SvgIcon.Draw)
 		/// </summary>
-		public static void Draw(Graphics g, IconName icon, Rectangle device, Color colour)
+		public static void Draw(Graphics g, IconName icon, Rectangle device, Color colour, bool tinted = false)
 		{
 			switch (icon)
 			{
@@ -234,7 +235,7 @@ namespace EveOPreview.View.Windowless
 					IconRegistry.DrawArrow(g, device, colour);
 					return;
 				default:
-					IconRegistry.Vector(icon).Draw(g, device, colour);
+					IconRegistry.Vector(icon).Draw(g, device, colour, tinted);
 					return;
 			}
 		}

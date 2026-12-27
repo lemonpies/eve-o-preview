@@ -93,7 +93,7 @@ namespace EveOPreview.Configuration
 		}
 
 		// The Status markers tab: each status's Symbol and Bleed boxes, its symbol colour and bleed colour (under its name), the order of
-		// the 19 (the row of Excluded from cycle group has its Symbol box alone), the Bleed effects card's Static | Pulse bar and two sliders, the
+		// the 19 (the row of Excluded from cycle group has its Symbol box and symbol colour alone), the Bleed effects card's Static | Pulse bar and two sliders, the
 		// Status symbols card's Static | Pulse bar and the cap on symbols
 		private static void RegisterStatusMarkers(ThumbnailConfiguration d)
 		{
@@ -107,14 +107,14 @@ namespace EveOPreview.Configuration
 					string symbolKey = SettingControls.StatusSymbolKey(r.Name);
 					RegisterPreviews(symbolKey, list, r.SymbolOf(d), c => r.SymbolOf(c), (c, v) => r.SetSymbol(c, (bool)v), "3f84ef531f", name,
 						searchWords: SettingControls.OldNameRow(r.Name));
+					// The Symbol color tile: kept for the defaults and save checks, never a search hit
+					RegisterPreviews(SettingControls.StatusSymbolColorKey(r.Name), list, r.SymbolColorOf(d), c => r.SymbolColorOf(c), (c, v) => r.SetSymbolColor(c, (Color)v), "6236cae17e", name,
+						searchable: false);
+					// Excluded from cycle group has a symbol alone
 					if (r.Name == "CycleGroup")
 					{
 						continue;
 					}
-
-					// The page draws no symbol colour control: kept for the defaults and save checks, never a search hit
-					RegisterPreviews($"GameLog{r.Name}SymbolColor", list, r.SymbolColorOf(d), c => r.SymbolColorOf(c), (c, v) => r.SetSymbolColor(c, (Color)v), "6236cae17e", name,
-						searchable: false);
 				}
 
 				RegisterPreviews(SettingControls.StatusBleedKey(r.Name), list, r.BleedOf(d), c => r.BleedOf(c), (c, v) => r.SetBleed(c, (bool)v), "311524bb82", name,
@@ -175,6 +175,12 @@ namespace EveOPreview.Configuration
 				default:
 					return "GameLog" + status;
 			}
+		}
+
+		// A status's symbol colour's profile key: the status's own name, the cycle group mark's beside its switch
+		private static string StatusSymbolColorKey(string status)
+		{
+			return (status == "CycleGroup") ? "CycleGroupIndicatorSymbolColor" : "GameLog" + status + "SymbolColor";
 		}
 
 		// A status's Bleed box's profile key: Taking damage's and the Decloaked status's are their older keys

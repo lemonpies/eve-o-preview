@@ -19,6 +19,9 @@ namespace EveOPreview.View.Windowless
 		public const float Thickness = 1.5f;
 		public const float Halo = 0.7f;
 
+		/// <summary>The side of the Dummy preview's slot, px: the marks of a slot larger than that (the size slider's) are thicker in step with it.</summary>
+		public const float DrawnSide = 22f;
+
 		// The halo's drop-shadow blur (0.7 px, at the window's scale) as three rings, the outer ones fainter: its share of the halo's reach
 		// and of the halo colour's alpha (0.95, 0.5, 0.2 of full). An icon's own halo is drawn the same way (IconElement.Halo)
 		internal static readonly (float Extent, float Alpha)[] HaloRings = { (1f, 0.2f / 0.95f), (2f / 3f, 0.5f / 0.95f), (1f / 3f, 1f) };
@@ -38,6 +41,24 @@ namespace EveOPreview.View.Windowless
 		/// <summary>The corner marks' colour token.</summary>
 		public Token Mark => this._mark;
 
+		/// <summary>The colour the user picked for the status's symbol, which the corner marks take over their token's; null: none.</summary>
+		public Color? OwnColor { get; set; }
+
+		/// <summary>
+		/// Shows the slot's symbol in a colour the user picked: the corner marks, and the icon in it. An official CCP picture is never tinted
+		/// (it takes no colour: PictureElement)
+		/// </summary>
+		internal void ShowIn(Color color)
+		{
+			this.OwnColor = color;
+			foreach (IconElement icon in this.Children.OfType<IconElement>())
+			{
+				icon.OwnColor = color;
+			}
+
+			this.Invalidate();
+		}
+
 		/// <summary>The eight arms in logical px: for each corner (top left, top right, bottom left, bottom right) its across arm, then its down arm.</summary>
 		public RectangleF[] Arms => MarkerSlotElement.ArmsOf(this.Bounds);
 
@@ -46,12 +67,13 @@ namespace EveOPreview.View.Windowless
 		{
 			float across = b.Width * ArmShare;
 			float down = b.Height * ArmShare;
+			float thick = Thickness * Math.Max(1f, b.Width / DrawnSide);
 			return new[]
 			{
-				new RectangleF(b.Left, b.Top, across, Thickness), new RectangleF(b.Left, b.Top, Thickness, down),
-				new RectangleF(b.Right - across, b.Top, across, Thickness), new RectangleF(b.Right - Thickness, b.Top, Thickness, down),
-				new RectangleF(b.Left, b.Bottom - Thickness, across, Thickness), new RectangleF(b.Left, b.Bottom - down, Thickness, down),
-				new RectangleF(b.Right - across, b.Bottom - Thickness, across, Thickness), new RectangleF(b.Right - Thickness, b.Bottom - down, Thickness, down),
+				new RectangleF(b.Left, b.Top, across, thick), new RectangleF(b.Left, b.Top, thick, down),
+				new RectangleF(b.Right - across, b.Top, across, thick), new RectangleF(b.Right - thick, b.Top, thick, down),
+				new RectangleF(b.Left, b.Bottom - thick, across, thick), new RectangleF(b.Left, b.Bottom - down, thick, down),
+				new RectangleF(b.Right - across, b.Bottom - thick, across, thick), new RectangleF(b.Right - thick, b.Bottom - down, thick, down),
 			};
 		}
 
@@ -84,7 +106,7 @@ namespace EveOPreview.View.Windowless
 				}
 			}
 
-			using (Brush mark = new SolidBrush(context.Palette[this._mark]))
+			using (Brush mark = new SolidBrush(this.OwnColor ?? context.Palette[this._mark]))
 			{
 				foreach (RectangleF arm in this.Arms)
 				{

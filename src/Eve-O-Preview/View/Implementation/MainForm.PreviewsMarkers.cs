@@ -71,7 +71,7 @@ namespace EveOPreview.View
 		private void ShowPreviewsMarkers(PreviewsMarkersPage page)
 		{
 			List<StatusEntry> entries = this.OrderedStatuses().Select(status =>
-				new StatusEntry(MainForm.NameRowOf(status.Name), status.Symbol, status.Bleed, status.BleedColor ?? StatusMarkerRows.OwnBleedOf(status.Name))).ToList();
+				new StatusEntry(MainForm.NameRowOf(status.Name), status.Symbol, StatusMarkerRows.Named(status.Name).HasSymbol ? status.SymbolColor : null, status.Bleed, status.BleedColor ?? StatusMarkerRows.OwnBleedOf(status.Name))).ToList();
 			string selected = page.SelectedStatus;
 			page.SetStatuses(entries, selected);
 			page.SetSlider("sl@eafcd7e727", MainForm.BleedReachMinimum, MainForm.BleedReachMaximum,
@@ -102,6 +102,7 @@ namespace EveOPreview.View
 		{
 			page.StatusSymbolChanged = (nameRow, value) => this.GameLogChoicesEdited(choices => choices.Status(MainForm.StatusOfRow(nameRow)).Symbol = value);
 			page.StatusBleedChanged = (nameRow, value) => this.GameLogChoicesEdited(choices => choices.Status(MainForm.StatusOfRow(nameRow)).Bleed = value);
+			page.StatusSymbolColorClicked = nameRow => this.RunAfterClick(() => this.PickSymbolColor(nameRow));
 			page.StatusBleedColorClicked = nameRow => this.RunAfterClick(() => this.PickBleedColor(nameRow));
 			page.StatusMoved = (nameRow, place) => this.GameLogChoicesEdited(choices =>
 			{
@@ -114,6 +115,15 @@ namespace EveOPreview.View
 			page.PulseBleedChanged = index => this.GameLogChoicesEdited(choices => choices.StatusBleedPulse = index == PreviewsMarkersPage.PulsingIndex);
 			page.LimitSymbolsChanged = value => this.GameLogChoicesEdited(choices => choices.LimitSymbols = value);
 			page.MaxSymbolsChanged = value => this.GameLogChoicesEdited(choices => choices.MaxSymbols = (int)Math.Max(ThumbnailLimits.GameLogMaxSymbolsMin, Math.Min(ThumbnailLimits.GameLogMaxSymbolsMax, value)));
+		}
+
+		// A status's Symbol color tile: the drawn Select colour window on the colour the tile shows; OK keeps the colour (the profile leaves the
+		// status's own out: StatusMarkerRow.SetSymbolColor)
+		private void PickSymbolColor(string nameRow)
+		{
+			string status = MainForm.StatusOfRow(nameRow);
+			this.PickColor(this.OrderedStatuses().First(s => s.Name == status).SymbolColor,
+				color => this.GameLogChoicesEdited(choices => choices.Status(status).SymbolColor = color));
 		}
 
 		// A status's Bleed color tile: the drawn Select colour window on the colour the tile shows (the status's own unless one was picked);

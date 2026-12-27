@@ -388,6 +388,10 @@ namespace EveOPreview.Configuration.Implementation
 		[JsonProperty(Order = 2115, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(true)]
 		public bool CycleGroupIndicatorEnabled { get; set; }
 
+		// The mark's symbol colour (the row of Excluded from cycle group on the Status markers tab); null is the drawn red
+		[JsonProperty(Order = 2140, NullValueHandling = NullValueHandling.Ignore)]
+		public Color? CycleGroupIndicatorSymbolColor { get; set; }
+
 		// A component's place: its own where the profile holds one, else its anchor's
 		public static PartPlace PlaceOf(PartPlace? place, ZoomAnchor legacy)
 		{

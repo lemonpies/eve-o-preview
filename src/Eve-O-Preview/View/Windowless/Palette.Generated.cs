@@ -476,6 +476,8 @@ namespace EveOPreview.View.Windowless
 			// 02-previews-redesign.html
 			[Token.PreviewsOvTblText] = (Color.FromArgb(255, 166, 166, 174), Color.FromArgb(255, 92, 92, 98)),
 			// 02-previews-redesign.html
+			[Token.PreviewsStHeadCBlBack] = (Color.FromArgb(10, 255, 255, 255), Color.FromArgb(10, 0, 0, 0)),
+			// 02-previews-redesign.html
 			[Token.PreviewsStHeadCRkText] = (Color.FromArgb(255, 146, 146, 154), Color.FromArgb(255, 102, 102, 102)),
 			// 02-previews-redesign.html
 			[Token.PreviewsStHeadCSyText] = (Color.FromArgb(255, 186, 186, 194), Color.FromArgb(255, 72, 72, 78)),

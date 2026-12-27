@@ -8,9 +8,10 @@ namespace EveOPreview.View
 {
 	// The game log markers' icons (game-log design, section 4) as the Dummy preview draws them: the status's symbol from the one icon
 	// registry (a marker glyph, or CCP's picture for the warp effects, the neutralizer, the nosferatu and the ECM jam: MarkerIcon.Picture.cs)
-	// in the status's symbol colour (the Status markers tab's, StatusLooks.SymbolColour), drawn straight onto the overlay with no box
-	// behind it: the overlay's transparency key shows through everywhere but the symbol itself. The "+N" and the ISK counter keep their
-	// plain button box (UiPalette, so it follows the settings window's dark or light theme)
+	// between four corner marks (MarkerIcon.Bracket.cs), glyph and marks in the status's symbol colour (the Status markers tab's,
+	// StatusLooks.SymbolColour), drawn straight onto the overlay with no box behind it: the overlay's transparency key shows through
+	// everywhere but the symbol and its marks. The "+N" and the ISK counter keep their plain button box (UiPalette, so it follows the
+	// settings window's dark or light theme)
 	public static partial class MarkerIcon
 	{
 		// The marker's icon in its cell, in its symbol colour, with fade in [0, 1] (0 = full look, 1 = gone): always at the cell's full size,
@@ -38,26 +39,22 @@ namespace EveOPreview.View
 				if (picture != null)
 				{
 					MarkerIcon.DrawPicture(g, cell, picture, amount, fadeTarget);
-					return;
+				}
+				else
+				{
+					Rectangle inner = MarkerIcon.GlyphBox(cell);
+					if ((inner.Width > 0) && (inner.Height > 0))
+					{
+						Windowless.IconRegistry.Draw(g, MarkerIcon.GlyphOf(kind), inner, glyph, tinted: true);
+					}
 				}
 
-				Rectangle inner = MarkerIcon.GlyphBox(cell);
-				if ((inner.Width > 0) && (inner.Height > 0))
-				{
-					Windowless.IconRegistry.Draw(g, MarkerIcon.GlyphOf(kind), inner, glyph);
-				}
+				MarkerIcon.DrawBracket(g, cell, glyph);
 			}
 			finally
 			{
 				g.Restore(saved);
 			}
-		}
-
-		// Where a glyph stands in its box: the box less the room round it
-		private static Rectangle GlyphBox(Rectangle box)
-		{
-			int inset = Math.Max(PictureMinInset, box.Width / 8);
-			return Rectangle.Inflate(box, -inset, -inset);
 		}
 
 		// Below the minimum size: a dot in the symbol's colour. It tells that a marker is there

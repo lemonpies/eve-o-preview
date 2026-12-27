@@ -49,7 +49,7 @@ namespace EveOPreview.View.Windowless.Pages
 			return PreviewsMarkersPage.CellOf(row, "c-rk")?.Children.FirstOrDefault(part => part.Text != null)?.Text.Source.Length ?? 0;
 		}
 
-		// A row's cell by its class (c-rk, c-nm, c-sy, c-bl, c-cl), or null
+		// A row's cell by its class (c-rk, c-nm, c-sy, c-sc, c-bl, c-cl), or null
 		private static ElementData CellOf(ElementData row, string cell)
 		{
 			return row?.Children.FirstOrDefault(part => part.Classes == cell);
@@ -57,7 +57,8 @@ namespace EveOPreview.View.Windowless.Pages
 
 		// Moves the parts of another view's row to where a row of the view shown has them, at that row's size: each part to the left of the
 		// same kind of part in the same cell, a colour tile as wide as that one too, and a part that cell doesn't draw (the Cycle group
-		// indicator's "—" for a box or a tile) to the cell's middle
+		// indicator's "—" for a box or a tile) to the middle of what it draws. A cell that draws a look of its own (the Bleed group's tint and its line) is
+		// that view's cell, at its place, size and colours
 		private static void MoveInto(ElementData row, ElementData own)
 		{
 			// The parts are centred in their row's height, so half of what the rows' heights differ by goes above them
@@ -65,15 +66,23 @@ namespace EveOPreview.View.Windowless.Pages
 			foreach (ElementData cell in row.Children)
 			{
 				ElementData ownCell = PreviewsMarkersPage.CellOf(own, cell.Classes);
+				RectangleF ownDrawn = (ownCell.Children.FirstOrDefault() ?? ownCell).Box;
 				foreach (ElementData part in cell.Children)
 				{
 					ElementData same = ownCell.Children.FirstOrDefault(p => p.Kind == part.Kind && (p.Text == null) == (part.Text == null));
-					float left = same?.Box.X ?? (ownCell.Box.X + ((ownCell.Box.Width - part.Box.Width) / 2f));
+					float left = same?.Box.X ?? (ownDrawn.X + ((ownDrawn.Width - part.Box.Width) / 2f));
 					PreviewsMarkersPage.Move(part, left - part.Box.X, down);
 					if (same != null && part.Kind == nameof(ElementKind.ColorTile))
 					{
 						part.BoxValues = new[] { part.Box.X, part.Box.Y, same.Box.Width, part.Box.Height };
 					}
+				}
+
+				if (ownCell.Tokens.Count > 0)
+				{
+					cell.BoxValues = new[] { ownCell.Box.X, ownCell.Box.Y, ownCell.Box.Width, ownCell.Box.Height };
+					cell.Tokens = ownCell.Tokens;
+					continue;
 				}
 
 				cell.BoxValues = new[] { ownCell.Box.X, cell.Box.Y + down, ownCell.Box.Width, cell.Box.Height };

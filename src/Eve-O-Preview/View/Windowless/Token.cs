@@ -573,6 +573,7 @@ namespace EveOPreview.View.Windowless
 		PreviewsNumNspBorder,
 		PreviewsNumNspText,
 		PreviewsOvTblText,
+		PreviewsStHeadCBlBack,
 		PreviewsStHeadCRkText,
 		PreviewsStHeadCSyText,
 		PreviewsStRowsStRowBorder,

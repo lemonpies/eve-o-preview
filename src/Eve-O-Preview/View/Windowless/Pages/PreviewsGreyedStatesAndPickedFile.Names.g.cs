@@ -51,6 +51,8 @@ namespace EveOPreview.View.Windowless.Pages
 			internal const string StRow0 = "st-row#0";
 			/// <summary>CheckBox in page</summary>
 			internal const string Ck0 = "ck#0";
+			/// <summary>ColorTile in page</summary>
+			internal const string Msw0 = "msw#0";
 			/// <summary>CheckBox in page</summary>
 			internal const string Ck1 = "ck#1";
 			/// <summary>ColorTile in page</summary>
@@ -59,6 +61,8 @@ namespace EveOPreview.View.Windowless.Pages
 			internal const string StRowAlt0 = "st-row.alt#0";
 			/// <summary>CheckBox in page</summary>
 			internal const string Ck2 = "ck#2";
+			/// <summary>ColorTile in page</summary>
+			internal const string MswDim0 = "msw.dim#0";
 			/// <summary>CheckBox in page</summary>
 			internal const string Ck3 = "ck#3";
 			/// <summary>ColorTile in page</summary>
@@ -67,6 +71,8 @@ namespace EveOPreview.View.Windowless.Pages
 			internal const string StRow1 = "st-row#1";
 			/// <summary>CheckBox in page</summary>
 			internal const string Ck4 = "ck#4";
+			/// <summary>ColorTile in page</summary>
+			internal const string MswDim1 = "msw.dim#1";
 			/// <summary>CheckBox in page</summary>
 			internal const string Ck5 = "ck#5";
 			/// <summary>ColorTile in page</summary>
@@ -75,6 +81,8 @@ namespace EveOPreview.View.Windowless.Pages
 			internal const string StRowAlt1 = "st-row.alt#1";
 			/// <summary>CheckBox in page</summary>
 			internal const string Ck6 = "ck#6";
+			/// <summary>ColorTile in page</summary>
+			internal const string Msw1 = "msw#1";
 			/// <summary>CheckBox in page</summary>
 			internal const string Ck7 = "ck#7";
 			/// <summary>ColorTile in page</summary>
@@ -83,6 +91,8 @@ namespace EveOPreview.View.Windowless.Pages
 			internal const string StRow2 = "st-row#2";
 			/// <summary>CheckBox in page</summary>
 			internal const string Ck8 = "ck#8";
+			/// <summary>ColorTile in page</summary>
+			internal const string Msw2 = "msw#2";
 			/// <summary>CheckBox in page</summary>
 			internal const string Ck9 = "ck#9";
 			/// <summary>ColorTile in page</summary>
@@ -91,6 +101,8 @@ namespace EveOPreview.View.Windowless.Pages
 			internal const string StRowAlt2 = "st-row.alt#2";
 			/// <summary>CheckBox in page</summary>
 			internal const string Ck10 = "ck#10";
+			/// <summary>ColorTile in page</summary>
+			internal const string Msw3 = "msw#3";
 			/// <summary>CheckBox in page</summary>
 			internal const string Ck11 = "ck#11";
 			/// <summary>ColorTile in page</summary>
@@ -99,6 +111,8 @@ namespace EveOPreview.View.Windowless.Pages
 			internal const string StRow3 = "st-row#3";
 			/// <summary>CheckBox in page</summary>
 			internal const string Ck12 = "ck#12";
+			/// <summary>ColorTile in page</summary>
+			internal const string MswDim2 = "msw.dim#2";
 			/// <summary>CheckBox in page</summary>
 			internal const string Ck13 = "ck#13";
 			/// <summary>ColorTile in page</summary>
@@ -107,6 +121,8 @@ namespace EveOPreview.View.Windowless.Pages
 			internal const string StRowAlt3 = "st-row.alt#3";
 			/// <summary>CheckBox in page</summary>
 			internal const string Ck14 = "ck#14";
+			/// <summary>ColorTile in page</summary>
+			internal const string Msw4 = "msw#4";
 			/// <summary>CheckBox in page</summary>
 			internal const string Ck15 = "ck#15";
 			/// <summary>ColorTile in page</summary>
@@ -115,6 +131,8 @@ namespace EveOPreview.View.Windowless.Pages
 			internal const string StRow4 = "st-row#4";
 			/// <summary>CheckBox in page</summary>
 			internal const string Ck16 = "ck#16";
+			/// <summary>ColorTile in page</summary>
+			internal const string Msw5 = "msw#5";
 			/// <summary>CheckBox in page</summary>
 			internal const string Ck17 = "ck#17";
 			/// <summary>ColorTile in page</summary>
@@ -123,6 +141,8 @@ namespace EveOPreview.View.Windowless.Pages
 			internal const string StRowAlt4 = "st-row.alt#4";
 			/// <summary>CheckBox in page</summary>
 			internal const string Ck18 = "ck#18";
+			/// <summary>ColorTile in page</summary>
+			internal const string MswDim3 = "msw.dim#3";
 			/// <summary>CheckBox in page</summary>
 			internal const string Ck19 = "ck#19";
 			/// <summary>ColorTile in page</summary>
@@ -131,6 +151,8 @@ namespace EveOPreview.View.Windowless.Pages
 			internal const string StRow5 = "st-row#5";
 			/// <summary>CheckBox in standin</summary>
 			internal const string Ck20 = "ck#20";
+			/// <summary>ColorTile in standin</summary>
+			internal const string Msw6 = "msw#6";
 			/// <summary>CheckBox in standin</summary>
 			internal const string Ck21 = "ck#21";
 			/// <summary>ColorTile in standin</summary>
@@ -139,6 +161,8 @@ namespace EveOPreview.View.Windowless.Pages
 			internal const string StRowAlt5 = "st-row.alt#5";
 			/// <summary>CheckBox in standin</summary>
 			internal const string Ck22 = "ck#22";
+			/// <summary>ColorTile in standin</summary>
+			internal const string Msw7 = "msw#7";
 			/// <summary>CheckBox in standin</summary>
 			internal const string Ck23 = "ck#23";
 			/// <summary>ColorTile in standin</summary>
@@ -147,6 +171,8 @@ namespace EveOPreview.View.Windowless.Pages
 			internal const string StRow6 = "st-row#6";
 			/// <summary>CheckBox in standin</summary>
 			internal const string Ck24 = "ck#24";
+			/// <summary>ColorTile in standin</summary>
+			internal const string Msw8 = "msw#8";
 			/// <summary>CheckBox in standin</summary>
 			internal const string Ck25 = "ck#25";
 			/// <summary>ColorTile in standin</summary>
@@ -155,6 +181,8 @@ namespace EveOPreview.View.Windowless.Pages
 			internal const string StRowAlt6 = "st-row.alt#6";
 			/// <summary>CheckBox in standin</summary>
 			internal const string Ck26 = "ck#26";
+			/// <summary>ColorTile in standin</summary>
+			internal const string MswDim4 = "msw.dim#4";
 			/// <summary>CheckBox in standin</summary>
 			internal const string Ck27 = "ck#27";
 			/// <summary>ColorTile in standin</summary>
@@ -171,6 +199,8 @@ namespace EveOPreview.View.Windowless.Pages
 			internal const string StRowAlt7 = "st-row.alt#7";
 			/// <summary>CheckBox in standin</summary>
 			internal const string Ck30 = "ck#30";
+			/// <summary>ColorTile in standin</summary>
+			internal const string MswDim5 = "msw.dim#5";
 			/// <summary>CheckBox in standin</summary>
 			internal const string Ck31 = "ck#31";
 			/// <summary>ColorTile in standin</summary>
@@ -179,6 +209,8 @@ namespace EveOPreview.View.Windowless.Pages
 			internal const string StRow8 = "st-row#8";
 			/// <summary>CheckBox in standin</summary>
 			internal const string Ck32 = "ck#32";
+			/// <summary>ColorTile in standin</summary>
+			internal const string Msw9 = "msw#9";
 			/// <summary>Toggle in specimen</summary>
 			internal const string TglWrap0 = "tgl-wrap#0";
 			/// <summary>Toggle in specimen</summary>

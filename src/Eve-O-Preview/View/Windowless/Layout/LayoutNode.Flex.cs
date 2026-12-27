@@ -719,7 +719,7 @@ namespace EveOPreview.View.Windowless.Layout
 
 	/// <summary>
 	/// 02's Dummy canvas (.dprev-canvas, NineCellElement): past the 1024 x 672 ceiling it scales down keeping its ratio
-	/// (02-previews-dummy-preview-and-picked-file-states.html 195: 960 x 540 to 938 x 528 so the dialog fits at 964 x 672). Where a
+	/// (02-previews-dummy-preview-and-picked-file-states.html 195: 960 x 540 to 795 x 447 so the dialog fits at 821 x 672). Where a
 	/// translation takes more height in a capped window (de-DE and ru-RU: the chips' second line, 12.4 px; 09:11Z, the coordinator's decision
 	/// (5)) it gives that height up as a body that scrolls past the ceiling does, and its width follows at its drawn ratio, at the body's left
 	/// (a narrower canvas sits at the left, DECIDED v9 C1). It can give up all its height but its border

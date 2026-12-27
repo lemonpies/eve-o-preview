@@ -788,15 +788,6 @@ namespace EveOPreview.View.Windowless
 		public Token Color { get; set; }
 
 		/// <summary>
-		/// A dark halo under the icon, or null: a drawing's drop-shadow on the icon's svg (the cycle group mark's, 02 .dprev-cyc svg 173),
-		/// drawn as a marker slot draws its own: the icon's shapes grown by the blur, in three rings fading outwards (MarkerSlotElement.HaloRings)
-		/// </summary>
-		public Token? Halo { get; set; }
-
-		/// <summary>The halo's blur, in logical px.</summary>
-		public float HaloBlur { get; set; }
-
-		/// <summary>
 		/// Whether the icon is a drawn glyph painted at the glyph's own size, where its line stands it in its bounds (GlyphBox): a text label
 		/// whose one symbol the icon table names (02's "×" between a width and a height, a span drawn in the text's line box), not an icon box
 		/// it fills
@@ -838,6 +829,11 @@ namespace EveOPreview.View.Windowless
 				{
 					IconRegistry.DrawHalo(context.Graphics, this.Icon, device, Palette.WithOpacity(haloColour, alpha), this.HaloBlur * extent * context.Scale);
 				}
+			}
+
+			if (this.PaintedInOwnColor(context))
+			{
+				return;
 			}
 
 			(Ink _, Ink _, Ink color) = Palette.Resolve(ElementKind.Icon, this.State, this.Color, this.Color, this.Color);

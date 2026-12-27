@@ -328,9 +328,11 @@ namespace EveOPreview.View.Windowless
 
 		/// <summary>
 		/// Draws the icon into a device rectangle: currentColor parts, and every part of an icon of one fixed colour, in colour; smoothed, its
-		/// edges where the browser puts them (PixelOffsetMode.Half: the viewBox's 0 is the rectangle's left edge)
+		/// edges where the browser puts them (PixelOffsetMode.Half: the viewBox's 0 is the rectangle's left edge). Tinted, an icon of several
+		/// fixed colours takes the colour too (a status symbol in the colour the user picked): its solid parts in it, a see-through part (the
+		/// dark disc behind the crossed circle) in its own colour, as faded as the colour is
 		/// </summary>
-		public void Draw(Graphics g, RectangleF device, Color colour)
+		public void Draw(Graphics g, RectangleF device, Color colour, bool tinted = false)
 		{
 			float scale = Math.Min(device.Width / this.ViewBox.Width, device.Height / this.ViewBox.Height);
 #if !LINUX
@@ -339,7 +341,7 @@ namespace EveOPreview.View.Windowless
 				// On the GPU: each shape's viewBox geometry, kept, scaled and moved into the rectangle by the target's transform
 				foreach (Shape shape in this.Shapes)
 				{
-					d2d.DrawIconShape(shape, shape.Fill.HasValue ? this.Resolve(shape.Fill.Value, colour) : null, shape.Stroke.HasValue ? this.Resolve(shape.Stroke.Value, colour) : null,
+					d2d.DrawIconShape(shape, shape.Fill.HasValue ? this.Resolve(shape.Fill.Value, colour, tinted) : null, shape.Stroke.HasValue ? this.Resolve(shape.Stroke.Value, colour, tinted) : null,
 						shape.StrokeWidth, shape.Cap, shape.Join, scale, device.X - (this.ViewBox.X * scale), device.Y - (this.ViewBox.Y * scale));
 				}
 
@@ -358,7 +360,7 @@ namespace EveOPreview.View.Windowless
 				GraphicsPath path = paths[i];
 				if (shape.Fill.HasValue)
 				{
-					using (SolidBrush brush = new SolidBrush(this.Resolve(shape.Fill.Value, colour)))
+					using (SolidBrush brush = new SolidBrush(this.Resolve(shape.Fill.Value, colour, tinted)))
 					{
 						g.FillPath(brush, path);
 					}
@@ -366,7 +368,7 @@ namespace EveOPreview.View.Windowless
 
 				if (shape.Stroke.HasValue)
 				{
-					using (Pen pen = new Pen(this.Resolve(shape.Stroke.Value, colour), shape.StrokeWidth * scale) { StartCap = shape.Cap, EndCap = shape.Cap, LineJoin = shape.Join })
+					using (Pen pen = new Pen(this.Resolve(shape.Stroke.Value, colour, tinted), shape.StrokeWidth * scale) { StartCap = shape.Cap, EndCap = shape.Cap, LineJoin = shape.Join })
 					{
 						g.DrawPath(pen, path);
 					}
@@ -496,11 +498,16 @@ namespace EveOPreview.View.Windowless
 			g.SmoothingMode = smoothing;
 		}
 
-		private Color Resolve(Color paint, Color colour)
+		private Color Resolve(Color paint, Color colour, bool tinted)
 		{
 			if (paint == Color.Empty || this.FixedColourCount <= 1)
 			{
 				return paint == Color.Empty || paint.A == 255 ? colour : Color.FromArgb(paint.A, colour);
+			}
+
+			if (tinted)
+			{
+				return paint.A == 255 ? colour : Color.FromArgb(paint.A * colour.A / 255, paint);
 			}
 
 			return paint;

@@ -125,6 +125,10 @@ namespace EveOPreview.View.Windowless
 			[(ElementKind.ColorTile, "Small", StateSlot.Hover)] = new StateLook { Border = S(220, 220, 226, 36, 36, 40), Outline = S(125, 211, 252, 2, 132, 199) },
 			// 00:2698, light 00:2855 (.swatch.prs)
 			[(ElementKind.ColorTile, "Small", StateSlot.Pressed)] = new StateLook { Border = S(56, 189, 248, 2, 132, 199), Outline = S(56, 189, 248, 2, 132, 199) },
+			// 00:5710, light 00:5943 (.msw.hov)
+			[(ElementKind.ColorTile, "Marker", StateSlot.Hover)] = new StateLook { Border = S(220, 220, 226, 36, 36, 40), Outline = S(125, 211, 252, 2, 132, 199) },
+			// 00:5716, light 00:5949 (.msw.prs)
+			[(ElementKind.ColorTile, "Marker", StateSlot.Pressed)] = new StateLook { Border = S(56, 189, 248, 2, 132, 199), Outline = S(56, 189, 248, 2, 132, 199) },
 			// A2:276, light A2:294 (.cp-sw.hov)
 			[(ElementKind.ColorPreset, "Plain", StateSlot.Hover)] = new StateLook { Border = S(220, 220, 226, 36, 36, 40) },
 			// A2:317, light A2:335 (.cp-sw.prs)

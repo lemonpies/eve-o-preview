@@ -124,6 +124,7 @@ namespace EveOPreview.Configuration.Import
 				{ "ActiveClientHighlightThickness", ProfileImportSection.ColorsAndOverlay },
 				{ "ActiveClientHighlightDashStyle", ProfileImportSection.ColorsAndOverlay },
 				{ "CycleGroupIndicatorEnabled", ProfileImportSection.ColorsAndOverlay },
+				{ "CycleGroupIndicatorSymbolColor", ProfileImportSection.ColorsAndOverlay },
 				{ "GameLogEnabled", ProfileImportSection.ColorsAndOverlay },
 				{ "GameLogSystemName", ProfileImportSection.ColorsAndOverlay },
 				{ "GameLogDisconnected", ProfileImportSection.ColorsAndOverlay },
