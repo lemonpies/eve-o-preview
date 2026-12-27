@@ -204,11 +204,9 @@ namespace EveOPreview.View
 		void ShowNotice(string message);
 
 		// --- Other programs (rows of the Characters page and their "Other…" window since GUI G7; IMainFormView.Characters.cs) ---
-		// A program's first entry: show only its windows that have an entry? (Yes/No)
-		bool PromptOnlyWindowsWithEntry(string program);
 		// Remove this entry of a program? Its settings stay in the profile (Yes/No)
 		bool PromptRemoveOtherProgramEntry(string entryName);
-		// Remove the last entry of a program on "only windows with an entry", and with it the program? Their settings stay in the
+		// Remove the last entry of a program, and with it the program? Their settings stay in the
 		// profile (Yes/No, No by default)
 		bool PromptRemoveLastOtherProgramEntry(string entryName, string program);
 	}

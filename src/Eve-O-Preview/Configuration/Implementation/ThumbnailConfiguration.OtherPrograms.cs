@@ -6,14 +6,13 @@ using Newtonsoft.Json;
 namespace EveOPreview.Configuration.Implementation
 {
 	// The other programs' settings: how the windows of the programs in ExecutablesToPreview other than EVE's are found and
-	// named (entries, the Preview setting), and moving settings from a window title to an entry's name; the table of
+	// named (their entries), and moving settings from a window title to an entry's name; the table of
 	// per-client settings it moves also answers the Characters page (who is known, who has settings, Forget). A part of its
 	// own, with the types it uses (OtherProgramConfiguration, ClientKeyMove, ClientKeyRemove, KnownCharacters) in files of
 	// their own.
 	sealed partial class ThumbnailConfiguration
 	{
-		// Written only when a program has been set up in the Other programs tab. A profile without it: every listed program
-		// behaves as "main window only (as before)"
+		// One record for each listed program but EVE's; a program without one gets it when the profile is loaded (OtherProgramMigration)
 		[JsonProperty("OtherPrograms", Order = 3022)]
 		public List<OtherProgramConfiguration> OtherPrograms { get; set; }
 
@@ -62,11 +61,6 @@ namespace EveOPreview.Configuration.Implementation
 		{
 			return (this.OtherPrograms ?? new List<OtherProgramConfiguration>())
 				.FirstOrDefault(record => (record != null) && string.Equals((record.Executable ?? "").Trim(), (processName ?? "").Trim(), StringComparison.OrdinalIgnoreCase));
-		}
-
-		public OtherProgramPreview GetOtherProgramPreview(string processName)
-		{
-			return OtherProgramPreviews.Effective(this.GetOtherProgram(processName)?.Preview ?? OtherProgramPreview.MainWindowOnly);
 		}
 
 		internal readonly struct ClientSettingEntry
@@ -441,7 +435,21 @@ namespace EveOPreview.Configuration.Implementation
 
 		partial void CleanOtherProgramsRestrictions()
 		{
+			// A null in a hand-edited list is no program
+			this.ExecutablesToPreview?.RemoveAll(name => name == null);
 			this.OtherPrograms?.RemoveAll(r => r == null);
+			this.BringOtherProgramsUpToDate();
+		}
+
+		// Also run by an import on the file's values as they are, so that it doesn't report a new form as a changed value
+		internal void BringOtherProgramsUpToDate()
+		{
+			List<OtherProgramConfiguration> records = (this.OtherPrograms ?? new List<OtherProgramConfiguration>()).Where(record => record != null).ToList();
+			OtherProgramMigration.BringUpToDate(this.GetExecutablesToPreview(), records, this.GetClientSettingTitles());
+			if (records.Count > 0)
+			{
+				this.OtherPrograms = records;
+			}
 		}
 	}
 }

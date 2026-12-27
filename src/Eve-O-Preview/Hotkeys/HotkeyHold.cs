@@ -44,8 +44,8 @@ namespace EveOPreview.UI.Hotkeys
 		}
 
 		private static IClock _clock;
-		// A client's window title by its process id; null for any other process
-		private readonly Func<int, string> _clientTitle;
+		// The name of the client whose window, of this process, is in front; null for any other window
+		private readonly Func<IntPtr, int, string> _clientTitle;
 		private readonly int _processId = Environment.ProcessId;
 		private readonly IUiTimer _timer;
 		// The check's interval now, and the time its ticks have counted since the last retry of the clashed hotkeys
@@ -62,7 +62,7 @@ namespace EveOPreview.UI.Hotkeys
 		private HotkeyDisableMode _held;
 		private HotkeyDisableMode _loggedOn;
 
-		public HotkeyHold(Func<int, string> clientTitle, IPlatform platform)
+		public HotkeyHold(Func<IntPtr, int, string> clientTitle, IPlatform platform)
 		{
 			this._clientTitle = clientTitle;
 			_clock = platform.Clock;
@@ -258,7 +258,7 @@ namespace EveOPreview.UI.Hotkeys
 				else
 				{
 					uint thread = User32NativeMethods.GetWindowThreadProcessId(window, out uint processId);
-					string client = ((int)processId == this._processId) ? "EVE-O" : this._clientTitle((int)processId);
+					string client = ((int)processId == this._processId) ? "EVE-O" : this._clientTitle(window, (int)processId);
 
 					// Neither EVE-O nor a client (so never an EVE window): the shell's desktop and taskbar leave the state as it is
 					bool shell = this._on.HasFlag(HotkeyDisableMode.ContextualDisable) && (client == null) && HotkeyHold.IsShellWindow(window);

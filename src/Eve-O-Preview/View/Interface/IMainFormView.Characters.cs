@@ -145,20 +145,13 @@ namespace EveOPreview.View
 	}
 
 	// An application row of the Characters page (another program's window, GUI G7 step 2), for its "Other…" window: an entry of a
-	// program of ExecutablesToPreview (the row's title is the entry's name), or a program's windows without an entry (the program's
-	// name, on "every window"), or a window by its title, whose program the title doesn't tell
+	// program of ExecutablesToPreview (the row's title is the entry's name), or a name settings are left under that is no entry's
 	public sealed class ApplicationDetails
 	{
-		// The program as the profile lists it (its process name), or null when the row is a window title (the program is found from
-		// the open window when an entry is made for it)
+		// The program as the profile lists it (its process name), or null when the name doesn't tell it
 		public string Program { get; set; }
-		// A copy of the entry the row is, or null for windows without an entry. The window edits a copy of it and reports it whole
+		// A copy of the entry the row is, or null for a name that is no entry's. The window edits a copy of it and reports it whole
 		public OtherProgramEntry Entry { get; set; }
-		// The row is the program's name, which its windows without an entry share ("every window")
-		public bool IsProgramWindows { get; set; }
-		// The program's Preview setting (which of its windows get a preview), when Program is known; it applies to every window of the
-		// program, not only to this row
-		public OtherProgramPreview Preview { get; set; }
 	}
 
 	// The answer of the New group question (IMainFormView.PromptNewCycleGroup): the name typed (trimmed; empty: the generic name the

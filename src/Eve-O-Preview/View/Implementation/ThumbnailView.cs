@@ -97,7 +97,6 @@ namespace EveOPreview.View
 		private bool _isAccountStandIn;
 		// The character has a label (Label column): the overlay is shown for it even when the overlay switch is off
 		private bool _hasClientLabel;
-		private bool _placeholder;
 		#endregion
 
 		protected ThumbnailView(IWindowManager windowManager, IThumbnailConfiguration config, IThumbnailManager thumbnailManager)
@@ -254,9 +253,7 @@ namespace EveOPreview.View
 		private void SetLabel()
 		{
 			string title = this.Title ?? "";
-			// A placeholder always shows its name (the Show name box does not apply): it is the only way to tell which entry
-			// it stands for
-			bool showName = this._placeholder || this._config.IsClientNameShown(title);
+			bool showName = this._config.IsClientNameShown(title);
 			string name;
 			if (this._isLoggedOff)
 			{
@@ -334,31 +331,10 @@ namespace EveOPreview.View
 
 		private bool WindowMoved = false;
 
-		// The fake preview: the client's (or the global) "do not display previews", or an entry's placeholder
+		// The fake preview: the client's (or the global) "do not display previews"
 		public bool IsPreventPreviews()
 		{
-			return this._preventPreviews.Value || this._placeholder;
-		}
-
-		public void SetPlaceholder(bool placeholder)
-		{
-			if (this._placeholder == placeholder)
-			{
-				return;
-			}
-
-			this._placeholder = placeholder;
-			// Its name shows whatever Show name says (see SetLabel)
-			this.SetLabel();
-			if (placeholder)
-			{
-				// The window's picture goes, not only covered by the fill: it shows the unrelated page
-				this.DropThumbnail();
-			}
-
-			this._overlay.EnableFakePreview(this.IsPreventPreviews(), this._preventPreviewColor.Value);
-			// The next refresh shows the overlay (the fill and its label) if needed
-			this._isSizeChanged = true;
+			return this._preventPreviews.Value;
 		}
 
 		// Lets go of the window's picture; the next refresh takes a new one, unless the fake preview is on
@@ -397,8 +373,8 @@ namespace EveOPreview.View
 			if (this._overlay != null)
 			{
 				// The overwrite's image, read only while the overwrite is on and from the time the preview has its client (Title, which a
-				// failure's log row names); a placeholder alone keeps its colour
-				this.SetOverwriteImage((this._preventPreviews.Value && this._hasClient) ? this.OverwriteImageFile() : null);
+				// failure's log row names)
+				this.SetOverwriteImage((this.IsPreventPreviews() && this._hasClient) ? this.OverwriteImageFile() : null);
 				this._overlay.EnableFakePreview(this.IsPreventPreviews(), this._preventPreviewColor.Value);
 				this._isSizeChanged = true;
 			}

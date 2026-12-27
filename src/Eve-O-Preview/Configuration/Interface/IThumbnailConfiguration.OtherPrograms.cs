@@ -6,7 +6,7 @@ namespace EveOPreview.Configuration
 	// own, with the types it uses in files of their own
 	public partial interface IThumbnailConfiguration
 	{
-		// The programs set up in the Other programs tab; null or empty in a profile that has none
+		// The listed programs but EVE's, with their entries; null or empty in a profile that has none
 		List<OtherProgramConfiguration> OtherPrograms { get; set; }
 
 		// ExecutablesToPreview: the programs whose windows get a preview, EVE's included
@@ -14,9 +14,8 @@ namespace EveOPreview.Configuration
 		bool AddExecutableToPreview(string processName);
 		bool RemoveExecutableToPreview(string processName);
 
-		// A program's record (any case), or null: then it behaves as "main window only (as before)"
+		// A program's record (any case), or null: then none of its windows gets a preview
 		OtherProgramConfiguration GetOtherProgram(string processName);
-		OtherProgramPreview GetOtherProgramPreview(string processName);
 
 		// Anything saved under this client name (see MoveClientSettings)
 		bool HasClientSettings(string client);

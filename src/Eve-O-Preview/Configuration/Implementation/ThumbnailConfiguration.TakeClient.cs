@@ -23,7 +23,7 @@ namespace EveOPreview.Configuration.Implementation
 		}
 
 		// Every title the profile holds and this configuration has no setting of its own for (GetOwnClientSettings), with its settings, and every
-		// application of the profile's list, with its record where this configuration has none for it. The profile's places in the
+		// application of the profile's list, with the entries this configuration has none of that name for. The profile's places in the
 		// Characters page's order follow this one's. What this configuration says of such a title beside that (a cycle
 		// group it is in) stands beside what is kept; where both have an entry, the profile's stays. A title it has a setting of its own for is as this configuration has it
 		internal void KeepClientsOf(ThumbnailConfiguration profile)
@@ -37,10 +37,17 @@ namespace EveOPreview.Configuration.Implementation
 			foreach (string program in profile.GetExecutablesToPreview())
 			{
 				this.AddExecutableToPreview(program);
-				OtherProgramConfiguration record = profile.GetOtherProgram(program);
-				if ((record != null) && (this.GetOtherProgram(program) == null))
+				OtherProgramConfiguration kept = profile.GetOtherProgram(program)?.Clone();
+				OtherProgramConfiguration record = this.GetOtherProgram(program);
+				if ((kept != null) && (record == null))
 				{
-					(this.OtherPrograms ??= new List<OtherProgramConfiguration>()).Add(record.Clone());
+					(this.OtherPrograms ??= new List<OtherProgramConfiguration>()).Add(kept);
+				}
+				else if (kept != null)
+				{
+					// One entry only can be for the whole program: this configuration's, when it has one
+					record.Entries.AddRange(kept.Entries.Where(entry => !record.Entries.Any(own => (own.IsWholeProgram && entry.IsWholeProgram)
+						|| string.Equals((own.Name ?? "").Trim(), (entry.Name ?? "").Trim(), StringComparison.OrdinalIgnoreCase))).ToList());
 				}
 			}
 

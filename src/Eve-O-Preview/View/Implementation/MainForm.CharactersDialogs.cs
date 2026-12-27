@@ -367,9 +367,6 @@ namespace EveOPreview.View
 				ProfilesPage.Row(RemoveRow, language), ProfilesPage.Row(CancelRow, language)));
 		}
 
-		// The program and entry controls of an application's old window are gone (G5): its question is never asked
-		public bool PromptOnlyWindowsWithEntry(string program) => true;
-
 		// ------------------------------------------------------------------ a new cycle group
 
 		// Page 04's New asks the drawn dialog (B5-B10), on the Cycle groups item and on the setup wizard's Step 3: the only way a new group

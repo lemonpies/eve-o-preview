@@ -83,6 +83,12 @@ namespace EveOPreview.Services
 		private void ThumbnailActivated(IntPtr id, string via = "thumbnail")
 		{
 			IThumbnailView view = this._thumbnailViews[id];
+			if ((via == "hotkey") && !this.IsNameCurrent(id))
+			{
+				// The entry's window shows another title since the last refresh, which takes the key from it: it goes nowhere, as a cycle
+				// key passes the window over. A click on the preview is on what it shows, and goes on
+				return;
+			}
 
 			// A client's own hotkey on a mouse button (the switch comes later, see GoOnAfterRefusal)
 			bool byMouse = (via == "hotkey") && HotkeyHandler.PressedByMouse;

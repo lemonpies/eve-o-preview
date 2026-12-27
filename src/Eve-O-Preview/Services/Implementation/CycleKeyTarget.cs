@@ -52,8 +52,8 @@ namespace EveOPreview.Services
 	// both go through it, so a prediction always matches the switch. CycleGroupResume walks the entries; this works out
 	// the entries, the windows each stands for and the places:
 	// - a group entry stands for the client with that title (with CycleIdentity: the client whose key it is; see there for
-	//   "EVE" and for an empty order). The nameless entry "EVE", and a program's name that stands
-	//   for its windows without an entry (isShared), stand for every window with that title, by window handle. Clients
+	//   "EVE" and for an empty order). The nameless entry "EVE", and an entry for every window
+	//   of its program (isShared), stand for every window with that title, by window handle. Clients
 	//   left out of the cycle (their thumbnail's toggle) are skipped.
 	// - an empty order stands for every client, in the order EVE-O found them (one entry per title).
 	// - a client that logged off while in front keeps its character's title in EVE-O's memory (active), while its window
@@ -328,8 +328,8 @@ namespace EveOPreview.Services
 		}
 
 		// The windows a cycle-group entry stands for, in cycle order: the client with that title; for a shared entry (the
-		// nameless "EVE": a login screen, or a character that logged off; a program's name that stands for its windows
-		// without an entry) every window with that title, by window handle. Clients excluded from the cycle are left out.
+		// nameless "EVE": a login screen, or a character that logged off; an entry for every window of its
+		// program) every window with that title, by window handle. Clients excluded from the cycle are left out.
 		// Together with Matches the one place that ties group entries to windows, so a remembered identity per window (last
 		// character, or its account) can be added here later.
 		private static List<CycleClient<T>> EntryWindows<T>(string entry, bool isForwards, IReadOnlyList<CycleClient<T>> clients, Func<string, bool> isShared)

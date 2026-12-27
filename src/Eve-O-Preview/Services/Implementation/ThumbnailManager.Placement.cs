@@ -32,8 +32,8 @@ namespace EveOPreview.Services
 
 		// The place of a preview that just got a name of its own (a new window, a login screen's client that logged in, or
 		// another program's window that took an entry):
-		// its saved place, kept on a monitor; with none, the first free spot next to the other previews, saved (for a window
-		// named by its title, or on a first start before its Default is touched, only kept: KeepPlacedLocation). With no free
+		// its saved place, kept on a monitor; with none, the first free spot next to the other previews, saved (on a first start
+		// before its Default is touched, only kept: KeepPlacedLocation). With no free
 		// spot left (the monitor is full) it goes where it went before (fallback, kept on a monitor) and nothing is saved, so
 		// it is placed again the next time it comes. fromSaved: the place is a saved one
 		private Point PlaceNamedPreview(IThumbnailView view, Size size, Point fallback, List<string> batch, out bool fromSaved)
@@ -61,13 +61,12 @@ namespace EveOPreview.Services
 			return spot.Value;
 		}
 
-		// The name a preview had gave it no place of its own: a login screen's ("EVE"), or the name a program's windows
-		// without an entry share (WindowIdentity.ProgramKey); neither is placed nor saved (IsManageableThumbnail). Its new
-		// name is the first it has a place under, as for a new window (RenameClientView)
+		// The name a preview had gave it no place of its own: a login screen's ("EVE"), or one a program's windows share, which its
+		// label tells (LabelsWindowTitle, still as it was under that name); neither is placed nor saved (IsManageableThumbnail). Its
+		// new name is the first it has a place under, as for a new window (RenameClientView)
 		private bool HadNoPlaceOfItsOwn(IThumbnailView view, string oldKey)
 		{
-			return (oldKey == ThumbnailManager.DEFAULT_CLIENT_TITLE)
-				|| (this._otherWindows.TryGetValue(view.Id, out OtherWindow other) && (oldKey == WindowIdentity.ProgramKey(other.Program)));
+			return (oldKey == ThumbnailManager.DEFAULT_CLIENT_TITLE) || view.LabelsWindowTitle;
 		}
 
 		// A preview at its saved place joined the batch: the previews placed in it so far are placed again, in the order
@@ -306,30 +305,20 @@ namespace EveOPreview.Services
 		}
 
 		// A placed preview's place, kept: saved (SavePlacedLocation), but only for this run, in the clamp cache, where the
-		// refresh puts it, for another program's window named by its title ("Main window only (as before)", no entry matched)
-		// and on a first start while the Default it made is untouched (IsFirstStartDefaultUntouched). Such a window's title
-		// changes: a place saved under the title it first showed would stay in the profile, with a row on the Characters
-		// page, for every title it ever starts with (review, finding 1). A first start's untouched Default is replaced when
+		// refresh puts it, on a first start while the Default it made is untouched (IsFirstStartDefaultUntouched). That is replaced when
 		// the wizard's offer of a found config is answered "Use it", and removed when the wizard is closed without a choice;
 		// a saved spot made it touched, so "Use it" kept it and brought the found one in under a free name, and the offer was
-		// not made again (follow-up). Either is placed again the next time it comes, as on a full monitor; a drag still saves
+		// not made again (follow-up). It is placed again the next time it comes, as on a full monitor; a drag still saves
 		// it, as before
 		private void KeepPlacedLocation(IThumbnailView view, Point location)
 		{
-			if (this.IsNamedByItsTitle(view) || this._configurationStorage.IsFirstStartDefaultUntouched())
+			if (this._configurationStorage.IsFirstStartDefaultUntouched())
 			{
 				this._clampedThumbnailLocations[this.GetLocationKey(view.Title, this._activeClient.Title)] = location;
 				return;
 			}
 
 			this.SavePlacedLocation(view.Title, location);
-		}
-
-		// Another program's window named by its title (WindowNameKind.Title). An EVE client goes by its title too, but is no
-		// other program's window (_otherWindows)
-		private bool IsNamedByItsTitle(IThumbnailView view)
-		{
-			return this._otherWindows.TryGetValue(view.Id, out OtherWindow other) && (other.Name.Kind == WindowNameKind.Title);
 		}
 
 		// A placed preview's place, saved as a drag saves it (SaveThumbnailLocation): under the client in front with "Unique

@@ -139,17 +139,7 @@ namespace EveOPreview.Services
 
 				bool isDisabled = this._configuration.IsThumbnailDisabled(view.Title);
 
-				// Another program's window bound to an entry while another tab is in front: the entry's choice (a
-				// placeholder by default, the window, or no preview). An entry whose preview is hidden stays hidden,
-				// never a placeholder (see WindowIdentity.PreviewOf)
-				EntryPreview entryPreview = EntryPreview.Live;
-				if (this._otherWindows.TryGetValue(view.Id, out OtherWindow other))
-				{
-					entryPreview = WindowIdentity.PreviewOf(isDisabled, other.Name.OtherTabInFront, other.Name.Background);
-					view.SetPlaceholder(entryPreview == EntryPreview.Placeholder);
-				}
-
-				if (hideAllThumbnails || isDisabled || (entryPreview == EntryPreview.Hidden))
+				if (hideAllThumbnails || isDisabled)
 				{
 					if (view.IsActive)
 					{

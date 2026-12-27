@@ -32,9 +32,9 @@ namespace EveOPreview.Services.Diagnostics
 			return StateSnapshotText.WithoutProgramTitles(text.ToString(), snapshot);
 		}
 
-		// Another program's window that goes by its own title ("C:\Users\<name>\notes.txt - Notepad") is held under that title, so the
-		// title is also the name the groups, the hotkeys and the switches use for it: wherever the text names it, the window's number
-		// stands for it instead. A window an entry names keeps the entry's name, which is the player's own
+		// Another program's window whose entry has its whole title as name ("C:\Users\<name>\notes.txt", from a tick in Add application) is
+		// held under that title, so the title is also the name the groups, the hotkeys and the switches use for it: wherever the text
+		// names it, the window's number stands for it instead. Any other entry's name is the player's own
 		private static string WithoutProgramTitles(string text, StateSnapshot snapshot)
 		{
 			foreach (SnapshotClient client in snapshot.Clients.Where(c => c.OtherProgram && c.Title.Length > 0 && c.Title == c.WindowTitle).OrderByDescending(c => c.Title.Length))

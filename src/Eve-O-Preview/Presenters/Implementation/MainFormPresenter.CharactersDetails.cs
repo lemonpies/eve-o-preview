@@ -25,8 +25,8 @@ namespace EveOPreview.Presenters
 	// - core mask: read when ApplyCoreAffinity runs (a client appears, a profile switch); it is not applied to the running clients
 	//   at once
 	// - saved places (reset, or one of them removed): the entries are taken out and the profile saved (MainFormPresenter.CharactersLayouts.cs)
-	// - an application row's entry, and an entry made for its window: MainFormPresenter.CharactersDetails.Application.cs; its
-	//   program's Preview setting, and removing the entry or the program: MainFormPresenter.CharactersDetails.ApplicationProgram.cs
+	// - an application row's entry, and an entry made for its window: MainFormPresenter.CharactersDetails.Application.cs;
+	//   removing the entry or the program: MainFormPresenter.CharactersDetails.ApplicationProgram.cs
 	public partial class MainFormPresenter
 	{
 		private void InitCharacterDetails()

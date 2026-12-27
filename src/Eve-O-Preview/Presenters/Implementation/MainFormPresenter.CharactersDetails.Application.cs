@@ -9,7 +9,7 @@ using EveOPreview.View;
 namespace EveOPreview.Presenters
 {
 	// The "Other…" window of an application row, another program's window (GUI G7 step 2; design note 2.3): what the row is (an entry's,
-	// or a program's windows without an entry) for the window to show. Removing an entry from its row:
+	// or a program's name) for the window to show. Removing an entry from its row:
 	// MainFormPresenter.CharactersDetails.ApplicationProgram.cs. The window's other edits (the entry's fields, a new entry for its window,
 	// the program's Preview, removing the program) went: the drawn More settings window raises none of them
 	public partial class MainFormPresenter
@@ -32,10 +32,8 @@ namespace EveOPreview.Presenters
 					&& listed.Any(program => string.Equals(program.Trim(), (usable.Program ?? "").Trim(), StringComparison.OrdinalIgnoreCase)));
 		}
 
-		// What a row is for its "Other…" window: null for an EVE client's title; an entry's copy for an entry's row; for any other
-		// title, a program's windows without an entry: the program when the title is its name (its windows on "every window", in
-		// any case: the resolver spells it as Windows does), else a window by its title, whose program the row doesn't tell (null).
-		// Preview is the program's Preview setting, when the program is known
+		// What a row is for its "Other…" window: null for an EVE client's title; an entry's copy for an entry's row; any other title is a
+		// name settings are left under: the program when it is a listed one's name, in any case, else the row doesn't tell (null)
 		private ApplicationDetails ApplicationDetailsOf(string title)
 		{
 			if (string.IsNullOrEmpty(title) || (KnownCharacters.KindOf(title) != KnownCharacterKind.OtherProgram))
@@ -46,16 +44,12 @@ namespace EveOPreview.Presenters
 			(string program, OtherProgramEntry entry) = this.ApplicationEntryOf(title);
 			if (entry != null)
 			{
-				return new ApplicationDetails { Program = program, Entry = entry.Clone(), Preview = this._configuration.GetOtherProgramPreview(program) };
+				return new ApplicationDetails { Program = program, Entry = entry.Clone() };
 			}
 
-			string owner = this.ListedOtherPrograms().FirstOrDefault(listed => string.Equals(WindowIdentity.ProgramKey(listed.Trim()), title, StringComparison.OrdinalIgnoreCase));
-			bool programWindows = owner != null;
 			return new ApplicationDetails
 			{
-				Program = owner,
-				IsProgramWindows = programWindows,
-				Preview = (owner != null) ? this._configuration.GetOtherProgramPreview(owner) : OtherProgramPreview.MainWindowOnly
+				Program = this.ListedOtherPrograms().FirstOrDefault(listed => string.Equals(WindowIdentity.ProgramKey(listed.Trim()), title, StringComparison.OrdinalIgnoreCase))
 			};
 		}
 
@@ -64,12 +58,7 @@ namespace EveOPreview.Presenters
 		private static bool NewEntryTakesItsWindow(NewEntryChoice choice, IEnumerable<OtherProgramWindow> windows)
 		{
 			OtherProgramWindow window = windows.FirstOrDefault(candidate => string.Equals(candidate.Title, choice.WindowTitle, StringComparison.Ordinal));
-			OtherProgramEntry entry = new OtherProgramEntry
-			{
-				TitleContains = choice.TitleContains ?? "",
-				AppWindow = string.IsNullOrWhiteSpace(choice.AppWindow) ? null : choice.AppWindow.Trim()
-			};
-			return (window != null) && WindowIdentity.Matches(entry, window.Title, window.AppId);
+			return (window != null) && WindowIdentity.Matches(MainFormPresenter.EntryOfChoice(choice), window.Title, window.AppId);
 		}
 	}
 }

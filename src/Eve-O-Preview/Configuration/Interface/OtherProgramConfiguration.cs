@@ -6,42 +6,45 @@ using Newtonsoft.Json.Converters;
 
 namespace EveOPreview.Configuration
 {
-	// Which windows of another program in ExecutablesToPreview (a browser, for example) get a preview (the program's
-	// "Preview" setting in the Other programs tab). EVE's own program is never one of these: EVE clients go by their title.
+	// What a program's record said before its entries had a mode of their own (OtherProgramEntry.Match): which of its windows get
+	// a preview. Only read, to bring such a profile up to date (OtherProgramMigration), never written
 	public enum OtherProgramPreview
 	{
-		// One window per process, the one Windows calls its main window (the top one), as before this setting existed.
-		// A window matching one of the program's entries goes by the entry's name; any other by its title, as before. A
-		// profile without an OtherPrograms record for the program behaves like this
+		// One window per process, the top one, by an entry's name or else by its title. What a record without the setting, or a listed
+		// program without a record, meant
 		MainWindowOnly = 0,
-		// Every window of the program that matches an entry, by the entry's name; the others get no preview. The
-		// default for a program added in the Other programs tab
+		// The windows that match an entry
 		WithEntry = 1,
-		// Every window of the program: the ones matching an entry by the entry's name, the others all by the program's
-		// name (e.g. "chrome"), which stands for all of them by window handle, like the nameless "EVE" entry
+		// Every window: the ones matching no entry shared the program's name
 		EveryWindow = 2
 	}
 
-	// What an entry's preview shows while its window shows something else (keep until closed: the window stays the
-	// entry's, but its title no longer matches, e.g. a browser with another tab in front)
-	public enum EntryBackground
+	// How an entry finds its window
+	public enum EntryMatch
 	{
-		// The fake-preview fill (as for PerClientPreventPreviews), labelled with the entry's name, still clickable
-		Placeholder = 0,
-		// The window as it is
-		Show = 1,
-		// No preview until the title matches again
-		Hide = 2
+		// The one window whose title contains the entry's text now; let go of as soon as it doesn't. The first value: a mode the
+		// converter doesn't know reads as this one, which takes no window it has no text for
+		WindowTitle = 0,
+		// The program's windows, whatever their titles; with an AppWindow only that app's
+		Process = 1
+	}
+
+	// Which of the program's windows an entry that goes by the program stands for
+	public enum EntryWindows
+	{
+		// The one used last: the top one in the z-order, an always-on-top window only when there is no other
+		LastUsed = 0,
+		// All of them, under the entry's one name
+		Every = 1
 	}
 
 	// One program of ExecutablesToPreview other than EVE's: how its windows are found and named. Saved in the profile's
-	// OtherPrograms list, only for programs set up in the Other programs tab (see ThumbnailConfiguration.OtherPrograms)
+	// OtherPrograms list. EVE's own program is never one of these: EVE clients go by their title
 	public sealed class OtherProgramConfiguration
 	{
 		public OtherProgramConfiguration()
 		{
 			this.Executable = "";
-			this.Preview = OtherProgramPreview.MainWindowOnly;
 			this.Entries = new List<OtherProgramEntry>();
 		}
 
@@ -49,15 +52,16 @@ namespace EveOPreview.Configuration
 		[JsonProperty("Executable")]
 		public string Executable { get; set; }
 
-		[JsonProperty("Preview")]
+		// null in a record that is up to date (see OtherProgramPreview)
+		[JsonProperty("Preview", NullValueHandling = NullValueHandling.Ignore)]
 		[JsonConverter(typeof(TolerantEnumConverter))]
-		public OtherProgramPreview Preview { get; set; }
+		public OtherProgramPreview? Preview { get; set; }
 
+		// A window that no entry takes gets no preview
 		[JsonProperty("Entries")]
 		public List<OtherProgramEntry> Entries { get; set; }
 
-		// A hand-edited profile: a null in the entries (or no list at all) would shift the Other programs tab's rows
-		// against the list
+		// A hand-edited profile: a null in the entries, or no list at all
 		[OnDeserialized]
 		internal void DropNullEntries(StreamingContext context)
 		{
@@ -88,45 +92,37 @@ namespace EveOPreview.Configuration
 	}
 
 	// An entry: a name for a window of another program, the key every per-client setting of that window goes under
-	// (hotkey, hiding, cycle groups, preview place, colours, name and label), instead of the window's title. A window keeps its
-	// entry until it closes (KeepUntilClosed), whatever its title becomes. One window per entry.
-	//
-	// Stage 2 (not built): an entry may name a tab of a browser window ("Bring this tab to the front when picked",
-	// SelectTab in the design's JSON). A window then holds the entries of its tabs, and only the active tab's entry shows
-	// the live picture; the others show the placeholder. That adds a field here and a binding per tab in WindowIdentity.
+	// (hotkey, hiding, cycle groups, preview place, colours, name and label), instead of the window's title. It finds its window by
+	// the title the window shows now, or by the program (Match)
 	public sealed class OtherProgramEntry
 	{
 		public OtherProgramEntry()
 		{
 			this.Name = "";
 			this.TitleContains = "";
-			this.AppWindow = null;
-			this.KeepUntilClosed = true;
-			this.Background = EntryBackground.Placeholder;
-			this.RestorePosition = false;
 		}
 
 		[JsonProperty("Name")]
 		public string Name { get; set; }
 
-		// Case-insensitive text the window title contains; a * stands for any text in between. Empty: matches no window
-		// (a * alone matches every window). Not used when AppWindow is set
+		// null: an entry from before there were modes (see OtherProgramMigration)
+		[JsonProperty("Match", NullValueHandling = NullValueHandling.Ignore)]
+		[JsonConverter(typeof(TolerantEnumConverter))]
+		public EntryMatch? Match { get; set; }
+
+		// For Process; null is LastUsed
+		[JsonProperty("Windows", NullValueHandling = NullValueHandling.Ignore)]
+		[JsonConverter(typeof(TolerantEnumConverter))]
+		public EntryWindows? Windows { get; set; }
+
+		// For WindowTitle: case-insensitive text the window title contains; a * stands for any text in between. Empty: matches no
+		// window (a * alone matches every window)
 		[JsonProperty("TitleContains")]
 		public string TitleContains { get; set; }
 
-		// The window's AppUserModelID (an installed web app's window, for example): matched instead of the title
+		// For Process: the AppUserModelID of the program's windows the entry is for (an installed web app's, for example)
 		[JsonProperty("AppWindow", DefaultValueHandling = DefaultValueHandling.Ignore)]
 		public string AppWindow { get; set; }
-
-		// The window keeps the entry whatever its title becomes, until it closes. Off: the entry lets the window go when
-		// its title stops matching
-		[JsonProperty("KeepUntilClosed")]
-		public bool KeepUntilClosed { get; set; }
-
-		// While the window's title doesn't match (another tab in front)
-		[JsonProperty("Background")]
-		[JsonConverter(typeof(TolerantEnumConverter))]
-		public EntryBackground Background { get; set; }
 
 		// With Track client locations on: the window's position is recorded under the entry's name and applied when the
 		// window appears (never at a title change). Off: EVE-O leaves the window where it is, as for every other
@@ -134,26 +130,17 @@ namespace EveOPreview.Configuration
 		[JsonProperty("RestorePosition")]
 		public bool RestorePosition { get; set; }
 
+		// By the program; an entry that names no mode is by its app window when it has one, or else by its title, as it always was
+		[JsonIgnore]
+		public bool IsByProcess => (this.Match == EntryMatch.Process) || ((this.Match == null) && !string.IsNullOrWhiteSpace(this.AppWindow));
+
+		// By the program alone, not narrowed to an app window: it takes whatever windows of the program the others leave
+		[JsonIgnore]
+		public bool IsWholeProgram => this.IsByProcess && string.IsNullOrWhiteSpace(this.AppWindow);
+
 		public OtherProgramEntry Clone()
 		{
 			return (OtherProgramEntry)this.MemberwiseClone();
-		}
-	}
-
-	// The Preview setting as discovery (ProcessMonitor) and naming (WindowIdentity) both read it, so they never disagree
-	public static class OtherProgramPreviews
-	{
-		// A value the enum doesn't define (a number in a hand-edited profile) is "main window only (as before)"
-		public static OtherProgramPreview Effective(OtherProgramPreview preview)
-		{
-			return Enum.IsDefined(typeof(OtherProgramPreview), preview) ? preview : OtherProgramPreview.MainWindowOnly;
-		}
-
-		// Every window of the program is found, not only its main window
-		public static bool FindsEveryWindow(OtherProgramPreview preview)
-		{
-			OtherProgramPreview effective = OtherProgramPreviews.Effective(preview);
-			return (effective == OtherProgramPreview.WithEntry) || (effective == OtherProgramPreview.EveryWindow);
 		}
 	}
 

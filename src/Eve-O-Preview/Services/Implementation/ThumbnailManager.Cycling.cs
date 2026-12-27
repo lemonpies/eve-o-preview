@@ -390,6 +390,7 @@ namespace EveOPreview.Services
 		// The same, from the given client instead of the active one; cached until inputs change
 		internal List<(Dictionary<string, int> Order, bool IsForwards, IThumbnailView View)> PredictNextClients((IntPtr Handle, string Title) active)
 		{
+			this.FollowLiveTitles();
 			if (this._predictionsCache.TryGetValue(active, out var cached))
 			{
 				return cached;
@@ -423,7 +424,7 @@ namespace EveOPreview.Services
 			// prepare (see KeyRanking.RecentPicks)
 			var picks = KeyRanking.RecentPicks(this._thumbnailViews.Values
 				.Where(view => (view.Id != active.Handle) && this._clientPickLastUse.ContainsKey(view.Title)
-					&& (this._configuration.GetClientHotkey(view.Title) != Keys.None))
+					&& (this._configuration.GetClientHotkey(view.Title) != Keys.None) && this.IsNameCurrent(view.Id))
 				.Select(view => (Item: view, LastUse: this._clientPickLastUse[view.Title], Index: index++)),
 				ThumbnailManager.STACK_MAX_DEPTH);
 			foreach (var pick in picks)
@@ -440,7 +441,8 @@ namespace EveOPreview.Services
 		// or the first member when the client is not a member or is the last one; with the group's KeepPlace on and the
 		// client not a member, the next member after the one last in front of the group instead, while that one is still
 		// there. An empty order means every client, in the order EVE-O found them. null = nothing to switch to. The cycle
-		// key and PredictNextClients both use this, so a prediction always matches the switch. The rule is
+		// key and PredictNextClients both use this, so a prediction always matches the switch. A window that is gone, or that goes by a
+		// title entry and shows another title since the last refresh (IsNameCurrent), is passed over. The rule is
 		// CycleKeyTarget's (with CycleGroupResume); this hands it the clients and the group's settings.
 		private (KeyValuePair<IntPtr, IThumbnailView> Client, bool FromStart)? FindNextClient(Dictionary<string, int> cycleOrder, bool isForwards, (IntPtr Handle, string Title) active)
 		{
@@ -468,7 +470,7 @@ namespace EveOPreview.Services
 					return null;
 				}
 
-				if (this._windowManager.GetWindowPlacement(target.Value.Client.Key, out _, out _))
+				if (this._windowManager.GetWindowPlacement(target.Value.Client.Key, out _, out _) && this.IsNameCurrent(target.Value.Client.Key))
 				{
 					return target;
 				}
@@ -506,8 +508,8 @@ namespace EveOPreview.Services
 			return !this.IsOtherProgramWindow(view) && (view.WindowTitle == DEFAULT_CLIENT_TITLE);
 		}
 
-		// A group entry that stands for several windows, by window handle: the nameless "EVE", and a program's name while
-		// its windows without an entry go by it (every window mode)
+		// A group entry that stands for several windows, by window handle: the nameless "EVE", and an entry for every window of
+		// its program
 		private bool IsSharedEntry(string entry)
 		{
 			return (entry == DEFAULT_CLIENT_TITLE) || this.IsSharedName(entry);

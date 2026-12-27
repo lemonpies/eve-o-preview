@@ -142,6 +142,9 @@ namespace EveOPreview.Services.Implementation
 		// The EVE client processes that had no main window at the last GetUpdatedProcesses (they are still starting)
 		public IReadOnlyCollection<int> EveProcessesWithoutWindow { get; private set; } = new List<int>();
 
+		// See IProcessMonitor
+		public IReadOnlyList<(IntPtr Handle, bool IsTopMost)> OtherProgramWindows { get; private set; } = new List<(IntPtr Handle, bool IsTopMost)>();
+
 		public ProcessInfo GetMainProcess()
 		{
 			if (this._currentProcessInfo.Handle == IntPtr.Zero)
@@ -179,13 +182,12 @@ namespace EveOPreview.Services.Implementation
 			IList<IntPtr> knownProcesses = new List<IntPtr>(this._processCache.Keys);
 			List<int> withoutWindow = new List<int>();
 
-			// The listed programs' processes. An EVE client has one window (see EveWindowOf); another program has its top
-			// one, unless the program's Preview setting asks for every window (only windows with an entry, every
-			// window): then all its windows come from one pass over the top-level windows (see GetTopLevelWindows)
+			// The listed programs' processes, and their windows from one pass over the top-level windows (see
+			// GetTopLevelWindows). An EVE client has one window (see EveWindowOf); of another program every window is reported
 			List<(Process Process, string Name, bool IsEve)> monitored = new List<(Process Process, string Name, bool IsEve)>();
 			HashSet<int> allMonitoredProcesses = new HashSet<int>();
 			HashSet<int> eveProcessIds = new HashSet<int>();
-			HashSet<int> everyWindowProcesses = new HashSet<int>();
+			List<(IntPtr Handle, bool IsTopMost)> otherWindows = new List<(IntPtr Handle, bool IsTopMost)>();
 			// Only the listed programs' processes are looked up, by name, not every process of the PC. Every process object
 			// that comes back is disposed at the end, whether it is kept or not
 			List<Process> found = new List<Process>();
@@ -209,47 +211,28 @@ namespace EveOPreview.Services.Implementation
 					{
 						eveProcessIds.Add(process.Id);
 					}
-					else if (OtherProgramPreviews.FindsEveryWindow(this._configuration.GetOtherProgramPreview(processName)))
-					{
-						everyWindowProcesses.Add(process.Id);
-					}
 				}
 
 				Dictionary<int, List<(IntPtr Handle, string Title, bool IsOverlayStyle)>> windows = (allMonitoredProcesses.Count > 0)
-					? ProcessMonitor.GetTopLevelWindows(allMonitoredProcesses, eveProcessIds)
+					? ProcessMonitor.GetTopLevelWindows(allMonitoredProcesses, eveProcessIds, otherWindows)
 					: new Dictionary<int, List<(IntPtr Handle, string Title, bool IsOverlayStyle)>>();
 
 				foreach ((Process process, string processName, bool isEve) in monitored)
 				{
 					int Id = process.Id;
 
-					if (everyWindowProcesses.Contains(Id))
-					{
-						if (windows.TryGetValue(Id, out List<(IntPtr Handle, string Title, bool IsOverlayStyle)> processWindows))
-						{
-							foreach ((IntPtr handle, string title, _) in processWindows)
-							{
-								this.Report(handle, title.Replace("—", "-"), Id, false, processName, addedProcesses, updatedProcesses, knownProcesses);
-							}
-						}
-
-						continue;
-					}
-
 					if (windows.TryGetValue(Id, out List<(IntPtr Handle, string Title, bool IsOverlayStyle)> list) && list.Count > 0)
 					{
-						(IntPtr mainWindowHandle, string rawTitle, _) = isEve ? this.EveWindowOf(list) : list[0];
-						string mainWindowTitle = rawTitle.Replace("—", "-");
-						this.Report(mainWindowHandle, mainWindowTitle, Id, isEve, processName, addedProcesses, updatedProcesses, knownProcesses);
-					}
-					else
-					{
-						if (isEve)
+						foreach ((IntPtr handle, string title, _) in isEve ? new List<(IntPtr Handle, string Title, bool IsOverlayStyle)> { this.EveWindowOf(list) } : list)
 						{
-							// Only the id, from the process object already at hand (nothing is asked of Windows for it): the
-							// launch-line route counts these processes in a burst of launches (see EveProcessesWithoutWindow)
-							withoutWindow.Add(Id);
+							this.Report(handle, ProcessMonitor.PlainTitle(title), Id, isEve, processName, addedProcesses, updatedProcesses, knownProcesses);
 						}
+					}
+					else if (isEve)
+					{
+						// Only the id, from the process object already at hand (nothing is asked of Windows for it): the
+						// launch-line route counts these processes in a burst of launches (see EveProcessesWithoutWindow)
+						withoutWindow.Add(Id);
 					}
 				}
 			}
@@ -261,6 +244,7 @@ namespace EveOPreview.Services.Implementation
 				}
 			}
 
+			this.OtherProgramWindows = otherWindows;
 			this.EveProcessesWithoutWindow = withoutWindow;
 			this.CollectRemoved(knownProcesses, new HashSet<int>(withoutWindow), removedProcesses);
 		}
@@ -278,7 +262,7 @@ namespace EveOPreview.Services.Implementation
 		private int EveWindowRank((IntPtr Handle, string Title, bool IsOverlayStyle) window)
 		{
 			int overlay = window.IsOverlayStyle ? 1 : 0;
-			if (WindowIdentity.LooksLikeEve(window.Title.Replace("—", "-")))
+			if (WindowIdentity.LooksLikeEve(ProcessMonitor.PlainTitle(window.Title)))
 			{
 				return overlay;
 			}
@@ -303,13 +287,6 @@ namespace EveOPreview.Services.Implementation
 				this._processIds.Remove(index);
 				this._eveWindows.Remove(index);
 			}
-		}
-
-		public void Forget(IntPtr handle)
-		{
-			this._processCache.Remove(handle);
-			this._processIds.Remove(handle);
-			this._eveWindows.Remove(handle);
 		}
 
 		// A window seen this round: new, retitled, or known as it was
@@ -361,7 +338,7 @@ namespace EveOPreview.Services.Implementation
 			}
 		}
 
-		// The windows of a running program other than EVE's, as the every-window discovery finds them, top first, with their
+		// The windows of a running program other than EVE's, as the scan above finds them, top first, with their
 		// AppUserModelID where they have one; empty for EVE's program (the Other programs tab's "New entry from window…")
 		public IReadOnlyList<(IntPtr Handle, string Title, string AppId)> GetProgramWindows(string processName)
 		{
@@ -388,11 +365,11 @@ namespace EveOPreview.Services.Implementation
 			// just read as this program's, not EVE's, and GetAppUserModelId reads only while the window still belongs to that pid.
 			// For it to be an EVE client's, this program's process would have to exit and an EVE client start under its pid within
 			// this one call. Such a client is new: the EVE windows this monitor knows (_eveWindows) change in GetUpdatedProcesses
-			// (at ThumbnailManager's refresh tick, on the UI thread) and in Forget, and the caller may be a pool thread
+			// (at ThumbnailManager's refresh tick, on the UI thread), and the caller may be a pool thread
 			// (MainFormPresenter.ReadOpenWindows, run by its OpenWindowsRunner) that overlaps that tick. So this read does not use
 			// them: the pid check in GetAppUserModelId holds on any thread, and a check from them would refuse nothing more
 			return ProcessMonitor.GetTopLevelWindows(ids)
-				.SelectMany(process => process.Value.Select(window => (window.Handle, window.Title.Replace("—", "-"), Shell32NativeMethods.GetAppUserModelId(window.Handle, process.Key))))
+				.SelectMany(process => process.Value.Select(window => (window.Handle, ProcessMonitor.PlainTitle(window.Title), Shell32NativeMethods.GetAppUserModelId(window.Handle, process.Key))))
 				.ToList();
 		}
 
@@ -468,8 +445,10 @@ namespace EveOPreview.Services.Implementation
 
 		// The top-level windows of these processes. For EVE processes, every visible unowned window (EveWindowOf picks
 		// one). For other programs, takes windows that a user sees as windows of their own: visible, not owned by another
-		// window, not tool windows, and titled. By process id, top of the z-order first.
-		private static Dictionary<int, List<(IntPtr Handle, string Title, bool IsOverlayStyle)>> GetTopLevelWindows(ICollection<int> processIds, ISet<int> eveProcessIds = null)
+		// window, not tool windows, titled, and not cloaked. By process id, top of the z-order first; otherWindows takes the
+		// other programs' in one order for all their processes.
+		private static Dictionary<int, List<(IntPtr Handle, string Title, bool IsOverlayStyle)>> GetTopLevelWindows(ICollection<int> processIds, ISet<int> eveProcessIds = null,
+			List<(IntPtr Handle, bool IsTopMost)> otherWindows = null)
 		{
 			const uint overlayStyles = InteropConstants.WS_EX_TOOLWINDOW | InteropConstants.WS_EX_NOACTIVATE | InteropConstants.WS_EX_TRANSPARENT;
 			Dictionary<int, List<(IntPtr Handle, string Title, bool IsOverlayStyle)>> result = new Dictionary<int, List<(IntPtr Handle, string Title, bool IsOverlayStyle)>>();
@@ -498,10 +477,12 @@ namespace EveOPreview.Services.Implementation
 						return true;
 					}
 
-					if (string.IsNullOrEmpty(title))
+					if (string.IsNullOrEmpty(title) || WindowManager.IsCloaked(window))
 					{
 						return true;
 					}
+
+					otherWindows?.Add((window, (exStyle & InteropConstants.WS_EX_TOPMOST) != 0));
 				}
 
 				if (!result.TryGetValue(pid, out List<(IntPtr Handle, string Title, bool IsOverlayStyle)> list))
@@ -515,6 +496,18 @@ namespace EveOPreview.Services.Implementation
 			}, IntPtr.Zero);
 
 			return result;
+		}
+
+		// A title with the long dash as a plain one, as the names and the entries' texts have it
+		private static string PlainTitle(string title)
+		{
+			return title.Replace("—", "-");
+		}
+
+		// The title another program's window shows now, as a scan would report it. Windows answers it itself: a program that hangs isn't waited for
+		internal static string GetLiveTitle(IntPtr window)
+		{
+			return ProcessMonitor.PlainTitle(ProcessMonitor.GetWindowTitle(window));
 		}
 
 		private static string GetWindowTitle(IntPtr window)

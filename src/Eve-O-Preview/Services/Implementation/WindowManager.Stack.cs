@@ -87,12 +87,13 @@ namespace EveOPreview.Services.Implementation
 		// as shown
 		public bool IsShownAndNotCloaked(IntPtr handle)
 		{
-			if (!User32NativeMethods.IsWindowVisible(handle))
-			{
-				return false;
-			}
+			return User32NativeMethods.IsWindowVisible(handle) && !WindowManager.IsCloaked(handle);
+		}
 
-			return !((DwmNativeMethods.DwmGetWindowAttribute(handle, DwmNativeMethods.DWMWA_CLOAKED, out int cloaked, sizeof(int)) == 0) && (cloaked != 0));
+		// Visible to Windows, but not on the screen: on another virtual desktop, or hidden by the shell or its app
+		internal static bool IsCloaked(IntPtr handle)
+		{
+			return (DwmNativeMethods.DwmGetWindowAttribute(handle, DwmNativeMethods.DWMWA_CLOAKED, out int cloaked, sizeof(int)) == 0) && (cloaked != 0);
 		}
 
 		private static RECT VisibleFrame(IntPtr handle)
@@ -269,7 +270,7 @@ namespace EveOPreview.Services.Implementation
 				return false;
 			}
 
-			return !((DwmNativeMethods.DwmGetWindowAttribute(w, DwmNativeMethods.DWMWA_CLOAKED, out int cloaked, sizeof(int)) == 0) && (cloaked != 0));
+			return !WindowManager.IsCloaked(w);
 		}
 
 		// Could w be under the cursor where reference is: shown, and overlapping reference. The walks below one window read
