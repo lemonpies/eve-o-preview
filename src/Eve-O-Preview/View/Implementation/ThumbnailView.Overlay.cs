@@ -87,7 +87,7 @@ namespace EveOPreview.View
 			// The bleed's glow window and the symbols' window follow the overlay as it now is (ThumbnailView.Glow.cs, ThumbnailView.Symbols.cs)
 			this.RefreshGlow();
 			this.RefreshSymbols();
-			this.RaiseSymbolsOverFakePreview();
+			this.RaiseSymbolsOverOverlay();
 
 			this._isSizeChanged = false;
 		}

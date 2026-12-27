@@ -100,7 +100,7 @@ namespace EveOPreview.View
 		// Called at each step of the fade timer that changes the row: the preview gives its symbol window the row as it is now
 		internal Action SymbolsStepped { get; set; }
 
-		// The row as it is shown now; null when no symbol is
+		// The row as it is shown now; null when no symbol is, a row without room for one cell included
 		internal SymbolRow ShownSymbols()
 		{
 			if (this._iconSlots.Length == 0)
@@ -109,6 +109,12 @@ namespace EveOPreview.View
 			}
 
 			OverlayLayout.IconRowPlan plan = this.GetMarkerRow();
+			// A tiny preview, or one whose labels take every place, has no cell for a symbol or for "+N": nothing to draw, and no window for it
+			if ((plan.Icons.Count == 0) && !plan.HasMore)
+			{
+				return null;
+			}
+
 			MarkerSlot[] slots = this.RowSlots();
 			DateTime now = this.Clock();
 			ShownSymbol[] symbols = new ShownSymbol[plan.Icons.Count];
@@ -119,7 +125,7 @@ namespace EveOPreview.View
 			}
 
 			SymbolRow row = new SymbolRow(symbols, plan, Ui.CurrentPalette, this.ClientSize);
-			return row.Bounds.IsEmpty ? null : row;
+			return ((row.Bounds.Width <= 0) || (row.Bounds.Height <= 0)) ? null : row;
 		}
 
 		private void ShowMarkers(PaintEventArgs e)

@@ -8,9 +8,9 @@ namespace EveOPreview.View
 	// each part of its life, as the bleed's window does (ThumbnailView.Glow.cs):
 	// - made, placed and drawn at each refresh right after the overlay was, as the game log hands its news (PaintGameLogNews), and at each step
 	//   of a pulse or a fade (ThumbnailOverlay.SymbolsStepped): over the row's place on the overlay (ThumbnailOverlay.ShownSymbols);
-	// - shown right over the overlay, topmost when the overlay is. Nothing puts it back over an overlay that was raised alone (the manager's
-	//   ReapplyTopMost): the row's place on the overlay is see-through, so it shows all the same, except on a fake preview, whose opaque fill
-	//   would hide it (RaiseSymbolsOverFakePreview);
+	// - shown right over the overlay, topmost when the overlay is, and put back over it at each refresh: the manager's re-raise
+	//   (ReapplyTopMost, at the switch back from another program) moves the preview and the overlay only, and the overlay is opaque where a
+	//   label crosses the row, or everywhere on a fake preview (RaiseSymbolsOverOverlay);
 	// - closed where the overlay is hidden or closed (Hide, Close, Dispose, and HideOverlayWhenUnneeded through the next refresh), and as soon
 	//   as no symbol is shown
 	public abstract partial class ThumbnailView
@@ -51,7 +51,7 @@ namespace EveOPreview.View
 			symbols.ShowOver(this.BelowSymbols.Handle);
 		}
 
-		// Test seam: puts the symbols right over the window given, at each refresh of a fake preview
+		// Test seam: puts the symbols right over the window given, at each refresh
 		internal static Action<MarkerSymbolWindow, Form> PlaceSymbolsOverAction = ThumbnailView.PlaceSymbolsOver;
 
 		private static void PlaceSymbolsOver(MarkerSymbolWindow symbols, Form below)
@@ -62,9 +62,11 @@ namespace EveOPreview.View
 			}
 		}
 
-		private void RaiseSymbolsOverFakePreview()
+		// The topmost paths move the symbols after the overlay themselves (SetSymbolsTopMost); this is for the manager's re-raise, as
+		// RaiseGlowOverOverlay is for a glow that lies over the overlay
+		private void RaiseSymbolsOverOverlay()
 		{
-			if ((this._symbols != null) && this.IsPreventPreviews())
+			if (this._symbols != null)
 			{
 				ThumbnailView.PlaceSymbolsOverAction(this._symbols, this.BelowSymbols);
 			}
