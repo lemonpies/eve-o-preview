@@ -14,8 +14,9 @@ namespace EveOPreview.View
 	public static partial class MarkerIcon
 	{
 		// The marker's icon in its cell, in its symbol colour, with fade in [0, 1] (0 = full look, 1 = gone): always at the cell's full size,
-		// its colours blending toward fadeTarget (a pulse dims it to a share of it, an ending symbol fades all the way)
-		public static void Draw(Graphics g, GameLogMarkerKind kind, Rectangle cell, Color symbol, double fade, Color fadeTarget)
+		// its colours blending toward fadeTarget (a pulse dims it to a share of it, an ending symbol fades all the way). Without a fadeTarget
+		// (a picture with an alpha of its own, MarkerSymbolWindow) the colours stay and the symbol turns see-through by its fade
+		public static void Draw(Graphics g, GameLogMarkerKind kind, Rectangle cell, Color symbol, double fade, Color? fadeTarget)
 		{
 			double amount = MarkerIcon.ClampFade(fade);
 			if (amount >= 1.0)
@@ -28,7 +29,7 @@ namespace EveOPreview.View
 				return;
 			}
 
-			Color glyph = (amount > 0.0) ? MarkerIcon.BlendColour(symbol, fadeTarget, amount) : symbol;
+			Color glyph = MarkerIcon.FadeColour(symbol, fadeTarget, amount);
 
 			GraphicsState saved = g.Save();
 			try
@@ -60,7 +61,7 @@ namespace EveOPreview.View
 		}
 
 		// Below the minimum size: a dot in the symbol's colour. It tells that a marker is there
-		public static void DrawDot(Graphics g, Rectangle cell, Color symbol, double fade, Color fadeTarget)
+		public static void DrawDot(Graphics g, Rectangle cell, Color symbol, double fade, Color? fadeTarget)
 		{
 			double amount = MarkerIcon.ClampFade(fade);
 			if (amount >= 1.0)
@@ -73,7 +74,7 @@ namespace EveOPreview.View
 				return;
 			}
 
-			Color glyph = (amount > 0.0) ? MarkerIcon.BlendColour(symbol, fadeTarget, amount) : symbol;
+			Color glyph = MarkerIcon.FadeColour(symbol, fadeTarget, amount);
 
 			GraphicsState saved = g.Save();
 			try
@@ -98,7 +99,7 @@ namespace EveOPreview.View
 			MarkerIcon.DrawMore(g, cell, hidden, palette, 0.0, Color.Empty);
 		}
 
-		public static void DrawMore(Graphics g, Rectangle cell, int hidden, UiPalette palette, double fade, Color fadeTarget)
+		public static void DrawMore(Graphics g, Rectangle cell, int hidden, UiPalette palette, double fade, Color? fadeTarget)
 		{
 			double amount = MarkerIcon.ClampFade(fade);
 			if (amount >= 1.0)
@@ -111,15 +112,9 @@ namespace EveOPreview.View
 				return;
 			}
 
-			Color back = palette.ButtonBack;
-			Color border = palette.ButtonBorder;
-			Color text = palette.BodyText;
-			if (amount > 0.0)
-			{
-				back = MarkerIcon.BlendColour(back, fadeTarget, amount);
-				border = MarkerIcon.BlendColour(border, fadeTarget, amount);
-				text = MarkerIcon.BlendColour(text, fadeTarget, amount);
-			}
+			Color back = MarkerIcon.FadeColour(palette.ButtonBack, fadeTarget, amount);
+			Color border = MarkerIcon.FadeColour(palette.ButtonBorder, fadeTarget, amount);
+			Color text = MarkerIcon.FadeColour(palette.BodyText, fadeTarget, amount);
 
 			GraphicsState saved = g.Save();
 			try
@@ -145,6 +140,17 @@ namespace EveOPreview.View
 			}
 
 			return (fade >= 1.0) ? 1.0 : fade;
+		}
+
+		// A colour faded by an amount: blended toward the target, or with no target the same colour, that much more see-through
+		private static Color FadeColour(Color colour, Color? target, double amount)
+		{
+			if (amount <= 0.0)
+			{
+				return colour;
+			}
+
+			return target.HasValue ? MarkerIcon.BlendColour(colour, target.Value, amount) : Color.FromArgb((int)Math.Round(colour.A * (1.0 - amount)), colour);
 		}
 
 		private static Color BlendColour(Color colour, Color target, double amount)

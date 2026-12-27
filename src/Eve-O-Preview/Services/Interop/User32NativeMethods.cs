@@ -132,7 +132,7 @@ namespace EveOPreview.Services.Interop
 			public string szDevice;
 		}
 
-		// The status-effect glow's own window (BleedGlowWindow): its picture, place and constant alpha, or its constant alpha alone (the
+		// The status-effect glow's own window (BleedGlowWindow), and the status symbols' (MarkerSymbolWindow) the same way: its picture, place and constant alpha, or its constant alpha alone (the
 		// pulse), through UpdateLayeredWindow, and its place in the z-order right under the preview's overlay. Only on EVE-O's own window,
 		// and nothing is read from the screen. The bodies are in User32NativeMethods.Imports.cs, beside the import; the test builds leave
 		// that file out (L1.Tests, RealWindow.Tests, Layout.Tests), and the compiler the calls with it, so there the glow keeps its state and nothing

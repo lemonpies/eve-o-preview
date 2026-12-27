@@ -7,7 +7,6 @@ using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Linq;
-using System.Windows.Forms;
 
 namespace EveOPreview.View
 {
@@ -474,40 +473,5 @@ namespace EveOPreview.View
 
 		// The row stands where the player put it, off the nine anchors
 		private bool MarkerRowIsFree => !this._markerStyle.Place.Clamp().TryAsAnchor(out ZoomAnchor _);
-
-		private void ShowMarkers(PaintEventArgs e)
-		{
-			this.DropEndedMarkers();
-			OverlayLayout.IconRowPlan row = this.GetMarkerRow();
-			DateTime now = this.Clock();
-			UiPalette palette = Ui.CurrentPalette;
-			Color fadeTarget = this.TransparencyKey;
-			MarkerSlot[] slots = this.RowSlots();
-			for (int i = 0; i < row.Icons.Count; i++)
-			{
-				// A repaint's area the symbol doesn't meet leaves it out, as every other part (OverlayAreaPictureBox_Paint)
-				if (!Rectangle.Inflate(row.Icons[i], 1, 1).IntersectsWith(e.ClipRectangle))
-				{
-					continue;
-				}
-
-				MarkerSlot slot = slots[i];
-				double fade = this.SymbolFadeOf(slot, now);
-				if (row.AsDots)
-				{
-					MarkerIcon.DrawDot(e.Graphics, row.Icons[i], this._markerStyle.Looks.SymbolColour(slot.Kind), fade, fadeTarget);
-				}
-				else
-				{
-					MarkerIcon.Draw(e.Graphics, slot.Kind, row.Icons[i], this._markerStyle.Looks.SymbolColour(slot.Kind), fade, fadeTarget);
-				}
-			}
-
-			// "+N" stands for live symbols only (OverlayLayout.IconRowLiveFirst), so it never fades
-			if (row.HasMore)
-			{
-				MarkerIcon.DrawMore(e.Graphics, row.More, row.Hidden, palette);
-			}
-		}
 	}
 }

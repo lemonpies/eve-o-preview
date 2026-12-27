@@ -135,6 +135,7 @@ namespace EveOPreview.View
 			// Created in the same band as its preview, so it's above it until SetTopMost moves both
 			this._overlay.IsTopMost = this._windowTopMost;
 			this._overlay.BleedFaded = this.FadeGlow;
+			this._overlay.SymbolsStepped = this.RefreshSymbols;
 
 			SetPreventPreviews();
 			this._overlay.EnableFakePreview(this._preventPreviews.Value, SystemColors.Control);
@@ -469,6 +470,7 @@ namespace EveOPreview.View
 
 			this._isOverlayVisible = false;
 			this.CloseGlow();
+			this.CloseSymbols();
 			this.IsHidden = true;
 			// The thumbnail goes back to DWM while the preview is hidden; Show() takes a new one
 			this.DropThumbnail();
@@ -482,6 +484,7 @@ namespace EveOPreview.View
 			{
 				this.StopFlash();
 				this.CloseGlow();
+				this.CloseSymbols();
 				this.DropThumbnail();
 				// The shared overwrite image goes once no preview holds it
 				this.SetOverwriteImage(null);
@@ -525,6 +528,7 @@ namespace EveOPreview.View
 				// full. Otherwise set it to half of the thumbnail opacity
 				// Opacity value is stored even if the overlay is not displayed atm
 				this._overlay.Opacity = opacity > 0.8 ? 1.0 : 1.0 - (1.0 - opacity) / 2;
+				this._symbols?.SetOverlayOpacity(this._overlay.Opacity);
 
 				this._opacity = opacity;
 			}
@@ -544,6 +548,7 @@ namespace EveOPreview.View
 		public void SetCycleGroupIndicator(bool displayCycleGroup)
 		{
 			this._overlay.SetCycleGroupIndicator(displayCycleGroup, this.MarkerStyleNow());
+			this.RefreshSymbols();
 		}
 
 		public void SetTopMost(bool enableTopmost)
@@ -572,6 +577,7 @@ namespace EveOPreview.View
 			this._overlay.IsTopMost = enableTopmost;
 			ThumbnailView.SetTopMostAction(this._overlay, enableTopmost);
 			this.RaiseGlowOverOverlay();
+			this.SetSymbolsTopMost(enableTopmost);
 
 			// Read after both calls, not after the preview's alone: which of the two leaves the preview without the bit isn't known
 			if (enableTopmost && !ThumbnailView.ReadTopMostAction(this))
@@ -586,7 +592,7 @@ namespace EveOPreview.View
 		// preview stayed under the neighbours that cover it. The refresh asks the same SetTopMost(true) of every preview on each
 		// tick, but not while a hover is on (ThumbnailManager.RefreshThumbnails): a shown preview with the pointer over it that is
 		// asked again is the hovered one. It goes to the top of the band once, and again after the hover on it has ended
-		// (ThumbnailLostFocus) or the pointer has been off it for a tick. Only EVE-O's own windows (the preview, its glow and its overlay), no activation
+		// (ThumbnailLostFocus) or the pointer has been off it for a tick. Only EVE-O's own windows (the preview, its glow, its overlay and its symbols), no activation
 		private void RaiseUnderPointer()
 		{
 			Point pointer = this.ReadMousePosition();
@@ -605,20 +611,22 @@ namespace EveOPreview.View
 			}
 
 			this._isRaisedUnderPointer = true;
-			// The preview first, then the glow and the overlay it owns, as SetTopMost does
+			// The preview first, then the glow, the overlay and the symbols it owns, as SetTopMost does
 			ThumbnailView.SetTopMostAction(this, true);
 			this.SetGlowTopMost(true);
 			ThumbnailView.SetTopMostAction(this._overlay, true);
 			this.RaiseGlowOverOverlay();
+			this.SetSymbolsTopMost(true);
 		}
 
 		// The suite's preview-topmost-toggle, since r94: with always on top back on, one preview stayed without WS_EX_TOPMOST
 		// while the overlay it owns had it, and HWND_TOPMOST again and Hide() and Show() (see PreviewLayerWatch) didn't help.
 		// Windows allows a topmost window under an owner that isn't, so both leave the band and come back together: the
 		// overlay out first, so the preview goes up with nothing it owns already above it, and up last, to stay above the
-		// preview. Once: a preview that still misses it stays with the layer watch. Only EVE-O's own windows (the preview, its glow and its overlay), no activation
+		// preview. Once: a preview that still misses it stays with the layer watch. Only EVE-O's own windows (the preview, its glow, its overlay and its symbols), no activation
 		private void RetryTopMost()
 		{
+			this.SetSymbolsTopMost(false);
 			ThumbnailView.SetTopMostAction(this._overlay, false);
 			this.SetGlowTopMost(false);
 			ThumbnailView.SetTopMostAction(this, false);
@@ -626,6 +634,7 @@ namespace EveOPreview.View
 			this.SetGlowTopMost(true);
 			ThumbnailView.SetTopMostAction(this._overlay, true);
 			this.RaiseGlowOverOverlay();
+			this.SetSymbolsTopMost(true);
 
 			ThumbnailManager.WriteTopMostRetry(this.Title, ThumbnailView.ReadTopMostAction(this), ThumbnailView.ReadTopMostAction(this._overlay), this.Visible);
 		}
