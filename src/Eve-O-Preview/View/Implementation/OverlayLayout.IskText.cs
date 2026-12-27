@@ -33,6 +33,13 @@ namespace EveOPreview.View
 			return corners[0];
 		}
 
+		// The text's size percentage for the icon row's (GameLogIconSizePercent): the same up to the size the icons have before the player's
+		// Size setting, and a quarter of what is above it, so large symbols don't make the text cover the preview (300 gives 150, 600 gives 225)
+		public static int IskTextSizePercent(int iconSizePercent)
+		{
+			return (iconSizePercent <= DefaultSizePercent) ? iconSizePercent : DefaultSizePercent + ((iconSizePercent - DefaultSizePercent) / 4);
+		}
+
 		// The text's size at wanted px height, made smaller where it is taller than the room left for it (not under IconMinHeight for
 		// that) or wider than the preview between its margins
 		public static Size FitIskText(int wanted, int room, int maxWidth, Func<int, Size> measure)

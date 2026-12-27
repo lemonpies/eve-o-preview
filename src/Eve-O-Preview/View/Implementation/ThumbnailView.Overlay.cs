@@ -455,7 +455,7 @@ namespace EveOPreview.View
 			return this._config.IsBleedRefused(this.Title, (kind == GameLogMarkerKind.DecloakEffect) ? nameof(GameLogFeature.Decloak) : ThumbnailView.FeatureNameOf(kind));
 		}
 
-		// The game log's ISK counter text of this client (empty: none), at the size of the icon row's setting
+		// The game log's ISK counter text of this client (empty: none), at the size that goes with the icon row's setting (OverlayLayout.IskTextSizePercent)
 		public void SetIskCounter(string text)
 		{
 			this._hubIsk = text ?? string.Empty;
@@ -469,7 +469,7 @@ namespace EveOPreview.View
 		private void ShowIskCounter()
 		{
 			bool refused = this._hubIsk.Length > 0 && this._config.IsMarkerRefused(this.Title, nameof(GameLogFeature.IskCounter));
-			this._overlay.SetIskText(refused ? string.Empty : this._hubIsk, this._config.GameLogIconSizePercent);
+			this._overlay.SetIskText(refused ? string.Empty : this._hubIsk, OverlayLayout.IskTextSizePercent(this._config.GameLogIconSizePercent));
 		}
 
 		// The game log's calls (IGameLogPreview): the system name goes on the preview's system name label, its wormhole class on that of its own

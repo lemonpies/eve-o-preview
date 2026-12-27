@@ -81,9 +81,10 @@ namespace EveOPreview.Configuration.Import
 			List<ProfileImportSummaryItem> groupItems = new List<ProfileImportSummaryItem>();
 			bool groupsFromConfig = false;
 			ISet<ProfileImportSection> sections = enabledSections ?? new HashSet<ProfileImportSection>(Enum.GetValues(typeof(ProfileImportSection)).Cast<ProfileImportSection>());
+			ThumbnailConfiguration imported = report.CreateConfiguration(sections);
 			if (sections.Contains(ProfileImportSection.CycleAndHotkeys))
 			{
-				List<CycleGroupConfiguration> groups = report.CreateConfiguration(sections).CycleGroups;
+				List<CycleGroupConfiguration> groups = imported.CycleGroups;
 				if (groups != null && groups.Count > 0)
 				{
 					groupsFromConfig = true;
@@ -103,7 +104,7 @@ namespace EveOPreview.Configuration.Import
 					continue;
 				}
 
-				ProfileImportSummaryItem item = Classify(entry, settingName);
+				ProfileImportSummaryItem item = Classify(entry, settingName, imported);
 				if (item == null || (groupsFromConfig && item.Role >= ProfileImportSummaryRole.CycleGroup && item.Role <= ProfileImportSummaryRole.CycleGroupBackwardKeys))
 				{
 					continue;
@@ -157,7 +158,7 @@ namespace EveOPreview.Configuration.Import
 		}
 
 		// Bookkeeping keys, values equal to a new profile's and the untouched defaults of the file's own program are left out
-		private static bool IsLeftOut(ProfileImportEntry entry, string settingKey)
+		private static bool IsLeftOut(ProfileImportEntry entry, string settingKey, ThumbnailConfiguration imported)
 		{
 			if (string.Equals(settingKey, "ConfigVersion", StringComparison.Ordinal))
 			{
@@ -181,7 +182,20 @@ namespace EveOPreview.Configuration.Import
 			}
 
 			string defaultValue = Convert.ToString(property.GetValue(Defaults), CultureInfo.InvariantCulture);
-			return string.Equals(defaultValue, entry.NewValue, StringComparison.OrdinalIgnoreCase);
+			return string.Equals(defaultValue, entry.NewValue, StringComparison.OrdinalIgnoreCase) && !StandsAtItsAnchor(settingKey, imported);
+		}
+
+		// The character name and the status markers of a new profile stand at a place of their own, not at their anchor
+		// (ThumbnailConfiguration.Places.cs): an import that gives one of them no place puts it at the anchor, so it moves even when the
+		// anchor is a new profile's
+		private static bool StandsAtItsAnchor(string settingKey, ThumbnailConfiguration imported)
+		{
+			return settingKey switch
+			{
+				nameof(ThumbnailConfiguration.OverlayLabelAnchor) => imported.OverlayLabelPlace == null,
+				nameof(ThumbnailConfiguration.GameLogIconAnchor) => imported.GameLogIconPlace == null,
+				_ => false
+			};
 		}
 
 		// The name a setting is shown under: the resolver's (the settings page's label, given by the dialog), else the key in words
@@ -197,12 +211,12 @@ namespace EveOPreview.Configuration.Import
 			return WordBreak.Replace(key, " ").Trim();
 		}
 
-		private static ProfileImportSummaryItem Classify(ProfileImportEntry entry, Func<string, string> settingName)
+		private static ProfileImportSummaryItem Classify(ProfileImportEntry entry, Func<string, string> settingName, ThumbnailConfiguration imported)
 		{
 			string key = entry.Key ?? "";
 			try
 			{
-				return ClassifyKey(entry, key, settingName);
+				return ClassifyKey(entry, key, settingName, imported);
 			}
 			// A very long key in a crafted import file can make a pattern backtrack past RegexTimeout on the UI thread: the
 			// entry is listed as a setting under its key as written, and the import goes on
@@ -220,7 +234,7 @@ namespace EveOPreview.Configuration.Import
 			return bracket > 0 && ProfileImportSections.TryGetSection(key.Substring(0, bracket), out _);
 		}
 
-		private static ProfileImportSummaryItem ClassifyKey(ProfileImportEntry entry, string key, Func<string, string> settingName)
+		private static ProfileImportSummaryItem ClassifyKey(ProfileImportEntry entry, string key, Func<string, string> settingName, ThumbnailConfiguration imported)
 		{
 			string oldValue = entry.Kind == ImportEntryKind.Changed ? entry.OldValue : null;
 			Match m = GroupKey.Match(key);
@@ -254,7 +268,7 @@ namespace EveOPreview.Configuration.Import
 			if (m.Success && !m.Groups["setting"].Value.EndsWith("Hotkeys", StringComparison.Ordinal))
 			{
 				string setting = m.Groups["setting"].Value;
-				if (IsLeftOut(entry, setting))
+				if (IsLeftOut(entry, setting, imported))
 				{
 					return null;
 				}
@@ -266,7 +280,7 @@ namespace EveOPreview.Configuration.Import
 			// A hotkey list entry ("MinimizeAllClientsHotkeys[F1]") is named by its list; the bracket holds the key
 			string nameKey = m.Success ? m.Groups["setting"].Value : key;
 			bool settingInverted = InvertedSettings.Contains(nameKey);
-			return IsLeftOut(entry, key) ? null : new ProfileImportSummaryItem(ProfileImportSummaryRole.Setting, entry.Section, entry.Section.ToString(), SettingName(nameKey, settingName), Shown(oldValue, settingInverted), Shown(entry.NewValue, settingInverted));
+			return IsLeftOut(entry, key, imported) ? null : new ProfileImportSummaryItem(ProfileImportSummaryRole.Setting, entry.Section, entry.Section.ToString(), SettingName(nameKey, settingName), Shown(oldValue, settingInverted), Shown(entry.NewValue, settingInverted));
 		}
 
 		// A true/false value as the settings page shows it: the opposite for a setting whose page control is the opposite
