@@ -14,7 +14,7 @@ using Newtonsoft.Json.Linq;
 namespace EveOPreview.Configuration
 {
 	// The settings that are for the whole of EVE-O, not for a profile (client-identity design 2.8, 3.9, 3.10): application preferences
-	// (Theme, SetupWizardShown, ImportedCharacters; LastPage is a legacy key, read so old files
+	// (Theme, SettingsWindowAlwaysOnTop, SetupWizardShown, ImportedCharacters; LastPage is a legacy key, read so old files
 	// load, never written), whether to tell login screens
 	// apart by the EVE launcher's log, and what that route learned (LauncherIdentityStore: which character ids are which names,
 	// which characters belong to which account). One small JSON file in %APPDATA%\EVE-O Preview, with a name that doesn't end in .json
@@ -42,6 +42,7 @@ namespace EveOPreview.Configuration
 			public string AppVersion { get; set; }
 			[JsonConverter(typeof(LenientEnumConverter))]
 			public AppTheme Theme { get; set; } = AppTheme.FollowWindows;
+			public bool SettingsWindowAlwaysOnTop { get; set; }
 			public bool TellLoginScreensApart { get; set; }
 			public bool LauncherBackfillDone { get; set; }
 			public bool CheckForUpdates { get; set; } = true;
@@ -121,6 +122,21 @@ namespace EveOPreview.Configuration
 			{
 				this._theme = value;
 				this._themeSet = true;
+			}
+		}
+
+		private bool _settingsWindowAlwaysOnTop;
+		private bool _settingsWindowAlwaysOnTopSet;
+
+		// The settings window stays on top of other windows, and its dialogs and the start's notices with it (the Setup page's Always on top).
+		// Off by default. The previews' own setting is a profile's (ShowThumbnailsAlwaysOnTop)
+		public bool SettingsWindowAlwaysOnTop
+		{
+			get => this._settingsWindowAlwaysOnTop;
+			set
+			{
+				this._settingsWindowAlwaysOnTop = value;
+				this._settingsWindowAlwaysOnTopSet = true;
 			}
 		}
 
@@ -475,6 +491,7 @@ namespace EveOPreview.Configuration
 				CreatedByVersion = this._createdByVersion,
 				AppVersion = AppVersionStamp.Current,
 				Theme = this.Theme,
+				SettingsWindowAlwaysOnTop = this.SettingsWindowAlwaysOnTop,
 				TellLoginScreensApart = this.TellLoginScreensApart,
 				LauncherBackfillDone = this.LauncherBackfillDone,
 				DisableGameLogFeatures = this.DisableGameLogFeatures,
@@ -518,6 +535,7 @@ namespace EveOPreview.Configuration
 				// What the file says, none when it has none: a file that predates the key is not given one
 				settings._createdByVersion = data.CreatedByVersion;
 				settings._theme = data.Theme;
+				settings._settingsWindowAlwaysOnTop = data.SettingsWindowAlwaysOnTop;
 				settings.TellLoginScreensApart = data.TellLoginScreensApart;
 				settings._checkboxSet = false;
 				settings.LauncherBackfillDone = data.LauncherBackfillDone;
@@ -667,6 +685,11 @@ namespace EveOPreview.Configuration
 			if (!this._themeSet)
 			{
 				this._theme = older._theme;
+			}
+
+			if (!this._settingsWindowAlwaysOnTopSet)
+			{
+				this._settingsWindowAlwaysOnTop = older._settingsWindowAlwaysOnTop;
 			}
 
 			this.LauncherBackfillDone |= older.LauncherBackfillDone;

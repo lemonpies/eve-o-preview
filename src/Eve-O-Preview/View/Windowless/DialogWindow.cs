@@ -282,7 +282,7 @@ namespace EveOPreview.View.Windowless
 		/// <summary>Shows the dialog modally over its owner window and gives its answer (Answer); a page shows every engine dialog through here.</summary>
 		public DialogResult ShowOver(IWin32Window owner)
 		{
-			this.StayOverTopMostOwner(owner);
+			this.FollowOwnersTopMost(owner);
 			if (this.TopWithOwner && owner is Form top)
 			{
 				this._topOwner = top;
@@ -333,7 +333,7 @@ namespace EveOPreview.View.Windowless
 
 			this._besideOwner = owner;
 			owner.VisibleChanged += this.OwnerVisibleChanged;
-			this.StayOverTopMostOwner(owner);
+			this.FollowOwnersTopMost(owner);
 			Func<DialogWindow, IWin32Window, DialogResult> hook = DialogWindow.ShowHook;
 			if (hook != null)
 			{
@@ -347,13 +347,14 @@ namespace EveOPreview.View.Windowless
 			this.Show(owner);
 		}
 
-		// An owner that stays on top of other windows (the settings window does: its TopMost) keeps its dialog on top too: a dialog that isn't
-		// would open behind it, out of the player's reach (also under ShowHook, so a test reads it)
-		private void StayOverTopMostOwner(IWin32Window owner)
+		// An owner that stays on top of other windows (the settings window with Always on top: its TopMost) keeps its dialog on top too: a
+		// dialog that isn't would open behind it, out of the player's reach; over one that doesn't, a dialog kept from an earlier show doesn't
+		// either (also under ShowHook, so a test reads it)
+		private void FollowOwnersTopMost(IWin32Window owner)
 		{
-			if (owner is Form ownerForm && ownerForm.TopMost)
+			if (owner is Form ownerForm)
 			{
-				this.TopMost = true;
+				this.TopMost = ownerForm.TopMost;
 			}
 		}
 

@@ -43,10 +43,13 @@ namespace EveOPreview.View
 		}
 
 		// A start notice: in the test's hands under its seam, else shown on its own, centred on the screen and in the taskbar, and disposed
-		// once it closes. On top of other windows as the settings window is (its TopMost), so it never opens hidden behind it
+		// once it closes. On top of other windows while the settings window is (its TopMost, the Setup page's Always on top), so it never
+		// opens hidden behind it, and changed with it while it is open (SettingsWindowAlwaysOnTop)
 		private void ShowStartNotice(DialogWindow notice, Action<DialogWindow> run)
 		{
 			notice.TopMost = this.TopMost;
+			this._openStartNotices.Add(notice);
+			notice.Disposed += (sender, e) => this._openStartNotices.Remove(notice);
 			if (run != null)
 			{
 				using (notice)

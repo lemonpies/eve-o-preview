@@ -18,13 +18,15 @@ namespace EveOPreview.Configuration
 				labelLocaleKey: "Windowless.t.89b86ab0e6", searchWordsKey: "GeneralTabPage.LanguageCombo"));
 			Register(new SettingControlEntry("DarkMode", "seg@a797e30923", SettingControls.SetupPageName, SettingLevel.Normal, AppTheme.FollowWindows, c => AppTheme.FollowWindows, (c, v) => { },
 				labelLocaleKey: "Windowless.t.a797e30923"));
-			Register(new SettingControlEntry("MinimizeToTray", "ck#0", SettingControls.SetupPageName, SettingLevel.Normal, defaults.MinimizeToTray, c => c.MinimizeToTray, (c, v) => c.MinimizeToTray = (bool)v,
+			Register(new SettingControlEntry("SettingsWindowAlwaysOnTop", "ck#0", SettingControls.SetupPageName, SettingLevel.Normal, false, c => false, (c, v) => { },
+				labelLocaleKey: "Windowless.t.2df439b293", searchWordsKey: "ThumbnailTabPage.ShowThumbnailsAlwaysOnTopCheckBox"));
+			Register(new SettingControlEntry("MinimizeToTray", "ck#1", SettingControls.SetupPageName, SettingLevel.Normal, defaults.MinimizeToTray, c => c.MinimizeToTray, (c, v) => c.MinimizeToTray = (bool)v,
 				labelLocaleKey: "Windowless.t.a4bde3cfa1", searchWordsKey: "GeneralTabPage.MinimizeToTrayCheckBox"));
-			Register(new SettingControlEntry("StartMinimized", "ck#1", SettingControls.SetupPageName, SettingLevel.Normal, defaults.StartMinimized, c => c.StartMinimized, (c, v) => c.StartMinimized = (bool)v,
+			Register(new SettingControlEntry("StartMinimized", "ck#2", SettingControls.SetupPageName, SettingLevel.Normal, defaults.StartMinimized, c => c.StartMinimized, (c, v) => c.StartMinimized = (bool)v,
 				labelLocaleKey: "Windowless.t.493e606f45", searchWordsKey: "GeneralTabPage.StartMinimizedCheckBox"));
-			Register(new SettingControlEntry("MinimizeInsteadOfClosing", "ck#2", SettingControls.SetupPageName, SettingLevel.Normal, defaults.MinimizeInsteadOfClosing, c => c.MinimizeInsteadOfClosing,
+			Register(new SettingControlEntry("MinimizeInsteadOfClosing", "ck#3", SettingControls.SetupPageName, SettingLevel.Normal, defaults.MinimizeInsteadOfClosing, c => c.MinimizeInsteadOfClosing,
 				(c, v) => c.MinimizeInsteadOfClosing = (bool)v, labelLocaleKey: "Windowless.t.49b6038de5", searchWordsKey: "GeneralTabPage.MinimizeInsteadOfClosingCheckBox"));
-			Register(new SettingControlEntry("CheckForUpdates", "ck#3", SettingControls.SetupPageName, SettingLevel.Normal, true, c => true, (c, v) => { },
+			Register(new SettingControlEntry("CheckForUpdates", "ck#4", SettingControls.SetupPageName, SettingLevel.Normal, true, c => true, (c, v) => { },
 				labelLocaleKey: "Windowless.t.1925c039b8", searchWordsKey: "GeneralTabPage.CheckForUpdatesCheckBox"));
 			Register(new SettingControlEntry("CaptionOnClientsStyle", "seg@2a4f1f70eb", SettingControls.SetupPageName, SettingLevel.Normal, defaults.CaptionOnClientsStyle, c => c.CaptionOnClientsStyle,
 				(c, v) => c.CaptionOnClientsStyle = (CaptionBarStyle)v, labelLocaleKey: "Windowless.t.2a4f1f70eb", searchWordsKey: "ProfileGeneralTabPage.CaptionBarStylePanel"));

@@ -114,6 +114,7 @@ namespace EveOPreview.Presenters
 			this.View.OpenProfilesFolderRequested = this.OpenProfilesFolder;
 			this.View.OpenLogFolderRequested = this.OpenLogFolder;
 			this.View.ThemeChanged = this.UserEdit<AppTheme>(this.ChangeTheme);
+			this.View.SettingsWindowAlwaysOnTopChanged = this.UserEdit<bool>(this.SaveSettingsWindowAlwaysOnTop);
 			this.View.LoginScreensRequested = this.UserEdit(this.EditLoginScreens);
 			this.InitPreviews();
 			this.InitOverlay();
@@ -199,6 +200,8 @@ namespace EveOPreview.Presenters
 			this.RefreshProfilesView();
 
 			this.View.Theme = this._configurationStorage.AppSettings.Theme;
+			// Before the window's first show, and before a notice of the start, which follows it (MainForm.ShowStartNotice)
+			this.View.SettingsWindowAlwaysOnTop = this._configurationStorage.AppSettings.SettingsWindowAlwaysOnTop;
 
 			// Restore the window position/size/state saved on last exit (startup only — not on profile switch). With Minimize to system tray or
 			// Minimize instead of closing on, EVE-O usually exits from the tray menu with the window minimized, so the state saved there says

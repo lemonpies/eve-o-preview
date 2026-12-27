@@ -10,7 +10,7 @@ namespace EveOPreview.View
 {
 	// the Setup item shows the drawn page 07 (07-setup.layout.json, view page), on a canvas of its own as the About item shows 08: the record
 	// draws the whole window, the shell round its page. Its tools (Setup wizard…, Import characters…, Import configuration…) run 03's Add
-	// character, 06's import and the wizard; its preferences (Language, Theme, Minimize to tray, Start minimized, Minimize instead of
+	// character, 06's import and the wizard; its preferences (Language, Theme, Always on top, Minimize to tray, Start minimized, Minimize instead of
 	// closing, Check for updates, Caption bar, Animation) are kept here and read by the presenter as the old Preferences window's were;
 	// Eve-O-Preview files and logs… opens 2a (MainForm.FilesAndLogs.cs)
 	public partial class MainForm
@@ -121,6 +121,7 @@ namespace EveOPreview.View
 				}
 			});
 			page.ThemeChanged = index => this.RunAfterClick(() => this.ThemeEdited(SetupPage.Themes[index]));
+			page.AlwaysOnTopChanged = this.AlwaysOnTopEdited;
 			page.MinimizeToTrayChanged = on => this.MinimizeToTray = on;
 			page.StartMinimizedChanged = on => this.StartMinimized = on;
 			page.MinimizeInsteadOfClosingChanged = on => this.MinimizeInsteadOfClosing = on;
@@ -169,6 +170,7 @@ namespace EveOPreview.View
 				}
 
 				page.ThemeValue = SetupPage.Themes.ToList().IndexOf(this._currentTheme);
+				page.AlwaysOnTopValue = this.TopMost;
 				page.MinimizeToTrayValue = this._minimizeToTray;
 				page.StartMinimizedValue = this._startMinimized;
 				page.MinimizeInsteadOfClosingValue = this._minimizeInsteadOfClosing;

@@ -460,6 +460,16 @@ namespace EveOPreview.Presenters
 			Program.ApplyColorMode(theme);
 		}
 
+		// The Setup page's Always on top: the window follows it already (MainForm.AlwaysOnTopEdited); kept app-wide, whatever profile is active
+		private void SaveSettingsWindowAlwaysOnTop(bool on)
+		{
+			if (this._configurationStorage.AppSettings.SettingsWindowAlwaysOnTop != on)
+			{
+				this._configurationStorage.AppSettings.SettingsWindowAlwaysOnTop = on;
+				this.SaveAppSettingsOrWarn();
+			}
+		}
+
 		private void ExportConfiguration()
 		{
 			string path = this.View.PromptExportPath();

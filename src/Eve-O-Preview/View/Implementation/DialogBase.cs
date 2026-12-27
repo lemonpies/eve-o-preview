@@ -76,9 +76,10 @@ namespace EveOPreview.View
 				return;
 			}
 
-			// Momentarily toggle TopMost then activate so a dialog opened from a tray-shown window comes cleanly to the front.
+			// Momentarily toggle TopMost then activate so a dialog opened from a tray-shown window comes cleanly to the front. Over a window
+			// that stays on top (the settings window with Always on top) it stays on top too: one that leaves the top takes that window with it
 			this.TopMost = true;
-			this.TopMost = false;
+			this.TopMost = this.Owner?.TopMost ?? false;
 			this.Activate();
 		}
 	}
