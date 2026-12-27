@@ -41,6 +41,10 @@ namespace EveOPreview.Services
 			{
 				this.QueueSinksAfterSwitch(uncovered);
 			}
+			else
+			{
+				this.UndoUncover(newClient.Key, uncovered);
+			}
 #endif
 
 			this.UpdateHighlightAfterSwitch(oldClient, newClient.Value);
@@ -120,6 +124,54 @@ namespace EveOPreview.Services
 				{
 					this._stackPendingSinks.Add(w);
 				}
+			}
+		}
+
+		// Windows refused the switch and it was dropped (GoOnAfterRefusal): the client brought up at the key goes back beneath every
+		// window that was over it. The client left, raised again by SwitchActiveClient, doesn't cover it from another monitor, nor the
+		// parts of it that another program's window covered. The EVE clients sunk at the key come back over it in their order; another
+		// program's window is never moved, only gone beneath
+		private void UndoUncover(IntPtr target, (IntPtr[] Above, bool Sunk) uncovered)
+		{
+			if (uncovered.Above.Length == 0)
+			{
+				return;
+			}
+
+			// The windows that were over it, top first, with the client left where its raise put it: on top, or directly beneath the
+			// window in front when that one was over it (a raise without activation goes no higher). On another monitor it is still the
+			// first: the clients sunk come back beneath it. Not an "always on top" one: a window placed beneath it can become so too
+			IntPtr left = this._activeClient.Handle;
+			List<IntPtr> over = uncovered.Above.Where(w => w != left).ToList();
+			if (this._thumbnailViews.ContainsKey(left) && !this._windowManager.IsTopMost(left))
+			{
+				int front = Array.IndexOf(uncovered.Above, this._windowManager.GetForegroundWindowHandle());
+				bool beneathFront = (front >= 0) && (front < Array.IndexOf(uncovered.Above, left));
+				over.Insert(beneathFront ? front + 1 : 0, left);
+			}
+
+			// For another program's window UncoverAtKey sinks nothing, whatever it says of Sunk
+			bool sunk = uncovered.Sunk && !this._otherProgramWindows.Contains(target);
+			IntPtr under = IntPtr.Zero;
+			foreach (IntPtr w in over)
+			{
+				if (sunk && (w != left) && this._thumbnailViews.ContainsKey(w) && !this._otherProgramWindows.Contains(w))
+				{
+					if (under == IntPtr.Zero)
+					{
+						this._windowManager.RaiseNoActivate(w);
+					}
+					else
+					{
+						this._windowManager.PlaceBelowNoActivate(w, under);
+					}
+				}
+				under = w;
+			}
+
+			if (under != IntPtr.Zero)
+			{
+				this._windowManager.PlaceBelowNoActivate(target, under);
 			}
 		}
 #endif
