@@ -277,21 +277,40 @@ namespace EveOPreview.View.Windowless
 			this.LayOut();
 		}
 
-		// The box grown past its drawn size, by its node name, and the most the window may take for it (GrowBox); null: none
-		private (string Node, SizeF Size, SizeF Window)? _grownBox;
+		// The box grown past its drawn size and the text over it as wide as it, by their node names, and the most the window may take for them
+		// (GrowBox); null: none
+		private (string Node, string Text, SizeF Size, SizeF Window)? _grownBox;
 
 		/// <summary>
-		/// Gives 02's Dummy canvas a size past its drawn one, and the window as much more: what stands under it moves down. window is the most a
-		/// window laid out at its own size may take for it, in place of the ceiling where that is less; null: the drawn size and the ceiling again
+		/// Gives 02's Dummy canvas (node) a size past its drawn one, and the window as much more: the hint over it (text) may be as wide as it, and
+		/// what stands under it moves down. Window is the most a window laid out at its own size may take for it, in place of the ceiling where
+		/// that is less; null: the drawn size, the hint's recorded max width and the ceiling again
 		/// </summary>
-		internal void GrowBox(string node, (SizeF Size, SizeF Window)? grown)
+		internal void GrowBox((string Node, string Text, SizeF Size, SizeF Window)? grown)
 		{
-			(string, SizeF, SizeF)? box = grown.HasValue ? (node, grown.Value.Size, grown.Value.Window) : ((string, SizeF, SizeF)?)null;
-			if (this._grownBox != box)
+			if (this._grownBox != grown)
 			{
-				this._grownBox = box;
+				this._grownBox = grown;
 				this.LayOut();
 			}
+		}
+
+		/// <summary>
+		/// The height a window laid out at its own size takes round a box grown so (GrowBox), measured without laying the canvas out: a wider box
+		/// may leave its texts fewer lines
+		/// </summary>
+		internal float HeightRoundBox((string Node, string Text, SizeF Size, SizeF Window) grown)
+		{
+			ViewData view = this.ShownView();
+			LayoutPass pass = this.NewPass(view, grown);
+			return pass.MeasureHeight(this.OwnWidth(pass, view, Canvas.CeilingOf(grown).Width)) - grown.Size.Height;
+		}
+
+		// The most a window laid out at its own size takes: the ceiling, or what it may take for a grown box where that is more
+		private static SizeF CeilingOf((string Node, string Text, SizeF Size, SizeF Window)? grown)
+		{
+			SizeF window = grown?.Window ?? SizeF.Empty;
+			return new SizeF(Math.Max(LayoutPass.CeilingWidth, window.Width), Math.Max(LayoutPass.CeilingHeight, window.Height));
 		}
 
 		/// <summary>Lays the canvas's elements out from a view's data (PageFromData calls it once the tree is built).</summary>
@@ -526,50 +545,13 @@ namespace EveOPreview.View.Windowless
 			ViewData view = this.ShownView();
 
 			float scale = this.EngineScale;
-			LayoutPass pass = new LayoutPass(view, this._language, this.WithSlots(this._layoutTexts)) { OneLineNodes = this._nodeNames, ReportWhenRead = true };
-			foreach (KeyValuePair<string, TextForm> form in this.LayoutForms)
-			{
-				pass.Forms[form.Key] = form.Value;
-			}
-
-			foreach (KeyValuePair<string, int> rows in this._rowCounts)
-			{
-				pass.RowCounts[rows.Key] = rows.Value;
-			}
-
-			SizeF ceiling = new SizeF(LayoutPass.CeilingWidth, LayoutPass.CeilingHeight);
-			if (this._grownBox is (string node, SizeF size, SizeF window))
-			{
-				pass.GrownSizes[node] = size;
-				ceiling = new SizeF(Math.Max(ceiling.Width, window.Width), Math.Max(ceiling.Height, window.Height));
-			}
-
-			if (this.WideForm != null)
-			{
-				SizeF? own = this.LayoutWindow != null ? WindowSizes.Of(this.LayoutWindow, this._language) : null;
-				pass.Blend = new FormBlend(view, this.WideForm, own?.Width ?? view.Size.Width);
-			}
-
+			LayoutPass pass = this.NewPass(view, this._grownBox);
 			float width;
 			float height;
 			if (this.LaysOutAtOwnSize)
 			{
-				SizeF? table = this.LayoutWindow != null ? WindowSizes.Of(this.LayoutWindow, this._language) : null;
-				width = table.HasValue ? WindowSizes.Own(table.Value, view.Size).Width : pass.MeasureWidth();
-				if (this.LayoutWindow != null)
-				{
-					pass.ChooseForms(width);
-				}
-
-				// A run-time text the table's width can't hold (an unbreakable name in 06's Reset dialog) widens the window, up to the ceiling
-				// (it was cut at the table's width)
-				float tableWidth = width;
-				width = Math.Min(Math.Max(width, pass.MeasureWidth()), Math.Max(view.Size.Width, ceiling.Width));
-				if (this.LayoutWindow != null && width > tableWidth + 0.01f)
-				{
-					// The texts that took a second line at the table's width may fit on one at the wider width (the batch-2 review's note 1)
-					pass.ChooseForms(width);
-				}
+				SizeF ceiling = Canvas.CeilingOf(this._grownBox);
+				width = this.OwnWidth(pass, view, ceiling.Width);
 
 				// Its height as the solver gives it: a body that scrolls past the ceiling stops the window there (review F1)
 				// and where the screen has less room than the ceiling, there
@@ -628,6 +610,58 @@ namespace EveOPreview.View.Windowless
 			{
 				element.LaidOut();
 			}
+		}
+
+		// A pass of a view in the canvas's language with what the page told the canvas, and a box grown past its drawn size (GrowBox)
+		private LayoutPass NewPass(ViewData view, (string Node, string Text, SizeF Size, SizeF Window)? grown)
+		{
+			LayoutPass pass = new LayoutPass(view, this._language, this.WithSlots(this._layoutTexts)) { OneLineNodes = this._nodeNames, ReportWhenRead = true };
+			foreach (KeyValuePair<string, TextForm> form in this.LayoutForms)
+			{
+				pass.Forms[form.Key] = form.Value;
+			}
+
+			foreach (KeyValuePair<string, int> rows in this._rowCounts)
+			{
+				pass.RowCounts[rows.Key] = rows.Value;
+			}
+
+			if (grown is (string node, string text, SizeF size, _))
+			{
+				pass.GrownSizes[node] = size;
+				pass.MostWidths[text] = size.Width;
+			}
+
+			if (this.WideForm != null)
+			{
+				SizeF? own = this.LayoutWindow != null ? WindowSizes.Of(this.LayoutWindow, this._language) : null;
+				pass.Blend = new FormBlend(view, this.WideForm, own?.Width ?? view.Size.Width);
+			}
+
+			return pass;
+		}
+
+		// The width of a window laid out at its own size, up to a ceiling, its texts' forms chosen at it
+		private float OwnWidth(LayoutPass pass, ViewData view, float ceiling)
+		{
+			SizeF? table = this.LayoutWindow != null ? WindowSizes.Of(this.LayoutWindow, this._language) : null;
+			float width = table.HasValue ? WindowSizes.Own(table.Value, view.Size).Width : pass.MeasureWidth();
+			if (this.LayoutWindow != null)
+			{
+				pass.ChooseForms(width);
+			}
+
+			// A run-time text the table's width can't hold (an unbreakable name in 06's Reset dialog) widens the window, up to the ceiling
+			// (it was cut at the table's width)
+			float tableWidth = width;
+			width = Math.Min(Math.Max(width, pass.MeasureWidth()), Math.Max(view.Size.Width, ceiling));
+			if (this.LayoutWindow != null && width > tableWidth + 0.01f)
+			{
+				// The texts that took a second line at the table's width may fit on one at the wider width (the batch-2 review's note 1)
+				pass.ChooseForms(width);
+			}
+
+			return width;
 		}
 
 		// The length a view is laid out at in a client area: its own, exact, where the area is no larger than the px it spans (WindowToDevice),

@@ -85,10 +85,11 @@ namespace EveOPreview.View.Windowless.Layout
 		/// The size the box needs along its main axis (its English size plus the growth its free space can't take) and the least size its
 		/// children need with every free part given up
 		/// </summary>
-		private (float Need, float Least) MainNeed(bool horizontal)
+		private (float Need, float Least) MainNeed(LayoutPass pass, bool horizontal)
 		{
 			List<Item> items = this.Items(horizontal);
-			float growth = items.Where(i => !i.Spacer).Sum(i => Math.Max(0f, i.Node.Need(horizontal) - i.Floor));
+			bool hugs = !horizontal && this.HoldsGrownBox(pass);
+			float growth = items.Where(i => !i.Spacer).Sum(i => hugs ? i.Node.NeedH - i.Floor : Math.Max(0f, i.Node.Need(horizontal) - i.Floor));
 			float floor = this.FloorSize(horizontal);
 			float least = this.InsetStart(horizontal) + this.InsetEnd(horizontal) + items.Sum(i => i.Least - i.Shrink + i.MarginLead + i.MarginTrail + i.MinBefore);
 			// A box of fixed size along this axis passes a second line's height on whole (README section 3: a second line adds a line height),
@@ -98,8 +99,14 @@ namespace EveOPreview.View.Windowless.Layout
 				return (floor + growth, floor + growth);
 			}
 
-			return (floor + Math.Max(0f, growth - this.Slack(items)), least);
+			return (floor + Math.Max(Math.Min(0f, growth), growth - this.Slack(items)), least);
 		}
+
+		/// <summary>
+		/// Whether a box grown past its drawn size stands in this one (02's Dummy canvas, LayoutPass.GrownSizes): the window round it is as high as
+		/// its parts need, so a line the hint or the chips save in the wider window makes it lower, as the mock-up draws it
+		/// </summary>
+		private bool HoldsGrownBox(LayoutPass pass) => pass.GrownSizes.Count > 0 && this.Descendants().Any(d => d != this && pass.GrownSizes.ContainsKey(d.Name));
 
 		/// <summary>
 		/// The least size across: the widest child need with its margins and the box's own padding and border. A stretched child counts with
@@ -217,7 +224,7 @@ namespace EveOPreview.View.Windowless.Layout
 			float least;
 			if (this.Horizontal == horizontal)
 			{
-				(need, least) = this.MainNeed(horizontal);
+				(need, least) = this.MainNeed(pass, horizontal);
 			}
 			else
 			{
@@ -225,7 +232,7 @@ namespace EveOPreview.View.Windowless.Layout
 				least = this.CrossLeast(horizontal);
 			}
 
-			need = Math.Max(this.FloorSize(horizontal), need);
+			need = !horizontal && this.HoldsGrownBox(pass) ? need : Math.Max(this.FloorSize(horizontal), need);
 			// A fixed column the blend toward the 1280 form widens (FormBlend, B5)
 			need = horizontal ? pass.Blended(this, need) : need;
 			least = Math.Min(need, least);
@@ -521,7 +528,7 @@ namespace EveOPreview.View.Windowless.Layout
 					pos = start + child.Data.MarginAt(lead);
 					float stretched = size - child.Data.MarginAt(lead) - child.Data.MarginAt(trail) + Math.Max(0f, past);
 					// Stretched to the box's size, down to its own least (CrossLeast), not held at its English size (E20)
-					length = Math.Max(Math.Min(need, child.Min(horizontal)) - Yield(child), Math.Min(stretched, child.MaxSize(horizontal) ?? float.MaxValue));
+					length = Math.Max(Math.Min(need, child.Min(horizontal)) - Yield(child), Math.Min(stretched, pass.MostSize(child, horizontal) ?? float.MaxValue));
 				}
 				else
 				{

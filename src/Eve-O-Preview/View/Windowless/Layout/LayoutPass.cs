@@ -169,6 +169,15 @@ namespace EveOPreview.View.Windowless.Layout
 		/// </summary>
 		public Dictionary<string, SizeF> GrownSizes { get; } = new Dictionary<string, SizeF>();
 
+		/// <summary>
+		/// The most width a box takes in place of its record's max width, by its node name (Canvas.GrowBox): the hint over 02's grown Dummy canvas
+		/// is as wide as the canvas, as the mock-up draws it
+		/// </summary>
+		public Dictionary<string, float> MostWidths { get; } = new Dictionary<string, float>();
+
+		/// <summary>The most size a box takes along an axis: the one the pass was given for it (MostWidths), else its record's (LayoutNode.MaxSize), or null.</summary>
+		internal float? MostSize(LayoutNode node, bool horizontal) => horizontal && this.MostWidths.TryGetValue(node.Name, out float width) ? width : node.MaxSize(horizontal);
+
 		// While the view is measured as drawn, without the rows its lists were told (Arrange's least height)
 		private bool _withoutRows;
 
