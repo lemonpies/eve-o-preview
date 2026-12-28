@@ -76,6 +76,22 @@ namespace EveOPreview.View.Windowless.Pages
 		/// <summary>The Dummy canvas (the preview's stand-in, its parts dragged onto its nine cells).</summary>
 		internal NineCellElement DummyCanvas => this._canvas;
 
+		/// <summary>
+		/// The size of the player's previews (the profile's ThumbnailSize) the canvas shows itself at, in the middle of the box the record draws
+		/// it in and scaled down where it is larger (NineCellElement.PreviewSize); null (a drawn state built alone): the box as drawn
+		/// </summary>
+		internal Size? ThumbnailSize
+		{
+			get => this._canvas?.PreviewSize;
+			set
+			{
+				if (this._canvas != null)
+				{
+					this._canvas.PreviewSize = value;
+				}
+			}
+		}
+
 		/// <summary>The Active client border box, or null in a drawn state whose record draws none.</summary>
 		internal CheckBoxElement BorderBox { get; private set; }
 
