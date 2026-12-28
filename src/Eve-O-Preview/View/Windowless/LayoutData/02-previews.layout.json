@@ -2,7 +2,7 @@
  "format": 1,
  "page": "02-previews",
  "source": "02-previews-redesign.html",
- "sha256": "09003e6de2d46c48d9651853627c1f21750792acf2805f311a26c1d86a9e88e6",
+ "sha256": "b0f417a331cf1c028cc191a6bed2c2511e449df84d03efe2f5def611e64604de",
  "edge": "Edge 159.0.0.0",
  "readings": ["D1", "D2", "D3"],
  "views": [
@@ -10015,7 +10015,7 @@
                        },
                        {
                         "part": "c-nm/span",
-                        "text": "ff84220a1c"
+                        "text": "37236c5d2a"
                        },
                        {
                         "part": "c-sy"
@@ -13914,27 +13914,27 @@
                         "clip": true,
                         "children": [
                          {
-                          "name": "span:ff84220a1c",
-                          "id": "span:ff84220a1c",
+                          "name": "span:37236c5d2a",
+                          "id": "span:37236c5d2a",
                           "kind": "Label",
                           "layout": "text",
-                          "box": [231, 485.78, 140.09, 13.42],
+                          "box": [231, 485.78, 207.92, 13.42],
                           "pw": [0, 0.0, 0.0, 0.0],
                           "ph": [0, 0.0, 0.0, 0.0],
                           "tokens": {
                            "text": "RowName"
                           },
                           "text": {
-                           "key": "ff84220a1c",
-                           "src": "Stargate or docking denied",
-                           "en": "Stargate or docking denied",
+                           "key": "37236c5d2a",
+                           "src": "Failed to dock or jump, aggression timer",
+                           "en": "Failed to dock or jump, aggression timer",
                            "sample": false,
                            "role": "Body",
                            "lineHeight": 13.42,
                            "lines": [
-                            [231, 483.78, 371.09, 499.78]
+                            [231, 483.78, 438.92, 499.78]
                            ],
-                           "maxContent": 140.09,
+                           "maxContent": 207.92,
                            "ellipsis": false,
                            "whiteSpace": "nowrap",
                            "align": "start",
@@ -13947,7 +13947,7 @@
                             "weight": 400,
                             "family": "Segoe UI"
                            },
-                           "locale": "Windowless.t.ff84220a1c",
+                           "locale": "Windowless.t.37236c5d2a",
                            "anchor": "left"
                           },
                           "growth": "right"
@@ -21496,7 +21496,7 @@
                        },
                        {
                         "part": "c-nm/span",
-                        "text": "ff84220a1c"
+                        "text": "37236c5d2a"
                        },
                        {
                         "part": "c-sy"
@@ -25736,27 +25736,27 @@
                         "clip": true,
                         "children": [
                          {
-                          "name": "span:ff84220a1c",
-                          "id": "span:ff84220a1c",
+                          "name": "span:37236c5d2a",
+                          "id": "span:37236c5d2a",
                           "kind": "Label",
                           "layout": "text",
-                          "box": [231, 485.78, 140.09, 13.42],
+                          "box": [231, 485.78, 207.92, 13.42],
                           "pw": [0, 0.0, 0.0, 0.0],
                           "ph": [0, 0.0, 0.0, 0.0],
                           "tokens": {
                            "text": "RowName"
                           },
                           "text": {
-                           "key": "ff84220a1c",
-                           "src": "Stargate or docking denied",
-                           "en": "Stargate or docking denied",
+                           "key": "37236c5d2a",
+                           "src": "Failed to dock or jump, aggression timer",
+                           "en": "Failed to dock or jump, aggression timer",
                            "sample": false,
                            "role": "Body",
                            "lineHeight": 13.42,
                            "lines": [
-                            [231, 483.78, 371.09, 499.78]
+                            [231, 483.78, 438.92, 499.78]
                            ],
-                           "maxContent": 140.09,
+                           "maxContent": 207.92,
                            "ellipsis": false,
                            "whiteSpace": "nowrap",
                            "align": "start",
@@ -25769,7 +25769,7 @@
                             "weight": 400,
                             "family": "Segoe UI"
                            },
-                           "locale": "Windowless.t.ff84220a1c",
+                           "locale": "Windowless.t.37236c5d2a",
                            "anchor": "left"
                           },
                           "growth": "right"

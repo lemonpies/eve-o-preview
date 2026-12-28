@@ -2,7 +2,7 @@
  "format": 1,
  "page": "02-previews-greyed-states-and-picked-file",
  "source": "02-previews-greyed-states-and-picked-file.html",
- "sha256": "2e413f130ef4c266c8d48b44a9cf5ece1186b5d877568df0fab96b66a8e0857e",
+ "sha256": "4eb0b451bf6df99f08748fd45b808243bdebda4fe008338adc3adedcd564345b",
  "edge": "Edge 159.0.0.0",
  "readings": ["D1", "D2", "D3"],
  "views": [
@@ -3300,7 +3300,7 @@
                        },
                        {
                         "part": "c-nm/span",
-                        "text": "ff84220a1c"
+                        "text": "37236c5d2a"
                        },
                        {
                         "part": "c-sy"
@@ -7204,27 +7204,27 @@
                         "clip": true,
                         "children": [
                          {
-                          "name": "span:ff84220a1c",
-                          "id": "span:ff84220a1c",
+                          "name": "span:37236c5d2a",
+                          "id": "span:37236c5d2a",
                           "kind": "Label",
                           "layout": "text",
-                          "box": [231, 485.78, 140.09, 13.42],
+                          "box": [231, 485.78, 207.92, 13.42],
                           "pw": [0, 0.0, 0.0, 0.0],
                           "ph": [0, 0.0, 0.0, 0.0],
                           "tokens": {
                            "text": "PreviewsGreyedStatesAndPickedFileStHeadCNmText"
                           },
                           "text": {
-                           "key": "ff84220a1c",
-                           "src": "Stargate or docking denied",
-                           "en": "Stargate or docking denied",
+                           "key": "37236c5d2a",
+                           "src": "Failed to dock or jump, aggression timer",
+                           "en": "Failed to dock or jump, aggression timer",
                            "sample": false,
                            "role": "Body",
                            "lineHeight": 13.42,
                            "lines": [
-                            [231, 483.78, 371.09, 499.78]
+                            [231, 483.78, 438.92, 499.78]
                            ],
-                           "maxContent": 140.09,
+                           "maxContent": 207.92,
                            "ellipsis": false,
                            "whiteSpace": "nowrap",
                            "align": "start",
@@ -7237,7 +7237,7 @@
                             "weight": 400,
                             "family": "Segoe UI"
                            },
-                           "locale": "Windowless.t.ff84220a1c",
+                           "locale": "Windowless.t.37236c5d2a",
                            "anchor": "left"
                           },
                           "growth": "right"
@@ -10954,7 +10954,7 @@
                        },
                        {
                         "part": "c-nm/span",
-                        "text": "ff84220a1c"
+                        "text": "37236c5d2a"
                        },
                        {
                         "part": "c-sy"
@@ -15210,27 +15210,27 @@
                         "clip": true,
                         "children": [
                          {
-                          "name": "span:ff84220a1c",
-                          "id": "span:ff84220a1c",
+                          "name": "span:37236c5d2a",
+                          "id": "span:37236c5d2a",
                           "kind": "Label",
                           "layout": "text",
-                          "box": [231, 485.78, 140.09, 13.42],
+                          "box": [231, 485.78, 207.92, 13.42],
                           "pw": [0, 0.0, 0.0, 0.0],
                           "ph": [0, 0.0, 0.0, 0.0],
                           "tokens": {
                            "text": "PreviewsGreyedStatesAndPickedFileStHeadCNmText"
                           },
                           "text": {
-                           "key": "ff84220a1c",
-                           "src": "Stargate or docking denied",
-                           "en": "Stargate or docking denied",
+                           "key": "37236c5d2a",
+                           "src": "Failed to dock or jump, aggression timer",
+                           "en": "Failed to dock or jump, aggression timer",
                            "sample": false,
                            "role": "Body",
                            "lineHeight": 13.42,
                            "lines": [
-                            [231, 483.78, 371.09, 499.78]
+                            [231, 483.78, 438.92, 499.78]
                            ],
-                           "maxContent": 140.09,
+                           "maxContent": 207.92,
                            "ellipsis": false,
                            "whiteSpace": "nowrap",
                            "align": "start",
@@ -15243,7 +15243,7 @@
                             "weight": 400,
                             "family": "Segoe UI"
                            },
-                           "locale": "Windowless.t.ff84220a1c",
+                           "locale": "Windowless.t.37236c5d2a",
                            "anchor": "left"
                           },
                           "growth": "right"

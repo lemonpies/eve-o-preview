@@ -2,7 +2,7 @@
  "format": 1,
  "page": "07-setup",
  "source": "07-setup-redesign.html",
- "sha256": "87f704d50988099da53e7266fbf0877015c2529211c85d96d81b1bdbe06a7a55",
+ "sha256": "c26faad4dbe29d1b376b501ece4d9bf33ad56cb377014349832d2e0946ad61ee",
  "edge": "Edge 159.0.0.0",
  "readings": ["D1", "D2", "D3"],
  "views": [
@@ -35729,7 +35729,7 @@
                  },
                  {
                   "part": "c-nm/span",
-                  "text": "ff84220a1c"
+                  "text": "37236c5d2a"
                  },
                  {
                   "part": "c-sy"
@@ -39663,27 +39663,27 @@
                   "clip": true,
                   "children": [
                    {
-                    "name": "span:ff84220a1c",
-                    "id": "span:ff84220a1c",
+                    "name": "span:37236c5d2a",
+                    "id": "span:37236c5d2a",
                     "kind": "Label",
                     "layout": "text",
-                    "box": [76, 513.45, 140.09, 13.42],
+                    "box": [76, 513.45, 207.92, 13.42],
                     "pw": [0, 0.0, 0.0, 0.0],
                     "ph": [0, 0.0, 0.0, 0.0],
                     "tokens": {
                      "text": "RowName"
                     },
                     "text": {
-                     "key": "ff84220a1c",
-                     "src": "Stargate or docking denied",
-                     "en": "Stargate or docking denied",
+                     "key": "37236c5d2a",
+                     "src": "Failed to dock or jump, aggression timer",
+                     "en": "Failed to dock or jump, aggression timer",
                      "sample": false,
                      "role": "Body",
                      "lineHeight": 13.42,
                      "lines": [
-                      [76, 511.45, 216.09, 527.45]
+                      [76, 511.45, 283.92, 527.45]
                      ],
-                     "maxContent": 140.09,
+                     "maxContent": 207.92,
                      "ellipsis": false,
                      "whiteSpace": "nowrap",
                      "align": "start",
@@ -39696,7 +39696,7 @@
                       "weight": 400,
                       "family": "Segoe UI"
                      },
-                     "locale": "Windowless.t.ff84220a1c",
+                     "locale": "Windowless.t.37236c5d2a",
                      "anchor": "left"
                     },
                     "growth": "right"
@@ -49641,7 +49641,7 @@
                  },
                  {
                   "part": "c-nm/span",
-                  "text": "ff84220a1c"
+                  "text": "37236c5d2a"
                  },
                  {
                   "part": "c-sy"
@@ -53590,27 +53590,27 @@
                   "clip": true,
                   "children": [
                    {
-                    "name": "span:ff84220a1c",
-                    "id": "span:ff84220a1c",
+                    "name": "span:37236c5d2a",
+                    "id": "span:37236c5d2a",
                     "kind": "Label",
                     "layout": "text",
-                    "box": [76, 513.45, 140.09, 13.42],
+                    "box": [76, 513.45, 207.92, 13.42],
                     "pw": [0, 0.0, 0.0, 0.0],
                     "ph": [0, 0.0, 0.0, 0.0],
                     "tokens": {
                      "text": "PreviewsGreyedStatesAndPickedFileStHeadCNmText"
                     },
                     "text": {
-                     "key": "ff84220a1c",
-                     "src": "Stargate or docking denied",
-                     "en": "Stargate or docking denied",
+                     "key": "37236c5d2a",
+                     "src": "Failed to dock or jump, aggression timer",
+                     "en": "Failed to dock or jump, aggression timer",
                      "sample": false,
                      "role": "Body",
                      "lineHeight": 13.42,
                      "lines": [
-                      [76, 511.45, 216.09, 527.45]
+                      [76, 511.45, 283.92, 527.45]
                      ],
-                     "maxContent": 140.09,
+                     "maxContent": 207.92,
                      "ellipsis": false,
                      "whiteSpace": "nowrap",
                      "align": "start",
@@ -53623,7 +53623,7 @@
                       "weight": 400,
                       "family": "Segoe UI"
                      },
-                     "locale": "Windowless.t.ff84220a1c",
+                     "locale": "Windowless.t.37236c5d2a",
                      "anchor": "left"
                     },
                     "growth": "right"

@@ -26,6 +26,9 @@ namespace EveOPreview.View
 		// The glow as the overlay's top status effect, the overlay's place and opacity and the profile's pulse setting give it, or none
 		private void RefreshGlow()
 		{
+			// A status past its end that no step or refresh has dropped yet gives no bleed: its fade starts here, or a text of the game log
+			// painted just then would close the glow, and the next refresh would make a dimmer one
+			this._overlay.DropEndedMarkers();
 			BleedLook? look = this._overlay.ShownBleedLook;
 			Rectangle bounds = this._overlay.Bounds;
 			if (!look.HasValue || !this._isOverlayVisible || !this._overlay.Visible || !this.Visible || (bounds.Width <= 0) || (bounds.Height <= 0))

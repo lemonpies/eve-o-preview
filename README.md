@@ -30,7 +30,7 @@ Other features provide log based intel on previews, identify clients while on ch
 
 **Status markers** (from EVE's game logs)
 - 19 statuses, each as a **Status Symbol**, a **Status Bleed** (a colored glow on the preview) or both, in the priority order you set.
-- Warp scrambled, Warp disrupted, Failed warp, Taking damage, Disconnected, ECM jammed, Neutralizer, Nosferatu, Decloaked, Stargate or docking denied, Out of ammo, Autopilot destination reached, Fleet+Chat invites, Fleet warp, Fleet regroup, Bounty ticks, ISK counter, Ratting idle, Excluded from cycle group.
+- Warp scrambled, Warp disrupted, Failed warp, Taking damage, Disconnected, ECM jammed, Neutralizer, Nosferatu, Decloaked, Failed to dock or jump, aggression timer, Out of ammo, Autopilot destination reached, Fleet+Chat invites, Fleet warp, Fleet regroup, Bounty ticks, ISK counter, Ratting idle, Excluded from cycle group.
 - Any status can be hidden per character.
 
 <!-- Screenshot placeholder: the Dummy preview with character name, system name, a status symbol and a status bleed -->
