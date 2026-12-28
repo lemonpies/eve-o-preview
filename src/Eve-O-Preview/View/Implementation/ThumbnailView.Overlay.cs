@@ -277,7 +277,10 @@ namespace EveOPreview.View
 		// front: the hub's list goes through GameLogFocusMarkers on its way to the overlay, and Refresh asks it again (KeepFocusMarkers)
 		private GameLogFocusMarkers _focusMarkers;
 
-		private GameLogFocusMarkers FocusMarkers => this._focusMarkers ??= new GameLogFocusMarkers(() => this._overlay.Clock());
+		private GameLogFocusMarkers FocusMarkers => this._focusMarkers ??= new GameLogFocusMarkers(() => this._overlay.Clock(), () => this.UtcClock());
+
+		// The PC's UTC, which the game log's line times are held against (GameLogFocusMarkers.Look). A test sets its own
+		internal Func<DateTime> UtcClock { get; set; } = () => DateTime.UtcNow;
 
 		// The game log markers of this client, most urgent first (the hub's list): their icons, the border of Decloak, and the bleed of
 		// the status effects. The game log reaches it through IGameLogPreview, not IThumbnailView: the L1 fake view has no markers. The
@@ -432,12 +435,18 @@ namespace EveOPreview.View
 		}
 
 		// While the hub's list holds an until-focus marker, each refresh looks at whether its client came to the front, or left it, or its
-		// ten seconds there are over: the marker then changes at once and not at the hub's next read. Nothing is done for a preview with none.
+		// ten seconds there are over: the marker then changes at once and not at the hub's next read. A preview with none only notes whether its
+		// client is in front, for a marker whose line is read after the client was looked at.
 		// True when the markers shown changed: Refresh paints them itself, and any other caller has to
 		private bool KeepFocusMarkers()
 		{
 			if (this._focusMarkers?.HasUntilFocus != true)
 			{
+				if (this._config.GameLogEnabled)
+				{
+					this.FocusMarkers.Look(this.IsFrontClient);
+				}
+
 				return false;
 			}
 

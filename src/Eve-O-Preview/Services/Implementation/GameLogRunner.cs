@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
 
 namespace EveOPreview.Services.Implementation
 {
@@ -25,7 +27,8 @@ namespace EveOPreview.Services.Implementation
 	//
 	// While a client is open and a status marker is on, the bound Gamelogs are polled every FastPollEvery instead of every second; the
 	// thumbnail manager then ticks the runner that often too (WantsFastTicks). A source that asks for a listing before its time (a log
-	// file was created: IGameLogSource.ListWanted) is listed at the next tick.
+	// file was created: IGameLogSource.ListWanted) is listed at the next tick. In that state a word of a write to a Gamelog, or of a client
+	// that came to the front, also starts a read of its own between two polls (Wake); with no such word nothing more happens than before.
 	public sealed class GameLogRunner
 	{
 		// The bound files, and the folder listing and binding of new files (design 1.5)
@@ -36,6 +39,13 @@ namespace EveOPreview.Services.Implementation
 		// about this late after its line, where a second was the most that is allowed. A quiet file costs one stat a poll; the Local
 		// files keep PollEvery's pace (IGameLogSource.Poll's withLocal), as they tell only the system name
 		public static readonly TimeSpan FastPollEvery = TimeSpan.FromMilliseconds(300);
+
+		// A read asked for by Wake starts this long after the first word: EVE writes one event to several clients' files, and one file in
+		// several writes, and one read takes them all
+		public static readonly TimeSpan WakeDelay = TimeSpan.FromMilliseconds(25);
+
+		// And no sooner than this after the last such read: in a fight many clients write all the time, and the reads must not follow each write
+		public static readonly TimeSpan WakeGap = TimeSpan.FromMilliseconds(100);
 
 		// A list whose markers are the same news as the one handed last, each ending within this of when that one said, is not handed
 		// again: the preview ends an icon at its own time, and a renewed marker (a new line) moves its end by more
@@ -87,6 +97,14 @@ namespace EveOPreview.Services.Implementation
 		// When a poll may take the Local files again: every PollEvery, kept to that pace whatever the polls' own
 		private long _nextLocalMs;
 		private long _nextListMs;
+		// The windows as the last Tick asked for them, for a read between two ticks
+		private Func<IReadOnlyCollection<GameLogWindow>> _windows;
+		// 1 while a read asked for by Wake waits for its time; set on any thread
+		private int _wakeWaits;
+		// The runner's clock: no read by Wake starts before this (WakeGap). Written on the UI thread, read on any
+		private long _nextWakeMs;
+		// That read's time came while another was on its way, which may have passed the file already: asked for again when it ends
+		private bool _wakeAfterRead;
 		private GameLogReport _reported = GameLogReport.NotReading;
 
 		public GameLogRunner(Func<string, IGameLogSource> sourceFor, IClock clock, Action<Action> runInBackground, Action<Action> postToUi, Action<GameLogReport> report,
@@ -131,6 +149,7 @@ namespace EveOPreview.Services.Implementation
 				return;
 			}
 
+			this._windows = windows;
 			long nowMs = this._clock.Milliseconds;
 			if (this._hub == null)
 			{
@@ -155,11 +174,6 @@ namespace EveOPreview.Services.Implementation
 
 			// From the time it was due, so a timer tick a millisecond or two early doesn't double the gap
 			this._nextPollMs = GameLogRunner.NextDue(this._nextPollMs, nowMs, this._fast ? GameLogRunner.FastPollEvery : GameLogRunner.PollEvery);
-			if (list)
-			{
-				this._nextListMs = nowMs + (long)GameLogRunner.ListEvery.TotalMilliseconds;
-			}
-
 			bool withLocal = nowMs >= this._nextLocalMs;
 			if (withLocal)
 			{
@@ -167,12 +181,59 @@ namespace EveOPreview.Services.Implementation
 				this._nextLocalMs = GameLogRunner.NextDue(this._nextLocalMs, nowMs, GameLogRunner.PollEvery);
 			}
 
+			this.StartRead(settings, nowMs, list, withLocal);
+		}
+
+		private void StartRead(GameLogHubSettings settings, long nowMs, bool list, bool withLocal)
+		{
+			if (list)
+			{
+				this._nextListMs = nowMs + (long)GameLogRunner.ListEvery.TotalMilliseconds;
+			}
+
 			this._reading = true;
 			this._readSettings = settings;
 			GameLogHub hub = this._hub;
 			int generation = this._generation;
-			IReadOnlyCollection<GameLogHubClient> clients = this.ClientsOf(windows());
+			IReadOnlyCollection<GameLogHubClient> clients = this.ClientsOf(this._windows());
 			this._runInBackground(() => this.Read(hub, generation, settings, clients, list, withLocal));
+		}
+
+		// On any thread: something may be in the Gamelogs now (a write to one, or a client brought to the front whose last lines EVE may just
+		// have written). The words of WakeDelay become one read of the Gamelogs, and the polls keep their own times. No timer runs for it:
+		// without a word there is nothing
+		public void Wake()
+		{
+			if (Interlocked.Exchange(ref this._wakeWaits, 1) != 0)
+			{
+				return;
+			}
+
+			long wait = Math.Max((long)GameLogRunner.WakeDelay.TotalMilliseconds, Volatile.Read(ref this._nextWakeMs) - this._clock.Milliseconds);
+			this._clock.Delay((int)wait).ContinueWith(_ => this._postToUi(this.ReadAwake), CancellationToken.None, TaskContinuationOptions.ExecuteSynchronously,
+				TaskScheduler.Default);
+		}
+
+		// On the UI thread, when the time of a Wake has come. Only while the polls are fast: with no client open, nothing bound or no status
+		// marker on, the second's poll is soon enough
+		private void ReadAwake()
+		{
+			// Before the read: a write from here on asks for the next one
+			Volatile.Write(ref this._wakeWaits, 0);
+			if (!this.WantsFastTicks)
+			{
+				return;
+			}
+
+			if (this._reading)
+			{
+				this._wakeAfterRead = true;
+				return;
+			}
+
+			long nowMs = this._clock.Milliseconds;
+			Volatile.Write(ref this._nextWakeMs, nowMs + (long)GameLogRunner.WakeGap.TotalMilliseconds);
+			this.StartRead(this._readSettings, nowMs, this._hub.ListWanted, false);
 		}
 
 		// One period after the time that was due; one that fell far behind starts from now
@@ -197,6 +258,7 @@ namespace EveOPreview.Services.Implementation
 			this._idle = false;
 			this._fast = false;
 			this._readSettings = null;
+			this._wakeAfterRead = false;
 			this._generation++;
 			this._starts.Retain(Array.Empty<int>());
 		}
@@ -421,6 +483,12 @@ namespace EveOPreview.Services.Implementation
 			if (damage != null)
 			{
 				this.HandDamage(damage);
+			}
+
+			if (this._wakeAfterRead)
+			{
+				this._wakeAfterRead = false;
+				this.Wake();
 			}
 		}
 

@@ -7,7 +7,7 @@ using System.Threading;
 namespace EveOPreview.Services.Implementation
 {
 	// The reader's folders (game-log design 1.2, 1.4 and 1.5): the check of a folder while no client is open, the listing of the files
-	// inside the window while one is, and the watch that asks for a listing when EVE creates a log file.
+	// inside the window while one is, and the watch that asks for a listing when EVE creates a log file and tells of a write to a Gamelog.
 	//
 	// Which file is new: one created since the folder's last listing or check began (LogFolder.ListedAtUtc). A file that was there
 	// before (at the first listing, or one that only now comes into the window, or one let go when the last client closed) gets a tail
@@ -41,7 +41,7 @@ namespace EveOPreview.Services.Implementation
 			public bool Listed;
 			// When the folder's last listing or check began (UTC)
 			public DateTime ListedAtUtc;
-			// While a client is open: the watch on the folder's file names
+			// While a client is open: the watch on the folder's file names, and on the writes to a Gamelog
 			public FileSystemWatcher Watcher;
 			// Set on the watch's own thread when it broke (its buffer ran over, or the folder went): the next listing makes a new one
 			public volatile bool WatchBroken;
@@ -79,6 +79,11 @@ namespace EveOPreview.Services.Implementation
 		// True when a listing should come before its time: a log file was created in a watched folder, a watch broke, or a client came in
 		// whose files no listing has looked for (Rebind). Read from any thread; the next List clears it
 		public bool ListWanted => Volatile.Read(ref this._listWanted) != 0;
+
+		// Called when the watch on the Gamelogs told of a write to one, on the watch's own thread and once for each time it tells: the caller
+		// (GameLogRunner.Wake) puts them together. Never for a Local file, which keeps the polls' pace. Windows can tell late of a file EVE
+		// holds open, and some drives tell nothing, so the polls go on without it
+		public Action Written { get; init; }
 
 		// Stops the watches. The caller's thread, once no List or Rebind runs any more
 		public void Dispose()
@@ -232,7 +237,8 @@ namespace EveOPreview.Services.Implementation
 			file.Length = listed.Length;
 		}
 
-		// A watch on the folder's file names while a client is open: a log file EVE creates asks for a listing at once (ListWanted). The
+		// The one watch on a folder while a client is open: a log file EVE creates asks for a listing at once (ListWanted), and a write to a
+		// Gamelog is told on (Written). The
 		// listing every GameLogRunner.ListEvery stays, so a watch that can't be made or that breaks (its buffer ran over, a drive that
 		// tells nothing) costs only time, and a broken one is made again at the next listing
 		private void Watch(LogFolder folder)
@@ -248,11 +254,16 @@ namespace EveOPreview.Services.Implementation
 			{
 				watcher = new FileSystemWatcher(folder.Path, folder.Pattern)
 				{
-					NotifyFilter = NotifyFilters.FileName,
+					NotifyFilter = folder.IsLocal ? NotifyFilters.FileName : NotifyFilters.FileName | NotifyFilters.Size | NotifyFilters.LastWrite,
 					IncludeSubdirectories = false
 				};
 				watcher.Created += this.OnFileNamed;
 				watcher.Renamed += this.OnFileNamed;
+				if (!folder.IsLocal)
+				{
+					watcher.Changed += this.OnFileWritten;
+				}
+
 				watcher.Error += (sender, e) =>
 				{
 					folder.WatchBroken = true;
@@ -273,6 +284,12 @@ namespace EveOPreview.Services.Implementation
 		private void OnFileNamed(object sender, FileSystemEventArgs e)
 		{
 			this.WantListing();
+		}
+
+		// On the watch's own thread too
+		private void OnFileWritten(object sender, FileSystemEventArgs e)
+		{
+			this.Written?.Invoke();
 		}
 
 		private void WantListing()

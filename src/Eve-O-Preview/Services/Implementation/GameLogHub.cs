@@ -99,7 +99,7 @@ namespace EveOPreview.Services.Implementation
 			public TimeSpan Life;
 			// Which firing this is (GameLogMarker.Serial): a kind read again is a new one
 			public long Serial;
-			// A fleet move's own line time, for a late bubble line of the same warp to take it back
+			// The line's own time: for a late bubble line to take back the fleet move of the same warp, and for the preview's until-focus rule
 			public DateTime LineTime;
 		}
 
@@ -347,7 +347,7 @@ namespace EveOPreview.Services.Implementation
 		{
 			if (GameLogHub.IsUntilFocus(kind))
 			{
-				return new GameLogMarker(kind, GameLogHub.FrontLife, GameLogHub.FrontLife, true, marker.Serial);
+				return new GameLogMarker(kind, GameLogHub.FrontLife, GameLogHub.FrontLife, true, marker.Serial, marker.LineTime);
 			}
 
 			return new GameLogMarker(kind, marker.Life, marker.Life - TimeSpan.FromMilliseconds(nowMs - marker.ReadAtMs));
@@ -542,56 +542,56 @@ namespace EveOPreview.Services.Implementation
 					if (!client.Markers.TryGetValue(GameLogMarkerKind.Disconnected, out ActiveMarker fired)
 						|| ((this._clock.Milliseconds - fired.ReadAtMs) > GameLogHub.DisconnectedNewFiringAfter.TotalMilliseconds))
 					{
-						this.Show(client, GameLogMarkerKind.Disconnected);
+						this.Show(client, GameLogMarkerKind.Disconnected, line.Time);
 					}
 
 					break;
 				case GameLogEventKind.Decloaked:
 					// The marker and the effect each by their own tick box: either, both or neither
-					this.Show(client, GameLogMarkerKind.Decloak);
-					this.Show(client, GameLogMarkerKind.DecloakEffect);
+					this.Show(client, GameLogMarkerKind.Decloak, line.Time);
+					this.Show(client, GameLogMarkerKind.DecloakEffect, line.Time);
 					break;
 				case GameLogEventKind.AutopilotArrived:
-					this.Show(client, GameLogMarkerKind.AutopilotArrived);
+					this.Show(client, GameLogMarkerKind.AutopilotArrived, line.Time);
 					break;
 				case GameLogEventKind.OutOfAmmo:
-					this.Show(client, GameLogMarkerKind.OutOfAmmo);
+					this.Show(client, GameLogMarkerKind.OutOfAmmo, line.Time);
 					break;
 				case GameLogEventKind.InviteFleet:
-					this.Show(client, GameLogMarkerKind.InviteFleet);
+					this.Show(client, GameLogMarkerKind.InviteFleet, line.Time);
 					break;
 				case GameLogEventKind.InviteConversation:
-					this.Show(client, GameLogMarkerKind.InviteConversation);
+					this.Show(client, GameLogMarkerKind.InviteConversation, line.Time);
 					break;
 				case GameLogEventKind.UnderFire:
-					this.Show(client, GameLogMarkerKind.UnderFire);
+					this.Show(client, GameLogMarkerKind.UnderFire, line.Time);
 					this.TakeDamage(client, line, true);
 					break;
 				case GameLogEventKind.DamageDealt:
 					this.TakeDamage(client, line, false);
 					break;
 				case GameLogEventKind.BountyTick:
-					this.Show(client, GameLogMarkerKind.BountyTicks);
+					this.Show(client, GameLogMarkerKind.BountyTicks, line.Time);
 					this.TakeBounty(client, line.Detail);
 					break;
 				case GameLogEventKind.Aggression:
-					this.Show(client, GameLogMarkerKind.Aggression);
+					this.Show(client, GameLogMarkerKind.Aggression, line.Time);
 					break;
 				case GameLogEventKind.FleetJoined:
 					client.Markers.Remove(GameLogMarkerKind.InviteFleet);
 					break;
 				case GameLogEventKind.WarpScramble:
-					this.Show(client, GameLogMarkerKind.WarpScramble);
+					this.Show(client, GameLogMarkerKind.WarpScramble, line.Time);
 					break;
 				case GameLogEventKind.WarpDisruption:
-					this.Show(client, GameLogMarkerKind.WarpDisruption);
+					this.Show(client, GameLogMarkerKind.WarpDisruption, line.Time);
 					break;
 				case GameLogEventKind.DidntWarp:
 					client.DidntWarpTime = line.Time;
 					// The bubble line may come a poll after its fleet warp was shown: the character did not warp
 					GameLogHub.EndFleetMoveOf(client, GameLogMarkerKind.FleetWarp, line.Time);
 					GameLogHub.EndFleetMoveOf(client, GameLogMarkerKind.FleetRegroup, line.Time);
-					this.Show(client, GameLogMarkerKind.DidntWarp);
+					this.Show(client, GameLogMarkerKind.DidntWarp, line.Time);
 					break;
 				case GameLogEventKind.FleetWarpFollow:
 				case GameLogEventKind.FleetRegroup:
@@ -608,17 +608,13 @@ namespace EveOPreview.Services.Implementation
 							move = GameLogMarkerKind.FleetWarp;
 						}
 
-						this.Show(client, move);
-						if (client.Markers.TryGetValue(move, out ActiveMarker shown))
-						{
-							shown.LineTime = line.Time;
-						}
+						this.Show(client, move, line.Time);
 					}
 
 					break;
 				case GameLogEventKind.EcmJammed:
 					// Only a jam on the client gives an event (the parser gives none for the client's own)
-					this.Show(client, GameLogMarkerKind.EcmJammed);
+					this.Show(client, GameLogMarkerKind.EcmJammed, line.Time);
 					break;
 				case GameLogEventKind.EnergyNeutralized:
 				case GameLogEventKind.EnergyDrained:
@@ -626,7 +622,7 @@ namespace EveOPreview.Services.Implementation
 					// no marker (the parser gives none)
 					if (line.Direction == GameLogEventDirection.Incoming)
 					{
-						this.Show(client, (line.Kind == GameLogEventKind.EnergyNeutralized) ? GameLogMarkerKind.NeutralizerOnYou : GameLogMarkerKind.NosferatuOnYou);
+						this.Show(client, (line.Kind == GameLogEventKind.EnergyNeutralized) ? GameLogMarkerKind.NeutralizerOnYou : GameLogMarkerKind.NosferatuOnYou, line.Time);
 					}
 
 					break;
@@ -666,11 +662,11 @@ namespace EveOPreview.Services.Implementation
 
 		// The same kind starts its timer again, and is a new firing for an until-focus kind. Every life is a constant above zero, so a
 		// marker that is on always shows
-		private void Show(ClientState client, GameLogMarkerKind kind)
+		private void Show(ClientState client, GameLogMarkerKind kind, DateTime lineTime)
 		{
 			if (this._settings.IsOn(GameLogHub.FeatureOf(kind)))
 			{
-				client.Markers[kind] = new ActiveMarker { ReadAtMs = this._clock.Milliseconds, Life = GameLogHub.LifeOf(kind), Serial = ++this._serial };
+				client.Markers[kind] = new ActiveMarker { ReadAtMs = this._clock.Milliseconds, Life = GameLogHub.LifeOf(kind), Serial = ++this._serial, LineTime = lineTime };
 			}
 		}
 
