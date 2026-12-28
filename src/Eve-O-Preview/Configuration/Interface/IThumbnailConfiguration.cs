@@ -31,14 +31,15 @@ namespace EveOPreview.Configuration
 		Dictionary<string, bool> PerClientHideSystemName { get; set; }
 		Dictionary<string, bool> PerClientNoLoginSupport { get; set; }
 		// A character's own values of the More settings window, each "no entry" (the profile's applies) or an entry: its opacity (percent)
-		// and zoom factor, whether its preview leaves out its custom label, the active client's highlight and the DPS meter, and the status
-		// bleeds it does not show (names of GameLogFeature members). Never null
+		// and zoom factor, whether its preview leaves out its custom label, the active client's highlight, the DPS meter, the wormhole class
+		// and every status marker, and the status bleeds it does not show (names of GameLogFeature members). Never null
 		Dictionary<string, int> PerClientOpacity { get; set; }
 		Dictionary<string, int> PerClientZoomFactor { get; set; }
 		Dictionary<string, bool> PerClientHideLabel { get; set; }
 		Dictionary<string, bool> PerClientHideHighlight { get; set; }
 		Dictionary<string, bool> PerClientHideDamageMeter { get; set; }
 		Dictionary<string, bool> PerClientHideWormholeClass { get; set; }
+		Dictionary<string, bool> PerClientHideStatusMarkers { get; set; }
 		Dictionary<string, List<string>> PerClientRefusedBleeds { get; set; }
 		bool ExcludeLoginScreensTogether { get; set; }
 		// A client that logs off to character selection keeps its character until it closes (see WindowIdentity.ResolveEve)
@@ -226,6 +227,7 @@ namespace EveOPreview.Configuration
 		bool IsHighlightShown(string currentClient);
 		bool IsDamageMeterShown(string currentClient);
 		bool IsWormholeClassShown(string currentClient);
+		bool AreStatusMarkersShown(string currentClient);
 
 		// The opacity (0 to 1) and zoom factor a character's preview takes: its own entry, else the profile's
 		double GetThumbnailOpacity(string currentClient);

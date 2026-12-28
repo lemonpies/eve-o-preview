@@ -47,6 +47,7 @@ namespace EveOPreview.View
 		public Action<string, bool> CharacterHideHighlightChanged { get; set; }
 		public Action<string, bool> CharacterHideDamageMeterChanged { get; set; }
 		public Action<string, bool> CharacterHideWormholeClassChanged { get; set; }
+		public Action<string, bool> CharacterHideStatusMarkersChanged { get; set; }
 		public Action<string, string, bool> CharacterBleedRefusedChanged { get; set; }
 		public Action<string, CharacterResetScope> CharacterResetRequested { get; set; }
 		public Action<string> CharacterCoresAppliedToAll { get; set; }
@@ -269,16 +270,19 @@ namespace EveOPreview.View
 						this.CharacterHideSystemNameChanged?.Invoke(this._moreSettingsTitle, hidden);
 						break;
 					case 2:
-						this.CharacterHideLabelChanged?.Invoke(this._moreSettingsTitle, hidden);
+						this.CharacterHideWormholeClassChanged?.Invoke(this._moreSettingsTitle, hidden);
 						break;
 					case 3:
-						this.CharacterHideHighlightChanged?.Invoke(this._moreSettingsTitle, hidden);
+						this.CharacterHideLabelChanged?.Invoke(this._moreSettingsTitle, hidden);
 						break;
 					case 4:
-						this.CharacterHideDamageMeterChanged?.Invoke(this._moreSettingsTitle, hidden);
+						this.CharacterHideHighlightChanged?.Invoke(this._moreSettingsTitle, hidden);
+						break;
+					case 5:
+						this.CharacterHideStatusMarkersChanged?.Invoke(this._moreSettingsTitle, hidden);
 						break;
 					default:
-						this.CharacterHideWormholeClassChanged?.Invoke(this._moreSettingsTitle, hidden);
+						this.CharacterHideDamageMeterChanged?.Invoke(this._moreSettingsTitle, hidden);
 						break;
 				}
 			};
@@ -356,6 +360,7 @@ namespace EveOPreview.View
 				HideHighlight = d.HideHighlight,
 				HideDamageMeter = d.HideDamageMeter,
 				HideWormholeClass = d.HideWormholeClass,
+				HideStatusMarkers = d.HideStatusMarkers,
 				RefusedSymbols = d.RefusedMarkers,
 				RefusedBleeds = d.RefusedBleeds,
 			};

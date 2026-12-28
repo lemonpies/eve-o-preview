@@ -54,12 +54,13 @@ namespace EveOPreview.Configuration
 			RegisterCharacters("SavedPreviewPositions", MoreSettingsHit + "3", "f2d420ca02", null, c => null, null);
 			RegisterCharacters("PerClientHideName", MoreSettingsHit + "4:cb.sm#0", "c0a090d1b6", MarkersTitle, c => c.PerClientHideName, "CharactersTabPage.ShowNameCheckBox");
 			RegisterCharacters("PerClientHideSystemName", MoreSettingsHit + "4:cb.sm#1", "cc5da38f01", MarkersTitle, c => c.PerClientHideSystemName, null);
-			RegisterCharacters("PerClientHideLabel", MoreSettingsHit + "4:cb.sm#2", "18d58f779f", MarkersTitle, c => c.PerClientHideLabel, null);
-			RegisterCharacters("PerClientHideHighlight", MoreSettingsHit + "4:cb.sm#3", "7b2890ceab", MarkersTitle, c => c.PerClientHideHighlight, null);
-			RegisterCharacters("PerClientHideDamageMeter", MoreSettingsHit + "4:cb.sm#4", "5fc2d242da", MarkersTitle, c => c.PerClientHideDamageMeter, null);
-			RegisterCharacters("PerClientHideWormholeClass", MoreSettingsHit + "4:cb.sm#5", "f076710cda", MarkersTitle, c => c.PerClientHideWormholeClass, null);
-			RegisterCharacters("PerClientRefusedMarkers", MoreSettingsHit + "4", "f1dc927c9e", MarkersTitle, c => c.PerClientRefusedMarkers, null);
-			// The bleeds share the Status markers table with the symbols
+			RegisterCharacters("PerClientHideWormholeClass", MoreSettingsHit + "4:cb.sm#2", "f076710cda", MarkersTitle, c => c.PerClientHideWormholeClass, null);
+			RegisterCharacters("PerClientHideLabel", MoreSettingsHit + "4:cb.sm#3", "18d58f779f", MarkersTitle, c => c.PerClientHideLabel, null);
+			RegisterCharacters("PerClientHideHighlight", MoreSettingsHit + "4:cb.sm#4", "7b2890ceab", MarkersTitle, c => c.PerClientHideHighlight, null);
+			RegisterCharacters("PerClientHideStatusMarkers", MoreSettingsHit + "4:cb.sm#5", "f1dc927c9e", MarkersTitle, c => c.PerClientHideStatusMarkers, null);
+			RegisterCharacters("PerClientHideDamageMeter", MoreSettingsHit + "4:cb.sm#6", "5fc2d242da", MarkersTitle, c => c.PerClientHideDamageMeter, null);
+			// The symbols and the bleeds share the Status markers table, found by the box of its name right above it
+			RegisterCharacters("PerClientRefusedMarkers", MoreSettingsHit + "4", "f1dc927c9e", MarkersTitle, c => c.PerClientRefusedMarkers, null, searchable: false);
 			RegisterCharacters("PerClientRefusedBleeds", MoreSettingsHit + "4", "f1dc927c9e", MarkersTitle, c => c.PerClientRefusedBleeds, null, searchable: false);
 
 			// The programs whose windows are previewed and their entries: ticked in the Add application dialog

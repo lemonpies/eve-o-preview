@@ -91,6 +91,20 @@ namespace EveOPreview.Configuration.Implementation
 			return this.PerClientHideWormholeClass.Count > 0;
 		}
 
+		// The character's preview draws no status marker at all, no symbol and no bleed (a title maps to true). Its refused markers and
+		// bleeds stay as they are and apply again once this goes
+		[JsonProperty("PerClientHideStatusMarkers", Order = 3025)]
+		public Dictionary<string, bool> PerClientHideStatusMarkers
+		{
+			get => field ??= new Dictionary<string, bool>();
+			set => field = value ?? new Dictionary<string, bool>();
+		}
+
+		public bool ShouldSerializePerClientHideStatusMarkers()
+		{
+			return this.PerClientHideStatusMarkers.Count > 0;
+		}
+
 		// The status bleeds the character does not show: names of GameLogFeature members, one per status
 		[JsonProperty("PerClientRefusedBleeds", Order = 3020)]
 		public Dictionary<string, List<string>> PerClientRefusedBleeds
@@ -104,10 +118,11 @@ namespace EveOPreview.Configuration.Implementation
 			return this.PerClientRefusedBleeds.Count > 0;
 		}
 
-		// True when the character's set holds the bleed (a GameLogFeature name, compared in any case). False for a character with no entry
+		// True when the character hides its status markers or its set holds the bleed (a GameLogFeature name, compared in any case). False for a
+		// character with no entry
 		public bool IsBleedRefused(string currentClient, string marker)
 		{
-			return ThumbnailConfiguration.IsRefused(this.PerClientRefusedBleeds, currentClient, marker);
+			return !this.AreStatusMarkersShown(currentClient) || ThumbnailConfiguration.IsRefused(this.PerClientRefusedBleeds, currentClient, marker);
 		}
 
 		// The custom label on the character's preview: on unless the character hides it. The profile's own switch (ClientLabelEnabled) is
@@ -136,6 +151,13 @@ namespace EveOPreview.Configuration.Implementation
 		public bool IsWormholeClassShown(string currentClient)
 		{
 			return string.IsNullOrEmpty(currentClient) || !this.PerClientHideWormholeClass.TryGetValue(currentClient, out bool hidden) || !hidden;
+		}
+
+		// The status markers on the character's preview: on unless the character hides them all. Its refused markers and bleeds are asked with it
+		// (IsMarkerRefused, IsBleedRefused), and the profile's own boxes separately
+		public bool AreStatusMarkersShown(string currentClient)
+		{
+			return string.IsNullOrEmpty(currentClient) || !this.PerClientHideStatusMarkers.TryGetValue(currentClient, out bool hidden) || !hidden;
 		}
 
 		// The places saved for the character's preview: its place in the shared layout (key null) first, then its place in each client's own

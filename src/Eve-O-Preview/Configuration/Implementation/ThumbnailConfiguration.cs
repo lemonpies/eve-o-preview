@@ -811,11 +811,11 @@ namespace EveOPreview.Configuration.Implementation
 			return string.IsNullOrEmpty(currentClient) || (this.PerClientHideName == null) || !this.PerClientHideName.TryGetValue(currentClient, out bool hidden) || !hidden;
 		}
 
-		// True when the character's set holds the marker (a GameLogFeature name, compared in any case): off for the character whatever the
-		// profile says. False for a character with no entry
+		// True when the character hides its status markers or its set holds the marker (a GameLogFeature name, compared in any case): off for
+		// the character whatever the profile says. False for a character with no entry
 		public bool IsMarkerRefused(string currentClient, string marker)
 		{
-			return ThumbnailConfiguration.IsRefused(this.PerClientRefusedMarkers, currentClient, marker);
+			return !this.AreStatusMarkersShown(currentClient) || ThumbnailConfiguration.IsRefused(this.PerClientRefusedMarkers, currentClient, marker);
 		}
 
 		// Whether a character's refused set (its markers, PerClientRefusedMarkers; its bleeds, PerClientRefusedBleeds) holds a status, by
