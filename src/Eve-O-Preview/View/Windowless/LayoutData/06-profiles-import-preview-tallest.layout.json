@@ -2,7 +2,7 @@
  "format": 1,
  "page": "06-profiles-import-preview-tallest",
  "source": "06-profiles-import-preview-tallest.html",
- "sha256": "5a7d9b03f894cef422092397967000edc71a8d21102994cabff8ee1cfcee4530",
+ "sha256": "89d7f531b9e8ce78bbc13f4a54e44bda9ac26ba7517fd3b3581c0053adfe3465",
  "edge": "Edge 159.0.0.0",
  "readings": ["D1", "D2", "D3"],
  "views": [
@@ -1500,11 +1500,11 @@
           "growth": "right"
          },
          {
-          "name": "tab:e2438f0d42",
-          "id": "tab:e2438f0d42",
+          "name": "tab:754271747b",
+          "id": "tab:754271747b",
           "kind": "Label",
           "layout": "text",
-          "box": [83.19, 275.97, 95.55, 24],
+          "box": [83.19, 275.97, 110.91, 24],
           "pw": [0.0, 0.0, 0.0, 0],
           "ph": [0.0, 0.0, 0.0, 0],
           "cls": "tab",
@@ -1518,16 +1518,16 @@
           },
           "drawnBy": "tabs",
           "text": {
-           "key": "e2438f0d42",
-           "src": "Unchanged (4)",
-           "en": "Unchanged (4)",
+           "key": "754271747b",
+           "src": "Imported as-is (4)",
+           "en": "Imported as-is (4)",
            "sample": false,
            "role": "Body",
            "lineHeight": 13.42,
            "lines": [
-            [93.19, 278.25, 168.73, 294.25]
+            [93.19, 278.25, 184.09, 294.25]
            ],
-           "maxContent": 95.55,
+           "maxContent": 110.91,
            "ellipsis": false,
            "whiteSpace": "nowrap",
            "align": "start",
@@ -1546,17 +1546,17 @@
             "weight": 400,
             "family": "Segoe UI"
            },
-           "locale": "Windowless.t.e2438f0d42",
+           "locale": "Windowless.t.754271747b",
            "anchor": "left"
           },
           "growth": "right"
          },
          {
-          "name": "tab:f564d78e1b",
-          "id": "tab:f564d78e1b",
+          "name": "tab:e583203c46",
+          "id": "tab:e583203c46",
           "kind": "Label",
           "layout": "text",
-          "box": [182.73, 275.97, 82.75, 24],
+          "box": [198.09, 275.97, 89.89, 24],
           "pw": [0.0, 0.0, 0.0, 0],
           "ph": [0.0, 0.0, 0.0, 0],
           "cls": "tab",
@@ -1570,16 +1570,16 @@
           },
           "drawnBy": "tabs",
           "text": {
-           "key": "f564d78e1b",
-           "src": "Changed (2)",
-           "en": "Changed (2)",
+           "key": "e583203c46",
+           "src": "Converted (2)",
+           "en": "Converted (2)",
            "sample": false,
            "role": "Body",
            "lineHeight": 13.42,
            "lines": [
-            [192.73, 278.25, 255.48, 294.25]
+            [208.09, 278.25, 277.98, 294.25]
            ],
-           "maxContent": 82.75,
+           "maxContent": 89.89,
            "ellipsis": false,
            "whiteSpace": "nowrap",
            "align": "start",
@@ -1598,7 +1598,7 @@
             "weight": 400,
             "family": "Segoe UI"
            },
-           "locale": "Windowless.t.f564d78e1b",
+           "locale": "Windowless.t.e583203c46",
            "anchor": "left"
           },
           "growth": "right"
@@ -1608,7 +1608,7 @@
           "id": "tab:e4280aab9b",
           "kind": "Label",
           "layout": "text",
-          "box": [269.48, 275.97, 106.83, 24],
+          "box": [291.98, 275.97, 106.83, 24],
           "pw": [0.0, 0.0, 0.0, 0],
           "ph": [0.0, 0.0, 0.0, 0],
           "cls": "tab",
@@ -1629,7 +1629,7 @@
            "role": "Body",
            "lineHeight": 13.42,
            "lines": [
-            [279.48, 278.25, 366.31, 294.25]
+            [301.98, 278.25, 388.81, 294.25]
            ],
            "maxContent": 106.83,
            "ellipsis": false,

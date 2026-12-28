@@ -571,10 +571,10 @@ namespace EveOPreview.View.Windowless.Pages
 			string changed = report.ChangedCount.ToString(CultureInfo.InvariantCulture);
 			string dropped = report.DroppedCount.ToString(CultureInfo.InvariantCulture);
 			string separator = ListText.Separator(language);
-			text.AppendLine(string.Join(separator, Row("e2438f0d42", kept), Row("f564d78e1b", changed), Row("e4280aab9b", dropped)));
-			ProfilesImportPreviewWindow.AppendList(text, Row("e2438f0d42", kept), new[] { Row("f2c6b564bd"), Row("fb449f7183"), Row("8dce170de2") },
+			text.AppendLine(string.Join(separator, Row("754271747b", kept), Row("e583203c46", changed), Row("e4280aab9b", dropped)));
+			ProfilesImportPreviewWindow.AppendList(text, Row("754271747b", kept), new[] { Row("f2c6b564bd"), Row("fb449f7183"), Row("8dce170de2") },
 				ProfilesImportPreviewRows.UnchangedRows(report, language));
-			ProfilesImportPreviewWindow.AppendList(text, Row("f564d78e1b", changed), new[] { Row("f2c6b564bd"), Row("fb449f7183"), Row("5bec022866"), Row("093c2f1bab"), Row("f219cc0614") },
+			ProfilesImportPreviewWindow.AppendList(text, Row("e583203c46", changed), new[] { Row("f2c6b564bd"), Row("fb449f7183"), Row("5bec022866"), Row("093c2f1bab"), Row("f219cc0614") },
 				ProfilesImportPreviewRows.ChangedRows(report, language));
 			ProfilesImportPreviewWindow.AppendList(text, Row("e4280aab9b", dropped), new[] { Row("f2c6b564bd"), Row("fb449f7183"), Row("f219cc0614"), Row("7c9a7c0610") },
 				ProfilesImportPreviewRows.NotImportedRows(report, language));

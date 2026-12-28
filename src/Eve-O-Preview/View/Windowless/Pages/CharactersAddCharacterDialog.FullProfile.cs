@@ -16,7 +16,7 @@ namespace EveOPreview.View.Windowless.Pages
 	{
 		internal const string FullProfileDataName = "03-characters-import-full-profile";
 
-		// The tabs' views, in the preview's order: Summary, Unchanged, Changed, Not imported; and Not imported with nothing in it
+		// The tabs' views, in the preview's order: Summary, Imported as-is, Converted, Not imported; and Not imported with nothing in it
 		private const string EmptyTabView = CharactersImportFullProfileNames.Views.DialogAddCharacter5ATabWithNoEntriesNotImported0Dark660546Px;
 		// Summary with nothing left out (one hint in the footer), and with the red line of one setting, or several, the file holds broken
 		internal const string NothingLeftOutView = CharactersImportFullProfileNames.Views.DialogAddCharacter6SummaryWithNothingLeftOutDark660546Px;

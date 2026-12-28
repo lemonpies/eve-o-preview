@@ -44,10 +44,10 @@ namespace EveOPreview.View.Windowless.Pages
 		{
 			/// <summary>the row "Could not read 5 settings: HideThumbnailsDelay (line 12), ThumbnailRefreshPeriod (line 14), MinimizeToTray (line 19) + 2 more"</summary>
 			internal const string CouldNotRead5SettingsHideThumbnailsDelayLine12ThumbnailRefreshPeriodLine14MinimizeToTrayLine192More = "59cc38c327";
-			/// <summary>the row "Unchanged (4)"</summary>
-			internal const string Unchanged4 = "e2438f0d42";
-			/// <summary>the row "Changed (2)"</summary>
-			internal const string Changed2 = "f564d78e1b";
+			/// <summary>the row "Imported as-is (4)"</summary>
+			internal const string ImportedAsIs4 = "754271747b";
+			/// <summary>the row "Converted (2)"</summary>
+			internal const string Converted2 = "e583203c46";
 			/// <summary>the row "Not imported (7)"</summary>
 			internal const string NotImported7 = "e4280aab9b";
 			/// <summary>the row "Not imported: 7."</summary>

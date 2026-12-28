@@ -60,10 +60,10 @@ namespace EveOPreview.View.Windowless.Pages
 		/// <summary>The slot rows' text keys</summary>
 		internal static class Slots
 		{
-			/// <summary>the row "Unchanged (10)"</summary>
-			internal const string Unchanged10 = "e2438f0d42";
-			/// <summary>the row "Changed (2)"</summary>
-			internal const string Changed2 = "f564d78e1b";
+			/// <summary>the row "Imported as-is (10)"</summary>
+			internal const string ImportedAsIs10 = "754271747b";
+			/// <summary>the row "Converted (2)"</summary>
+			internal const string Converted2 = "e583203c46";
 			/// <summary>the row "Not imported (2)"</summary>
 			internal const string NotImported2 = "e4280aab9b";
 			/// <summary>the row "Previews (3)"</summary>

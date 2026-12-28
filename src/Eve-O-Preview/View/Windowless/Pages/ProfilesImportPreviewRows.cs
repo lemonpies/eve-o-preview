@@ -282,8 +282,8 @@ namespace EveOPreview.View.Windowless.Pages
 				: ProfilesImportPreviewRows.SettingName(key));
 		}
 
-		// The tabs' labels (Summary, Unchanged ({0}), Changed ({0}), Not imported ({0})), each drawn as "tab:" or "tab.sel:" + its row
-		private static readonly string[] TabRows = { "12b71c3e0f", "e2438f0d42", "f564d78e1b", "e4280aab9b" };
+		// The tabs' labels (Summary, Imported as-is ({0}), Converted ({0}), Not imported ({0})), each drawn as "tab:" or "tab.sel:" + its row
+		private static readonly string[] TabRows = { "12b71c3e0f", "754271747b", "e583203c46", "e4280aab9b" };
 
 		/// <summary>The four tabs' labels with a report's counts, on the canvas that draws them; null: no report yet, counts of 0.</summary>
 		internal static void SetTabTexts(Canvas canvas, ProfileImportReport report, string language)
@@ -297,7 +297,7 @@ namespace EveOPreview.View.Windowless.Pages
 			}
 		}
 
-		/// <summary>A tab's rows: 0 Summary (of the sections switched on; null: every one), 1 Unchanged, 2 Changed, 3 Not imported.</summary>
+		/// <summary>A tab's rows: 0 Summary (of the sections switched on; null: every one), 1 Imported as-is, 2 Converted, 3 Not imported.</summary>
 		internal static List<TableRow> RowsOfTab(int tab, ProfileImportReport report, ISet<ProfileImportSection> enabled, string language)
 		{
 			switch (tab)
@@ -313,14 +313,14 @@ namespace EveOPreview.View.Windowless.Pages
 			}
 		}
 
-		/// <summary>The Unchanged tab's rows: Section, Setting (the file's key), Value.</summary>
+		/// <summary>The Imported as-is tab's rows: Section, Setting (the file's key), Value.</summary>
 		internal static List<TableRow> UnchangedRows(ProfileImportReport report, string language)
 		{
 			return report.Kept.Select((e, i) => new TableRow("k" + i.ToString(CultureInfo.InvariantCulture), ProfilesImportPreviewRows.SectionName(e.Section, language), e.Key,
 				ProfilesImportPreviewRows.Value(e.NewValue, language))).ToList();
 		}
 
-		/// <summary>The Changed tab's rows: Section, Setting, Saved in file, Imported as, Reason ("{reason}: {detail}", code-15).</summary>
+		/// <summary>The Converted tab's rows: Section, Setting, Saved in file, Imported as, Reason ("{reason}: {detail}", code-15).</summary>
 		internal static List<TableRow> ChangedRows(ProfileImportReport report, string language)
 		{
 			return report.Changed.Select((e, i) =>
