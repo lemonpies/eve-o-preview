@@ -145,6 +145,13 @@ namespace EveOPreview.Configuration.Import
 
 		public static IReadOnlyList<CycleGroupConfiguration> ReadCycleGroups(string sourcePath, out string refusalReason, out int refusalLine)
 		{
+			return ProfileImportReader.ReadCycleGroups(sourcePath, out refusalReason, out refusalLine, out _);
+		}
+
+		// programs: the file's records of other programs, whose legacy titles the groups may hold (LegacyWindowTitles.TakeMembers); never null
+		public static IReadOnlyList<CycleGroupConfiguration> ReadCycleGroups(string sourcePath, out string refusalReason, out int refusalLine, out IReadOnlyList<OtherProgramConfiguration> programs)
+		{
+			programs = Array.Empty<OtherProgramConfiguration>();
 			ProfileImportReport report = Read(sourcePath);
 			if (!report.IsValidProfile)
 			{
@@ -155,8 +162,11 @@ namespace EveOPreview.Configuration.Import
 
 			refusalReason = null;
 			refusalLine = 0;
-			ThumbnailConfiguration config = report.GetReportForProfile(report.DefaultProfileName)
-				.CreateConfiguration(new HashSet<ProfileImportSection> { ProfileImportSection.CycleAndHotkeys });
+			ProfileImportReport profile = report.GetReportForProfile(report.DefaultProfileName);
+			ThumbnailConfiguration config = profile.CreateConfiguration(new HashSet<ProfileImportSection> { ProfileImportSection.CycleAndHotkeys });
+			// The programs are in another section, and only with the groups beside them do they have the groups' titles
+			programs = profile.CreateConfiguration(new HashSet<ProfileImportSection> { ProfileImportSection.CycleAndHotkeys, ProfileImportSection.Behaviour })
+				.OtherPrograms ?? new List<OtherProgramConfiguration>();
 			return (config.CycleGroups ?? new List<CycleGroupConfiguration>()).Where(group => group != null).ToList();
 		}
 
@@ -292,7 +302,7 @@ namespace EveOPreview.Configuration.Import
 			ThumbnailConfiguration restrictedConfig = new ThumbnailConfiguration();
 			JsonConvert.PopulateObject(root.ToString(Formatting.None), restrictedConfig, SerializerSettings);
 			restrictedConfig.ApplyRestrictions();
-			rawConfig.BringOtherProgramsUpToDate();
+			rawConfig.BringOtherProgramsUpToDate(restrictedConfig.GetClientSettingTitles());
 
 			// Step 4: Import-only clamp for per-client thumbnail sizes
 			ProfileImportHelpers.ClampPerClientSizes(restrictedConfig.PerClientThumbnailSize, kept, changed);

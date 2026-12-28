@@ -396,6 +396,11 @@ namespace EveOPreview.Configuration.Implementation
 						removed.Add(new KeyValuePair<string, int>(setting.Name, count));
 					}
 				}
+
+				if (apply)
+				{
+					LegacyWindowTitles.LetGo(this.OtherPrograms, client);
+				}
 			}
 
 			return new ClientRemoval(client, false, removed);
@@ -444,14 +449,15 @@ namespace EveOPreview.Configuration.Implementation
 			// A null in a hand-edited list is no program
 			this.ExecutablesToPreview?.RemoveAll(name => name == null);
 			this.OtherPrograms?.RemoveAll(r => r == null);
-			this.BringOtherProgramsUpToDate();
+			this.BringOtherProgramsUpToDate(this.GetClientSettingTitles());
 		}
 
-		// Also run by an import on the file's values as they are, so that it doesn't report a new form as a changed value
-		internal void BringOtherProgramsUpToDate()
+		// Also run by an import on the file's values as they are, with the titles of the restricted ones, so that it doesn't report a new form
+		// as a changed value
+		internal void BringOtherProgramsUpToDate(IReadOnlyList<string> settingTitles)
 		{
 			List<OtherProgramConfiguration> records = (this.OtherPrograms ?? new List<OtherProgramConfiguration>()).Where(record => record != null).ToList();
-			OtherProgramMigration.BringUpToDate(this.GetExecutablesToPreview(), records, this.GetClientSettingTitles());
+			OtherProgramMigration.BringUpToDate(this.GetExecutablesToPreview(), records, settingTitles);
 			if (records.Count > 0)
 			{
 				this.OtherPrograms = records;

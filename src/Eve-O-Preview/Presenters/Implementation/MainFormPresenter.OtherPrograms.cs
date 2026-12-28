@@ -72,6 +72,9 @@ namespace EveOPreview.Presenters
 			entry.Name = choice.Name;
 			this.OtherProgramRecord(program).Entries.Add(entry);
 			moved = move && this._configuration.MoveClientSettings(choice.WindowTitle, choice.Name);
+			// The window goes by the entry from now on, and by nothing once the entry is removed
+			LegacyWindowTitles.LetGo(this._configuration.OtherPrograms, choice.WindowTitle);
+			LegacyWindowTitles.LetGo(this._configuration.OtherPrograms, choice.Name);
 			return true;
 		}
 

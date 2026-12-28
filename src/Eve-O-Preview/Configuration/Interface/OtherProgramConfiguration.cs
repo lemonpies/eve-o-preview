@@ -61,6 +61,12 @@ namespace EveOPreview.Configuration
 		[JsonProperty("Entries")]
 		public List<OtherProgramEntry> Entries { get; set; }
 
+		// Of a program brought up to date from "main window only", whose windows went by their titles: the titles the profile had settings
+		// under. A window that shows exactly one of them still goes by it (WindowIdentity.ResolveProgram). null in every other record: only
+		// LegacyWindowTitles fills it, never a program or an entry the player adds
+		[JsonProperty("LegacyTitles", NullValueHandling = NullValueHandling.Ignore)]
+		public List<string> LegacyTitles { get; set; }
+
 		// A hand-edited profile: a null in the entries, or no list at all
 		[OnDeserialized]
 		internal void DropNullEntries(StreamingContext context)
@@ -71,6 +77,7 @@ namespace EveOPreview.Configuration
 			}
 
 			this.Entries.RemoveAll(entry => entry == null);
+			this.LegacyTitles?.RemoveAll(string.IsNullOrWhiteSpace);
 		}
 
 		public OtherProgramConfiguration Clone()
@@ -78,7 +85,8 @@ namespace EveOPreview.Configuration
 			OtherProgramConfiguration copy = new OtherProgramConfiguration
 			{
 				Executable = this.Executable,
-				Preview = this.Preview
+				Preview = this.Preview,
+				LegacyTitles = (this.LegacyTitles == null) ? null : new List<string>(this.LegacyTitles)
 			};
 			foreach (OtherProgramEntry entry in this.Entries ?? new List<OtherProgramEntry>())
 			{
@@ -137,6 +145,11 @@ namespace EveOPreview.Configuration
 		// By the program alone, not narrowed to an app window: it takes whatever windows of the program the others leave
 		[JsonIgnore]
 		public bool IsWholeProgram => this.IsByProcess && string.IsNullOrWhiteSpace(this.AppWindow);
+
+		// Not one of the profile's entries: a title of the record's LegacyTitles, as the resolver has it among them. It takes the window
+		// that shows its whole Name, nothing more or less, in the same case; a * in it is a * of the title
+		[JsonIgnore]
+		public bool IsLegacyTitle { get; init; }
 
 		public OtherProgramEntry Clone()
 		{

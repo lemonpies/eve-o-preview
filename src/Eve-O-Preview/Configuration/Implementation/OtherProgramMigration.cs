@@ -10,6 +10,7 @@ namespace EveOPreview.Configuration.Implementation
 	// - An entry goes by its title, or with an app window by its program, narrowed to that app
 	// - "Preview" becomes an entry for the whole program, named as the program: for every window ("every window"), or for the window used last
 	//   ("main window only", which a program without a record is too). "Only windows with an entry" adds none
+	// - A program on "main window only" keeps the titles its windows went by, where something is saved under them (LegacyWindowTitles)
 	internal static class OtherProgramMigration
 	{
 		// listed: ExecutablesToPreview; records: OtherPrograms, changed in place; settingTitles: the names the profile has settings under
@@ -18,25 +19,34 @@ namespace EveOPreview.Configuration.Implementation
 			// Looked up, not searched: an imported file may list any number of programs
 			ILookup<string, string> spellings = settingTitles.ToLookup(title => title, StringComparer.OrdinalIgnoreCase);
 			HashSet<string> recorded = new HashSet<string>(records.Select(record => (record.Executable ?? "").Trim()), StringComparer.OrdinalIgnoreCase);
+			List<OtherProgramConfiguration> wentByTitle = new List<OtherProgramConfiguration>();
 			foreach (OtherProgramConfiguration record in records.Where(record => !WindowIdentity.IsEveProgram(record.Executable)))
 			{
-				OtherProgramMigration.BringUpToDate(record, spellings);
+				if (OtherProgramMigration.BringUpToDate(record, spellings))
+				{
+					wentByTitle.Add(record);
+				}
 			}
 
 			// A listed program without a record. One with an empty record (a program on "only windows with an entry" that had none yet)
 			// was brought up to date before
-			foreach (string program in listed.Where(program => !string.IsNullOrWhiteSpace(program) && !WindowIdentity.IsEveProgram(program)))
+			List<string> programs = listed.ToList();
+			foreach (string program in programs.Where(program => !string.IsNullOrWhiteSpace(program) && !WindowIdentity.IsEveProgram(program)))
 			{
 				if (recorded.Add(program.Trim()))
 				{
 					OtherProgramConfiguration record = new OtherProgramConfiguration { Executable = program.Trim() };
 					record.Entries.Add(OtherProgramMigration.EntryOfProgram(program, EntryWindows.LastUsed, spellings));
 					records.Add(record);
+					wentByTitle.Add(record);
 				}
 			}
+
+			LegacyWindowTitles.Give(wentByTitle, records, programs, spellings.SelectMany(spelling => spelling));
 		}
 
-		private static void BringUpToDate(OtherProgramConfiguration record, ILookup<string, string> spellings)
+		// Whether its windows that match no entry went by their titles until now
+		private static bool BringUpToDate(OtherProgramConfiguration record, ILookup<string, string> spellings)
 		{
 			record.Entries ??= new List<OtherProgramEntry>();
 			record.Entries.RemoveAll(entry => entry == null);
@@ -49,11 +59,18 @@ namespace EveOPreview.Configuration.Implementation
 				entry.Match = entry.IsByProcess ? EntryMatch.Process : EntryMatch.WindowTitle;
 			}
 
-			if (old && (preview != OtherProgramPreview.WithEntry) && !record.Entries.Any(entry => entry.IsWholeProgram) && !string.IsNullOrWhiteSpace(record.Executable))
+			if (!old || (preview == OtherProgramPreview.WithEntry) || string.IsNullOrWhiteSpace(record.Executable))
+			{
+				return false;
+			}
+
+			if (!record.Entries.Any(entry => entry.IsWholeProgram))
 			{
 				EntryWindows windows = (preview == OtherProgramPreview.EveryWindow) ? EntryWindows.Every : EntryWindows.LastUsed;
 				record.Entries.Add(OtherProgramMigration.EntryOfProgram(record.Executable, windows, spellings));
 			}
+
+			return preview == OtherProgramPreview.MainWindowOnly;
 		}
 
 		// Named as the program, in the spelling that has settings: they were saved under Windows' own ("Discord"), which the list may

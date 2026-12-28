@@ -19,10 +19,16 @@ namespace EveOPreview.Services
 
 			if (!entry.IsByProcess)
 			{
-				return WindowIdentity.TitleContains(title, entry.TitleContains);
+				return WindowIdentity.TitleMatches(entry, title);
 			}
 
 			return entry.IsWholeProgram || (!string.IsNullOrEmpty(appId) && string.Equals(appId.Trim(), entry.AppWindow.Trim(), StringComparison.OrdinalIgnoreCase));
+		}
+
+		// A title entry's rule: the text the title contains, or a legacy title as a whole
+		private static bool TitleMatches(OtherProgramEntry entry, string title)
+		{
+			return entry.IsLegacyTitle ? string.Equals(title, entry.Name, StringComparison.Ordinal) : WindowIdentity.TitleContains(title, entry.TitleContains);
 		}
 
 		// The entry stands for all the windows it matches, not for one
@@ -174,6 +180,40 @@ namespace EveOPreview.Services
 				.Select(usable => usable.Entry)
 				.OrderBy(entry => !entry.IsByProcess ? 0 : entry.IsWholeProgram ? 2 : 1)
 				.ToList();
+		}
+
+		// The program's legacy titles (OtherProgramConfiguration.LegacyTitles) that one of its windows shows now, each as an entry. Left out: a
+		// name a window can't go by, or that is an entry's or a program's now (any case), as in UsableEntries
+		private static List<OtherProgramEntry> LegacyEntriesOf(IEnumerable<OtherProgramConfiguration> programs, string program, IEnumerable<ProgramWindow> windows)
+		{
+			List<OtherProgramConfiguration> records = (programs ?? Enumerable.Empty<OtherProgramConfiguration>()).Where(record => record != null).ToList();
+			HashSet<string> shown = new HashSet<string>(windows.Select(window => window.Title ?? ""), StringComparer.Ordinal);
+			List<string> titles = records.Where(record => WindowIdentity.SameProgram(record.Executable, program) && !WindowIdentity.IsEveProgram(record.Executable))
+				.SelectMany(record => record.LegacyTitles ?? new List<string>())
+				.Where(title => (title != null) && shown.Contains(title)).Distinct(StringComparer.Ordinal).ToList();
+			if (titles.Count == 0)
+			{
+				return new List<OtherProgramEntry>();
+			}
+
+			HashSet<string> taken = WindowIdentity.NamesInUse(records, null);
+			return titles.Where(title => WindowIdentity.CanBeLegacyTitle(title, taken))
+				.Select(title => new OtherProgramEntry { Name = title, Match = EntryMatch.WindowTitle, IsLegacyTitle = true }).ToList();
+		}
+
+		// The names of the programs (the records' and the listed ones, and what their windows go by) and of the entries, in any case
+		public static HashSet<string> NamesInUse(IEnumerable<OtherProgramConfiguration> records, IEnumerable<string> listedPrograms)
+		{
+			List<OtherProgramConfiguration> all = records.ToList();
+			List<string> programs = all.Select(record => record.Executable).Concat(listedPrograms ?? Enumerable.Empty<string>()).Select(program => (program ?? "").Trim()).ToList();
+			return new HashSet<string>(programs.Concat(programs.Select(WindowIdentity.ProgramKey))
+				.Concat(all.SelectMany(record => record.Entries ?? new List<OtherProgramEntry>()).Select(entry => (entry?.Name ?? "").Trim())), StringComparer.OrdinalIgnoreCase);
+		}
+
+		// A page title settings can be under, and nothing else's name: not an EVE client's, nor one of taken (NamesInUse)
+		public static bool CanBeLegacyTitle(string title, HashSet<string> taken)
+		{
+			return !string.IsNullOrWhiteSpace(title) && !WindowIdentity.LooksLikeEve(title) && !WindowIdentity.IsEveProgram(title) && !taken.Contains(title.Trim());
 		}
 
 		// EVE's own program (the test client's in a suite build): no entry goes by it, nor by its name

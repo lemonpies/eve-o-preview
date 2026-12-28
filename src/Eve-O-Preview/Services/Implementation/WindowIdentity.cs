@@ -117,11 +117,15 @@ namespace EveOPreview.Services
 		// from the windows the ones before it left:
 		// 1. the title entries: a window that goes by one keeps it while its title still matches, and only then; a free one takes
 		//    the top window that matches
-		// 2. the entries for an app window, then the one for the whole program: the window used last, or every one
+		// 2. the titles an older profile has settings under (OtherProgramConfiguration.LegacyTitles): the window that shows the whole
+		//    title, the one that had it before the others that show it
+		// 3. the entries for an app window, then the one for the whole program: the window used last, or every one
 		// A window no entry takes gets no preview. An EVE client is never named here: its program has no entries (UsableEntries)
 		public IReadOnlyDictionary<long, WindowName> ResolveProgram(string program, IReadOnlyList<ProgramWindow> windows, IEnumerable<OtherProgramConfiguration> programs)
 		{
 			List<OtherProgramEntry> entries = WindowIdentity.EntriesOf(programs, program);
+			entries.InsertRange(entries.Count(entry => !entry.IsByProcess), WindowIdentity.LegacyEntriesOf(programs, program, windows));
+			HashSet<long> hadLegacyTitle = new HashSet<long>();
 			Dictionary<long, WindowName> names = new Dictionary<long, WindowName>();
 			HashSet<OtherProgramEntry> held = new HashSet<OtherProgramEntry>();
 			foreach (ProgramWindow window in windows)
@@ -134,7 +138,12 @@ namespace EveOPreview.Services
 
 				OtherProgramEntry entry = WindowIdentity.SameProgram(binding.Program, program) ? WindowIdentity.EntryOf(binding, entries) : null;
 				this._bindings.Remove(window.Handle);
-				if ((entry != null) && WindowIdentity.Matches(entry, window.Title, window.AppId) && held.Add(entry))
+				if (entry?.IsLegacyTitle == true)
+				{
+					// Not kept here: a title entry that matches the window, one made since, comes first
+					hadLegacyTitle.Add(window.Handle);
+				}
+				else if ((entry != null) && WindowIdentity.Matches(entry, window.Title, window.AppId) && held.Add(entry))
 				{
 					Bind(window, entry);
 				}
@@ -150,7 +159,15 @@ namespace EveOPreview.Services
 					continue;
 				}
 
-				if (!entry.IsByProcess)
+				if (entry.IsLegacyTitle)
+				{
+					// Several programs may have the title on their lists: one window at a time goes by it
+					if (!this._bindings.Values.Any(binding => binding.Entry.IsLegacyTitle && (binding.Name == entry.Name) && !WindowIdentity.SameProgram(binding.Program, program)))
+					{
+						Bind(matching.OrderBy(window => !hadLegacyTitle.Contains(window.Handle)).First(), entry);
+					}
+				}
+				else if (!entry.IsByProcess)
 				{
 					Bind(matching[0], entry);
 				}
@@ -190,7 +207,7 @@ namespace EveOPreview.Services
 		// when a title entry's window stopped matching since its name was worked out
 		public bool IsTitleCurrent(long handle, Func<string> liveTitle)
 		{
-			return !this._bindings.TryGetValue(handle, out Binding binding) || WindowIdentity.TitleContains(liveTitle(), binding.Entry.TitleContains);
+			return !this._bindings.TryGetValue(handle, out Binding binding) || WindowIdentity.TitleMatches(binding.Entry, liveTitle());
 		}
 
 		// The window is gone: its title entry, if it had one, is free

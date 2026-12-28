@@ -48,6 +48,7 @@ namespace EveOPreview.Configuration.Implementation
 					// One entry only can be for the whole program: this configuration's, when it has one
 					record.Entries.AddRange(kept.Entries.Where(entry => !record.Entries.Any(own => (own.IsWholeProgram && entry.IsWholeProgram)
 						|| string.Equals((own.Name ?? "").Trim(), (entry.Name ?? "").Trim(), StringComparison.OrdinalIgnoreCase))).ToList());
+					LegacyWindowTitles.Add(record, kept.LegacyTitles);
 				}
 			}
 

@@ -21,6 +21,8 @@ namespace EveOPreview.Presenters
 	{
 		// The file the config file tab read last, by its rows' FileIndex
 		private IReadOnlyList<CycleGroupConfiguration> _importFileGroups = Array.Empty<CycleGroupConfiguration>();
+		// Its records of other programs, for the titles of their windows that its groups hold
+		private IReadOnlyList<OtherProgramConfiguration> _importFilePrograms = Array.Empty<OtherProgramConfiguration>();
 		private string _importFilePath;
 
 		private void InitImportCycleGroups()
@@ -55,6 +57,7 @@ namespace EveOPreview.Presenters
 			finally
 			{
 				this._importFileGroups = Array.Empty<CycleGroupConfiguration>();
+				this._importFilePrograms = Array.Empty<OtherProgramConfiguration>();
 				this._importFilePath = null;
 			}
 		}
@@ -89,7 +92,7 @@ namespace EveOPreview.Presenters
 				return null;
 			}
 
-			IReadOnlyList<CycleGroupConfiguration> groups = ProfileImportReader.ReadCycleGroups(path, out string refusalReason, out int refusalLine);
+			IReadOnlyList<CycleGroupConfiguration> groups = ProfileImportReader.ReadCycleGroups(path, out string refusalReason, out int refusalLine, out this._importFilePrograms);
 			if (groups == null)
 			{
 				ProfileImportLog.WriteRefusal(path, refusalReason);
@@ -126,6 +129,7 @@ namespace EveOPreview.Presenters
 				List<CycleGroupConfiguration> picked = rows.Where(row => row.FileIndex >= 0 && row.FileIndex < this._importFileGroups.Count)
 					.Select(row => this._importFileGroups[row.FileIndex]).ToList();
 				AddedCycleGroups added = ProfileImportCycleGroups.AddBeside(this.CycleGroups, picked, this.ImportedCycleGroupKeyIsTaken);
+				LegacyWindowTitles.TakeMembers(this._configuration.OtherPrograms, this._importFilePrograms, added.Groups.SelectMany(group => group.ClientsOrder.Keys));
 				foreach ((string group, string key) in added.KeysLeftOff)
 				{
 					(string row, string name) = this.ImportedKeyHolder(key, group);

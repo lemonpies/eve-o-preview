@@ -37,7 +37,7 @@ namespace EveOPreview.Services.Diagnostics
 
 		// The profile's keys that hold the other programs' windows, and the keys of an entry there that name one
 		private static readonly string[] OtherProgramKeys = { "OtherPrograms", "OtherProgramEntries" };
-		private static readonly string[] WindowTexts = { "Name", "TitleContains", "WindowTitle" };
+		private static readonly string[] WindowTexts = { "Name", "TitleContains", "WindowTitle", "LegacyTitles" };
 
 		private const string PerClientPrefix = "PerClient";
 		// Its keys are the active client's titles, and each holds a map of the other clients' places, by title too
@@ -67,7 +67,8 @@ namespace EveOPreview.Services.Diagnostics
 				titles.ForEach(names.AddTitle);
 				foreach (JObject entry in DiagnosticsScrub.WindowEntriesOf(root))
 				{
-					names.AddWindows(entry.Properties().Where(property => DiagnosticsScrub.IsWindowText(property.Name) && (property.Value.Type == JTokenType.String)).Select(property => (string)property.Value));
+					names.AddWindows(entry.Properties().Where(property => DiagnosticsScrub.IsWindowText(property.Name)).SelectMany(property => (property.Value is JArray list) ? list : Enumerable.Repeat(property.Value, 1))
+						.Where(text => text.Type == JTokenType.String).Select(text => (string)text));
 				}
 
 				foreach (JProperty label in root.Properties().Where(property => DiagnosticsScrub.Labels.Contains(property.Name, StringComparer.OrdinalIgnoreCase))
@@ -284,9 +285,9 @@ namespace EveOPreview.Services.Diagnostics
 					var copy = new JObject();
 					foreach (JProperty property in obj.Properties())
 					{
-						copy[property.Name] = (DiagnosticsScrub.IsWindowText(property.Name) && (property.Value.Type == JTokenType.String))
-							? new JValue(names.SwapClient((string)property.Value))
-							: DiagnosticsScrub.ReplaceWindows(property.Value, names);
+						copy[property.Name] = !DiagnosticsScrub.IsWindowText(property.Name) ? DiagnosticsScrub.ReplaceWindows(property.Value, names)
+							: (property.Value is JArray list) ? new JArray(list.Select(item => DiagnosticsScrub.ReplaceWindowText(item, names)))
+							: DiagnosticsScrub.ReplaceWindowText(property.Value, names);
 					}
 
 					return copy;
@@ -295,6 +296,11 @@ namespace EveOPreview.Services.Diagnostics
 				default:
 					return token.DeepClone();
 			}
+		}
+
+		private static JToken ReplaceWindowText(JToken token, DiagnosticsNames names)
+		{
+			return (token.Type == JTokenType.String) ? new JValue(names.SwapClient((string)token)) : DiagnosticsScrub.ReplaceWindows(token, names);
 		}
 
 		private static string Swap(string text, DiagnosticsNames names, Holds holds)
