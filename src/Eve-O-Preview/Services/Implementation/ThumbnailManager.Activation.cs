@@ -556,6 +556,13 @@ namespace EveOPreview.Services
 			// The markers that stay until their client is looked at end here, or, while the client has not taken the foreground yet, at the
 			// thumbnail refresh or the switch away from it, whichever comes first
 			this.KeepFocusMarkersOf(foregroundClientHandle);
+			// The client left hears of it now: back in front before the next refresh, its time in front is a new one
+			if (left.Handle != foregroundClientHandle)
+			{
+				this.KeepFocusMarkersOf(left.Handle);
+			}
+
+			this.WakeGameLogForSwitch();
 			// A preview hidden while its client is in front gets no refresh then
 			if (this._configuration.HideActiveClientThumbnail || this._hideAllPreviews)
 			{
