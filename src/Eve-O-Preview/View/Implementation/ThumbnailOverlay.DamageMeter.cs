@@ -82,16 +82,21 @@ namespace EveOPreview.View
 			var key = (this._damageIncoming, this._damageOutgoing, this._damagePlace, this.ClientSize, this._showBorderWidth);
 			if (this._damageLayout?.Key != key)
 			{
-				int margin = OverlayLayout.IconMargin(this._showBorderWidth);
-				List<string> texts = this.DamageLines().Select(line => line.Text).ToList();
-				// Not the status symbols' Size: the row keeps off this block, which at a large size would leave it no place
-				(float em, Size size) = OverlayLayout.FitDamageText(OverlayLayout.IconSize(this.ClientSize.Height, OverlayLayout.DefaultSizePercent),
-					this.ClientSize.Width - (2 * margin), this.ClientSize.Height - (2 * margin), at => MarkerIcon.MeasureDamage(texts, at));
+				(float em, Size size) = ThumbnailOverlay.FitDamage(this.DamageLines().Select(line => line.Text).ToList(), this.ClientSize, this._showBorderWidth);
 				Rectangle box = OverlayLayout.DamageText(this._damagePlace, size, this.ClientSize.Width, this.ClientSize.Height, this._showBorderWidth);
 				this._damageLayout = (key, box, em);
 			}
 
 			return (this._damageLayout.Value.Box, this._damageLayout.Value.Em);
+		}
+
+		// The lines' em and the block's size on a preview of a size, its border as wide as given (the Dummy preview's block takes its em here too)
+		internal static (float Em, Size Size) FitDamage(IReadOnlyList<string> texts, Size preview, int borderWidth)
+		{
+			int margin = OverlayLayout.IconMargin(borderWidth);
+			// Not the status symbols' Size: the row keeps off this block, which at a large size would leave it no place
+			return OverlayLayout.FitDamageText(OverlayLayout.IconSize(preview.Height, OverlayLayout.DefaultSizePercent),
+				preview.Width - (2 * margin), preview.Height - (2 * margin), at => MarkerIcon.MeasureDamage(texts, at));
 		}
 
 		private void ShowDamageMeter(PaintEventArgs e)

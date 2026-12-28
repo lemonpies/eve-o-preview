@@ -587,7 +587,7 @@ namespace EveOPreview.View.Windowless
 				return;
 			}
 
-			if (this.DrawnScale != 1f && !string.IsNullOrEmpty(this.Text))
+			if ((this.DrawnScale != 1f || this.TextScale != 1f) && !string.IsNullOrEmpty(this.Text))
 			{
 				this.PaintScaled(context, text ?? this.StateInk(), outline);
 				return;

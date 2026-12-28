@@ -16,6 +16,12 @@ namespace EveOPreview.View.Windowless
 		/// </summary>
 		internal float DrawnScale { get; set; } = 1f;
 
+		/// <summary>
+		/// The share of its recorded font size a label's text is drawn at, before DrawnScale (1: as recorded): the DPS meter's lines at a live
+		/// preview's size (NineCellElement.SetOwnScale). Its outline keeps its thickness, as a live preview's does
+		/// </summary>
+		internal float TextScale { get; set; } = 1f;
+
 		// A Dummy preview label painted in its live overlay font, colour and outline thickness (centred in its box so it scales cleanly)
 		private void PaintOverlayLook(PaintContext context, LabelOverlayLook live, Ink? over)
 		{
@@ -31,7 +37,7 @@ namespace EveOPreview.View.Windowless
 		private void PaintScaled(PaintContext context, Ink text, Ink? outline)
 		{
 			Font own = context.Font(this.Font);
-			using (Font font = new Font(own.FontFamily, Math.Max(1f, own.Size * this.DrawnScale), own.Style, own.Unit))
+			using (Font font = new Font(own.FontFamily, Math.Max(1f, own.Size * this.DrawnScale * this.TextScale), own.Style, own.Unit))
 			{
 				this.PaintCentred(context, font, context.Palette[text], outline.HasValue ? context.Palette[outline.Value] : (Color?)null, 1f, LabelElement.FourSides);
 			}

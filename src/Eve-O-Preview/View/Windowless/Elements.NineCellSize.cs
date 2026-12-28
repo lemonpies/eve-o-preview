@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Drawing;
 using System.Linq;
 
@@ -11,6 +12,8 @@ namespace EveOPreview.View.Windowless
 	{
 		private Size? _previewSize;
 		private float _contentScale = 1f;
+		// The parts drawn at a scale of their own on top of the canvas's (SetOwnScale)
+		private readonly Dictionary<Element, float> _ownScales = new Dictionary<Element, float>();
 
 		/// <summary>
 		/// The size of the preview the canvas stands for (the profile's ThumbnailSize), or null: the canvas fills its stage, as the record draws
@@ -27,6 +30,22 @@ namespace EveOPreview.View.Windowless
 					this._previewSize = value;
 					this.Canvas?.LayOut();
 				}
+			}
+		}
+
+		/// <summary>The size of the preview the canvas shows: PreviewSize, or null where that is none or has no width or height.</summary>
+		internal Size? ShownPreview => this._previewSize is Size size && size.Width > 0 && size.Height > 0 ? size : (Size?)null;
+
+		/// <summary>
+		/// Draws a part and its texts at a scale of its recorded size, before the canvas's own (ContentScale): the DPS meter's block at the size
+		/// a live preview gives it; 1: as recorded
+		/// </summary>
+		internal void SetOwnScale(Element part, float scale)
+		{
+			if (this._ownScales.TryGetValue(part, out float now) ? now != scale : scale != 1f)
+			{
+				this._ownScales[part] = scale;
+				this.Canvas?.LayOut();
 			}
 		}
 
@@ -54,7 +73,7 @@ namespace EveOPreview.View.Windowless
 			RectangleF stage = this.Bounds;
 			RectangleF fitted = stage;
 			this._contentScale = 1f;
-			if (this._previewSize is Size size && size.Width > 0 && size.Height > 0 && stage.Width > 0f && stage.Height > 0f)
+			if (this.ShownPreview is Size size && stage.Width > 0f && stage.Height > 0f)
 			{
 				this._contentScale = Math.Min(1f, Math.Min(stage.Width / size.Width, stage.Height / size.Height));
 				float width = Math.Min(stage.Width, size.Width * this._contentScale);
@@ -73,7 +92,7 @@ namespace EveOPreview.View.Windowless
 
 			foreach (Element part in this._order)
 			{
-				NineCellElement.ScalePart(part, this._contentScale);
+				NineCellElement.ScalePart(part, this._contentScale, this._ownScales.TryGetValue(part, out float own) ? own : 1f, this.ShownPreview.HasValue);
 			}
 		}
 
@@ -89,16 +108,23 @@ namespace EveOPreview.View.Windowless
 				guide && !upright ? b.Width * across : b.Width, guide && upright ? b.Height * down : b.Height));
 		}
 
-		// A part and what it holds at the scale, about its top left (Arrange puts it at its place after), its texts drawn at the scale too. A
-		// hidden element is left alone: the pass gave it no new bounds, so it would shrink again each time (shown, it gets a pass of its own)
-		private static void ScalePart(Element part, float scale)
+		// A part and what it holds at the canvas's scale and its own (SetOwnScale), about its top left (Arrange puts it at its place after), its
+		// texts drawn at them too, a symbol's corner marks as thin as a live preview's (live: the canvas shows a preview's size). A hidden
+		// element is left alone: the pass gave it no new bounds, so it would shrink again each time (shown, it gets a pass of its own)
+		private static void ScalePart(Element part, float canvasScale, float ownScale, bool live)
 		{
+			float scale = canvasScale * ownScale;
 			PointF at = part.Bounds.Location;
 			foreach (Element element in part.Descendants().Where(e => e.IsShown))
 			{
 				if (element is LabelElement label)
 				{
-					label.DrawnScale = scale;
+					label.DrawnScale = canvasScale;
+					label.TextScale = ownScale;
+				}
+				else if (element is MarkerSlotElement slot)
+				{
+					slot.ThinsBelowDrawn = live;
 				}
 
 				if (scale != 1f)
