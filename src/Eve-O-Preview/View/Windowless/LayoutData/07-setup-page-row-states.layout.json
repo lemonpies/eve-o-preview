@@ -2,7 +2,7 @@
  "format": 1,
  "page": "07-setup-page-row-states",
  "source": "07-setup-page-row-states.html",
- "sha256": "aece16d5788c6b27862b08c82603c719922ff220120ccfa38f1d46332311ff46",
+ "sha256": "981491fe80e91c7a7f78d9c09e2844e0ce04b70031af0f11ccea05501a4bc3c3",
  "edge": "Edge 159.0.0.0",
  "readings": ["D1", "D2", "D3"],
  "views": [
@@ -5081,27 +5081,27 @@
                       "drawnBy": "ck#1"
                      },
                      {
-                      "name": "span:a4bde3cfa1",
-                      "id": "span:a4bde3cfa1",
+                      "name": "span:493e606f45",
+                      "id": "span:493e606f45",
                       "kind": "Label",
                       "layout": "text",
-                      "box": [573, 203.08, 122.64, 14.58],
+                      "box": [573, 203.08, 80.75, 14.58],
                       "pw": [94, 0.0, 0.0, 0.0],
                       "ph": [0, 0.0, 0.0, 0.0],
                       "tokens": {
                        "text": "RowName"
                       },
                       "text": {
-                       "key": "a4bde3cfa1",
-                       "src": "Minimize to system tray",
-                       "en": "Minimize to system tray",
+                       "key": "493e606f45",
+                       "src": "Start minimized",
+                       "en": "Start minimized",
                        "sample": false,
                        "role": "Body",
                        "lineHeight": 14.59,
                        "lines": [
-                        [573, 202.08, 695.64, 218.08]
+                        [573, 202.08, 653.75, 218.08]
                        ],
-                       "maxContent": 122.64,
+                       "maxContent": 80.75,
                        "ellipsis": false,
                        "whiteSpace": "normal",
                        "align": "start",
@@ -5113,7 +5113,7 @@
                         "weight": 400,
                         "family": "Segoe UI"
                        },
-                       "locale": "Windowless.t.a4bde3cfa1",
+                       "locale": "Windowless.t.493e606f45",
                        "anchor": "left"
                       },
                       "growth": "right"
@@ -5159,27 +5159,27 @@
                       "drawnBy": "ck#2"
                      },
                      {
-                      "name": "span:493e606f45",
-                      "id": "span:493e606f45",
+                      "name": "span:a4bde3cfa1",
+                      "id": "span:a4bde3cfa1",
                       "kind": "Label",
                       "layout": "text",
-                      "box": [573, 223.66, 80.75, 14.58],
+                      "box": [573, 223.66, 122.64, 14.58],
                       "pw": [94, 0.0, 0.0, 0.0],
                       "ph": [0, 0.0, 0.0, 0.0],
                       "tokens": {
                        "text": "RowName"
                       },
                       "text": {
-                       "key": "493e606f45",
-                       "src": "Start minimized",
-                       "en": "Start minimized",
+                       "key": "a4bde3cfa1",
+                       "src": "Minimize to system tray",
+                       "en": "Minimize to system tray",
                        "sample": false,
                        "role": "Body",
                        "lineHeight": 14.59,
                        "lines": [
-                        [573, 222.66, 653.75, 238.66]
+                        [573, 222.66, 695.64, 238.66]
                        ],
-                       "maxContent": 80.75,
+                       "maxContent": 122.64,
                        "ellipsis": false,
                        "whiteSpace": "normal",
                        "align": "start",
@@ -5191,7 +5191,7 @@
                         "weight": 400,
                         "family": "Segoe UI"
                        },
-                       "locale": "Windowless.t.493e606f45",
+                       "locale": "Windowless.t.a4bde3cfa1",
                        "anchor": "left"
                       },
                       "growth": "right"
@@ -8720,27 +8720,27 @@
                       "drawnBy": "ck#1"
                      },
                      {
-                      "name": "span:a4bde3cfa1",
-                      "id": "span:a4bde3cfa1",
+                      "name": "span:493e606f45",
+                      "id": "span:493e606f45",
                       "kind": "Label",
                       "layout": "text",
-                      "box": [573, 203.08, 122.64, 14.58],
+                      "box": [573, 203.08, 80.75, 14.58],
                       "pw": [94, 0.0, 0.0, 0.0],
                       "ph": [0, 0.0, 0.0, 0.0],
                       "tokens": {
                        "text": "RowName"
                       },
                       "text": {
-                       "key": "a4bde3cfa1",
-                       "src": "Minimize to system tray",
-                       "en": "Minimize to system tray",
+                       "key": "493e606f45",
+                       "src": "Start minimized",
+                       "en": "Start minimized",
                        "sample": false,
                        "role": "Body",
                        "lineHeight": 14.59,
                        "lines": [
-                        [573, 202.08, 695.64, 218.08]
+                        [573, 202.08, 653.75, 218.08]
                        ],
-                       "maxContent": 122.64,
+                       "maxContent": 80.75,
                        "ellipsis": false,
                        "whiteSpace": "normal",
                        "align": "start",
@@ -8752,7 +8752,7 @@
                         "weight": 400,
                         "family": "Segoe UI"
                        },
-                       "locale": "Windowless.t.a4bde3cfa1",
+                       "locale": "Windowless.t.493e606f45",
                        "anchor": "left"
                       },
                       "growth": "right"
@@ -8798,27 +8798,27 @@
                       "drawnBy": "ck#2"
                      },
                      {
-                      "name": "span:493e606f45",
-                      "id": "span:493e606f45",
+                      "name": "span:a4bde3cfa1",
+                      "id": "span:a4bde3cfa1",
                       "kind": "Label",
                       "layout": "text",
-                      "box": [573, 223.66, 80.75, 14.58],
+                      "box": [573, 223.66, 122.64, 14.58],
                       "pw": [94, 0.0, 0.0, 0.0],
                       "ph": [0, 0.0, 0.0, 0.0],
                       "tokens": {
                        "text": "RowName"
                       },
                       "text": {
-                       "key": "493e606f45",
-                       "src": "Start minimized",
-                       "en": "Start minimized",
+                       "key": "a4bde3cfa1",
+                       "src": "Minimize to system tray",
+                       "en": "Minimize to system tray",
                        "sample": false,
                        "role": "Body",
                        "lineHeight": 14.59,
                        "lines": [
-                        [573, 222.66, 653.75, 238.66]
+                        [573, 222.66, 695.64, 238.66]
                        ],
-                       "maxContent": 80.75,
+                       "maxContent": 122.64,
                        "ellipsis": false,
                        "whiteSpace": "normal",
                        "align": "start",
@@ -8830,7 +8830,7 @@
                         "weight": 400,
                         "family": "Segoe UI"
                        },
-                       "locale": "Windowless.t.493e606f45",
+                       "locale": "Windowless.t.a4bde3cfa1",
                        "anchor": "left"
                       },
                       "growth": "right"
@@ -12357,27 +12357,27 @@
                       "drawnBy": "ck#1"
                      },
                      {
-                      "name": "span:a4bde3cfa1",
-                      "id": "span:a4bde3cfa1",
+                      "name": "span:493e606f45",
+                      "id": "span:493e606f45",
                       "kind": "Label",
                       "layout": "text",
-                      "box": [655, 203.08, 122.64, 14.58],
+                      "box": [655, 203.08, 80.75, 14.58],
                       "pw": [0, 0.0, 0.0, 0.0],
                       "ph": [0, 0.0, 0.0, 0.0],
                       "tokens": {
                        "text": "RowName"
                       },
                       "text": {
-                       "key": "a4bde3cfa1",
-                       "src": "Minimize to system tray",
-                       "en": "Minimize to system tray",
+                       "key": "493e606f45",
+                       "src": "Start minimized",
+                       "en": "Start minimized",
                        "sample": false,
                        "role": "Body",
                        "lineHeight": 14.59,
                        "lines": [
-                        [655, 202.08, 777.64, 218.08]
+                        [655, 202.08, 735.75, 218.08]
                        ],
-                       "maxContent": 122.64,
+                       "maxContent": 80.75,
                        "ellipsis": false,
                        "whiteSpace": "normal",
                        "align": "start",
@@ -12389,7 +12389,7 @@
                         "weight": 400,
                         "family": "Segoe UI"
                        },
-                       "locale": "Windowless.t.a4bde3cfa1",
+                       "locale": "Windowless.t.493e606f45",
                        "anchor": "left"
                       },
                       "growth": "right"
@@ -12435,27 +12435,27 @@
                       "drawnBy": "ck#2"
                      },
                      {
-                      "name": "span:493e606f45",
-                      "id": "span:493e606f45",
+                      "name": "span:a4bde3cfa1",
+                      "id": "span:a4bde3cfa1",
                       "kind": "Label",
                       "layout": "text",
-                      "box": [655, 223.66, 80.75, 14.58],
+                      "box": [655, 223.66, 122.64, 14.58],
                       "pw": [0, 0.0, 0.0, 0.0],
                       "ph": [0, 0.0, 0.0, 0.0],
                       "tokens": {
                        "text": "RowName"
                       },
                       "text": {
-                       "key": "493e606f45",
-                       "src": "Start minimized",
-                       "en": "Start minimized",
+                       "key": "a4bde3cfa1",
+                       "src": "Minimize to system tray",
+                       "en": "Minimize to system tray",
                        "sample": false,
                        "role": "Body",
                        "lineHeight": 14.59,
                        "lines": [
-                        [655, 222.66, 735.75, 238.66]
+                        [655, 222.66, 777.64, 238.66]
                        ],
-                       "maxContent": 80.75,
+                       "maxContent": 122.64,
                        "ellipsis": false,
                        "whiteSpace": "normal",
                        "align": "start",
@@ -12467,7 +12467,7 @@
                         "weight": 400,
                         "family": "Segoe UI"
                        },
-                       "locale": "Windowless.t.493e606f45",
+                       "locale": "Windowless.t.a4bde3cfa1",
                        "anchor": "left"
                       },
                       "growth": "right"
@@ -15994,27 +15994,27 @@
                       "drawnBy": "ck#1"
                      },
                      {
-                      "name": "span:a4bde3cfa1",
-                      "id": "span:a4bde3cfa1",
+                      "name": "span:493e606f45",
+                      "id": "span:493e606f45",
                       "kind": "Label",
                       "layout": "text",
-                      "box": [655, 203.08, 122.64, 14.58],
+                      "box": [655, 203.08, 80.75, 14.58],
                       "pw": [0, 0.0, 0.0, 0.0],
                       "ph": [0, 0.0, 0.0, 0.0],
                       "tokens": {
                        "text": "RowName"
                       },
                       "text": {
-                       "key": "a4bde3cfa1",
-                       "src": "Minimize to system tray",
-                       "en": "Minimize to system tray",
+                       "key": "493e606f45",
+                       "src": "Start minimized",
+                       "en": "Start minimized",
                        "sample": false,
                        "role": "Body",
                        "lineHeight": 14.59,
                        "lines": [
-                        [655, 202.08, 777.64, 218.08]
+                        [655, 202.08, 735.75, 218.08]
                        ],
-                       "maxContent": 122.64,
+                       "maxContent": 80.75,
                        "ellipsis": false,
                        "whiteSpace": "normal",
                        "align": "start",
@@ -16026,7 +16026,7 @@
                         "weight": 400,
                         "family": "Segoe UI"
                        },
-                       "locale": "Windowless.t.a4bde3cfa1",
+                       "locale": "Windowless.t.493e606f45",
                        "anchor": "left"
                       },
                       "growth": "right"
@@ -16072,27 +16072,27 @@
                       "drawnBy": "ck#2"
                      },
                      {
-                      "name": "span:493e606f45",
-                      "id": "span:493e606f45",
+                      "name": "span:a4bde3cfa1",
+                      "id": "span:a4bde3cfa1",
                       "kind": "Label",
                       "layout": "text",
-                      "box": [655, 223.66, 80.75, 14.58],
+                      "box": [655, 223.66, 122.64, 14.58],
                       "pw": [0, 0.0, 0.0, 0.0],
                       "ph": [0, 0.0, 0.0, 0.0],
                       "tokens": {
                        "text": "RowName"
                       },
                       "text": {
-                       "key": "493e606f45",
-                       "src": "Start minimized",
-                       "en": "Start minimized",
+                       "key": "a4bde3cfa1",
+                       "src": "Minimize to system tray",
+                       "en": "Minimize to system tray",
                        "sample": false,
                        "role": "Body",
                        "lineHeight": 14.59,
                        "lines": [
-                        [655, 222.66, 735.75, 238.66]
+                        [655, 222.66, 777.64, 238.66]
                        ],
-                       "maxContent": 80.75,
+                       "maxContent": 122.64,
                        "ellipsis": false,
                        "whiteSpace": "normal",
                        "align": "start",
@@ -16104,7 +16104,7 @@
                         "weight": 400,
                         "family": "Segoe UI"
                        },
-                       "locale": "Windowless.t.493e606f45",
+                       "locale": "Windowless.t.a4bde3cfa1",
                        "anchor": "left"
                       },
                       "growth": "right"

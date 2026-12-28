@@ -660,7 +660,8 @@ namespace EveOPreview.View.Windowless
 		}
 
 		// The keycap and words as one group in the middle, 5 px apart; with a key set the group ends before the "×". A group wider than the room
-		// starts at the inset and its words are cut
+		// starts at the inset and its words are cut. Words that fit stand where the layout puts an unset specimen's (LayoutText.Draw), not on the
+		// next whole px, so boxes under each other match whichever specimen they were drawn from
 		private void PaintWords(PaintContext context, string shown, Ink ink)
 		{
 			RectangleF b = this.Bounds;
@@ -669,7 +670,15 @@ namespace EveOPreview.View.Windowless
 			float left = Math.Max(b.Left + Inset, b.Left + ((b.Width - KeycapSize - words) / 2f));
 			RectangleF keycap = new RectangleF(left, b.Top + ((b.Height - KeycapSize) / 2f), KeycapSize, KeycapSize);
 			context.Icon(IconName.Keycap, keycap, ink);
-			context.Text(shown, FontRole.Body, ink, new RectangleF(keycap.Right + KeycapGap, b.Top, Math.Max(0f, right - keycap.Right - KeycapGap), b.Height), true);
+			float textLeft = keycap.Right + KeycapGap;
+			if (textLeft + words - KeycapGap <= right)
+			{
+				float line = context.LineBox(FontRole.Body, 1.15f);
+				MockupText.DrawLine(context.Graphics, shown, context.Font(FontRole.Body), context.Palette[ink], textLeft * context.Scale, (b.Top * context.Scale) + (((b.Height * context.Scale) - line) / 2f), line);
+				return;
+			}
+
+			context.Text(shown, FontRole.Body, ink, new RectangleF(textLeft, b.Top, Math.Max(0f, right - textLeft), b.Height), true);
 		}
 
 		// A key cell (.hk-cell, GridCell): the key at its left in the small font, the "×" (KeyClearElement) at its right; unset, its words centred;

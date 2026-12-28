@@ -122,8 +122,8 @@ namespace EveOPreview.View
 			});
 			page.ThemeChanged = index => this.RunAfterClick(() => this.ThemeEdited(SetupPage.Themes[index]));
 			page.AlwaysOnTopChanged = this.AlwaysOnTopEdited;
-			page.MinimizeToTrayChanged = on => this.MinimizeToTray = on;
 			page.StartMinimizedChanged = on => this.StartMinimized = on;
+			page.MinimizeToTrayChanged = on => this.MinimizeToTray = on;
 			page.MinimizeInsteadOfClosingChanged = on => this.MinimizeInsteadOfClosing = on;
 			page.CheckForUpdatesChanged = this.CheckForUpdatesEdited;
 			page.CaptionBarChanged = index =>
@@ -171,8 +171,8 @@ namespace EveOPreview.View
 
 				page.ThemeValue = SetupPage.Themes.ToList().IndexOf(this._currentTheme);
 				page.AlwaysOnTopValue = this.TopMost;
-				page.MinimizeToTrayValue = this._minimizeToTray;
 				page.StartMinimizedValue = this._startMinimized;
+				page.MinimizeToTrayValue = this._minimizeToTray;
 				page.MinimizeInsteadOfClosingValue = this._minimizeInsteadOfClosing;
 				page.CheckForUpdatesValue = this._checkForUpdates;
 				page.CaptionBarValue = SetupPage.CaptionBarStyles.ToList().IndexOf(this._captionOnClientsStyle);
