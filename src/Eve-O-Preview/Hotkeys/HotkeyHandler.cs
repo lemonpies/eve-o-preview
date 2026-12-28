@@ -562,6 +562,12 @@ namespace EveOPreview.UI.Hotkeys
 
 			HotkeyHandler.NoteMousePress(this, "acted on");
 
+			// Before the action switches: the key's release would reach the client switched to
+			if (asExtra)
+			{
+				KeyboardReleaseHook.Arm(this.KeyCode, Environment.TickCount64);
+			}
+
 			// Fire the event if we can
 			HandledEventArgs handledEventArgs = new HandledEventArgs(false);
 			this.Pressed?.Invoke(this, handledEventArgs);
