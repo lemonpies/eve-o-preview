@@ -67,7 +67,7 @@ namespace EveOPreview.UI.Hotkeys
 		// Brings the extra registrations in line with the registered hotkeys, the setting and the hold
 		public static void ReconcileExtras()
 		{
-			if ((HotkeyHandler._batchDepth > 0) || (!HotkeyHandler._takeHeldModifiers && (HotkeyHandler._extras.Count == 0)))
+			if ((HotkeyHandler._batchDepth > 0) || (!HotkeyHandler._takeHeldModifiers && (HotkeyHandler._extras.Count == 0) && !KeyboardReleaseHook.IsWanted))
 			{
 				return;
 			}
@@ -91,6 +91,15 @@ namespace EveOPreview.UI.Hotkeys
 				extra.Owner = pair.Value;
 				HotkeyHandler.ApplyExtraHold(pair.Key, extra);
 			}
+
+			HotkeyHandler.WatchReleases();
+		}
+
+		// Only a key with an extra combination registered now can send the press KeyboardReleaseHook waits for: with the setting off, no
+		// keyboard hotkey of a cycle group, or the hotkeys held back, there is none and the hook goes
+		private static void WatchReleases()
+		{
+			KeyboardReleaseHook.Watch(HotkeyHandler._extras.Where(pair => pair.Value.IsOn).Select(pair => pair.Key));
 		}
 
 		internal static HotkeyHandler ExtraOwnerOf(Keys combination)
@@ -105,6 +114,7 @@ namespace EveOPreview.UI.Hotkeys
 			HotkeyHandler._reserved = new HashSet<Keys>();
 			HotkeyHandler._takeHeldModifiers = false;
 			HotkeyHandler._batchDepth = 0;
+			HotkeyHandler.WatchReleases();
 		}
 
 		private static Dictionary<Keys, HotkeyHandler> WantedExtras()
@@ -212,6 +222,8 @@ namespace EveOPreview.UI.Hotkeys
 			{
 				HotkeyHandler.ApplyExtraHold(pair.Key, pair.Value);
 			}
+
+			HotkeyHandler.WatchReleases();
 		}
 
 		// Handler owning the extra registration with this id, or null
