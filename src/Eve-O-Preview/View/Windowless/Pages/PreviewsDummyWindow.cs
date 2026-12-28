@@ -80,21 +80,13 @@ namespace EveOPreview.View.Windowless.Pages
 		/// The size of the player's previews (the profile's ThumbnailSize) the canvas shows itself at, in the middle of the box the record draws
 		/// it in, or of a larger one the window grows for (FitStage), and scaled down where that is still smaller (NineCellElement.PreviewSize),
 		/// its symbols and the DPS meter's lines as large as a live preview of that size draws them; null (a drawn state built alone): the box,
-		/// its symbols and those lines as drawn
+		/// its symbols and those lines as drawn. A shown window takes sizes set in quick succession at most one every ResizeMilliseconds, the
+		/// last one always (AskSize); this is the one last set
 		/// </summary>
 		internal Size? ThumbnailSize
 		{
-			get => this._canvas?.PreviewSize;
-			set
-			{
-				if (this._canvas != null && this._canvas.PreviewSize != value)
-				{
-					this._canvas.PreviewSize = value;
-					this.FitStage();
-					this.ApplyMarkerScale();
-					this.ApplyDamageScale();
-				}
-			}
+			get => this._askedSize;
+			set => this.AskSize(value);
 		}
 
 		/// <summary>The Active client border box, or null in a drawn state whose record draws none.</summary>
@@ -162,13 +154,17 @@ namespace EveOPreview.View.Windowless.Pages
 
 		/// <summary>
 		/// Scales the Dummy preview's status marker symbols to the given size percentage (75–600%): of the size a live preview as large as
-		/// ThumbnailSize gives them, or of their drawn size while none is set
+		/// ThumbnailSize gives them, or of their drawn size while none is set. The percentage they have already lays nothing out: the page gives
+		/// it again with each of its edits
 		/// </summary>
 		internal void SetMarkerSizePercent(int percent)
 		{
 			int clamped = Math.Max(OverlayLayout.MinSizePercent, Math.Min(OverlayLayout.MaxSizePercent, percent));
-			this._markerSizePercent = clamped;
-			this.ApplyMarkerScale();
+			if (this._markerSizePercent != clamped)
+			{
+				this._markerSizePercent = clamped;
+				this.ApplyMarkerScale();
+			}
 		}
 
 		/// <summary>The DPS meter's lines in the player's colours: the incoming line (.dps-in) and the outgoing one (.dps-out), in either theme.</summary>
@@ -219,10 +215,20 @@ namespace EveOPreview.View.Windowless.Pages
 		internal const string DamageInLine = "dps-in";
 		internal const string DamageOutLine = "dps-out";
 
-		/// <summary>Updates a Dummy preview label's live font, colour, outline colour and outline size, resizing its box to fit.</summary>
+		/// <summary>
+		/// Updates a Dummy preview label's live font, colour, outline colour and outline size, resizing its box to fit. The look it has already
+		/// lays nothing out: the page gives it again with each of its edits
+		/// </summary>
 		internal void SetLabelLook(string partName, Font font, Color fore, Color outline, int outlineSize)
 		{
 			if (font == null || !this.Built.Elements.TryGetValue(partName, out Element element) || !(element is LabelElement label))
+			{
+				return;
+			}
+
+			// The same font object, not an equal one: the label paints with the one it holds
+			if (label.OverlayLook is LabelElement.LabelOverlayLook shown && ReferenceEquals(shown.Font, font) && shown.Fore == fore
+				&& shown.Outline == outline && shown.OutlineSize == outlineSize)
 			{
 				return;
 			}
@@ -284,22 +290,27 @@ namespace EveOPreview.View.Windowless.Pages
 			: this._markerSizePercent / 100f;
 
 		// The DPS meter's block at the em a live preview of ThumbnailSize gives its lines (its border at rest, 1 px), or as recorded while no
-		// size is set; a drawn state without the block has nothing to scale
-		private void ApplyDamageScale()
+		// size is set; a drawn state without the block (no texts: DamageTexts) has nothing to scale
+		private void ApplyDamageScale(List<string> texts)
 		{
-			if (!this.Built.Elements.TryGetValue(DamageInLine, out Element incoming) || !this.Built.Elements.TryGetValue(DamageOutLine, out Element outgoing))
+			if (texts.Count == 0)
 			{
 				return;
 			}
 
-			LabelElement[] lines = { (LabelElement)incoming, (LabelElement)outgoing };
-			float scale = 1f;
-			if (this._canvas.ShownPreview is Size preview)
-			{
-				scale = ThumbnailOverlay.FitDamage(lines.Select(l => l.Text).ToList(), preview, 1).Em / EngineFonts.SizePx(lines[0].Font);
-			}
-
+			LabelElement incoming = (LabelElement)this.Built.Elements[DamageInLine];
+			float scale = this._canvas.ShownPreview is Size preview
+				? ThumbnailOverlay.FitDamage(texts, preview, 1).Em / EngineFonts.SizePx(incoming.Font)
+				: 1f;
 			this._canvas.SetOwnScale(incoming.Parent, scale);
+		}
+
+		// The texts of the DPS meter's two lines; none in a drawn state without the block
+		private List<string> DamageTexts()
+		{
+			return this.Built.Elements.TryGetValue(DamageInLine, out Element incoming) && this.Built.Elements.TryGetValue(DamageOutLine, out Element outgoing)
+				? new List<string> { incoming.Text, outgoing.Text }
+				: new List<string>();
 		}
 
 		// Scales every marker slot in the symbol block (and its inner icon) from its recorded size by MarkerScale
@@ -511,6 +522,7 @@ namespace EveOPreview.View.Windowless.Pages
 			// the pulse runs only while the window shows, and goes with it
 			this.Canvas.VisibleChanged += (sender, e) => this.ShowPulse();
 			this.Canvas.Disposed += (sender, e) => this.StopPulse();
+			this.Canvas.Disposed += (sender, e) => this.StopResize();
 		}
 
 		// A status's bleed look and pulse: the window's live one, else the fresh profile's at its pulse's top (the drawn states')
