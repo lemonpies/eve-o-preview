@@ -172,8 +172,7 @@ namespace EveOPreview.View.Windowless.Pages
 			IReadOnlyList<string> shown = this.Rows.Keys;
 			string chosen = title != null && shown.Contains(title) ? title : shown.FirstOrDefault();
 			this.Quietly(() => this.Rows.SelectedKey = chosen);
-			this.Canvas.FlushLayout();
-			this.WireRows();
+			this.LayOutAndWire();
 		}
 
 		/// <summary>Opens Add application…'s menu, as a click on the button does (a settings-search hit).</summary>
@@ -322,8 +321,21 @@ namespace EveOPreview.View.Windowless.Pages
 				}
 			});
 			this.ShowEmpty(this.Entries.Count == 0 ? CharactersPage.NoCharactersRow : shown.Count == 0 ? CharactersPage.NoMatchRow : null);
+			this.LayOutAndWire();
+		}
+
+		// Whether the rows were wired since LayOutAndWire last asked
+		private bool _rowsWired;
+
+		// The due pass run now, which wires the rows as it ends (CanvasLaidOut); with none due (the same rows, other values) they are wired here
+		private void LayOutAndWire()
+		{
+			this._rowsWired = false;
 			this.Canvas.FlushLayout();
-			this.WireRows();
+			if (!this._rowsWired)
+			{
+				this.WireRows();
+			}
 		}
 
 		// A row: its key, its name (shown from its first layout), its kind (offline) and its statuses: its badge, and the App tag on an
@@ -348,17 +360,29 @@ namespace EveOPreview.View.Windowless.Pages
 				return;
 			}
 
+			this._rowsWired = true;
+			// Every row's name is read before any row changes: the read runs a due pass, and a row's change (its gear's mark shown or hidden)
+			// makes one due, so reading and changing row by row ran a pass for each row
+			List<(string Node, string Name)> renamed = new List<(string Node, string Name)>();
+			foreach (string title in this.Rows.Keys)
+			{
+				LabelElement name = this.NameLabel(title);
+				if (name != null && this._byTitle.TryGetValue(title, out CharacterEntry entry) && name.Text != entry.Name)
+				{
+					renamed.Add((name.Name, entry.Name));
+				}
+			}
+
+			foreach ((string node, string name) in renamed)
+			{
+				this.Canvas.SetNodeText(node, name);
+			}
+
 			foreach (string title in this.Rows.Keys)
 			{
 				if (!this._byTitle.TryGetValue(title, out CharacterEntry entry) || this.Rows.RowOf(title) == null)
 				{
 					continue;
-				}
-
-				LabelElement name = this.NameLabel(title);
-				if (name != null && name.Text != entry.Name)
-				{
-					this.Canvas.SetNodeText(name.Name, entry.Name);
 				}
 
 				this.Quietly(() => this.FillRow(title, entry));
