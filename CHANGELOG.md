@@ -1,3 +1,5 @@
 # EVE-O Preview Changelog
 
-The changes of each release, from 9.0 on. There is no 9.x release yet.
+## 9.0.0
+
+Initial 9.0.0 release. Detailed release changelogs follow from 9.0.1 onward.

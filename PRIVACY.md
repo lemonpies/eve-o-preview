@@ -1,6 +1,6 @@
 # EVE-O-Preview privacy notice
 
-Last updated: 26 December 2026. Applies to version 9.0.0.
+Last updated: 28 December 2026. Applies to version 9.0.0.
 
 ### Does EVE-O-Preview ask users to log in anywhere, or does it gather data on its users?
 
@@ -63,7 +63,7 @@ Older versions kept everything, character names included, in one `EVE-O-Preview.
 
 4: Debug logs: only while debug mode is enabled. They hold character names, window titles, labels and process IDs.
 
-5: Snapshots and diagnostics zips: only when you ask for one. A zip goes in the folder you choose, and holds the active profile, the app settings, the logs, any crash file and a few facts about your PC, such as its Windows build and monitors. They stay on your PC until you choose to share them, so look at them first.
+5: Snapshots and diagnostics zips: only when you ask for one. A zip goes in the folder you choose, and holds the active profile, the app settings, the logs, any crash file and a few facts about your PC, such as its Windows build and monitors. By default, a diagnostics zip leaves out character names, account names, window titles and your Windows user path unless you tick the option to include them. They stay on your PC until you choose to share them, so look at them first.
 
 6: Crash file: written only when EVE-O-Preview crashes, also with debug mode off. It holds the error and the last events before it, and may contain window titles, character names and file paths. It stays on your PC and is never sent automatically. The Linux build also notes window-switching problems in this file.
 
