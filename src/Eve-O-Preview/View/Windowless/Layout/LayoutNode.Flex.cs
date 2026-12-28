@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Drawing;
 using System.Linq;
 
 namespace EveOPreview.View.Windowless.Layout
@@ -735,8 +736,15 @@ namespace EveOPreview.View.Windowless.Layout
 
 		protected override void AdjustNeeds(LayoutPass pass, bool horizontal)
 		{
+			bool grown = pass.GrownSizes.TryGetValue(this.Name, out SizeF size);
+			if (horizontal && grown)
+			{
+				this.Widen(size.Width);
+			}
+
 			if (!horizontal)
 			{
+				this.NeedH = grown ? Math.Max(this.NeedH, size.Height) : this.NeedH;
 				this.MinH = this.InsetStart(false) + this.InsetEnd(false);
 			}
 		}

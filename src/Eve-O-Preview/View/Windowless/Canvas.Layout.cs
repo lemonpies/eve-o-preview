@@ -277,6 +277,23 @@ namespace EveOPreview.View.Windowless
 			this.LayOut();
 		}
 
+		// The box grown past its drawn size, by its node name, and the most the window may take for it (GrowBox); null: none
+		private (string Node, SizeF Size, SizeF Window)? _grownBox;
+
+		/// <summary>
+		/// Gives 02's Dummy canvas a size past its drawn one, and the window as much more: what stands under it moves down. window is the most a
+		/// window laid out at its own size may take for it, in place of the ceiling where that is less; null: the drawn size and the ceiling again
+		/// </summary>
+		internal void GrowBox(string node, (SizeF Size, SizeF Window)? grown)
+		{
+			(string, SizeF, SizeF)? box = grown.HasValue ? (node, grown.Value.Size, grown.Value.Window) : ((string, SizeF, SizeF)?)null;
+			if (this._grownBox != box)
+			{
+				this._grownBox = box;
+				this.LayOut();
+			}
+		}
+
 		/// <summary>Lays the canvas's elements out from a view's data (PageFromData calls it once the tree is built).</summary>
 		public void UseLayout(ViewData view, LayoutTexts texts, IReadOnlyDictionary<Element, LayoutLink> links)
 		{
@@ -322,6 +339,7 @@ namespace EveOPreview.View.Windowless
 			this._links.Clear();
 			this._afterLayout.Clear();
 			this._rowCounts.Clear();
+			this._grownBox = null;
 			this._slotValues.Clear();
 			this._nodeTexts.Clear();
 			this._nodeNames.Clear();
@@ -519,6 +537,13 @@ namespace EveOPreview.View.Windowless
 				pass.RowCounts[rows.Key] = rows.Value;
 			}
 
+			SizeF ceiling = new SizeF(LayoutPass.CeilingWidth, LayoutPass.CeilingHeight);
+			if (this._grownBox is (string node, SizeF size, SizeF window))
+			{
+				pass.GrownSizes[node] = size;
+				ceiling = new SizeF(Math.Max(ceiling.Width, window.Width), Math.Max(ceiling.Height, window.Height));
+			}
+
 			if (this.WideForm != null)
 			{
 				SizeF? own = this.LayoutWindow != null ? WindowSizes.Of(this.LayoutWindow, this._language) : null;
@@ -539,7 +564,7 @@ namespace EveOPreview.View.Windowless
 				// A run-time text the table's width can't hold (an unbreakable name in 06's Reset dialog) widens the window, up to the ceiling
 				// (it was cut at the table's width)
 				float tableWidth = width;
-				width = Math.Min(Math.Max(width, pass.MeasureWidth()), Math.Max(view.Size.Width, LayoutPass.CeilingWidth));
+				width = Math.Min(Math.Max(width, pass.MeasureWidth()), Math.Max(view.Size.Width, ceiling.Width));
 				if (this.LayoutWindow != null && width > tableWidth + 0.01f)
 				{
 					// The texts that took a second line at the table's width may fit on one at the wider width (the batch-2 review's note 1)
@@ -548,7 +573,7 @@ namespace EveOPreview.View.Windowless
 
 				// Its height as the solver gives it: a body that scrolls past the ceiling stops the window there (review F1)
 				// and where the screen has less room than the ceiling, there
-				pass.Ceiling = Math.Min(LayoutPass.CeilingHeight, this.RoomOnScreen?.Invoke() ?? LayoutPass.CeilingHeight);
+				pass.Ceiling = Math.Min(ceiling.Height, this.RoomOnScreen?.Invoke() ?? ceiling.Height);
 				height = pass.WindowHeight(width, pass.Ceiling);
 			}
 			else

@@ -78,8 +78,9 @@ namespace EveOPreview.View.Windowless.Pages
 
 		/// <summary>
 		/// The size of the player's previews (the profile's ThumbnailSize) the canvas shows itself at, in the middle of the box the record draws
-		/// it in and scaled down where it is larger (NineCellElement.PreviewSize), its symbols and the DPS meter's lines as large as a live
-		/// preview of that size draws them; null (a drawn state built alone): the box, its symbols and those lines as drawn
+		/// it in, or of a larger one the window grows for (FitStage), and scaled down where that is still smaller (NineCellElement.PreviewSize),
+		/// its symbols and the DPS meter's lines as large as a live preview of that size draws them; null (a drawn state built alone): the box,
+		/// its symbols and those lines as drawn
 		/// </summary>
 		internal Size? ThumbnailSize
 		{
@@ -89,6 +90,7 @@ namespace EveOPreview.View.Windowless.Pages
 				if (this._canvas != null && this._canvas.PreviewSize != value)
 				{
 					this._canvas.PreviewSize = value;
+					this.FitStage();
 					this.ApplyMarkerScale();
 					this.ApplyDamageScale();
 				}
@@ -502,6 +504,9 @@ namespace EveOPreview.View.Windowless.Pages
 			// The "×" is icon-only: named for a screen reader in the window's language (row bbfa773e5a, the names for icon-only elements,
 			// 2026-12-07), as the page's other dialogs name theirs (PreviewsDialog)
 			this._closeXButton.ScreenReaderName = ProfilesPage.Row("bbfa773e5a", this.Canvas.Language);
+
+			// On a screen of another scale the window has another room for the canvas; it opens at the scale of the window beside it (PreviewsTabs.ShowDummyBeside)
+			this.Canvas.ScaleChanged += (sender, e) => this.FitStage();
 
 			// the pulse runs only while the window shows, and goes with it
 			this.Canvas.VisibleChanged += (sender, e) => this.ShowPulse();

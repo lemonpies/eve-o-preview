@@ -163,6 +163,12 @@ namespace EveOPreview.View.Windowless.Layout
 
 		internal int? RowCountOf(string node) => !this._withoutRows && this.RowCounts.TryGetValue(node, out int rows) ? rows : (int?)null;
 
+		/// <summary>
+		/// The size 02's Dummy canvas is asked to have past its drawn one, by its node name (Canvas.GrowBox): it needs that much, so the window
+		/// grows round it and what stands under it moves down (ScalingCanvasNode)
+		/// </summary>
+		public Dictionary<string, SizeF> GrownSizes { get; } = new Dictionary<string, SizeF>();
+
 		// While the view is measured as drawn, without the rows its lists were told (Arrange's least height)
 		private bool _withoutRows;
 
