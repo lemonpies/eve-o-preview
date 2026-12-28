@@ -282,13 +282,21 @@ namespace EveOPreview.Presenters
 			return LocalizationExtensions.Format(LocalizationExtensions.GetString("MainForm.ContentTabControl.ProfilesTabPage." + name, english), english, args);
 		}
 
+		private const string GenericProfileNameEnglish = "Profile {0}";
+
+		// A name left empty is the next free generic one, as a new cycle group's (CreateCycleGroupAsking); Cancel (null) makes no profile
 		private async void CreateProfile()
 		{
 			int loads = this._profileLoads;
 			string name = this.View.PromptForProfileName();
-			if (string.IsNullOrWhiteSpace(name) || (loads != this._profileLoads))
+			if ((name == null) || (loads != this._profileLoads))
 			{
 				return;
+			}
+
+			if (string.IsNullOrWhiteSpace(name))
+			{
+				name = this.NextFreeGenericProfileName();
 			}
 
 			if (!this._configurationStorage.CreateProfile(name))
@@ -298,6 +306,22 @@ namespace EveOPreview.Presenters
 			}
 
 			await this.FinalizeNewProfileSwitch(name);
+		}
+
+		// "Profile N" by the lowest N no profile is called, in any case (a profile is a file, and Windows' file names ignore case)
+		private string NextFreeGenericProfileName()
+		{
+			HashSet<string> taken = new HashSet<string>(this._configurationStorage.GetProfileNames(), StringComparer.OrdinalIgnoreCase);
+			int number = 1;
+			string name;
+			do
+			{
+				name = MainFormPresenter.ProfilesTabText("GenericProfileName", MainFormPresenter.GenericProfileNameEnglish, number);
+				number++;
+			}
+			while (taken.Contains(name));
+
+			return name;
 		}
 
 		// The copy is added to the list and selected there; the active profile stays the active one, and Activate switches when the player wants to

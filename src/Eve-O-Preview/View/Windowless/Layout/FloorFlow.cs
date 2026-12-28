@@ -108,7 +108,37 @@ namespace EveOPreview.View.Windowless.Layout
 				FloorFlow.Move(node, 0f, y - node.Box.Y);
 			}
 
+			FloorFlow.FollowProbe(parent, node, index);
 			FloorFlow.Up(parent);
+		}
+
+		// A box put in moves with the box before it as the window grows (first in its parent: with the parent). Its own probe is its own view's:
+		// kept, extra height would open as a gap round the box, and a growing table before it would get only a part of it (FlexNode.ExtraWeights)
+		private static void FollowProbe(ElementData parent, ElementData node, int index)
+		{
+			bool column = FloorFlow.IsColumn(parent);
+			if (!column && !FloorFlow.IsRow(parent))
+			{
+				return;
+			}
+
+			int at = column ? 1 : 0;
+			float[] Probe(ElementData box) => (column ? box.ProbeH : box.ProbeW) ?? new float[4];
+			ElementData before = parent.Children.Take(index).LastOrDefault(c => !c.IsAbsolute);
+			float follow = (before == null ? Probe(parent)[at] : Probe(before)[at] + Probe(before)[at + 2]) - Probe(node)[at];
+			foreach (ElementData box in node.Descendants())
+			{
+				float[] moved = Probe(box).ToArray();
+				moved[at] += follow;
+				if (column)
+				{
+					box.ProbeH = moved;
+				}
+				else
+				{
+					box.ProbeW = moved;
+				}
+			}
 		}
 
 		// The boxes from a changed one up to the root laid out again, as far as their sizes change
