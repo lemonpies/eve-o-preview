@@ -25,22 +25,32 @@ namespace EveOPreview.View
 		}
 
 		// How far that bleed has faded, 0 (all of it) to 1: above 0 only for an ending one, by its kind's linger and fade (FadeOf), the times
-		// of its symbol. The glow window's pulse goes on through both, as the symbol's does
+		// of its symbol, and for one renewed while it ended, on its way back. The glow window's pulse goes on through all, as the symbol's does
 		internal double BleedFade
 		{
 			get
 			{
 				MarkerSlot? top = this.TopBleedSlot();
-				return (top.HasValue && top.Value.IsEnding) ? ThumbnailOverlay.FadeOf(top.Value.Kind, top.Value.EndedAt, this.Clock()) : 0.0;
+				return top.HasValue ? this.BleedFadeOf(top.Value, this.Clock()) : 0.0;
 			}
 		}
 
-		// Called at each step of the fade timer while a bleed ends, its last step included: the preview dims its glow window or closes it
+		private double BleedFadeOf(MarkerSlot bleed, DateTime now)
+		{
+			double back = (bleed.Kind == this._returningBleed) ? this._bleedReturn.FadeAt(now) : 0.0;
+			return bleed.IsEnding ? 1.0 - ((1.0 - back) * (1.0 - ThumbnailOverlay.FadeOf(bleed.Kind, bleed.EndedAt, now))) : back;
+		}
+
+		// Called at each step of the fade timer while a bleed ends or comes back, its last step included: the preview dims its glow window or closes it
 		internal Action BleedFaded { get; set; }
 
-		// The bleed that ends with a linger and a fade, only of the kinds that have the focus ending (HasFocusEnding); every other bleed
-		// ends at once, and so does this one when a live bleed takes its place
+		// The bleed that ends with a fade, only of the kinds that have the focus or the combat ending (HasFocusEnding, HasCombatEnding); every
+		// other bleed ends at once, and so does this one when a live bleed of another kind takes its place
 		private MarkerSlot? _endingBleed;
+
+		// The bleed renewed while it ended, and its way back. Its own and not its slot's: the symbol fades also where another bleed hid this one
+		private GameLogMarkerKind _returningBleed;
+		private FadeReturn _bleedReturn;
 
 		// None while the Status markers switch is off; the live bleed first, then the one that ends, while its Bleed box is ticked
 		private MarkerSlot? TopBleedSlot()
@@ -64,14 +74,21 @@ namespace EveOPreview.View
 		// After the slots changed: what becomes of the bleed they showed before
 		private void EndBleed(MarkerSlot? before, DateTime now)
 		{
-			if (this.LiveBleedSlot(now).HasValue)
+			MarkerSlot? live = this.LiveBleedSlot(now);
+			if (live.HasValue)
 			{
+				if (this._endingBleed.HasValue && (this._endingBleed.Value.Kind == live.Value.Kind))
+				{
+					this._bleedReturn = this.StartReturn(this.BleedFadeOf(this._endingBleed.Value, now), now);
+					this._returningBleed = live.Value.Kind;
+				}
+
 				this._endingBleed = null;
 			}
 			else if (before.HasValue)
 			{
 				MarkerSlot ended = before.Value;
-				this._endingBleed = ThumbnailOverlay.HasFocusEnding(ended.Kind) ? ended.AsEnding((ended.End <= now) ? ended.End : now) : (MarkerSlot?)null;
+				this._endingBleed = (ThumbnailOverlay.HasFocusEnding(ended.Kind) || ThumbnailOverlay.HasCombatEnding(ended.Kind)) ? ended.AsEnding((ended.End <= now) ? ended.End : now) : (MarkerSlot?)null;
 			}
 
 			this.DropEndedBleed(now);

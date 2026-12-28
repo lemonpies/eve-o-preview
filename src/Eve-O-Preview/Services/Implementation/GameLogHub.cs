@@ -32,12 +32,8 @@ namespace EveOPreview.Services.Implementation
 		// The lives of design 4
 		public static readonly TimeSpan BountyTicksLife = TimeSpan.FromSeconds(10);
 
-		// The life of Aggression: a constant and no setting (the design rule, 2026-11-21). The value is the default of the Alerts and
-		// markers card's AgressionSeconds, which went with the card
-		public static readonly TimeSpan AggressionLife = TimeSpan.FromSeconds(60);
-
-		// Taking damage is a status effect (the page spec): its bleed lasts this long after the last hit that renewed it
-		public static readonly TimeSpan UnderFireLife = TimeSpan.FromSeconds(10);
+		// Taking damage is a status effect (the page spec): it lasts this long after the last hit that renewed it, then fades
+		public static readonly TimeSpan UnderFireLife = TimeSpan.FromSeconds(5.5);
 
 		// the until-focus markers end by their client being looked at, not on a clock (IsUntilFocus), by the design rule of 2026-11-22.
 		// One that fires while its client is in the back stays until that client is in front; one that fires while it is in front shows
@@ -321,9 +317,9 @@ namespace EveOPreview.Services.Implementation
 		}
 
 		// The markers that end by their client being looked at, not on a clock; Disconnected ends with the client's next line too (Take).
-		// Ratting idle is not one: it is a condition (no bounty tick for
-		// a while), so a look at the client must not end it. It keeps its own clock and ends with the next tick. The Decloak effect's bleed
-		// ends by this same rule as the Decloak marker
+		// Ratting idle is not one: it is a condition (no bounty tick for a while), so a look at the client must not end it. It keeps its
+		// own clock and ends with the next tick. The Decloak effect's bleed ends by this same rule as the Decloak marker. Aggression (a
+		// dock or a jump refused) has no clock either by design, and a jump still ends it (EndedByNewSystem)
 		public static bool IsUntilFocus(GameLogMarkerKind kind)
 		{
 			switch (kind)
@@ -335,6 +331,7 @@ namespace EveOPreview.Services.Implementation
 				case GameLogMarkerKind.OutOfAmmo:
 				case GameLogMarkerKind.InviteFleet:
 				case GameLogMarkerKind.InviteConversation:
+				case GameLogMarkerKind.Aggression:
 					return true;
 				default:
 					return false;
@@ -687,8 +684,6 @@ namespace EveOPreview.Services.Implementation
 					return GameLogHub.EnergyLife;
 				case GameLogMarkerKind.UnderFire:
 					return GameLogHub.UnderFireLife;
-				case GameLogMarkerKind.Aggression:
-					return GameLogHub.AggressionLife;
 				case GameLogMarkerKind.EcmJammed:
 					return GameLogHub.EcmJammedLife;
 				case GameLogMarkerKind.FleetWarp:

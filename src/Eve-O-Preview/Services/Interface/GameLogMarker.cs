@@ -153,6 +153,8 @@ namespace EveOPreview.Services
 		private readonly Func<DateTime> _utcClock;
 		private readonly Dictionary<GameLogMarkerKind, Firing> _firings = new Dictionary<GameLogMarkerKind, Firing>();
 		private IReadOnlyList<GameLogMarker> _handed = new GameLogMarker[0];
+		// When the hub's list was handed: at a later refresh a marker with a clock has that much less time left, so no look moves its end
+		private DateTime _handedAt;
 		// Counts what a call changed in the markers shown: a phase, or the end of a marker that waits
 		private int _changes;
 		// Whether the client was in front at the last look, and when it last came to the front (UTC): null until it was seen there
@@ -184,6 +186,7 @@ namespace EveOPreview.Services
 		public IReadOnlyList<GameLogMarker> Take(IReadOnlyList<GameLogMarker> markers, bool front)
 		{
 			this._handed = markers ?? new GameLogMarker[0];
+			this._handedAt = this._clock();
 			this.HasUntilFocus = this._handed.Any(marker => marker.UntilFocus);
 			this.Judge(front);
 			return this.Shown();
@@ -295,12 +298,13 @@ namespace EveOPreview.Services
 		private IReadOnlyList<GameLogMarker> Shown()
 		{
 			DateTime now = this._clock();
+			TimeSpan gone = now - this._handedAt;
 			List<GameLogMarker> shown = new List<GameLogMarker>();
 			foreach (GameLogMarker marker in this._handed)
 			{
 				if (!marker.UntilFocus)
 				{
-					shown.Add(marker);
+					shown.Add((gone <= TimeSpan.Zero) ? marker : new GameLogMarker(marker.Kind, marker.Life, marker.Remaining - gone, false, marker.Serial));
 				}
 				else if (this._firings.TryGetValue(marker.Kind, out Firing firing) && (firing.Phase != Phase.Done))
 				{

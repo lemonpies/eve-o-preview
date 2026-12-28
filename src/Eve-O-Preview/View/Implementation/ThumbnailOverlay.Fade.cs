@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Windows.Forms;
+using EveOPreview.Configuration.Implementation;
 using EveOPreview.Services;
 using EveOPreview.Services.Implementation;
 
@@ -92,6 +93,44 @@ namespace EveOPreview.View
 		// And those of the news that waits until its client is looked at (HasFocusEnding): gone 2 s after its client came to the front
 		public static readonly TimeSpan FocusLingerDuration = TimeSpan.FromSeconds(0.5);
 		public static readonly TimeSpan FocusFadeDuration = TimeSpan.FromSeconds(1.5);
+		// The combat and EWAR statuses fade as soon as their life is over, with no linger (HasCombatEnding): the warp scrambler and disruptor,
+		// the ECM jam, the neutralizer and the nosferatu in the first time, Taking damage and Failed warp each in its own
+		public static readonly TimeSpan EwarFadeDuration = TimeSpan.FromSeconds(1);
+		public static readonly TimeSpan UnderFireFadeDuration = TimeSpan.FromSeconds(1.5);
+		public static readonly TimeSpan DidntWarpFadeDuration = TimeSpan.FromSeconds(2);
+		// How long a status renewed while it fades takes back to its full look, from the look it had then
+		public static readonly TimeSpan FadeReturnDuration = TimeSpan.FromSeconds(0.25);
+		// A status with no linger is watched this long before its end, by the fade timer in place of the refresh, which can come up to
+		// that much later: its fade would start with a jump
+		private static readonly TimeSpan EndWatch = TimeSpan.FromMilliseconds(ThumbnailLimits.RefreshPeriodMax);
+
+		// The way back of a symbol or a bleed renewed while it faded: the share of its look it had lost then, less and less of it. The default
+		// one is none
+		private readonly struct FadeReturn
+		{
+			private readonly DateTime _since;
+			private readonly double _from;
+
+			public FadeReturn(DateTime since, double from)
+			{
+				this._since = since;
+				this._from = from;
+			}
+
+			public double FadeAt(DateTime now)
+			{
+				if (this._from <= 0.0)
+				{
+					return 0.0;
+				}
+
+				double left = 1.0 - ((now - this._since) / ThumbnailOverlay.FadeReturnDuration);
+				return this._from * Math.Clamp(left, 0.0, 1.0);
+			}
+		}
+
+		// Set when a symbol or a bleed starts its way back, until the fade timer has painted its last step, the full look
+		private bool _fadeReturning;
 
 		private MarkerFadeTimer _fadeTimer = MarkerFadeTimer.Shared;
 
@@ -121,15 +160,38 @@ namespace EveOPreview.View
 			return (kind == GameLogMarkerKind.FleetWarp) || (kind == GameLogMarkerKind.FleetRegroup);
 		}
 
-		// The until-focus kinds end shortly, whatever ended them: Disconnected, Autopilot arrived, the two invites, Decloak and the Decloak
-		// effect. Out of ammo, until-focus too, keeps the usual times
+		// The until-focus kinds end shortly, whatever ended them: Disconnected, Autopilot arrived, the two invites, Decloak, the Decloak
+		// effect and Aggression. Out of ammo, until-focus too, keeps the usual times
 		private static bool HasFocusEnding(GameLogMarkerKind kind)
 		{
 			return (kind != GameLogMarkerKind.OutOfAmmo) && GameLogHub.IsUntilFocus(kind);
 		}
 
+		// The combat and EWAR statuses: symbol and bleed fade together, from the very end of their life
+		private static bool HasCombatEnding(GameLogMarkerKind kind)
+		{
+			switch (kind)
+			{
+				case GameLogMarkerKind.WarpScramble:
+				case GameLogMarkerKind.WarpDisruption:
+				case GameLogMarkerKind.EcmJammed:
+				case GameLogMarkerKind.NeutralizerOnYou:
+				case GameLogMarkerKind.NosferatuOnYou:
+				case GameLogMarkerKind.UnderFire:
+				case GameLogMarkerKind.DidntWarp:
+					return true;
+				default:
+					return false;
+			}
+		}
+
 		private static TimeSpan LingerOf(GameLogMarkerKind kind)
 		{
+			if (ThumbnailOverlay.HasCombatEnding(kind))
+			{
+				return TimeSpan.Zero;
+			}
+
 			if (ThumbnailOverlay.HasFocusEnding(kind))
 			{
 				return ThumbnailOverlay.FocusLingerDuration;
@@ -143,6 +205,16 @@ namespace EveOPreview.View
 			if (ThumbnailOverlay.HasFocusEnding(kind))
 			{
 				return ThumbnailOverlay.FocusFadeDuration;
+			}
+
+			if (ThumbnailOverlay.HasCombatEnding(kind))
+			{
+				return kind switch
+				{
+					GameLogMarkerKind.UnderFire => ThumbnailOverlay.UnderFireFadeDuration,
+					GameLogMarkerKind.DidntWarp => ThumbnailOverlay.DidntWarpFadeDuration,
+					_ => ThumbnailOverlay.EwarFadeDuration
+				};
 			}
 
 			return ThumbnailOverlay.IsFleetMove(kind) ? ThumbnailOverlay.FleetMoveFadeDuration : ThumbnailOverlay.MarkerFadeDuration;
@@ -213,11 +285,73 @@ namespace EveOPreview.View
 		}
 
 		// The fade a symbol is painted with now. An ending one shows its pulse's share of its look times the share its linger and fade leave,
-		// so nothing jumps where its life ends or where its fade starts: it pulses on and sinks to nothing
+		// so nothing jumps where its life ends or where its fade starts: it pulses on and sinks to nothing. One renewed while it faded comes
+		// back the same way (FadeReturn)
 		private double SymbolFadeOf(MarkerSlot slot, DateTime now)
 		{
-			double pulse = this.PulseFadeOf(slot.Kind, now);
-			return slot.IsEnding ? 1.0 - ((1.0 - pulse) * (1.0 - ThumbnailOverlay.FadeOf(slot.Kind, slot.EndedAt, now))) : pulse;
+			return 1.0 - ((1.0 - this.PulseFadeOf(slot.Kind, now)) * (1.0 - slot.FadeAt(now)));
+		}
+
+		// The way back of a kind the hub hands again: from the look its fading symbol has now, or the way back it is on already. A symbol
+		// that has faded away, or has not begun to, has none
+		private FadeReturn SymbolReturnOf(GameLogMarkerKind kind, DateTime now)
+		{
+			foreach (MarkerSlot slot in this._iconSlots)
+			{
+				if (slot.Kind == kind)
+				{
+					return slot.IsEnding ? this.StartReturn(slot.FadeAt(now), now) : slot.Return;
+				}
+			}
+
+			return default(FadeReturn);
+		}
+
+		private FadeReturn StartReturn(double fade, DateTime now)
+		{
+			if ((fade <= 0.0) || (fade >= 1.0))
+			{
+				return default(FadeReturn);
+			}
+
+			this._fadeReturning = true;
+			return new FadeReturn(now, fade);
+		}
+
+		private bool HasFadeReturn(DateTime now)
+		{
+			if (this._bleedReturn.FadeAt(now) > 0.0)
+			{
+				return true;
+			}
+
+			foreach (MarkerSlot slot in this._iconSlots)
+			{
+				if (slot.Return.FadeAt(now) > 0.0)
+				{
+					return true;
+				}
+			}
+
+			return false;
+		}
+
+		// A status with no linger that may end before the next refresh: the fade timer starts its fade on time
+		private bool HasSlotNearItsEnd
+		{
+			get
+			{
+				DateTime? now = null;
+				foreach (MarkerSlot slot in this._markerSlots)
+				{
+					if (!slot.IsEnding && ThumbnailOverlay.HasCombatEnding(slot.Kind) && ((slot.End - (now ??= this.Clock())) <= ThumbnailOverlay.EndWatch))
+					{
+						return true;
+					}
+				}
+
+				return false;
+			}
 		}
 
 		private bool HasActivelyFadingIconSlots(DateTime now)
@@ -235,7 +369,8 @@ namespace EveOPreview.View
 
 		private void UpdateMarkerFadeSubscription()
 		{
-			if (!this.IsDisposed && !this.Disposing && (this.HasEndingIconSlots || this.HasPulsingIconSlots || this._endingBleed.HasValue || this.HasMovingComets))
+			if (!this.IsDisposed && !this.Disposing && (this.HasEndingIconSlots || this.HasPulsingIconSlots || this._endingBleed.HasValue || this.HasMovingComets
+				|| this._fadeReturning || this.HasSlotNearItsEnd))
 			{
 				this._fadeTimer.Join(this);
 			}
@@ -260,14 +395,17 @@ namespace EveOPreview.View
 
 			int versionBefore = this.PaintVersion;
 			bool bleedEnding = this._endingBleed.HasValue;
+			// The step that finds every way back over still paints: the look it was at the step before is not the full one
+			bool returning = this._fadeReturning;
+			this._fadeReturning = returning && this.HasFadeReturn(this.Clock());
 			this.DropEndedMarkers();
-			if (bleedEnding)
+			if (bleedEnding || returning)
 			{
 				this.BleedFaded?.Invoke();
 			}
 
 			bool dropped = this.PaintVersion != versionBefore;
-			bool fading = this.HasPulsingIconSlots || (this.HasEndingIconSlots && this.HasActivelyFadingIconSlots(this.Clock()));
+			bool fading = returning || this.HasPulsingIconSlots || (this.HasEndingIconSlots && this.HasActivelyFadingIconSlots(this.Clock()));
 			if (dropped || fading)
 			{
 				this.FadeRepaintCount++;

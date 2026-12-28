@@ -77,16 +77,17 @@ namespace EveOPreview.View
 	{
 		private readonly struct MarkerSlot
 		{
-			public MarkerSlot(GameLogMarkerKind kind, TimeSpan life, DateTime end)
+			public MarkerSlot(GameLogMarkerKind kind, TimeSpan life, DateTime end, FadeReturn fadeReturn)
 			{
 				this.Kind = kind;
 				this.Life = life;
 				this.End = end;
 				this.IsEnding = false;
 				this.EndedAt = default(DateTime);
+				this.Return = fadeReturn;
 			}
 
-			private MarkerSlot(GameLogMarkerKind kind, TimeSpan life, DateTime endedAt, bool ending)
+			private MarkerSlot(GameLogMarkerKind kind, TimeSpan life, DateTime endedAt, bool ending, FadeReturn fadeReturn)
 			{
 				this.Kind = kind;
 				this.Life = life;
@@ -95,6 +96,7 @@ namespace EveOPreview.View
 				this.End = DateTime.MinValue;
 				this.IsEnding = ending;
 				this.EndedAt = endedAt;
+				this.Return = fadeReturn;
 			}
 
 			public GameLogMarkerKind Kind { get; }
@@ -102,12 +104,21 @@ namespace EveOPreview.View
 			public DateTime End { get; }
 			public bool IsEnding { get; }
 			public DateTime EndedAt { get; }
+			// Its way back to its full look, when it was renewed while it faded; one that ends meanwhile goes on from the look it has
+			public FadeReturn Return { get; }
 
 			public DateTime RemoveAt => this.EndedAt + ThumbnailOverlay.LingerOf(this.Kind) + ThumbnailOverlay.FadeTimeOf(this.Kind);
 
 			public MarkerSlot AsEnding(DateTime endedAt)
 			{
-				return new MarkerSlot(this.Kind, this.Life, endedAt, true);
+				return new MarkerSlot(this.Kind, this.Life, endedAt, true, this.Return);
+			}
+
+			// How much of its look is gone now, without a pulse: 0 (none of it) to 1
+			public double FadeAt(DateTime now)
+			{
+				double back = this.Return.FadeAt(now);
+				return this.IsEnding ? 1.0 - ((1.0 - back) * (1.0 - ThumbnailOverlay.FadeOf(this.Kind, this.EndedAt, now))) : back;
 			}
 		}
 
@@ -176,9 +187,10 @@ namespace EveOPreview.View
 			{
 				if (marker.Remaining > TimeSpan.Zero)
 				{
-					MarkerSlot slot = new MarkerSlot(marker.Kind, marker.Life, now + marker.Remaining);
+					bool showsSymbol = style.ShowsSymbol(marker.Kind);
+					MarkerSlot slot = new MarkerSlot(marker.Kind, marker.Life, now + marker.Remaining, showsSymbol ? this.SymbolReturnOf(marker.Kind, now) : default(FadeReturn));
 					incomingKinds.Add(marker.Kind);
-					if (!style.ShowsSymbol(marker.Kind))
+					if (!showsSymbol)
 					{
 						incomingBleedOnly.Add(slot);
 					}
@@ -276,6 +288,8 @@ namespace EveOPreview.View
 			this._handedMarkers = new GameLogMarker[0];
 			bool hadAnything = this._markerSlots.Length > 0;
 			this._endingBleed = null;
+			this._bleedReturn = default(FadeReturn);
+			this._fadeReturning = false;
 			this.TakeSlots(new MarkerSlot[0]);
 			this.UpdateMarkerFadeSubscription();
 			if (hadAnything)

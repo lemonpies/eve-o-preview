@@ -390,9 +390,9 @@ namespace EveOPreview.View.Windowless.Pages
 			/// <summary>CheckBox in dialog-more-settings-dorrin-hale</summary>
 			internal const string CellCbF543bf507a1 = "cell-cb@f543bf507a#1";
 			/// <summary>CheckBox in dialog-more-settings-dorrin-hale</summary>
-			internal const string CellCbFf84220a1c0 = "cell-cb@ff84220a1c#0";
+			internal const string CellCb37236c5d2a0 = "cell-cb@37236c5d2a#0";
 			/// <summary>CheckBox in dialog-more-settings-dorrin-hale</summary>
-			internal const string CellCbFf84220a1c1 = "cell-cb@ff84220a1c#1";
+			internal const string CellCb37236c5d2a1 = "cell-cb@37236c5d2a#1";
 			/// <summary>CheckBox in dialog-more-settings-dorrin-hale</summary>
 			internal const string CellCbAa475bd2db0 = "cell-cb@aa475bd2db#0";
 			/// <summary>CheckBox in dialog-more-settings-dorrin-hale</summary>

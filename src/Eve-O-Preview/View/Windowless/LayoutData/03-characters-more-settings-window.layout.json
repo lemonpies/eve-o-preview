@@ -2,7 +2,7 @@
  "format": 1,
  "page": "03-characters-more-settings-window",
  "source": "03-characters-more-settings-window.html",
- "sha256": "779718d8caf6c73e4779b512ed9c9f2a33f53c57cd7de3f1171a2dc044a7c3fa",
+ "sha256": "e9484c51403e5337e4ee2c7ec0b145e2f1149ef84ac74e408d240fd33bfec953",
  "edge": "Edge 159.0.0.0",
  "readings": ["D1", "D2", "D3"],
  "views": [
@@ -8835,14 +8835,14 @@
                       "cls": "alt",
                       "children": [
                        {
-                        "name": "td:ff84220a1c",
-                        "id": "td:ff84220a1c",
+                        "name": "td:37236c5d2a",
+                        "id": "td:37236c5d2a",
                         "kind": "Label",
                         "layout": "text",
                         "box": [21, 509.98, 210, 22],
                         "pw": [0, 0.0, 94, 0],
                         "ph": [0, 112.0, 0, 0],
-                        "pad": [0, 8, 0, 8],
+                        "pad": [0, 4, 0, 8],
                         "border": [0, 0, 1, 0],
                         "specH": "22px",
                         "clip": true,
@@ -8852,16 +8852,16 @@
                          "text": "CharactersPlaceTbl2Text"
                         },
                         "text": {
-                         "key": "ff84220a1c",
-                         "src": "Stargate or docking denied",
-                         "en": "Stargate or docking denied",
+                         "key": "37236c5d2a",
+                         "src": "Failed to dock or jump, aggression timer",
+                         "en": "Failed to dock or jump, aggression timer",
                          "sample": false,
                          "role": "Value",
                          "lineHeight": 12.65,
                          "lines": [
-                          [29, 512.65, 161.05, 527.65]
+                          [29, 512.65, 224.98, 527.65]
                          ],
-                         "maxContent": 148.05,
+                         "maxContent": 207.98,
                          "ellipsis": true,
                          "whiteSpace": "nowrap",
                          "align": "start",
@@ -8873,7 +8873,7 @@
                           "weight": 400,
                           "family": "Segoe UI"
                          },
-                         "locale": "Windowless.t.ff84220a1c",
+                         "locale": "Windowless.t.37236c5d2a",
                          "anchor": "left"
                         },
                         "growth": "D3",
@@ -8899,7 +8899,7 @@
                         "children": [
                          {
                           "name": "cell-cb#10",
-                          "id": "cell-cb@ff84220a1c#0",
+                          "id": "cell-cb@37236c5d2a#0",
                           "kind": "CheckBox",
                           "layout": "row",
                           "box": [276.5, 514.86, 13, 13],
@@ -8941,7 +8941,7 @@
                         "children": [
                          {
                           "name": "cell-cb#11",
-                          "id": "cell-cb@ff84220a1c#1",
+                          "id": "cell-cb@37236c5d2a#1",
                           "kind": "CheckBox",
                           "layout": "row",
                           "box": [380.5, 514.86, 13, 13],

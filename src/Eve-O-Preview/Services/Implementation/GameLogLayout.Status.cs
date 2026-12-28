@@ -103,9 +103,10 @@ namespace EveOPreview.Services.Implementation
 		public const string NeutIncomingColour = "0xffe57f7f";
 		public const string NeutOutgoingColour = "0xff7fffff";
 
-		// How long a marker lives after the line that renewed it (design 2): constants, not settings (the go, 2026-11-15)
-		public const int WarpScrambleLifeSeconds = 10;
-		public const int WarpDisruptionLifeSeconds = 25;
+		// How long a marker lives after the line that renewed it (design 2): constants, not settings (the go, 2026-11-15). Then its symbol and
+		// its bleed fade away at once, with no linger (ThumbnailOverlay.HasCombatEnding)
+		public const int WarpScrambleLifeSeconds = 5;
+		public const int WarpDisruptionLifeSeconds = 5;
 		public const int DidntWarpLifeSeconds = 8;
 		public const int EnergyLifeSeconds = 12;
 		// the ECM jam an urgent status's 20 s. The two fleet moves are short news: 4 s, and with their own short linger and fade

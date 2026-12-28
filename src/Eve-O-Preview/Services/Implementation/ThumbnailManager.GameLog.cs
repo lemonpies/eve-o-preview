@@ -96,7 +96,7 @@ namespace EveOPreview.Services
 		}
 
 		// The settings as the hub takes them: the boxes are the profile's, the refusal the app settings'. The markers' lives
-		// are the hub's own constants (GameLogHub.AggressionLife and the others); no setting changes them. The three components of the
+		// are the hub's own constants (GameLogHub.UnderFireLife and the others); no setting changes them. The three components of the
 		// Previews page that run the reader are each their own switch: Status markers (GameLogEnabled) asks for the features of every status
 		// whose Symbol or Bleed box is ticked (GameLogStatusRows), System name (GameLogSystemName) for the system name, DPS meter
 		// (GameLogDamageMeterEnabled) for the damage; a component that is off asks for nothing, whatever its boxes say. While the player has
