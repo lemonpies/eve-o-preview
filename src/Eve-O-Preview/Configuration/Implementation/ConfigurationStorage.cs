@@ -498,13 +498,24 @@ namespace EveOPreview.Configuration.Implementation
 			_currentConfiguration = JsonConvert.SerializeObject(this._thumbnailConfiguration, Formatting.Indented);
 		}
 
+		// What a refusal switches off in a profile: Status markers, System name, DPS meter, Wormhole class and the Dotlan button. Keep the
+		// character is not among them: its box is shown unticked and the profile keeps the player's value (MainFormPresenter.KeepCharacterShown)
+		internal static void TurnGameLogFeaturesOff(IThumbnailConfiguration configuration)
+		{
+			configuration.GameLogEnabled = false;
+			configuration.GameLogSystemName = false;
+			configuration.GameLogDamageMeterEnabled = false;
+			configuration.GameLogWormholeClass = false;
+			configuration.DotlanButtonEnabled = false;
+		}
+
 		// A profile that becomes the live one, or is made new, has the game log features off while the player's refusal stands. Not in
 		// ReplaceActiveProfile: a whole file brought in is replaced before its own answer, which may lift the refusal, is applied
 		private void HoldGameLogRefusal(IThumbnailConfiguration configuration)
 		{
 			if (this.AppSettings.GameLogRefusalGiven)
 			{
-				AppSettings.TurnGameLogFeaturesOff(configuration);
+				ConfigurationStorage.TurnGameLogFeaturesOff(configuration);
 			}
 		}
 

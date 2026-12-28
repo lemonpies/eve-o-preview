@@ -103,7 +103,7 @@ namespace EveOPreview.Services
 		// refused the game log features (AppSettings.DisableGameLogFeatures) the main switch is off whatever the profile says: the runner
 		// then starts no reader, so no game log is read, and it takes off the system names and markers a reader showed. A refusal the player
 		// gave also switches these components off in the profile, when it is raised and in every profile loaded or made while it stands
-		// (AppSettings.TurnGameLogFeaturesOff), so lifting it leaves them off for the player to tick again; settings that could not be read
+		// (ConfigurationStorage.TurnGameLogFeaturesOff), so lifting it leaves them off for the player to tick again; settings that could not be read
 		// only count as a refusal here, and the profile keeps its boxes
 		internal static GameLogHubSettings GameLogSettingsOf(IThumbnailConfiguration configuration, AppSettings app)
 		{

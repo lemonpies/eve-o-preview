@@ -275,7 +275,7 @@ namespace EveOPreview.Presenters
 		// and Dotlan button go off, the Dotlan hotkeys with them, and their cards show it. The caller saves the profile
 		private void SwitchGameLogFeaturesOff()
 		{
-			AppSettings.TurnGameLogFeaturesOff(this._configuration);
+			ConfigurationStorage.TurnGameLogFeaturesOff(this._configuration);
 			// The Dotlan button off takes its hotkeys with it
 			this.SyncDotlanHotkeys();
 			using (this.PushingToView())
