@@ -109,10 +109,10 @@ namespace EveOPreview.Presenters
 				return true;
 			}
 
-			// the Keep box is compared with what it was last shown with (_keepCharacterShown), unticked while the features are refused. A
-			// Yes lifts the refusal, and the save shows a Keep box the player left unticked with their own value again
+			// both boxes are compared with what they were last shown with (_keepCharacterShown, unticked while the features are refused, and
+			// _tellLoginScreensApartShown). A Yes lifts the refusal, and the save shows a Keep box the player left unticked with their own value again
 			bool switchedOn = (this.View.KeepCharacterAfterLogOff && !this._keepCharacterShown)
-				|| (this.View.TellLoginScreensApart && !app.TellLoginScreensApart);
+				|| (this.View.TellLoginScreensApart && !this._tellLoginScreensApartShown);
 			if (!switchedOn || this.ConfirmGameLogFeaturesBack())
 			{
 				return true;
@@ -121,7 +121,7 @@ namespace EveOPreview.Presenters
 			using (this.PushingToView())
 			{
 				this.ShowKeepCharacter();
-				this.View.TellLoginScreensApart = app.TellLoginScreensApart;
+				this.ShowTellLoginScreensApart();
 			}
 
 			return false;
@@ -301,12 +301,21 @@ namespace EveOPreview.Presenters
 				this._keepCharacterShown = this.View.KeepCharacterAfterLogOff;
 			}
 
-			// App-wide, so not in the profile but in the app settings file; written only when the player changed it
-			// (the thumbnail manager takes it up at its next refresh, see ThumbnailManager.SyncLaunchRoute)
-			if (this._configurationStorage.AppSettings.TellLoginScreensApart != this.View.TellLoginScreensApart)
+			// App-wide, so not in the profile but in the app settings file; written only when the player changed the box from what it was last
+			// shown with (the thumbnail manager takes it up at its next refresh, see ThumbnailManager.SyncLaunchRoute). A settings file locked
+			// at the start gives its value after the box was shown (AppSettings.Save): a box left alone never writes over that value, it shows it
+			if (this.View.TellLoginScreensApart != this._tellLoginScreensApartShown)
 			{
+				this._tellLoginScreensApartShown = this.View.TellLoginScreensApart;
 				this._configurationStorage.AppSettings.TellLoginScreensApart = this.View.TellLoginScreensApart;
 				this.SaveAppSettingsOrWarn();
+			}
+			else if (this._configurationStorage.AppSettings.TellLoginScreensApart != this.View.TellLoginScreensApart)
+			{
+				using (this.PushingToView())
+				{
+					this.ShowTellLoginScreensApart();
+				}
 			}
 
 			// The active profile's icon, from the drawn Profiles page, which is always there

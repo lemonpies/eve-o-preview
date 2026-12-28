@@ -165,7 +165,7 @@ namespace EveOPreview.Presenters
 			AppSettings app = this._configurationStorage.AppSettings;
 			if (permissions.TryGetValue(nameof(AppSettings.DisableGameLogFeatures), out bool refused) ? refused : app.DisableGameLogFeatures)
 			{
-				MainFormPresenter.TurnGameLogFeaturesOff(imported);
+				AppSettings.TurnGameLogFeaturesOff(imported);
 			}
 
 			if (!this._configurationStorage.ReplaceActiveProfile(imported))

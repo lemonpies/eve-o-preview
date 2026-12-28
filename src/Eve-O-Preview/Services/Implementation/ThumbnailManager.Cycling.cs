@@ -259,7 +259,10 @@ namespace EveOPreview.Services
 			{
 				this.CancelPrewarmAfterHit();
 				this.CancelLazyMinimizeRetry();
+				// EVE-O's own priority class and the characters' core masks as the edited file has them, as after a profile switch
+				this.ApplyEveOPriority();
 				this.RefreshOtherPrograms();
+				this.ApplyAllCoreAffinities();
 				this.RefreshHotkeys();
 				this.UpdatePriorityBoost();
 				this.ReclampAllThumbnailLocations();

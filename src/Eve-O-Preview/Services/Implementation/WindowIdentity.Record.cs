@@ -425,7 +425,7 @@ namespace EveOPreview.Services
 			return name.Replace("EVE - ", "").Replace("EVE Frontier - ", "*");
 		}
 
-		// The name of a preview whose window is logged off but goes by its character: "EVE (Pilot)"; plain "EVE" when the
+		// The name of a preview whose window is logged off but goes by its character: "EVE (Example Pilot)"; plain "EVE" when the
 		// character's Show name is off
 		public static string LoggedOffLabel(string key, bool showName)
 		{
@@ -433,7 +433,7 @@ namespace EveOPreview.Services
 		}
 
 		// The name of a login screen that stands for its account's preset or only character (the launch-line route): "EVE
-		// (a pilot's account)"; "EVE (account)" when the character's Show name is off
+		// (Example Pilot's account)"; "EVE (account)" when the character's Show name is off
 		public static string AccountLabel(string key, bool showName)
 		{
 			return showName ? "EVE (" + (key ?? "").Replace("EVE - ", "").Replace("EVE Frontier - ", "*") + "'s account)" : "EVE (account)";

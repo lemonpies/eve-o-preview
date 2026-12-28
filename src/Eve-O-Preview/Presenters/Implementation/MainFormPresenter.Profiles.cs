@@ -434,6 +434,8 @@ namespace EveOPreview.Presenters
 				return;
 			}
 
+			// The characters added by hand go with the settings they were added to
+			this._addedCharacterTitles.Remove(this._configurationStorage.ActiveProfileName ?? string.Empty);
 			this.CancelPendingSizeSave();
 			this.CancelPendingCoalescedSave();
 			await this.ApplyConfigurationToUi();

@@ -240,6 +240,7 @@ namespace EveOPreview.Presenters
 				this.View.CancelCharactersEdit();
 				this._profileLoads++;
 				this._uiSettingsStale = true;
+				this.ApplyLanguageWhileHidden();
 				this.ShowFloatingButtons();
 			}
 
@@ -268,20 +269,25 @@ namespace EveOPreview.Presenters
 				this.View.CancelCharactersEdit();
 				this._profileLoads++;
 				this._uiSettingsStale = true;
-				// The tray menu draws in the language of the profile active now, the settings window hidden or not; the window takes it when
-				// it is shown (LoadApplicationSettings builds it again in the language)
-				string language = this._configuration.Language;
-				if (!string.IsNullOrEmpty(language) && !string.Equals(language, LocalizationExtensions.CurrentLanguage, StringComparison.OrdinalIgnoreCase))
-				{
-					LocalizationExtensions.SetLanguage(language);
-				}
-
+				this.ApplyLanguageWhileHidden();
 				this.ShowFloatingButtons();
 			}
 
 			await this.UpdatePreviewSettings();
 			await this._mediator.Publish(new Mediator.Messages.ThumbnailApplyAllClientsLayouts());
 			await this.RefreshAllHotkeys();
+		}
+
+		// The tray menu draws in the language of the profile as it is now, the settings window hidden or not, after a switch and after an edit
+		// of the file. The window takes it when it is shown: LoadApplicationSettings builds it again where the language differs from the one it
+		// was built in (_lastLoadedLanguage), which stays as it is here
+		private void ApplyLanguageWhileHidden()
+		{
+			string language = this._configuration.Language;
+			if (!string.IsNullOrEmpty(language) && !string.Equals(language, LocalizationExtensions.CurrentLanguage, StringComparison.OrdinalIgnoreCase))
+			{
+				LocalizationExtensions.SetLanguage(language);
+			}
 		}
 
 		// with the settings window closed the controls stay deferred, but the floating intel and Dotlan buttons are part of the profile the

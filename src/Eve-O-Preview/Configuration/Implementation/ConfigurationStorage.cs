@@ -270,6 +270,7 @@ namespace EveOPreview.Configuration.Implementation
 							string defaults = JsonConvert.SerializeObject(new ThumbnailConfiguration(), Formatting.Indented);
 							ThumbnailConfiguration loaded = ParseProfile(defaults);
 							loaded.Language = LanguageOfDamagedProfile(rawData) ?? loaded.Language;
+							this.HoldGameLogRefusal(loaded);
 							CopyProfileData(loaded, this._thumbnailConfiguration);
 							this._thumbnailConfiguration.ApplyRestrictions();
 							this.Save(true);
@@ -301,6 +302,7 @@ namespace EveOPreview.Configuration.Implementation
 				}
 
 				this._thumbnailConfiguration.ApplyRestrictions();
+				this.HoldGameLogRefusal(this._thumbnailConfiguration);
 				this.Save(true);
 				if (!this._loadedOnce)
 				{
@@ -485,6 +487,8 @@ namespace EveOPreview.Configuration.Implementation
 			// Older profiles were seeded with example characters; they are taken out once here, and a save writes the profile
 			// without them (the "dirty" text below is taken after, so the removal alone does not trigger a save)
 			loaded.RemoveExampleCharacters();
+			// Before the "dirty" text too: the switches taken off alone do not trigger a save
+			this.HoldGameLogRefusal(loaded);
 
 			// The live object is shared with the other services, so it can't be replaced: copy the profile into it.
 			CopyProfileData(loaded, this._thumbnailConfiguration);
@@ -492,6 +496,16 @@ namespace EveOPreview.Configuration.Implementation
 			// Store current configuration for dirty processing: EVE-O's own serialization of what was loaded rather than
 			// the file text, so "dirty" means "changed since loaded" also for a file not written by EVE-O itself.
 			_currentConfiguration = JsonConvert.SerializeObject(this._thumbnailConfiguration, Formatting.Indented);
+		}
+
+		// A profile that becomes the live one, or is made new, has the game log features off while the player's refusal stands. Not in
+		// ReplaceActiveProfile: a whole file brought in is replaced before its own answer, which may lift the refusal, is applied
+		private void HoldGameLogRefusal(IThumbnailConfiguration configuration)
+		{
+			if (this.AppSettings.GameLogRefusalGiven)
+			{
+				AppSettings.TurnGameLogFeaturesOff(configuration);
+			}
 		}
 
 		private void ApplyDefaults(string language = null)

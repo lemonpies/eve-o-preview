@@ -65,21 +65,22 @@ namespace EveOPreview.Presenters
 		}
 
 		// "Import characters…": the dialog, with nothing listed. Modal: returns when it closes. Every "Import characters…" of the settings
-		// window comes here (the Start page, the Characters page and its column's button): while the game log features are refused it asks
-		// first, and going back opens nothing
+		// window comes here (the Start page, the Characters page and its column's button). It asks nothing, also while the game log features
+		// are refused: opening it reads nothing, and its From file and By name tabs need none of them (LookForCharacters asks)
 		private void OpenCharacterImport()
+		{
+			this.View.ShowCharacterImport(this.CharacterImportStateOf());
+		}
+
+		// Look (Scan EVE folder): the file names are listed now, once, and the rows loaded; the lookup is asked at once when it is on. While
+		// the game log features are refused it asks first, and going back lists nothing
+		private void LookForCharacters()
 		{
 			if (!this.ConfirmGameLogFeaturesBack())
 			{
 				return;
 			}
 
-			this.View.ShowCharacterImport(this.CharacterImportStateOf());
-		}
-
-		// Look: the file names are listed now, once, and the rows loaded; the lookup is asked at once when it is on
-		private void LookForCharacters()
-		{
 			if (this._characterImportScanning)
 			{
 				return;

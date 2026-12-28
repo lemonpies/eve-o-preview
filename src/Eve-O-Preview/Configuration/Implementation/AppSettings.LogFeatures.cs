@@ -36,6 +36,21 @@ namespace EveOPreview.Configuration
 			}
 		}
 
+		// The refusal the player gave, as the file or their own answer holds it. Never the fallback of a file that could not be read, which
+		// DisableGameLogFeatures gives as refused: nothing in a profile is switched off for an answer that is not known
+		internal bool GameLogRefusalGiven => this._disableGameLogFeatures;
+
+		// What a refusal switches off in a profile: Status markers, System name, DPS meter, Wormhole class and the Dotlan button. Keep the
+		// character is not among them: its box is shown unticked and the profile keeps the player's value (MainFormPresenter.KeepCharacterShown)
+		internal static void TurnGameLogFeaturesOff(IThumbnailConfiguration configuration)
+		{
+			configuration.GameLogEnabled = false;
+			configuration.GameLogSystemName = false;
+			configuration.GameLogDamageMeterEnabled = false;
+			configuration.GameLogWormholeClass = false;
+			configuration.DotlanButtonEnabled = false;
+		}
+
 		// The one rule of the ESI name lookup: it may ask exactly while the game log features are allowed. Every reader of the lookup
 		// reads this: the launcher route's scheduler and the character import's service
 		public bool CharacterNameLookupAllowed => !this.DisableGameLogFeatures;

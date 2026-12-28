@@ -216,10 +216,28 @@ namespace EveOPreview.Presenters
 		private void WizardChooseGameLogFeaturesDisabled(bool disabled)
 		{
 			AppSettings app = this._configurationStorage.AppSettings;
-			if (app.DisableGameLogFeatures != disabled)
+			bool launcherNamesShown = KnownCharacters.LauncherNamesWanted(this._configuration.KeepCharacterAfterLogOff, app.TellLoginScreensApart);
+			bool refusalChanged = app.DisableGameLogFeatures != disabled;
+			bool tellApartGoesOff = disabled && app.TellLoginScreensApart;
+			if (refusalChanged)
 			{
 				app.DisableGameLogFeatures = disabled;
+			}
+
+			// Written here and not by the save below, which writes the box only where the player changed it. Set also where it reads off: a
+			// settings file locked at the start then doesn't bring its own value back
+			if (disabled)
+			{
+				app.TellLoginScreensApart = false;
+			}
+
+			if (refusalChanged || tellApartGoesOff)
+			{
 				this.SaveAppSettingsOrWarn();
+			}
+
+			if (refusalChanged)
+			{
 				// The name lookup has no box of its own: it follows the refusal
 				this.SyncCharacterImportLookup();
 				if (!disabled)
@@ -240,18 +258,24 @@ namespace EveOPreview.Presenters
 			using (this.PushingToView())
 			{
 				this.ShowKeepCharacter();
-				this.View.TellLoginScreensApart = false;
+				this.ShowTellLoginScreensApart();
 			}
 
 			// Writes the login screen settings from the view and saves the profile
 			this.SaveApplicationSettings();
+
+			// The Characters page listed the launcher's names while Tell login screens apart was on
+			if (launcherNamesShown)
+			{
+				this.PushCharactersToView();
+			}
 		}
 
-		// The refusal raised, by Step 1's tick or by an imported configuration's answer: the active profile's Status markers, System name, DPS meter
+		// The refusal raised, by Step 1's tick or by an imported configuration's answer: the active profile's Status markers, System name, DPS meter, Wormhole class
 		// and Dotlan button go off, the Dotlan hotkeys with them, and their cards show it. The caller saves the profile
 		private void SwitchGameLogFeaturesOff()
 		{
-			MainFormPresenter.TurnGameLogFeaturesOff(this._configuration);
+			AppSettings.TurnGameLogFeaturesOff(this._configuration);
 			// The Dotlan button off takes its hotkeys with it
 			this.SyncDotlanHotkeys();
 			using (this.PushingToView())
@@ -259,14 +283,6 @@ namespace EveOPreview.Presenters
 				this.PushGameLogToView();
 				this.PushDotlanButtonToView();
 			}
-		}
-
-		private static void TurnGameLogFeaturesOff(IThumbnailConfiguration configuration)
-		{
-			configuration.GameLogEnabled = false;
-			configuration.GameLogSystemName = false;
-			configuration.GameLogDamageMeterEnabled = false;
-			configuration.DotlanButtonEnabled = false;
 		}
 
 		// Step 1's language: through the window's Language setting (View.Language), as a pick on the Setup page goes. It saves the profile

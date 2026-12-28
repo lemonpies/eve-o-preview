@@ -11,6 +11,10 @@ namespace EveOPreview.Presenters
 		// save never writes off a box shown unticked that the player left alone (see SaveApplicationSettings)
 		private bool _keepCharacterShown;
 
+		// The value EVE-O last showed the Tell login screens apart box with (ShowTellLoginScreensApart), or the player's own value once a
+		// save took it: a save writes the setting only where the box differs from this (see SaveApplicationSettings)
+		private bool _tellLoginScreensApartShown;
+
 		private void InitPopups()
 		{
 			this.View.HideLoginClientThumbnailChanged = this.UserEdit<bool>(this.SaveHideLoginClientThumbnail);
@@ -21,7 +25,14 @@ namespace EveOPreview.Presenters
 			this.View.HideLoginClientThumbnail = this._configuration.HideLoginClientThumbnail;
 			this.View.ExcludeLoginScreensTogether = this._configuration.ExcludeLoginScreensTogether;
 			this.ShowKeepCharacter();
-			this.View.TellLoginScreensApart = this._configurationStorage.AppSettings.TellLoginScreensApart;
+			this.ShowTellLoginScreensApart();
+		}
+
+		// Shows the Tell login screens apart box with the app-wide setting and remembers it as shown. Called under a push
+		private void ShowTellLoginScreensApart()
+		{
+			this._tellLoginScreensApartShown = this._configurationStorage.AppSettings.TellLoginScreensApart;
+			this.View.TellLoginScreensApart = this._tellLoginScreensApartShown;
 		}
 
 		// Shows the Keep the character box with KeepCharacterShown and remembers it as shown. Called under a push
