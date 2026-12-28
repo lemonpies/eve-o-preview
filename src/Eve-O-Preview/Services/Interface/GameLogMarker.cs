@@ -80,7 +80,7 @@ namespace EveOPreview.Services
 	// a clock. The hub hands it for as long as nothing but the client's own news ends it (GameLogHub.IsUntilFocus), and its Life and
 	// Remaining are only what it shows once the client is in front (GameLogHub.FrontLife); GameLogFocusMarkers, in the preview, makes
 	// the times the overlay gets. Serial says which firing it is: the same value is the same news, a new one restarts the rule. LineTime is
-	// the time EVE wrote in its line (UTC, whole seconds), null when the marker comes from no line: only the until-focus rule asks for it.
+	// the time EVE wrote in its line (UTC, whole seconds), null when the marker comes from no line: only the rule on invites asks for it.
 	public readonly struct GameLogMarker
 	{
 		public GameLogMarker(GameLogMarkerKind kind, TimeSpan life, TimeSpan remaining)
@@ -124,11 +124,13 @@ namespace EveOPreview.Services
 	// GameLogHub.WaitingRenewBefore: a carrier span only, it never reaches its end.
 	//
 	// A line is read after it was written (EVE's own buffer, then the reader's pace), so a client can be looked at, and left again, before
-	// its marker comes. The rule therefore goes by when the line was written (GameLogMarker.LineTime) against when the client last came to
-	// the front (Look): a line from before that is news the player went to that client with, and it does not wait for another look. Read
-	// after the client was left it is Done at once; read while the client is still in front it shows as InFront does, and is Done when the
-	// client goes to the back. A line written while the client was in front already keeps the rule above. EVE writes whole seconds, rounded
-	// down, so a line of the very second the client came to the front counts as before it.
+	// its marker comes. For an invite, and for no other kind (EndsWithVisit), the rule therefore goes by when the line was written
+	// (GameLogMarker.LineTime) against when the client last came to the front (Look): an invite from before that is one the player went to
+	// that client for, and it does not wait for another look. Read after the client was left it is Done at once; read while the client is
+	// still in front it shows as InFront does, and is Done when the client goes to the back. An invite written while the client was in front
+	// already keeps the rule above. EVE writes whole seconds, rounded down, and by its own clock, so an invite written just after the visit
+	// can count as before it. That is why every other kind keeps the rule above whatever its line's time: the player may not know of it yet,
+	// and an alert must never end unseen.
 	public sealed class GameLogFocusMarkers
 	{
 		private enum Phase
@@ -143,8 +145,8 @@ namespace EveOPreview.Services
 			public long Serial;
 			public Phase Phase;
 			public DateTime End;
-			// InFront only: the line is from before the client came to the front, so the client going to the back ends the marker
-			public bool IsFromBeforeVisit;
+			// InFront only: an invite from before the client came to the front, so the client going to the back ends the marker
+			public bool EndsWithVisit;
 		}
 
 		private readonly Func<DateTime> _clock;
@@ -167,7 +169,7 @@ namespace EveOPreview.Services
 		// True while the hub's list holds a marker the front client can end: only then does the preview ask again at its refresh
 		public bool HasUntilFocus { get; private set; }
 
-		// Whether the client is in front now, to be told also while no marker waits: a marker read later is judged by it
+		// Whether the client is in front now, to be told also while no marker waits: an invite read later is judged by it
 		public void Look(bool front)
 		{
 			if (front && !this._isInFront)
@@ -207,7 +209,7 @@ namespace EveOPreview.Services
 				{
 					firing = new Firing { Serial = marker.Serial };
 					this._firings[marker.Kind] = firing;
-					GameLogFocusMarkers.Begin(firing, front, marker.LineTime <= this._cameToFront, now);
+					GameLogFocusMarkers.Begin(firing, front, this.EndsWithVisit(marker), now);
 					this._changes++;
 				}
 				else if (GameLogFocusMarkers.Move(firing, front, now))
@@ -222,15 +224,21 @@ namespace EveOPreview.Services
 			}
 		}
 
-		private static void Begin(Firing firing, bool front, bool isFromBeforeVisit, DateTime now)
+		// An invite from before the client last came to the front: that visit was the player's answer to it
+		private bool EndsWithVisit(GameLogMarker marker)
+		{
+			return (marker.Kind is GameLogMarkerKind.InviteFleet or GameLogMarkerKind.InviteConversation) && (marker.LineTime <= this._cameToFront);
+		}
+
+		private static void Begin(Firing firing, bool front, bool endsWithVisit, DateTime now)
 		{
 			if (front)
 			{
 				firing.Phase = Phase.InFront;
 				firing.End = now + GameLogHub.FrontLife;
-				firing.IsFromBeforeVisit = isFromBeforeVisit;
+				firing.EndsWithVisit = endsWithVisit;
 			}
-			else if (isFromBeforeVisit)
+			else if (endsWithVisit)
 			{
 				firing.Phase = Phase.Done;
 			}
@@ -266,7 +274,7 @@ namespace EveOPreview.Services
 
 					return false;
 				case Phase.InFront:
-					if ((now >= firing.End) || (!front && firing.IsFromBeforeVisit))
+					if ((now >= firing.End) || (!front && firing.EndsWithVisit))
 					{
 						firing.Phase = Phase.Done;
 						return true;

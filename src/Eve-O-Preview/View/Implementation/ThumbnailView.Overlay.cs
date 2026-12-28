@@ -436,7 +436,7 @@ namespace EveOPreview.View
 
 		// While the hub's list holds an until-focus marker, each refresh looks at whether its client came to the front, or left it, or its
 		// ten seconds there are over: the marker then changes at once and not at the hub's next read. A preview with none only notes whether its
-		// client is in front, for a marker whose line is read after the client was looked at.
+		// client is in front, for an invite whose line is read after the client was looked at.
 		// True when the markers shown changed: Refresh paints them itself, and any other caller has to
 		private bool KeepFocusMarkers()
 		{

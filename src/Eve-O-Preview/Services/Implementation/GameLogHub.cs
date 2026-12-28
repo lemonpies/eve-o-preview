@@ -99,7 +99,7 @@ namespace EveOPreview.Services.Implementation
 			public TimeSpan Life;
 			// Which firing this is (GameLogMarker.Serial): a kind read again is a new one
 			public long Serial;
-			// The line's own time: for a late bubble line to take back the fleet move of the same warp, and for the preview's until-focus rule
+			// The line's own time: for a late bubble line to take back the fleet move of the same warp, and for the preview's rule on invites
 			public DateTime LineTime;
 		}
 
