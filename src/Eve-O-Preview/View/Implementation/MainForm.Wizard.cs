@@ -105,7 +105,7 @@ namespace EveOPreview.View
 			SetupWizardWindow wizard = SetupWizardWindow.Open(LocalizationExtensions.CurrentLanguage, !string.IsNullOrEmpty(this._wizardState.FoundPath));
 			wizard.StepShown = this.WizardStepShown;
 			wizard.StepLeaving = this.WizardStepLeaving;
-			// W23: Status markers unticked, Step 5's second tab is passed over
+			// W23: Status markers unticked, Next and Back pass over Step 5's second tab
 			wizard.StatusMarkersOn = () => this._gameLogChoices.Enabled;
 			wizard.NextClicked = this.WizardNextClicked;
 			wizard.Finished = this.FinishWizard;

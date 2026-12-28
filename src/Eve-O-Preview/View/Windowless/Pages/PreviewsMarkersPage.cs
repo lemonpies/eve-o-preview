@@ -148,11 +148,13 @@ namespace EveOPreview.View.Windowless.Pages
 
 		/// <summary>
 		/// The tab greyed while Status markers (Tab 1) is unticked (G17): both cards' controls and the statuses' rows, no row selected, the
-		/// row of Excluded from cycle group kept live for its Symbol box and its symbol tile (not dragged); Open dummy preview stays usable
+		/// row of Excluded from cycle group kept live for its Symbol box and its symbol tile (not dragged); Open dummy preview stays usable.
+		/// A line at the bottom says where to switch Status markers on (OffHint)
 		/// </summary>
 		internal void SetMarkersOn(bool on)
 		{
 			this._markersOn = on;
+			this.ShowOffHint();
 			// Not the list itself: it stays live (a part is live only while all its parents are: Element.IsLive), so the Excluded from cycle group
 			// row's box and tile take a click; the statuses' rows are greyed one by one (MakeRow)
 			foreach (Element control in new Element[] { this._strengthXSlider, this._strengthYSlider, this._pulseSymbolSegmented, this._pulseBleedSegmented, this._limitSymbolsCheckBox })
@@ -266,6 +268,7 @@ namespace EveOPreview.View.Windowless.Pages
 			this._maxSymbolsNumberBox.Maximum = ThumbnailLimits.GameLogMaxSymbolsMax;
 			// the number is live only while the cap's box is ticked
 			this._limitSymbolsCheckBox.CheckedChanged += (sender, e) => this._maxSymbolsNumberBox.Enabled = this._markersOn && this._limitSymbolsCheckBox.Checked;
+			this.AttachOffHint();
 			this.Canvas.KeyDown += this.CanvasKeyDown;
 			this.SetStatuses(PreviewsMarkersPage.DrawnStatuses());
 		}

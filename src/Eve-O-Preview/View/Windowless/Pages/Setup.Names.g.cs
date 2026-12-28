@@ -652,6 +652,8 @@ namespace EveOPreview.View.Windowless.Pages
 			internal const string Wizard7 = "wizard-7";
 			/// <summary>a wizard view</summary>
 			internal const string Wizard8 = "wizard-8";
+			/// <summary>a wizard view</summary>
+			internal const string Wizard9 = "wizard-9";
 		}
 
 		/// <summary>The windows (a view name without its state number)</summary>
