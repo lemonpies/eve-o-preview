@@ -61,7 +61,7 @@
     </PackageReference>
   </ItemGroup>
   <ItemGroup>
-    <!-- The program's texts, read by LocalizationExtensions under this name; an EVE-O-Preview.locale beside the exe wins over them -->
+    <!-- The program's texts, read by LocalizationExtensions under this name; loose .locale files beside the exe are ignored -->
     <EmbeddedResource Include="EVE-O-Preview.locale" LogicalName="EveOPreview.EVE-O-Preview.locale" />
     <!-- The licence goes out inside the exe (its terms ask for the notice with every copy) -->
     <EmbeddedResource Include="..\..\LICENSE" Link="LICENSE" LogicalName="EveOPreview.LICENSE" />

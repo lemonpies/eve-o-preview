@@ -8,7 +8,7 @@ using EveOPreview.Configuration.Implementation;
 namespace EveOPreview.Configuration
 {
 	// What the restart record keeps of one EVE client window: its window handle, its process id and the character it had
-	// (the key it goes by, "EVE - Pilot"). See ClientRecord.
+	// (the key it goes by, "EVE - Example Pilot"). See ClientRecord.
 	public readonly struct ClientRecordEntry
 	{
 		public ClientRecordEntry(long handle, int processId, string character, long startTicks = 0)

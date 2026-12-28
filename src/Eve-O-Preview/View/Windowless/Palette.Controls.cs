@@ -193,7 +193,7 @@ namespace EveOPreview.View.Windowless
 				[Token.SelectionText] = Pick(240, 240, 240, 255, 255, 255),
 				[Token.SelectionUnfocusedBack] = Pick(72, 72, 72, 226, 232, 240),
 				[Token.SelectionUnfocusedText] = Pick(240, 240, 240, 26, 26, 26),
-				// from the mock-ups of 2026-12-07 (scratch\coordinator\mockup-v14\input; line numbers are those files'). The number box: 01
+				// from the mock-ups of 2026-12-07 (line numbers are those files'). The number box: 01
 				// 462-478 and 622-628, 07 318-328 and 953-956 (02 576 draws the light arrow column 244,244,246 / 204,204,208 / 80,80,86:
 				// logged); disabled 02 384-385 and 577-578
 				[Token.NumberArrowBack] = Pick(62, 62, 66, 242, 242, 245),

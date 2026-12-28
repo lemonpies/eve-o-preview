@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 
 namespace EveOPreview.Configuration
@@ -19,22 +20,32 @@ namespace EveOPreview.Configuration
 		private sealed partial class FileData
 		{
 			public bool DisableGameLogFeatures { get; set; }
+			// Beside a refusal that is only the fallback of a file that could not be read: the player never gave it. Left out otherwise
+			[JsonProperty(NullValueHandling = NullValueHandling.Ignore)]
+			public bool? GameLogAnswerUnknown { get; set; }
 		}
 
 		private bool _disableGameLogFeatures;
 		private bool _disableGameLogFeaturesSet;
+		// The file holds the fallback an earlier start saved, not an answer (FileData.GameLogAnswerUnknown)
+		private bool _gameLogFallbackSaved;
 
 		// Ticked on the wizard's first page: the player refused the game log features. Off by default, so they are offered. On while the
-		// file's answer is not known (_answersUnknown), unless set since
+		// file's answer is not known (_answersUnknown, or the fallback an earlier start saved), unless set since
 		public bool DisableGameLogFeatures
 		{
-			get => this._disableGameLogFeatures || (this._answersUnknown && !this._disableGameLogFeaturesSet);
+			get => this._disableGameLogFeatures || ((this._answersUnknown || this._gameLogFallbackSaved) && !this._disableGameLogFeaturesSet);
 			set
 			{
 				this._disableGameLogFeatures = value;
 				this._disableGameLogFeaturesSet = true;
 			}
 		}
+
+		// The refusal the player gave, as the file or their own answer holds it. Never the fallback of a file that could not be read, which
+		// DisableGameLogFeatures gives as refused, in that session or saved by it: nothing in a profile is switched off for an answer that
+		// is not known
+		internal bool GameLogRefusalGiven => this._disableGameLogFeatures;
 
 		// The one rule of the ESI name lookup: it may ask exactly while the game log features are allowed. Every reader of the lookup
 		// reads this: the launcher route's scheduler and the character import's service
@@ -48,7 +59,8 @@ namespace EveOPreview.Configuration
 		{
 			// Taken out first, so a refused file loses the old key too
 			bool lookUpOff = AppSettings.TakeOutRetiredLookUpOff(data.UnknownKeys);
-			this._disableGameLogFeatures = data.DisableGameLogFeatures || lookUpOff;
+			this._gameLogFallbackSaved = data.DisableGameLogFeatures && (data.GameLogAnswerUnknown == true) && !lookUpOff;
+			this._disableGameLogFeatures = (data.DisableGameLogFeatures && !this._gameLogFallbackSaved) || lookUpOff;
 			this._disableGameLogFeaturesSet = false;
 		}
 
@@ -78,6 +90,7 @@ namespace EveOPreview.Configuration
 			if (!this._disableGameLogFeaturesSet)
 			{
 				this._disableGameLogFeatures = older._disableGameLogFeatures;
+				this._gameLogFallbackSaved = older._gameLogFallbackSaved;
 			}
 		}
 	}

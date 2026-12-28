@@ -190,7 +190,8 @@ namespace EveOPreview.Presenters
 
 		// The import's Permissions section, once a profile came over: the answers of the imported EVE-O Preview configuration that differ
 		// from the player's, set app-wide, saved once, with the boxes that show them and the name lookup following the refusal; a refusal
-		// raised also switches the active profile's game log features off (SwitchGameLogFeaturesOff)
+		// raised also switches Tell login screens apart and the active profile's game log features off (SwitchGameLogFeaturesOff), as the
+		// wizard's tick does
 		private void ApplyImportedPermissions(IReadOnlyDictionary<string, bool> permissions)
 		{
 			if (permissions.Count == 0)
@@ -213,6 +214,12 @@ namespace EveOPreview.Presenters
 				app.DisableGameLogFeatures = disableGameLogFeatures;
 			}
 
+			bool launcherNamesShown = KnownCharacters.LauncherNamesWanted(this._configuration.KeepCharacterAfterLogOff, app.TellLoginScreensApart);
+			if (refusalRaised)
+			{
+				app.TellLoginScreensApart = false;
+			}
+
 			this.SaveAppSettingsOrWarn();
 			using (this.PushingToView())
 			{
@@ -223,10 +230,11 @@ namespace EveOPreview.Presenters
 					this.ShowKeepCharacterAfterLift();
 				}
 
-				// A refusal the import turns on shows the Keep box unticked, as the other doors do
+				// A refusal the import turns on shows both login screen boxes unticked, as the other doors do
 				if (refusalRaised)
 				{
 					this.ShowKeepCharacter();
+					this.ShowTellLoginScreensApart();
 				}
 			}
 
@@ -236,6 +244,11 @@ namespace EveOPreview.Presenters
 			{
 				this.SwitchGameLogFeaturesOff();
 				this._configurationStorage.Save();
+				// The Characters page listed the launcher's names while Tell login screens apart was on
+				if (launcherNamesShown)
+				{
+					this.PushCharactersToView();
+				}
 			}
 
 			// a configuration brought in from the wizard's Characters page shows its answer on the wizard's first page too

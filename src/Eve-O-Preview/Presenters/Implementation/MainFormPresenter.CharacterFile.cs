@@ -161,11 +161,12 @@ namespace EveOPreview.Presenters
 
 			imported.KeepClientsOf(profile);
 			this.KeepCycleGroups(imported, this.CycleGroups);
-			// The player's refusal of the game log features stands over what the file has on, unless the import's own question lifted it
+			// The player's refusal of the game log features stands over what the file has on, unless the import's own question lifted it; settings that
+			// could not be read are no refusal, and switch nothing off
 			AppSettings app = this._configurationStorage.AppSettings;
-			if (permissions.TryGetValue(nameof(AppSettings.DisableGameLogFeatures), out bool refused) ? refused : app.DisableGameLogFeatures)
+			if (permissions.TryGetValue(nameof(AppSettings.DisableGameLogFeatures), out bool refused) ? refused : app.GameLogRefusalGiven)
 			{
-				MainFormPresenter.TurnGameLogFeaturesOff(imported);
+				ConfigurationStorage.TurnGameLogFeaturesOff(imported);
 			}
 
 			if (!this._configurationStorage.ReplaceActiveProfile(imported))
@@ -183,7 +184,7 @@ namespace EveOPreview.Presenters
 				"imported into the active profile");
 
 			this.ApplyImportedPermissions(permissions);
-			if (app.DisableGameLogFeatures)
+			if (app.GameLogRefusalGiven)
 			{
 				// The settings are off already: the Dotlan hotkeys and the cards follow
 				this.SwitchGameLogFeaturesOff();

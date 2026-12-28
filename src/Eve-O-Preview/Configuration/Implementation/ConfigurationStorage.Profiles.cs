@@ -30,7 +30,7 @@ namespace EveOPreview.Configuration.Implementation
 		}
 
 		// A profile that starts from the defaults keeps the window's language: the switch to it applies its Language, and the
-		// constructor's en-US would turn the whole window English
+		// constructor's en-US would turn the whole window English. The player's refusal of the game log features stands in it too
 		private ThumbnailConfiguration NewDefaultConfigurationInCurrentLanguage()
 		{
 			ThumbnailConfiguration defaults = new ThumbnailConfiguration();
@@ -40,6 +40,7 @@ namespace EveOPreview.Configuration.Implementation
 				defaults.Language = language;
 			}
 
+			this.HoldGameLogRefusal(defaults);
 			return defaults;
 		}
 

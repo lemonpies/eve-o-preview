@@ -429,7 +429,8 @@ namespace EveOPreview.Configuration
 		// The file was there but not read (locked, no access, or text that is no settings file): the player's answers to the update check
 		// and to the game log features are not known, so both read as refused (CheckForUpdates, DisableGameLogFeatures) until the file is
 		// read or the player answers again. EVE-O never asks the network or reads EVE's logs on an answer it could not read. Only the
-		// session's values: nothing is written for it, and a later save writes what the two read then
+		// session's values: nothing is written for it, and a later save writes what the two read then, the game log's with a mark that it is
+		// no answer (GameLogAnswerUnknown)
 		private bool _answersUnknown;
 
 		// A read of the file another program holds for a moment (a scanner, a sync client) is tried again this many times, after a short
@@ -495,6 +496,7 @@ namespace EveOPreview.Configuration
 				TellLoginScreensApart = this.TellLoginScreensApart,
 				LauncherBackfillDone = this.LauncherBackfillDone,
 				DisableGameLogFeatures = this.DisableGameLogFeatures,
+				GameLogAnswerUnknown = (this.DisableGameLogFeatures && !this.GameLogRefusalGiven) ? true : null,
 				CheckForUpdates = this.CheckForUpdates,
 				UpdateSkippedVersion = this.UpdateSkippedVersion,
 				UpdateSource = this.UpdateSource,
