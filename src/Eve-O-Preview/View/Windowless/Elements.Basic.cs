@@ -587,6 +587,12 @@ namespace EveOPreview.View.Windowless
 				return;
 			}
 
+			if ((this.DrawnScale != 1f || this.TextScale != 1f) && !string.IsNullOrEmpty(this.Text))
+			{
+				this.PaintScaled(context, text ?? this.StateInk(), outline);
+				return;
+			}
+
 			if (outline.HasValue)
 			{
 				int px = context.Px(1f);
@@ -600,30 +606,6 @@ namespace EveOPreview.View.Windowless
 			}
 
 			this.PaintText(context, text, lines);
-		}
-
-		// A Dummy preview label painted in its live overlay font, colour and outline thickness (centred in its box so it scales cleanly)
-		private void PaintOverlayLook(PaintContext context, LabelOverlayLook live, Ink? over)
-		{
-			float sizePx = Math.Max(1f, live.Font.SizeInPoints * (96f / 72f) * context.Scale);
-			using (Font font = new Font(live.Font.FontFamily, sizePx, live.Font.Style, GraphicsUnit.Pixel))
-			{
-				float line = Math.Max(sizePx * this.LineFactor, font.GetHeight(96f));
-				float width = MockupText.Width(this.Text, font);
-				float left = (this.Bounds.Left * context.Scale) + Math.Max(0f, ((this.Bounds.Width * context.Scale) - width) / 2f);
-				float top = (this.Bounds.Top * context.Scale) + (((this.Bounds.Height * context.Scale) - line) / 2f);
-				if (!over.HasValue && live.OutlineSize > 0)
-				{
-					int px = Math.Max(1, context.Px(live.OutlineSize));
-					foreach (Point offset in new[] { new Point(-px, 0), new Point(px, 0), new Point(0, -px), new Point(0, px), new Point(-px, -px), new Point(px, -px), new Point(-px, px), new Point(px, px) })
-					{
-						MockupText.DrawLine(context.Graphics, this.Text, font, live.Outline, left + offset.X, top + offset.Y, line, 0f);
-					}
-				}
-
-				Color fore = over.HasValue ? context.Palette[over.Value] : live.Fore;
-				MockupText.DrawLine(context.Graphics, this.Text, font, fore, left, top, line, 0f);
-			}
 		}
 
 		// The laid-out lines with only the runs that pass, each line's top and height and each run's place kept

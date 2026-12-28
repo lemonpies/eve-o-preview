@@ -318,8 +318,9 @@ namespace EveOPreview.View
 			}
 		}
 
-		// Live status marker size, label font/colour/outline, the DPS meter's colours and the active client border's look on an open Dummy
-		// preview. The Dummy's own box alone says whether it shows that border: whether the profile's border is on plays no part
+		// Preview settings' Width and Height as they show now (Step 5's suggestion too, before it is taken), live status marker size, label
+		// font/colour/outline, the DPS meter's colours and the active client border's look on an open Dummy preview. The Dummy's own box alone
+		// says whether it shows that border: whether the profile's border is on plays no part
 		private void ShowDummyLooks(PreviewsDummyWindow dummy)
 		{
 			if (dummy == null)
@@ -327,6 +328,7 @@ namespace EveOPreview.View
 				return;
 			}
 
+			dummy.ThumbnailSize = this._thumbnailSize;
 			dummy.SetMarkerSizePercent(this._gameLogChoices.IconSizePercent);
 			dummy.SetLabelLook(MainForm.DummyNamePart, this._overlayLabel.Font, this._overlayLabel.Fore, this._overlayLabel.Outline, this._overlayLabel.OutlineSize);
 			dummy.SetLabelLook(MainForm.DummyLabelPart, this._clientLabel.Font, this._clientLabel.Fore, this._clientLabel.Outline, this._clientLabel.OutlineSize);

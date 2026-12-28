@@ -40,7 +40,7 @@ namespace EveOPreview.View.Windowless
 	/// .dprev-ghost; a drop with the pointer on the canvas moves it where its dragged copy stands, and a drop outside the canvas, or Esc,
 	/// puts it back. The canvas clips what it holds to its inside (overflow hidden)
 	/// </summary>
-	public sealed class NineCellElement : BoxElement
+	public sealed partial class NineCellElement : BoxElement
 	{
 		/// <summary>The class of the canvas in the record.</summary>
 		public const string CanvasClass = "dprev-canvas";
@@ -103,8 +103,8 @@ namespace EveOPreview.View.Windowless
 
 		/// <summary>
 		/// The active client border the canvas shows round its edge, painted as a preview paints it (ThumbnailOverlay.PaintBorder, and Flow's
-		/// comets by DualCometBorder): its colour, its thickness (px at 100 %), its style and how far round Flow's comets are; null for none.
-		/// It is drawn over the bleed and the canvas's own drawings, under its parts, and moves no part
+		/// comets by DualCometBorder): its colour, its thickness (px at 100 %, drawn at ContentScale), its style and how far round Flow's comets
+		/// are; null for none. It is drawn over the bleed and the canvas's own drawings, under its parts, and moves no part
 		/// </summary>
 		public (Color Colour, int Thickness, OutlineStyle Style, double Lap)? ActiveBorder { get; set; }
 
@@ -116,7 +116,7 @@ namespace EveOPreview.View.Windowless
 			}
 
 			Rectangle device = context.Device(this.Bounds);
-			int width = Math.Max(1, context.Px(thickness));
+			int width = Math.Max(1, context.Px(thickness * this.ContentScale));
 			if (style == OutlineStyle.DualComet)
 			{
 				DualCometBorder.Paint(context.Graphics, device, width, colour, lap, this._cometBrush ??= new SolidBrush(colour), device);
@@ -200,8 +200,8 @@ namespace EveOPreview.View.Windowless
 		{
 			RectangleF inner = this.Inner;
 			RectangleF b = part.Bounds;
-			float left = NineCellElement.Keep(b.Left + offset.X, inner.Left + SideInset, inner.Right - SideInset - b.Width);
-			float top = NineCellElement.Keep(b.Top + offset.Y, inner.Top + EndInset, inner.Bottom - EndInset - b.Height);
+			float left = NineCellElement.Keep(b.Left + offset.X, inner.Left + this.SideRoom, inner.Right - this.SideRoom - b.Width);
+			float top = NineCellElement.Keep(b.Top + offset.Y, inner.Top + this.EndRoom, inner.Bottom - this.EndRoom - b.Height);
 			return new RectangleF(left, top, b.Width, b.Height);
 		}
 
@@ -226,8 +226,8 @@ namespace EveOPreview.View.Windowless
 			// An axis the part has no room on keeps its share: a drop can say nothing about it (a wide symbol block dragged down)
 			PartPlace now = this.PlaceOf(dragged);
 			RectangleF inner = this.Inner;
-			bool across = inner.Width - (2f * SideInset) - dragged.Bounds.Width > 0f;
-			bool down = inner.Height - (2f * EndInset) - dragged.Bounds.Height > 0f;
+			bool across = inner.Width - (2f * this.SideRoom) - dragged.Bounds.Width > 0f;
+			bool down = inner.Height - (2f * this.EndRoom) - dragged.Bounds.Height > 0f;
 			PartPlace place = new PartPlace(across ? dropped.X : now.X, down ? dropped.Y : now.Y).Rounded(NineCellElement.PlaceDecimals);
 			if (this.Place(dragged, place))
 			{
@@ -239,13 +239,16 @@ namespace EveOPreview.View.Windowless
 		private const int PlaceDecimals = 3;
 
 		// The pass put every part where the record draws it: a part met for the first time stands in the grid cell its middle is in, and each
-		// part the page or a drop has not placed yet takes the place it is drawn at in its cell (DrawnPlaces); then each part goes to its place
+		// part the page or a drop has not placed yet takes the place it is drawn at in its cell (DrawnPlaces); then each part goes to its place.
+		// The cells are read before the canvas takes the preview's size (FitPreview), as the record draws them
 		internal override void LaidOut()
 		{
 			foreach (Element met in this._order.Where(p => !this._places.ContainsKey(p) && !this._drawnCells.ContainsKey(p)))
 			{
 				this._drawnCells[met] = this.CellOfMiddle(met.Bounds);
 			}
+
+			this.FitPreview();
 
 			foreach (KeyValuePair<Element, PartPlace> drawn in this.DrawnPlaces())
 			{
@@ -277,16 +280,16 @@ namespace EveOPreview.View.Windowless
 					continue;
 				}
 
-				float width = shown.Sum(p => p.Bounds.Width) + (PairGap * (shown.Count - 1));
+				float width = shown.Sum(p => p.Bounds.Width) + (this.PairRoom * (shown.Count - 1));
 				float height = shown.Max(p => p.Bounds.Height);
-				float left = cell.X == 0 ? inner.Left + SideInset : cell.X == 1 ? inner.Left + ((inner.Width - width) / 2f) : inner.Right - SideInset - width;
-				float top = cell.Y == 0 ? inner.Top + EndInset : cell.Y == 1 ? inner.Top + ((inner.Height - height) / 2f) : inner.Bottom - EndInset - height;
+				float left = cell.X == 0 ? inner.Left + this.SideRoom : cell.X == 1 ? inner.Left + ((inner.Width - width) / 2f) : inner.Right - this.SideRoom - width;
+				float top = cell.Y == 0 ? inner.Top + this.EndRoom : cell.Y == 1 ? inner.Top + ((inner.Height - height) / 2f) : inner.Bottom - this.EndRoom - height;
 				foreach (Element part in shown)
 				{
 					RectangleF b = part.Bounds;
 					float y = cell.Y == 0 ? top : cell.Y == 1 ? top + ((height - b.Height) / 2f) : top + height - b.Height;
 					places[part] = this.PlaceAt(part, new PointF(left, y));
-					left += b.Width + PairGap;
+					left += b.Width + this.PairRoom;
 				}
 			}
 
@@ -306,7 +309,7 @@ namespace EveOPreview.View.Windowless
 		{
 			RectangleF inner = this.Inner;
 			RectangleF b = part.Bounds;
-			return new PartPlace(PartPlace.ShareAt(location.X - inner.Left, SideInset, inner.Width, b.Width), PartPlace.ShareAt(location.Y - inner.Top, EndInset, inner.Height, b.Height));
+			return new PartPlace(PartPlace.ShareAt(location.X - inner.Left, this.SideRoom, inner.Width, b.Width), PartPlace.ShareAt(location.Y - inner.Top, this.EndRoom, inner.Height, b.Height));
 		}
 
 		// The top left of a part at a place (PartPlace.Along across and down)
@@ -314,7 +317,7 @@ namespace EveOPreview.View.Windowless
 		{
 			RectangleF inner = this.Inner;
 			RectangleF b = part.Bounds;
-			return new PointF(inner.Left + (float)PartPlace.Along(place.X, SideInset, inner.Width, b.Width), inner.Top + (float)PartPlace.Along(place.Y, EndInset, inner.Height, b.Height));
+			return new PointF(inner.Left + (float)PartPlace.Along(place.X, this.SideRoom, inner.Width, b.Width), inner.Top + (float)PartPlace.Along(place.Y, this.EndRoom, inner.Height, b.Height));
 		}
 
 		// A value kept from least to most (least where the two cross: a part larger than its room)

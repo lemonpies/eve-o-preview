@@ -59,15 +59,23 @@ namespace EveOPreview.View.Windowless
 			this.Invalidate();
 		}
 
-		/// <summary>The eight arms in logical px: for each corner (top left, top right, bottom left, bottom right) its across arm, then its down arm.</summary>
-		public RectangleF[] Arms => MarkerSlotElement.ArmsOf(this.Bounds);
+		/// <summary>
+		/// Whether the marks of a slot smaller than DrawnSide are thinner in step with it, as a live preview's are (MarkerIcon.BracketArms): the
+		/// Dummy canvas sets it while it shows a preview's size (NineCellElement.PreviewSize). The drawings' own smaller slots (18 px, the
+		/// Status markers table's and the setup wizard's) keep 1.5 px marks
+		/// </summary>
+		internal bool ThinsBelowDrawn { get; set; }
 
-		/// <summary>The eight arms of a slot whose box is b, in its px, in the order of Arms.</summary>
-		public static RectangleF[] ArmsOf(RectangleF b)
+		/// <summary>The eight arms in logical px: for each corner (top left, top right, bottom left, bottom right) its across arm, then its down arm.</summary>
+		public RectangleF[] Arms => MarkerSlotElement.ArmsOf(this.Bounds, this.ThinsBelowDrawn);
+
+		/// <summary>The eight arms of a slot whose box is b, in its px, in the order of Arms; thins: ThinsBelowDrawn.</summary>
+		public static RectangleF[] ArmsOf(RectangleF b, bool thins = false)
 		{
 			float across = b.Width * ArmShare;
 			float down = b.Height * ArmShare;
-			float thick = Thickness * Math.Max(1f, b.Width / DrawnSide);
+			float share = b.Width / DrawnSide;
+			float thick = Thickness * (thins ? share : Math.Max(1f, share));
 			return new[]
 			{
 				new RectangleF(b.Left, b.Top, across, thick), new RectangleF(b.Left, b.Top, thick, down),

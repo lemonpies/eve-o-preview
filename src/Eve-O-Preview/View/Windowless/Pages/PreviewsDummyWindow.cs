@@ -76,6 +76,25 @@ namespace EveOPreview.View.Windowless.Pages
 		/// <summary>The Dummy canvas (the preview's stand-in, its parts dragged onto its nine cells).</summary>
 		internal NineCellElement DummyCanvas => this._canvas;
 
+		/// <summary>
+		/// The size of the player's previews (the profile's ThumbnailSize) the canvas shows itself at, in the middle of the box the record draws
+		/// it in and scaled down where it is larger (NineCellElement.PreviewSize), its symbols and the DPS meter's lines as large as a live
+		/// preview of that size draws them; null (a drawn state built alone): the box, its symbols and those lines as drawn
+		/// </summary>
+		internal Size? ThumbnailSize
+		{
+			get => this._canvas?.PreviewSize;
+			set
+			{
+				if (this._canvas != null && this._canvas.PreviewSize != value)
+				{
+					this._canvas.PreviewSize = value;
+					this.ApplyMarkerScale();
+					this.ApplyDamageScale();
+				}
+			}
+		}
+
 		/// <summary>The Active client border box, or null in a drawn state whose record draws none.</summary>
 		internal CheckBoxElement BorderBox { get; private set; }
 
@@ -139,7 +158,10 @@ namespace EveOPreview.View.Windowless.Pages
 			return null;
 		}
 
-		/// <summary>Scales the Dummy preview's status marker symbols to the given size percentage (75–600%).</summary>
+		/// <summary>
+		/// Scales the Dummy preview's status marker symbols to the given size percentage (75–600%): of the size a live preview as large as
+		/// ThumbnailSize gives them, or of their drawn size while none is set
+		/// </summary>
 		internal void SetMarkerSizePercent(int percent)
 		{
 			int clamped = Math.Max(OverlayLayout.MinSizePercent, Math.Min(OverlayLayout.MaxSizePercent, percent));
@@ -252,7 +274,33 @@ namespace EveOPreview.View.Windowless.Pages
 			return current;
 		}
 
-		// Scales every marker slot in the symbol block (and its inner icon) from its recorded 100% size by _markerSizePercent
+		// The symbols' share of their recorded size (22 px): what a live preview of ThumbnailSize gives them at _markerSizePercent
+		// (OverlayLayout.IconSize, the preview's height capping it), or that percentage of the recorded size while no size is set. The canvas
+		// scales both down with a preview larger than its stage
+		private float MarkerScale => this._canvas?.ShownPreview is Size preview
+			? OverlayLayout.IconSize(preview.Height, this._markerSizePercent) / MarkerSlotElement.DrawnSide
+			: this._markerSizePercent / 100f;
+
+		// The DPS meter's block at the em a live preview of ThumbnailSize gives its lines (its border at rest, 1 px), or as recorded while no
+		// size is set; a drawn state without the block has nothing to scale
+		private void ApplyDamageScale()
+		{
+			if (!this.Built.Elements.TryGetValue(DamageInLine, out Element incoming) || !this.Built.Elements.TryGetValue(DamageOutLine, out Element outgoing))
+			{
+				return;
+			}
+
+			LabelElement[] lines = { (LabelElement)incoming, (LabelElement)outgoing };
+			float scale = 1f;
+			if (this._canvas.ShownPreview is Size preview)
+			{
+				scale = ThumbnailOverlay.FitDamage(lines.Select(l => l.Text).ToList(), preview, 1).Em / EngineFonts.SizePx(lines[0].Font);
+			}
+
+			this._canvas.SetOwnScale(incoming.Parent, scale);
+		}
+
+		// Scales every marker slot in the symbol block (and its inner icon) from its recorded size by MarkerScale
 		private void ApplyMarkerScale()
 		{
 			if (this._block == null)
@@ -267,7 +315,7 @@ namespace EveOPreview.View.Windowless.Pages
 				return;
 			}
 
-			float scale = this._markerSizePercent / 100f;
+			float scale = this.MarkerScale;
 			foreach (ElementData slot in block.Children)
 			{
 				if (slot.Kind != nameof(ElementKind.MarkerSlot))
