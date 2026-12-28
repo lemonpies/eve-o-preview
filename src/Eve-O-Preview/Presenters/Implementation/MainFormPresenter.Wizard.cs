@@ -199,7 +199,7 @@ namespace EveOPreview.Presenters
 				Theme = app.Theme,
 				CheckForUpdates = app.CheckForUpdates,
 				DisableGameLogFeatures = app.DisableGameLogFeatures,
-				LoginScreenSupport = this.KeepCharacterShown() && app.TellLoginScreensApart,
+				LoginScreenSupport = this._configuration.KeepCharacterAfterLogOff && this.TellLoginScreensApartValue(),
 				Storage = this._configurationStorage.StorageSource,
 				ExeFolder = System.IO.Path.GetDirectoryName(Application.ExecutablePath),
 				FoundPath = this._wizardFound?.Path,
@@ -210,9 +210,9 @@ namespace EveOPreview.Presenters
 
 		// Step 1's "Disable any log related features": the player's refusal, saved app-wide. A tick also leaves the features' boxes
 		// unticked wherever they are shown: Tell login screens apart (app-wide), and the active profile's status markers' reader settings and
-		// Dotlan button; the Keep the character box is shown unticked and the profile keeps the player's value (the refusal unticking it is not
-		// the player doing it, KeepCharacterShown). The name lookup, which has no box of its own, stops with a tick and comes on with an untick.
-		// An untick otherwise only saves the setting: the other features are the player's to tick again
+		// Dotlan button. Clients keep their character reads no log, so it stays as the player set it. The name lookup, which has no box of its
+		// own, stops with a tick and comes on with an untick. An untick otherwise only saves the setting: the other features are the player's to
+		// tick again
 		private void WizardChooseGameLogFeaturesDisabled(bool disabled)
 		{
 			AppSettings app = this._configurationStorage.AppSettings;
@@ -244,7 +244,7 @@ namespace EveOPreview.Presenters
 				{
 					using (this.PushingToView())
 					{
-						this.ShowKeepCharacter();
+						this.ShowTellLoginScreensApart();
 					}
 				}
 			}
@@ -257,11 +257,10 @@ namespace EveOPreview.Presenters
 			this.SwitchGameLogFeaturesOff();
 			using (this.PushingToView())
 			{
-				this.ShowKeepCharacter();
 				this.ShowTellLoginScreensApart();
 			}
 
-			// Writes the login screen settings from the view and saves the profile
+			// Saves the profile, its game log features off
 			this.SaveApplicationSettings();
 
 			// The Characters page listed the launcher's names while Tell login screens apart was on
@@ -326,9 +325,9 @@ namespace EveOPreview.Presenters
 				OpacityPercent = ThumbnailLimits.OpacityPercentOf(this._configuration.ThumbnailOpacity),
 				SnapToGrid = this._configuration.ThumbnailSnapToGrid,
 				ActiveClient = this._configuration.EnableActiveClientHighlight,
-				KeepCharacter = this.KeepCharacterShown(),
+				KeepCharacter = this._configuration.KeepCharacterAfterLogOff,
 				// tell apart needs keep character (its box is greyed without), so it is only on when both are
-				TellApart = this.KeepCharacterShown() && app.TellLoginScreensApart,
+				TellApart = this._configuration.KeepCharacterAfterLogOff && this.TellLoginScreensApartValue(),
 				IntelEnabled = this._configuration.IntelButtonEnabled,
 				IntelHidden = this._configuration.IntelButtonHidden,
 				DotlanEnabled = this._configuration.DotlanButtonEnabled,

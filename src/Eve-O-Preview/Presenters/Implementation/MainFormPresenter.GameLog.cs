@@ -78,9 +78,10 @@ namespace EveOPreview.Presenters
 		// AppSettings.DisableGameLogFeatures) it asks with the view's one question; Yes is the player allowing them again, so the refusal is
 		// cleared and saved, and the name lookup, which has no switch of its own, comes on with them (an open import's panel asks at once);
 		// nothing else is switched on. Not refused: nothing is asked. true: go on. Only the player's own clicks reach it (UserEdit handlers),
-		// so a profile switch, a push or EVE-O's own writes never ask. A lift shows the Keep box with the profile's value at once. the
-		// wizard's first page asks nothing any more; Add character's Scan EVE folder is a door on its Characters page, the same as on the page in
-		// the settings window, and a lift while the wizard is open shows its first page's box unticked
+		// so a profile switch, a push or EVE-O's own writes never ask. A lift shows the Tell login screens apart box with the
+		// app-wide setting at once. The wizard's first page asks nothing any more; Add character's Scan EVE folder is a door on its Characters
+		// page, the same as on the page in the settings window, and so is Step 6's login screen support; a lift while the wizard is open shows
+		// its first page's box unticked
 		private bool ConfirmGameLogFeaturesBack()
 		{
 			AppSettings app = this._configurationStorage.AppSettings;
@@ -98,7 +99,7 @@ namespace EveOPreview.Presenters
 			this.SaveAppSettingsOrWarn();
 			using (this.PushingToView())
 			{
-				this.ShowKeepCharacterAfterLift();
+				this.ShowTellLoginScreensApartAfterLift();
 			}
 
 			this.FollowGameLogRefusalChange();

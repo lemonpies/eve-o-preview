@@ -224,16 +224,15 @@ namespace EveOPreview.Presenters
 			using (this.PushingToView())
 			{
 				this.View.CheckForUpdates = app.CheckForUpdates;
-				// A lift shows the Keep box with the profile's value at once
+				// A lift shows the Tell login screens apart box with the app-wide setting at once
 				if (refusalLifted)
 				{
-					this.ShowKeepCharacterAfterLift();
+					this.ShowTellLoginScreensApartAfterLift();
 				}
 
-				// A refusal the import turns on shows both login screen boxes unticked, as the other doors do
+				// A refusal the import turns on shows the Tell login screens apart box unticked, as the wizard's tick does
 				if (refusalRaised)
 				{
-					this.ShowKeepCharacter();
 					this.ShowTellLoginScreensApart();
 				}
 			}

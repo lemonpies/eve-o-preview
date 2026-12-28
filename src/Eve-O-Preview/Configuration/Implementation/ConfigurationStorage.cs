@@ -499,7 +499,7 @@ namespace EveOPreview.Configuration.Implementation
 		}
 
 		// What a refusal switches off in a profile: Status markers, System name, DPS meter, Wormhole class and the Dotlan button. Keep the
-		// character is not among them: its box is shown unticked and the profile keeps the player's value (MainFormPresenter.KeepCharacterShown)
+		// character is not among them: it reads no log, so it works on while the features are refused
 		internal static void TurnGameLogFeaturesOff(IThumbnailConfiguration configuration)
 		{
 			configuration.GameLogEnabled = false;
