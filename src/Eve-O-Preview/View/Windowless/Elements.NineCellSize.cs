@@ -2,16 +2,21 @@ using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Linq;
+using EveOPreview.View.Windowless.Layout;
 
 namespace EveOPreview.View.Windowless
 {
-	// The Dummy canvas at the size of the player's previews. The box the layout gives the canvas is its stage, which never changes, so the
-	// window and what stands under the canvas stay where they are; after each pass the canvas takes the preview's size in the middle of it,
-	// and what it holds follows
+	// The Dummy canvas at the size of the player's previews. The box the layout gives the canvas is its stage: the drawn one, or a larger one
+	// where the window grows for a larger preview (PreviewsDummyWindow.FitStage); after each pass the canvas takes the preview's size in the
+	// middle of it, and what it holds follows
 	public sealed partial class NineCellElement
 	{
 		private Size? _previewSize;
 		private float _contentScale = 1f;
+
+		/// <summary>The size the record draws the stage at while the stage is grown past it, or null: the canvas's stars keep their share of the drawn stage.</summary>
+		internal SizeF? GrownFrom { get; set; }
+
 		// The parts drawn at a scale of their own on top of the canvas's (SetOwnScale)
 		private readonly Dictionary<Element, float> _ownScales = new Dictionary<Element, float>();
 
@@ -75,18 +80,20 @@ namespace EveOPreview.View.Windowless
 			this._contentScale = 1f;
 			if (this.ShownPreview is Size size && stage.Width > 0f && stage.Height > 0f)
 			{
-				this._contentScale = Math.Min(1f, Math.Min(stage.Width / size.Width, stage.Height / size.Height));
-				float width = Math.Min(stage.Width, size.Width * this._contentScale);
-				float height = Math.Min(stage.Height, size.Height * this._contentScale);
+				// A stage as large as the preview may come out of the pass a float's step short of it: it holds the preview all the same
+				bool holds = size.Width <= stage.Width + LayoutPass.RecordedStep && size.Height <= stage.Height + LayoutPass.RecordedStep;
+				this._contentScale = holds ? 1f : Math.Min(stage.Width / size.Width, stage.Height / size.Height);
+				float width = holds ? size.Width : Math.Min(stage.Width, size.Width * this._contentScale);
+				float height = holds ? size.Height : Math.Min(stage.Height, size.Height * this._contentScale);
 				fitted = new RectangleF(stage.X + (float)Math.Round((stage.Width - width) / 2f), stage.Y + (float)Math.Round((stage.Height - height) / 2f), width, height);
 			}
 
-			if (fitted != stage)
+			if (fitted != stage || this.GrownFrom.HasValue)
 			{
 				this.Bounds = fitted;
 				foreach (Element drawing in this.Children.Where(c => !this._kinds.ContainsKey(c)))
 				{
-					NineCellElement.FitDrawing(drawing, stage, fitted);
+					NineCellElement.FitDrawing(drawing, stage, this.GrownFrom ?? stage.Size, fitted);
 				}
 			}
 
@@ -96,13 +103,15 @@ namespace EveOPreview.View.Windowless
 			}
 		}
 
-		// One of the canvas's own drawings at the same share of the canvas as of the stage: a grid line as long as the canvas, a star at its size
-		private static void FitDrawing(Element drawing, RectangleF stage, RectangleF fitted)
+		// One of the canvas's own drawings at the same share of the canvas as of the stage: a grid line as long as the canvas, a star at its size.
+		// The pass keeps a grid line at its share of a grown stage, and a star at its px in the drawn one
+		private static void FitDrawing(Element drawing, RectangleF stage, SizeF drawn, RectangleF fitted)
 		{
 			RectangleF b = drawing.Bounds;
-			float across = fitted.Width / stage.Width;
-			float down = fitted.Height / stage.Height;
 			bool guide = drawing.Name.StartsWith(GuidePrefix, StringComparison.Ordinal);
+			SizeF from = guide ? stage.Size : drawn;
+			float across = fitted.Width / from.Width;
+			float down = fitted.Height / from.Height;
 			bool upright = b.Height > b.Width;
 			drawing.MoveTo(new RectangleF(fitted.X + ((b.X - stage.X) * across), fitted.Y + ((b.Y - stage.Y) * down),
 				guide && !upright ? b.Width * across : b.Width, guide && upright ? b.Height * down : b.Height));

@@ -403,11 +403,17 @@ namespace EveOPreview.View.Windowless
 		private Rectangle? ShownWorkArea => this.WorkAreaSeam != null ? this.WorkAreaSeam()
 			: this.Visible ? Screen.FromControl(this).WorkingArea : (Rectangle?)null;
 
-		// The height that screen has for the window (its owner's screen while it opens at its top), in logical px
+		/// <summary>The window the dialog is about to be shown beside, told before the show (PreviewsTabs.ShowDummyBeside), so it opens at the size its screen has room for; null: none.</summary>
+		internal Form OpensBeside { get; set; }
+
+		/// <summary>The work area of the screen the dialog stands on, or, not shown yet, of the window it opens at the top of or beside; null: on none.</summary>
+		internal Rectangle? WorkArea => this.ShownWorkArea
+			?? ((this._topOwner ?? this.OpensBeside) is Form opener ? Screen.FromControl(opener).WorkingArea : (Rectangle?)null);
+
+		// The height that screen has for the window, in logical px
 		private float? RoomOnScreen()
 		{
-			Rectangle? area = this.ShownWorkArea ?? (this._topOwner != null ? Screen.FromControl(this._topOwner).WorkingArea : (Rectangle?)null);
-			return area?.Height / this._canvas.EngineScale;
+			return this.WorkArea?.Height / this._canvas.EngineScale;
 		}
 
 		// The scale the window was last placed at; null before it loaded

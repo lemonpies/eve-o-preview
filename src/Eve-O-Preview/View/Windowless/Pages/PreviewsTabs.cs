@@ -171,6 +171,8 @@ namespace EveOPreview.View.Windowless.Pages
 		internal static void ShowDummyBeside(DialogWindow dialog, Form owner)
 		{
 			Canvas canvas = dialog.DialogCanvas;
+			// before the scale: the Dummy fits its canvas at it, to the screen of the window it opens beside (PreviewsDummyWindow.FitStage)
+			dialog.OpensBeside = owner;
 			canvas.UseScale(Ui.Dpi(owner) / 96f);
 			dialog.DpiChanged += (sender, e) => canvas.UseScale(e.DeviceDpiNew / 96f);
 			dialog.ShowBeside(owner);
