@@ -63,10 +63,10 @@ namespace EveOPreview.View.Windowless.Layout
 		/// <summary>The English line count the browser drew.</summary>
 		public int EnglishLines => Math.Max(1, this.Text.Lines.Count);
 
-		/// <summary>Whether the text may take a second line: not English, not kept on one line (D6), with a break point.</summary>
+		/// <summary>Whether the text may take a second line: not English, not kept on one line (D6; the words of a key box of a drawn width), with a break point.</summary>
 		internal bool MayTakeSecondLine(LayoutPass pass)
 		{
-			return !this.AsEnglish(pass) && this.Text.OneLine == null && !this.Text.Reflows && !pass.OneLineNodes.Contains(this.Name) && !this.Data.Children.Any(c => c.RunEllipsis) && !(this.Text.Ellipsis && this.Text.Slots.Any(s => s.HoldsNames)) && !this.BesideCutNames && pass.Runs(this).CanBreak;
+			return !this.AsEnglish(pass) && !(this.Parent is KeyBoxNode) && this.Text.OneLine == null && !this.Text.Reflows && !pass.OneLineNodes.Contains(this.Name) && !this.Data.Children.Any(c => c.RunEllipsis) && !(this.Text.Ellipsis && this.Text.Slots.Any(s => s.HoldsNames)) && !this.BesideCutNames && pass.Runs(this).CanBreak;
 		}
 
 		/// <summary>
