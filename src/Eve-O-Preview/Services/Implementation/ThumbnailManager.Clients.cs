@@ -207,17 +207,12 @@ namespace EveOPreview.Services
 
 		// The profile's "Clients keep their character after logging off", looked at once per refresh. A change names every EVE
 		// client again: on, each goes by the character its title shows (a window at the login screen has none yet and goes by
-		// "EVE"); off, every binding goes and each window goes by its title, as before. It is login-screen support, so while
-		// the player has refused the game log features (AppSettings.DisableGameLogFeatures) it is off whatever the profile
-		// says, and the profile's value is left as the player set it. This is the one place: _keepCharacters feeds every
-		// ResolveEve, the restart record and the launcher route The refusal left the restart record alone (not offered at the
-		// start, or kept in the file when the refusal came while characters were kept): when characters are kept again, it is
-		// offered to the windows then, as at a start
-		private bool _recordHeldByRefusal;
-
+		// "EVE"); off, every binding goes and each window goes by its title, as before. It reads no log and no character id, only the
+		// titles, so the player's refusal of the game log features (AppSettings.DisableGameLogFeatures) does not touch it; the launcher
+		// route, which does read one, looks at the refusal itself (SyncLaunchRoute)
 		private void SyncKeepCharacters(List<string> viewsAdded, List<string> viewsRemoved)
 		{
-			bool keep = this._configuration.KeepCharacterAfterLogOff && !this._configurationStorage.AppSettings.DisableGameLogFeatures;
+			bool keep = this._configuration.KeepCharacterAfterLogOff;
 			if (keep == this._keepCharacters)
 			{
 				return;
@@ -229,40 +224,7 @@ namespace EveOPreview.Services
 			this.FreeAllVanished("a setting changed", viewsRemoved);
 			if (!keep)
 			{
-				if (this._configurationStorage.AppSettings.DisableGameLogFeatures)
-				{
-					// The refusal came while characters were kept: what the record holds so far is written, and the forgetting does
-					// not rewrite it (a failed write is not tried again: nothing is held to write). Turning the setting off by hand
-					// is the other branch, which does drop the record. A write that failed and was not tried again yet counts as held
-					if (this.RecordWriter.TakeFailed())
-					{
-						this._identity.KeepRecordChanged();
-					}
-
-					if (this._identity.TakeRecordChanged())
-					{
-						this.RecordWriter.Save(this._identity.Record(), false);
-					}
-
-					this._identity.ForgetAllEve();
-					this._identity.TakeRecordChanged();
-					this._recordHeldByRefusal = true;
-				}
-				else
-				{
-					this._identity.ForgetAllEve();
-				}
-			}
-
-			// Kept again after the refusal (it was lifted, or the profile's setting came back on): the record it left alone is
-			// offered to the windows there are now (R8: handle, process and start time must match, and a live title wins), so a
-			// window at the login screen gets its character back and the next write keeps its entry. At the first refresh the
-			// record is not handled yet: HandleRestartRecord offers it then
-			bool offered = keep && this._recordHeldByRefusal;
-			if (offered)
-			{
-				this._recordHeldByRefusal = false;
-				this._identity.OfferRecord(this._configurationStorage.LoadClientRecord());
+				this._identity.ForgetAllEve();
 			}
 
 			foreach (IThumbnailView view in this._thumbnailViews.Values.Where(view => !this.IsOtherProgramWindow(view)).ToList())
@@ -271,20 +233,11 @@ namespace EveOPreview.Services
 				this.RenameReleasedClients(released, viewsAdded, viewsRemoved);
 				this.ApplyEveName(view, name, view.WindowTitle, viewsAdded, viewsRemoved);
 			}
-
-			if (offered)
-			{
-				// Every window there is now was offered the record: what it still holds is of windows that are gone
-				this._identity.EndRecordOffer();
-			}
 		}
 
 		// At EVE-O's start the restart record is offered to the windows found in the first pass (rule R8); with the setting
 		// off (the player's own choice, KeepCharacterAfterLogOff) it is not used, and a record left from an earlier session is
-		// emptied, so it can't come back stale later. With the game log features refused (AppSettings.DisableGameLogFeatures)
-		// it is not used either, but it is left alone, not read, not rewritten and not emptied: the refusal gates the reading,
-		// never what was learned. When characters are kept again in this session, SyncKeepCharacters offers it then; otherwise
-		// it comes back at the next start
+		// emptied, so it can't come back stale later
 		private void HandleRestartRecord()
 		{
 			if (this._recordHandled)
@@ -293,12 +246,6 @@ namespace EveOPreview.Services
 			}
 
 			this._recordHandled = true;
-			if (this._configurationStorage.AppSettings.DisableGameLogFeatures)
-			{
-				this._recordHeldByRefusal = true;
-				return;
-			}
-
 			IReadOnlyList<ClientRecordEntry> record = this._configurationStorage.LoadClientRecord();
 			if (this._keepCharacters)
 			{

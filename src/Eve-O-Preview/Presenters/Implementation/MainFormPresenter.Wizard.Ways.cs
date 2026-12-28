@@ -8,10 +8,15 @@ namespace EveOPreview.Presenters
 	// through what the pages write through
 	public partial class MainFormPresenter
 	{
-		// Step 6's "Character Selection Screen support": the Login screens window's two settings, written as the Characters page writes them. The name lookup
-		// is not touched here
+		// Step 6's "Character Selection Screen support": the Login screens window's two settings, written as that window writes them. A tick
+		// while the game log features are refused asks first, as every door does; No writes nothing (the view shows the box as the settings are)
 		private void WizardChooseLogin(bool keepCharacter, bool tellLoginScreensApart)
 		{
+			if (tellLoginScreensApart && !this.ConfirmGameLogFeaturesBack())
+			{
+				return;
+			}
+
 			using (this.PushingToView())
 			{
 				this.View.KeepCharacterAfterLogOff = keepCharacter;

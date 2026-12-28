@@ -341,13 +341,15 @@ namespace EveOPreview.View
 					if (!this._showingWizardLogin)
 					{
 						this.WizardLoginChosen?.Invoke(box.Checked, box.Checked);
+						// as the settings are now: a No to the game log question leaves it unticked
+						this.ShowWizardLogin(box);
 					}
 				};
 			}
 		}
 
-		// The box as the settings and Step 1's refusal are: the support reads the game log, so while the game-log features are refused it is
-		// greyed and unticked (as the Step 7 summary reads it), and nothing is written by showing it
+		// The box as the settings and Step 1's refusal are: the support reads the launcher's log, so while the game-log features are refused it
+		// is unticked (as the Step 7 summary reads it). It stays clickable: a tick asks the game log question. Nothing is written by showing it
 		private void ShowWizardLogin(CheckBoxElement box)
 		{
 			bool refused = this._wizardState?.DisableGameLogFeatures ?? false;
@@ -355,7 +357,6 @@ namespace EveOPreview.View
 			try
 			{
 				box.Checked = !refused && this.KeepCharacterAfterLogOff && this.TellLoginScreensApart;
-				box.Enabled = !refused;
 			}
 			finally
 			{

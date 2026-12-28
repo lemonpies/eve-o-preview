@@ -99,20 +99,13 @@ namespace EveOPreview.Presenters
 			this.View.WindowsAnimationStyle = ViewAnimationStyleConverter.Convert(this._shownAnimationStyle);
 		}
 
-		// The Login screens… window's boxes of login-screen support (Clients keep their character and Tell login screens apart), ticked by the player while the game log features are refused, ask first. No unticks them again and saves nothing; a
-		// coalesced edit still waiting is left to its own timer. The wizard writes them through this save as well and asks nothing (its boxes are not asked about), and a window whose values are stale shows none the player ticked
-		private bool ConfirmLoginScreenSupportBack()
+		// The Login screens… window's Tell login screens apart box, ticked by the player while the game log features are refused, asks first. No
+		// unticks it again and saves nothing; a coalesced edit still waiting is left to its own timer. The box is compared with what it was last
+		// shown with (_tellLoginScreensApartShown, unticked while the features are refused); a window whose values are stale shows no tick of the
+		// player's. The wizard's box asks before it writes through this save (WizardChooseLogin), so nothing is asked twice
+		private bool ConfirmTellLoginScreensApartBack()
 		{
-			AppSettings app = this._configurationStorage.AppSettings;
-			if (!app.DisableGameLogFeatures || this._wizardOpen || this._uiSettingsStale)
-			{
-				return true;
-			}
-
-			// both boxes are compared with what they were last shown with (_keepCharacterShown, unticked while the features are refused, and
-			// _tellLoginScreensApartShown). A Yes lifts the refusal, and the save shows a Keep box the player left unticked with their own value again
-			bool switchedOn = (this.View.KeepCharacterAfterLogOff && !this._keepCharacterShown)
-				|| (this.View.TellLoginScreensApart && !this._tellLoginScreensApartShown);
+			bool switchedOn = !this._uiSettingsStale && this.View.TellLoginScreensApart && !this._tellLoginScreensApartShown;
 			if (!switchedOn || this.ConfirmGameLogFeaturesBack())
 			{
 				return true;
@@ -120,7 +113,6 @@ namespace EveOPreview.Presenters
 
 			using (this.PushingToView())
 			{
-				this.ShowKeepCharacter();
 				this.ShowTellLoginScreensApart();
 			}
 
@@ -129,7 +121,7 @@ namespace EveOPreview.Presenters
 
 		private async void SaveApplicationSettings()
 		{
-			if (!this.ConfirmLoginScreenSupportBack())
+			if (!this.ConfirmTellLoginScreensApartBack())
 			{
 				return;
 			}
@@ -274,32 +266,8 @@ namespace EveOPreview.Presenters
 				await this._mediator.Publish(new ThumbnailCycleGroupIndicatorUpdated());
 			}
 
-			// The thumbnail manager takes it up at its next refresh (see ThumbnailManager.SyncKeepCharacters). Written only where the box
-			// differs from what it shows: while the game log features are refused it shows unticked, and that is not the player unticking
-			// it, so the profile keeps their value. A box EVE-O showed unticked and the player left alone is never written off: if the
-			// profile's value shows ticked now, the refusal was lifted since by whichever door (the wizard's box, a Yes at the Game log,
-			// Dotlan, Import characters or Login screens door, or a profile import's permissions), and the box shows that value again
-			bool keepLeftUnticked = !this.View.KeepCharacterAfterLogOff && !this._keepCharacterShown;
-			if (keepLeftUnticked)
-			{
-				if (this.KeepCharacterShown())
-				{
-					using (this.PushingToView())
-					{
-						this.ShowKeepCharacter();
-					}
-				}
-			}
-			else
-			{
-				if (this.View.KeepCharacterAfterLogOff != this.KeepCharacterShown())
-				{
-					this._configuration.KeepCharacterAfterLogOff = this.View.KeepCharacterAfterLogOff;
-				}
-
-				// The box shows the player's value, so their own untick from here is read as one
-				this._keepCharacterShown = this.View.KeepCharacterAfterLogOff;
-			}
+			// The thumbnail manager takes it up at its next refresh (see ThumbnailManager.SyncKeepCharacters)
+			this._configuration.KeepCharacterAfterLogOff = this.View.KeepCharacterAfterLogOff;
 
 			// App-wide, so not in the profile but in the app settings file; written only when the player changed the box from what it was last
 			// shown with (the thumbnail manager takes it up at its next refresh, see ThumbnailManager.SyncLaunchRoute). A settings file locked
@@ -310,7 +278,7 @@ namespace EveOPreview.Presenters
 				this._configurationStorage.AppSettings.TellLoginScreensApart = this.View.TellLoginScreensApart;
 				this.SaveAppSettingsOrWarn();
 			}
-			else if (this._configurationStorage.AppSettings.TellLoginScreensApart != this.View.TellLoginScreensApart)
+			else if (this.TellLoginScreensApartValue() != this.View.TellLoginScreensApart)
 			{
 				using (this.PushingToView())
 				{
