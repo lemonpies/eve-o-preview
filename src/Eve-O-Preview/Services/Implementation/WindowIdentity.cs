@@ -117,14 +117,16 @@ namespace EveOPreview.Services
 		// from the windows the ones before it left:
 		// 1. the title entries: a window that goes by one keeps it while its title still matches, and only then; a free one takes
 		//    the top window that matches
-		// 2. the titles an older profile has settings under (OtherProgramConfiguration.LegacyTitles): the window that shows the whole
+		// 2. the entries for an app window: the window used last, or every one
+		// 3. the titles an older profile has settings under (OtherProgramConfiguration.LegacyTitles): the window that shows the whole
 		//    title, the one that had it before the others that show it
-		// 3. the entries for an app window, then the one for the whole program: the window used last, or every one
+		// 4. the entry for the whole program: the window used last, or every one
 		// A window no entry takes gets no preview. An EVE client is never named here: its program has no entries (UsableEntries)
 		public IReadOnlyDictionary<long, WindowName> ResolveProgram(string program, IReadOnlyList<ProgramWindow> windows, IEnumerable<OtherProgramConfiguration> programs)
 		{
 			List<OtherProgramEntry> entries = WindowIdentity.EntriesOf(programs, program);
-			entries.InsertRange(entries.Count(entry => !entry.IsByProcess), WindowIdentity.LegacyEntriesOf(programs, program, windows));
+			HashSet<string> shown = new HashSet<string>(windows.Select(window => window.Title ?? ""), StringComparer.Ordinal);
+			entries.InsertRange(entries.Count(entry => !entry.IsWholeProgram), WindowIdentity.LegacyEntriesOf(programs, program, shown.Contains));
 			HashSet<long> hadLegacyTitle = new HashSet<long>();
 			Dictionary<long, WindowName> names = new Dictionary<long, WindowName>();
 			HashSet<OtherProgramEntry> held = new HashSet<OtherProgramEntry>();

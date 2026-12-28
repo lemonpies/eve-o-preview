@@ -62,8 +62,8 @@ namespace EveOPreview.Configuration
 		public List<OtherProgramEntry> Entries { get; set; }
 
 		// Of a program brought up to date from "main window only", whose windows went by their titles: the titles the profile had settings
-		// under. A window that shows exactly one of them still goes by it (WindowIdentity.ResolveProgram). null in every other record: only
-		// LegacyWindowTitles fills it, never a program or an entry the player adds
+		// under. A window that shows exactly one of them still goes by it (WindowIdentity.ResolveProgram), until the player removes the
+		// program's own entry. null in every other record: only LegacyWindowTitles fills it, never a program or an entry the player adds
 		[JsonProperty("LegacyTitles", NullValueHandling = NullValueHandling.Ignore)]
 		public List<string> LegacyTitles { get; set; }
 

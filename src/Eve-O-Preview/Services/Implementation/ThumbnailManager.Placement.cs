@@ -184,9 +184,10 @@ namespace EveOPreview.Services
 			return PreviewPlacement.FindSpot(size, placed, taken, workArea, ThumbnailManager.PREVIEW_PLACEMENT_GAP, grid, gridOrigin);
 		}
 
-		// The places saved for the other entries of another program's window's program (none for an EVE client), but those of the
-		// previews in leftOut: its windows go from one entry to another as their titles and their order change, so a place no preview
-		// stands on now is where the entry's next window comes up. An entry for every window has none
+		// The places saved for the other entries of another program's window's program (none for an EVE client), and for the titles an older
+		// profile has settings under (WindowIdentity.LegacyEntriesOf), but those of the previews in leftOut: its windows go from one
+		// name to another as their titles and their order change, so a place no preview stands on now is where the entry's or the
+		// title's next window comes up. An entry for every window has none
 		private IEnumerable<Rectangle> EntryPlaces(IThumbnailView view, ICollection<IThumbnailView> leftOut)
 		{
 			if (!this._otherWindows.TryGetValue(view.Id, out OtherWindow window))
@@ -195,6 +196,7 @@ namespace EveOPreview.Services
 			}
 
 			return WindowIdentity.EntriesOf(this._configuration.OtherPrograms, window.Program)
+				.Concat(WindowIdentity.LegacyEntriesOf(this._configuration.OtherPrograms, window.Program, title => this._configuration.GetThumbnailLocations(title).Count > 0))
 				.Where(entry => !WindowIdentity.IsForEveryWindow(entry) && (entry.Name != view.Title) && (leftOut?.Any(other => other.Title == entry.Name) != true))
 				.SelectMany(entry =>
 				{

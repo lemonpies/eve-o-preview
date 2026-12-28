@@ -74,6 +74,11 @@ namespace EveOPreview.Presenters
 			}
 
 			record.Entries.RemoveAll(listed => ReferenceEquals(listed, entry));
+			if (entry.IsWholeProgram)
+			{
+				LegacyWindowTitles.LetGoOfProgram(this._configuration.OtherPrograms, program);
+			}
+
 			if (programGoes)
 			{
 				// As "Remove the program…" removes it: off the list, with its record

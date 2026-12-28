@@ -182,15 +182,15 @@ namespace EveOPreview.Services
 				.ToList();
 		}
 
-		// The program's legacy titles (OtherProgramConfiguration.LegacyTitles) that one of its windows shows now, each as an entry. Left out: a
-		// name a window can't go by, or that is an entry's or a program's now (any case), as in UsableEntries
-		private static List<OtherProgramEntry> LegacyEntriesOf(IEnumerable<OtherProgramConfiguration> programs, string program, IEnumerable<ProgramWindow> windows)
+		// The program's legacy titles (OtherProgramConfiguration.LegacyTitles) that are wanted (the ones its windows show now, or the ones with
+		// a saved place), each as an entry. Left out: a name a window can't go by, or that is an entry's or a program's now (any case), as in
+		// UsableEntries
+		public static List<OtherProgramEntry> LegacyEntriesOf(IEnumerable<OtherProgramConfiguration> programs, string program, Func<string, bool> wanted)
 		{
 			List<OtherProgramConfiguration> records = (programs ?? Enumerable.Empty<OtherProgramConfiguration>()).Where(record => record != null).ToList();
-			HashSet<string> shown = new HashSet<string>(windows.Select(window => window.Title ?? ""), StringComparer.Ordinal);
 			List<string> titles = records.Where(record => WindowIdentity.SameProgram(record.Executable, program) && !WindowIdentity.IsEveProgram(record.Executable))
 				.SelectMany(record => record.LegacyTitles ?? new List<string>())
-				.Where(title => (title != null) && shown.Contains(title)).Distinct(StringComparer.Ordinal).ToList();
+				.Where(title => (title != null) && wanted(title)).Distinct(StringComparer.Ordinal).ToList();
 			if (titles.Count == 0)
 			{
 				return new List<OtherProgramEntry>();

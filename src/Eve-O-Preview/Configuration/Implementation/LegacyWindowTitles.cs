@@ -69,6 +69,17 @@ namespace EveOPreview.Configuration.Implementation
 			}
 		}
 
+		// The player removed the program's own entry, which its titles came with: none of its windows goes by a title alone any more, and
+		// the entry made again is as strict as a new one. What is saved under the titles stays
+		public static void LetGoOfProgram(IEnumerable<OtherProgramConfiguration> records, string program)
+		{
+			foreach (OtherProgramConfiguration record in LegacyWindowTitles.Records(records)
+				.Where(record => string.Equals((record.Executable ?? "").Trim(), (program ?? "").Trim(), StringComparison.OrdinalIgnoreCase)))
+			{
+				record.LegacyTitles = null;
+			}
+		}
+
 		private static IEnumerable<OtherProgramConfiguration> Records(IEnumerable<OtherProgramConfiguration> records)
 		{
 			return (records ?? Enumerable.Empty<OtherProgramConfiguration>()).Where(record => record != null);
