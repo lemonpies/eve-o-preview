@@ -20,8 +20,8 @@ namespace EveOPreview.Presenters
 			{ "PerClientThumbnailSize", "PerClientOpacity", "PerClientZoomFactor", "PerClientZoomAnchor", "PerClientActiveClientHighlightColor" };
 		private static readonly string[] CoreSettings = { "PerClientCoreAffinity" };
 		private static readonly string[] MarkerSettings =
-			{ "PerClientHideName", "PerClientHideSystemName", "PerClientHideLabel", "PerClientHideHighlight", "PerClientHideDamageMeter", "PerClientHideWormholeClass", "PerClientRefusedMarkers",
-			  "PerClientRefusedBleeds" };
+			{ "PerClientHideName", "PerClientHideSystemName", "PerClientHideLabel", "PerClientHideHighlight", "PerClientHideDamageMeter", "PerClientHideWormholeClass",
+			  "PerClientHideStatusMarkers", "PerClientRefusedMarkers", "PerClientRefusedBleeds" };
 
 		private void InitCharacterOwn()
 		{
@@ -31,6 +31,7 @@ namespace EveOPreview.Presenters
 			this.View.CharacterHideHighlightChanged = this.UserEdit<string, bool>(this.SaveCharacterHideHighlight);
 			this.View.CharacterHideDamageMeterChanged = this.UserEdit<string, bool>(this.SaveCharacterHideDamageMeter);
 			this.View.CharacterHideWormholeClassChanged = this.UserEdit<string, bool>(this.SaveCharacterHideWormholeClass);
+			this.View.CharacterHideStatusMarkersChanged = this.UserEdit<string, bool>(this.SaveCharacterHideStatusMarkers);
 			this.View.CharacterBleedRefusedChanged = this.UserEdit<string, string, bool>(this.SaveCharacterBleedRefused);
 			this.View.CharacterResetRequested = this.UserEdit<string, CharacterResetScope>(this.ResetCharacterSettings);
 			this.View.CharacterCoresAppliedToAll = this.UserEdit<string>(this.ApplyCoresToAllCharacters);
@@ -50,6 +51,7 @@ namespace EveOPreview.Presenters
 			details.HideHighlight = !profile.IsHighlightShown(title);
 			details.HideDamageMeter = !profile.IsDamageMeterShown(title);
 			details.HideWormholeClass = !profile.IsWormholeClassShown(title);
+			details.HideStatusMarkers = !profile.AreStatusMarkersShown(title);
 			details.RefusedBleeds = profile.PerClientRefusedBleeds.TryGetValue(title, out List<string> refused) && (refused != null)
 				? refused.Where(name => !string.IsNullOrEmpty(name)).ToList()
 				: (IReadOnlyList<string>)Array.Empty<string>();
@@ -130,6 +132,18 @@ namespace EveOPreview.Presenters
 			}
 
 			MainFormPresenter.SetFlag(this._configuration.PerClientHideWormholeClass, title, hidden);
+			await this.FinishCharacterDetailEdit(true, false);
+		}
+
+		// The previews refresh at once, so the character's status markers go or come back; its refused markers and bleeds are left as they are
+		private async void SaveCharacterHideStatusMarkers(string title, bool hidden)
+		{
+			if (string.IsNullOrEmpty(title))
+			{
+				return;
+			}
+
+			MainFormPresenter.SetFlag(this._configuration.PerClientHideStatusMarkers, title, hidden);
 			await this.FinishCharacterDetailEdit(true, false);
 		}
 

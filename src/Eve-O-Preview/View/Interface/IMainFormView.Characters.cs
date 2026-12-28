@@ -124,11 +124,12 @@ namespace EveOPreview.View
 		// The markers whose bleed the character's preview leaves out (names of GameLogFeature members); never null
 		public IReadOnlyList<string> RefusedBleeds { get; set; } = Array.Empty<string>();
 		public bool HideSystemName { get; set; }
-		// The preview leaves the character's own label out, the active client's highlight, and the DPS meter
+		// The preview leaves the character's own label out, the active client's highlight, the DPS meter, the wormhole class, and every status marker
 		public bool HideLabel { get; set; }
 		public bool HideHighlight { get; set; }
 		public bool HideDamageMeter { get; set; }
 		public bool HideWormholeClass { get; set; }
+		public bool HideStatusMarkers { get; set; }
 		// The character's own opacity in percent and zoom factor; null is no entry
 		public int? Opacity { get; set; }
 		public int GlobalOpacity { get; set; } = 100;
@@ -275,13 +276,14 @@ namespace EveOPreview.View
 		Action<string, bool> CharacterHideSystemNameChanged { get; set; }
 		Action<string, bool> CharacterNoLoginSupportChanged { get; set; }
 		// The More settings window's own values: (title, value) for the opacity in percent and the zoom factor (null removes the entry), the
-		// hidden label, highlight and DPS meter; (title, marker, refused) for a marker's bleed
+		// hidden label, highlight, DPS meter, wormhole class and status markers; (title, marker, refused) for a marker's bleed
 		Action<string, int?> CharacterOpacityChanged { get; set; }
 		Action<string, int?> CharacterZoomFactorChanged { get; set; }
 		Action<string, bool> CharacterHideLabelChanged { get; set; }
 		Action<string, bool> CharacterHideHighlightChanged { get; set; }
 		Action<string, bool> CharacterHideDamageMeterChanged { get; set; }
 		Action<string, bool> CharacterHideWormholeClassChanged { get; set; }
+		Action<string, bool> CharacterHideStatusMarkersChanged { get; set; }
 		Action<string, string, bool> CharacterBleedRefusedChanged { get; set; }
 		// (title, which): a section's reset (its values go, the global ones apply again): Reset all to defaults (the four resettable sections),
 		// Reset section (Custom Preview Settings), Reset to Previews defaults (Custom Marker Settings)

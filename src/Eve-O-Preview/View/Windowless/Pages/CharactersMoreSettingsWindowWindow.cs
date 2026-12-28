@@ -29,8 +29,11 @@ namespace EveOPreview.View.Windowless.Pages
 			"1709e7228d", "184b9c0287", "65864c803b", "d7760e123b", "99d82d1075", "31c2c85cef", "553e29a5fd", "94e315662b",
 		};
 
-		/// <summary>Overlay labels &amp; highlight's ticks (Character name, System name, Custom label, Highlight active client), the DPS meter's and Wormhole class's.</summary>
-		internal static readonly string[] MarkerTickRows = { "c0a090d1b6", "cc5da38f01", "18d58f779f", "7b2890ceab", "5fc2d242da", "f076710cda" };
+		/// <summary>
+		/// Overlay labels &amp; highlight's ticks (Character name, System name, Wormhole class, Custom label, Highlight active client), then the two
+		/// above the Status markers table (Status markers, DPS meter), in the drawn order
+		/// </summary>
+		internal static readonly string[] MarkerTickRows = { "c0a090d1b6", "cc5da38f01", "f076710cda", "18d58f779f", "7b2890ceab", "f1dc927c9e", "5fc2d242da" };
 
 		internal const int PreviewModeSection = 0;
 		internal const int CustomSection = 1;
@@ -142,7 +145,7 @@ namespace EveOPreview.View.Windowless.Pages
 		/// <summary>A saved place's "×": its index in the places shown.</summary>
 		internal Action<int> RemovePlaceClicked { get; set; }
 
-		/// <summary>(tick, ticked): one of Overlay labels &amp; highlight's ticks, 0 Character name to 3 Highlight active client, or 4 Status markers' DPS meter; ticked = hidden.</summary>
+		/// <summary>(tick, ticked): one of Custom Marker Settings' ticks above its table, by its place in MarkerTickRows; ticked = hidden.</summary>
 		internal Action<int, bool> MarkerTickChanged { get; set; }
 
 		/// <summary>(status, bleed, ticked): a Status markers box; the status a StatusFeatures name, bleed its Status Bleeds column; ticked = hidden.</summary>
@@ -265,6 +268,13 @@ namespace EveOPreview.View.Windowless.Pages
 		{
 			ElementData words = this.WordsOf(section, row);
 			return words == null ? null : this.ControlAt<T>(words);
+		}
+
+		// One of Custom Marker Settings' ticks above its table (MarkerTickRows). "Status markers" is a heading's words too, so the tick is the
+		// first check box the row's words stand in
+		private CheckBoxElement MarkerTick(int tick)
+		{
+			return this.SectionNode(MarkersSection)?.Descendants().Where(d => d.Text?.Key == MarkerTickRows[tick]).Select(this.ControlAt<CheckBoxElement>).FirstOrDefault(box => box != null);
 		}
 
 		// The line of a section a row's words stand in (the node right under the section's body)
@@ -626,16 +636,20 @@ namespace EveOPreview.View.Windowless.Pages
 
 		private void ShowMarkers(CharacterMoreSettings settings)
 		{
-			bool[] ticks = { settings.HideName, settings.HideSystemName, settings.HideLabel, settings.HideHighlight, settings.HideDamageMeter, settings.HideWormholeClass };
+			bool[] ticks =
+			{
+				settings.HideName, settings.HideSystemName, settings.HideWormholeClass, settings.HideLabel, settings.HideHighlight, settings.HideStatusMarkers, settings.HideDamageMeter,
+			};
 			for (int i = 0; i < MarkerTickRows.Length; i++)
 			{
-				CheckBoxElement tick = this.ControlOf<CheckBoxElement>(MarkersSection, MarkerTickRows[i]);
+				CheckBoxElement tick = this.MarkerTick(i);
 				if (tick != null)
 				{
 					tick.Checked = ticks[i];
 				}
 			}
 
+			// With every status marker hidden the table's boxes are overridden: greyed, each keeping its own tick
 			for (int i = 0; i < StatusRows.Length; i++)
 			{
 				List<CheckBoxElement> boxes = this.StatusBoxes(i);
@@ -644,7 +658,8 @@ namespace EveOPreview.View.Windowless.Pages
 				{
 					boxes[0].Checked = settings.RefusedSymbols.Contains(status, StringComparer.OrdinalIgnoreCase);
 					boxes[1].Checked = status != CharacterMoreSettings.NoBleedStatus && settings.RefusedBleeds.Contains(status, StringComparer.OrdinalIgnoreCase);
-					boxes[1].Enabled = status != CharacterMoreSettings.NoBleedStatus;
+					boxes[0].Enabled = !settings.HideStatusMarkers;
+					boxes[1].Enabled = !settings.HideStatusMarkers && status != CharacterMoreSettings.NoBleedStatus;
 				}
 			}
 
@@ -819,7 +834,7 @@ namespace EveOPreview.View.Windowless.Pages
 			for (int i = 0; i < MarkerTickRows.Length; i++)
 			{
 				int which = i;
-				CheckBoxElement tick = this.ControlOf<CheckBoxElement>(MarkersSection, MarkerTickRows[i]);
+				CheckBoxElement tick = this.MarkerTick(i);
 				this.Wire(tick, () => tick.CheckedChanged += (sender, e) => this.Raise(() => this.MarkerTickChanged?.Invoke(which, tick.Checked)));
 			}
 

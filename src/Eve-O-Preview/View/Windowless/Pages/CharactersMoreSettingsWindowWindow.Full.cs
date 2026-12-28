@@ -18,7 +18,7 @@ namespace EveOPreview.View.Windowless.Pages
 	/// </summary>
 	internal sealed partial class CharactersMoreSettingsWindowWindow
 	{
-		// The id a search hit gives Custom Marker Settings' five ticks (SettingControls.Characters.cs): their ids in the drawn view, which
+		// The id a search hit gives Custom Marker Settings' ticks (SettingControls.Characters.cs): their ids in the drawn view, which
 		// the whole body renames (OwnNames), so they are found by their rows (MarkerTickRows) instead
 		private const string MarkerTickHit = "cb.sm#";
 
@@ -33,7 +33,7 @@ namespace EveOPreview.View.Windowless.Pages
 			if (section == MarkersSection && focus.StartsWith(MarkerTickHit, StringComparison.Ordinal)
 				&& int.TryParse(focus.Substring(MarkerTickHit.Length), NumberStyles.None, CultureInfo.InvariantCulture, out int tick) && tick < MarkerTickRows.Length)
 			{
-				return this.ControlOf<CheckBoxElement>(MarkersSection, MarkerTickRows[tick]);
+				return this.MarkerTick(tick);
 			}
 
 			return this.Built.Elements.TryGetValue(focus, out Element found) ? found : null;

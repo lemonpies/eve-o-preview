@@ -85,6 +85,7 @@ namespace EveOPreview.Configuration.Implementation
 			ThumbnailConfiguration.Take(from.PerClientHideHighlight, this.PerClientHideHighlight, title);
 			ThumbnailConfiguration.Take(from.PerClientHideDamageMeter, this.PerClientHideDamageMeter, title);
 			ThumbnailConfiguration.Take(from.PerClientHideWormholeClass, this.PerClientHideWormholeClass, title);
+			ThumbnailConfiguration.Take(from.PerClientHideStatusMarkers, this.PerClientHideStatusMarkers, title);
 			ThumbnailConfiguration.Take(from.PerClientRefusedBleeds, this.PerClientRefusedBleeds, title);
 			ThumbnailConfiguration.Take(from.ClientLayout, this.ClientLayout ??= new Dictionary<string, ClientLayout>(), title);
 			ThumbnailConfiguration.Take(from.CycleGroupExclusions, this.CycleGroupExclusions, title);
