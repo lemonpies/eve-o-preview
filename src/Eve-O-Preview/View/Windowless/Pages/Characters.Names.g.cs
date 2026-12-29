@@ -302,7 +302,7 @@ namespace EveOPreview.View.Windowless.Pages
 			/// <summary>CheckBox in dialog-more-settings-borin-kestrel</summary>
 			internal const string CbSm1 = "cb.sm#1";
 			/// <summary>ColorTile in dialog-more-settings-borin-kestrel</summary>
-			internal const string SwatchEeffa83765 = "swatch@eeffa83765";
+			internal const string SwatchE0d8447b28 = "swatch@e0d8447b28";
 			/// <summary>Button in dialog-more-settings-borin-kestrel</summary>
 			internal const string BtnSmResetSection = "btn.sm:c1ad1c44bb";
 			/// <summary>CheckBox in dialog-more-settings-borin-kestrel-3a-cpu-affinity-saved-preview-positions-</summary>

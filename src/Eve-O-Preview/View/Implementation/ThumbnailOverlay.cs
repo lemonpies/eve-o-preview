@@ -7,6 +7,7 @@ using EveOPreview.View.Windowless;
 using System;
 using System.Drawing;
 using System.Drawing.Drawing2D;
+using System.Drawing.Imaging;
 using System.Drawing.Text;
 using System.Windows.Forms;
 
@@ -532,7 +533,29 @@ namespace EveOPreview.View
 			}
 
 			(Rectangle destination, Rectangle source) = this.FakePreviewImageRectangles();
-			e.Graphics.DrawImage(this._fakeImage, destination, source, GraphicsUnit.Pixel);
+			ThumbnailOverlay.PaintFakeImage(e.Graphics, this._fakeImage, destination, source);
+		}
+
+		// The stretched image reaches the destination's outermost pixels at full strength: GDI+'s default puts a pixel's centre on the whole
+		// coordinate and blends the edge samples with the nothing outside the image, which let a 1 px line of the overwrite colour behind it
+		// through. The graphics gets its own offset mode back for the labels and the border painted after it.
+		// Internal so the tests can paint it into a bitmap
+		internal static void PaintFakeImage(Graphics g, Image image, Rectangle destination, Rectangle source)
+		{
+			PixelOffsetMode previousOffsetMode = g.PixelOffsetMode;
+			using (ImageAttributes edges = new ImageAttributes())
+			{
+				edges.SetWrapMode(WrapMode.TileFlipXY);
+				try
+				{
+					g.PixelOffsetMode = PixelOffsetMode.Half;
+					g.DrawImage(image, destination, source.X, source.Y, source.Width, source.Height, GraphicsUnit.Pixel, edges);
+				}
+				finally
+				{
+					g.PixelOffsetMode = previousOffsetMode;
+				}
+			}
 		}
 
 		private void ShowBorder(PaintEventArgs e)

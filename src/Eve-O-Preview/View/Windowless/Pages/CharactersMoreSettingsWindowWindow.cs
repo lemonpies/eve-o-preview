@@ -77,7 +77,7 @@ namespace EveOPreview.View.Windowless.Pages
 		{
 			"1fd8efcb89", "f82f0ed950", "769ecd8f70", "1bbd0e6b59", "fed8e03a98", "9503d67b23", "a8aa82eba7", "65c69fc09e", "b38cd29d2b",
 		};
-		private const string BorderRow = "eeffa83765";
+		private const string BorderRow = "e0d8447b28";
 		private const string ResetSectionRow = "c1ad1c44bb";
 		private const int ZoomLast = 15;
 
@@ -124,10 +124,10 @@ namespace EveOPreview.View.Windowless.Pages
 		/// <summary>Zoom's factor and direction; both null: unticked.</summary>
 		internal Action<int?, int?> ZoomChanged { get; set; }
 
-		/// <summary>Border colour ticked (the colour in use as the character's own); null: unticked.</summary>
+		/// <summary>Active client border ticked (the colour in use as the character's own); null: unticked.</summary>
 		internal Action<Color?> BorderColorChanged { get; set; }
 
-		/// <summary>Border colour's swatch clicked: the host opens the colour picker.</summary>
+		/// <summary>Active client border's swatch clicked: the host opens the colour picker.</summary>
 		internal Action BorderColorClicked { get; set; }
 
 		/// <summary>Custom Preview Settings' Reset section.</summary>
