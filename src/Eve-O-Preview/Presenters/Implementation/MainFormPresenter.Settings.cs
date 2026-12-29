@@ -317,10 +317,11 @@ namespace EveOPreview.Presenters
 			bool frameSettingsChanged = !object.Equals(this._configuration.OverlayLabelFont, this.View.OverlayLabelFont);
 			this._configuration.ThumbnailOpacity = (float)this.View.ThumbnailOpacity;
 			this._configuration.ThumbnailZoomFactor = this.View.ThumbnailZoomFactor;
-			// The Character name's Size slider and the Shape list's monitor rest here too, as SaveApplicationSettings writes them
+			// The Character name's Size slider and the Shape list's monitor and ratio lock rest here too, as SaveApplicationSettings writes them
 			this._configuration.OverlayLabelFont = this.View.OverlayLabelFont;
 			this._configuration.OverlayLabelOutlineSize = this.View.OverlayLabelOutlineSize;
 			this._configuration.ThumbnailSizeMonitor = this.View.ThumbnailSizeMonitor;
+			this._configuration.LockThumbnailSizeRatio = this.View.LockThumbnailSizeRatio;
 			this.View.RefreshZoomSettings();
 			if (frameSettingsChanged)
 			{

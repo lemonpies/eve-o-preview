@@ -86,16 +86,8 @@ namespace EveOPreview.View
 		// The shape the size has now: the monitor it was chosen for while it keeps that monitor's ratio, else Custom (the list's last row)
 		private int ChosenShape(IReadOnlyList<PreviewShape> monitors)
 		{
-			for (int i = 0; i < monitors.Count; i++)
-			{
-				bool named = string.IsNullOrEmpty(this._thumbnailSizeMonitor) ? i == 0 : string.Equals(monitors[i].MonitorName, this._thumbnailSizeMonitor, StringComparison.OrdinalIgnoreCase);
-				if (named && PreviewShapes.HeightFor(monitors[i].Ratio, this._thumbnailSize.Width) == this._thumbnailSize.Height)
-				{
-					return i;
-				}
-			}
-
-			return monitors.Count;
+			int monitor = PreviewShapes.ChosenMonitor(this._thumbnailSize, monitors, this._thumbnailSizeMonitor);
+			return monitor >= 0 ? monitor : monitors.Count;
 		}
 
 		// The ratio Size and a locked box keep: the chosen monitor's, or the size's own for Custom
@@ -182,7 +174,8 @@ namespace EveOPreview.View
 				IReadOnlyList<PreviewShape> monitors = this.PreviewMonitorShapes();
 				if (index < monitors.Count)
 				{
-					// a monitor: its ratio at the width the size has, held to the limits
+					// a monitor: its ratio at the width the size has, held to the limits, and the ratio lock on, so a typed side keeps the shape
+					this._lockThumbnailSizeRatio = true;
 					this._thumbnailSizeMonitor = monitors[index].MonitorName ?? string.Empty;
 					this.SizeEdited(PreviewShapes.ClampKeepingRatio(new Size(this._thumbnailSize.Width, PreviewShapes.HeightFor(monitors[index].Ratio, this._thumbnailSize.Width)), monitors[index].Ratio, this._minimumSize, this._maximumSize));
 				}
