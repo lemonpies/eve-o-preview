@@ -2,7 +2,7 @@
  "format": 1,
  "page": "07-setup",
  "source": "07-setup-redesign.html",
- "sha256": "2163c2da55b5a6aef64ecdfcc2206ab4e52d8fa43431cc4b38c9c7d59a9cbdb8",
+ "sha256": "df6c928fa0380b4d9536fb080cf45bf31c12a6c618cb393e98dab9dce0f7656e",
  "edge": "Edge 159.0.0.0",
  "readings": ["D1", "D2", "D3"],
  "views": [
@@ -7039,8 +7039,8 @@
           "growth": "down"
          },
          {
-          "name": "div:bd28c94ff7",
-          "id": "div:bd28c94ff7",
+          "name": "div:cb31511802",
+          "id": "div:cb31511802",
           "kind": "Label",
           "layout": "text",
           "box": [22, 305.73, 816, 31.5],
@@ -7051,17 +7051,17 @@
            "text": "SetupPrivBoxText"
           },
           "text": {
-           "key": "bd28c94ff7",
-           "src": "1. Full character selection screen support / importing Eve characters from your local PC, require character IDs to be found and read, before the public endpoint of Fenris Creations translates them into the character names these features need to show you or retain for you.",
-           "en": "1. Full character selection screen support / importing Eve characters from your local PC, require character IDs to be found and read, before the public endpoint of Fenris Creations translates them into the character names these features need to show you or retain for you.",
+           "key": "cb31511802",
+           "src": "1. Full character selection screen support or importing characters automatically, require character IDs to be found and read locally, before the public endpoint of Fenris Creations translates them into the character names these features need to show you or retain for you.",
+           "en": "1. Full character selection screen support or importing characters automatically, require character IDs to be found and read locally, before the public endpoint of Fenris Creations translates them into the character names these features need to show you or retain for you.",
            "sample": false,
            "role": "Body",
            "lineHeight": 15.75,
            "lines": [
-            [22, 304.73, 828.36, 320.73],
+            [22, 304.73, 824.67, 320.73],
             [22, 320.48, 564.17, 336.48]
            ],
-           "maxContent": 1351.73,
+           "maxContent": 1348.03,
            "ellipsis": false,
            "whiteSpace": "normal",
            "align": "start",
@@ -7074,7 +7074,7 @@
             "weight": 400,
             "family": "Segoe UI"
            },
-           "locale": "Windowless.t.bd28c94ff7",
+           "locale": "Windowless.t.cb31511802",
            "anchor": "left"
           },
           "growth": "down"
