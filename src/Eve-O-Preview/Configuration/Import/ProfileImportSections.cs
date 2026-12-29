@@ -413,6 +413,14 @@ namespace EveOPreview.Configuration.Import
 					}
 				}
 
+				// A refusal the file marks as the fallback of a copy that could not read its own settings is no answer of the player's
+				// (AppSettings.ReadGameLogFeatures reads it so too): not imported. The retired lookup key below is an answer still
+				JToken unknown = root.GetValue(AppSettings.GameLogAnswerUnknownKey, StringComparison.OrdinalIgnoreCase);
+				if (unknown != null && unknown.Type == JTokenType.Boolean && unknown.Value<bool>())
+				{
+					values.Remove("DisableGameLogFeatures");
+				}
+
 				// A file written before 2026-12-07 with the lookup switched off on its own refuses the game log features as a whole ("an
 				// imported configuration or settings file with the lookup off and the features allowed refuses the game-log features as a
 				// whole"), whatever its own refusal says

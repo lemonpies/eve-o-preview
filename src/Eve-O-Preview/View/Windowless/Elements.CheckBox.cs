@@ -281,6 +281,7 @@ namespace EveOPreview.View.Windowless
 		public const float BorderWidth = 1f;
 
 		private bool _on;
+		private Color _dotColor;
 
 		public ChipElement(string name, string text, Color dot)
 			: base(name)
@@ -295,7 +296,18 @@ namespace EveOPreview.View.Windowless
 		public override ElementKind Kind => ElementKind.Chip;
 
 		/// <summary>The dot's colour: the chip's own (user data, as a colour tile's).</summary>
-		public Color DotColor { get; set; }
+		public Color DotColor
+		{
+			get => this._dotColor;
+			set
+			{
+				if (this._dotColor != value)
+				{
+					this._dotColor = value;
+					this.Invalidate();
+				}
+			}
+		}
 
 		/// <summary>
 		/// The dot's opacity while the chip is disabled, in the dark and the light theme, where the record draws one (02's .chip.dis .cd: 0.35),
