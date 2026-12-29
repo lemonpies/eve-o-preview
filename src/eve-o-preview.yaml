@@ -1,7 +1,7 @@
 game_slug: eve-online
 slug: eve-o-preview
 name: EVE-O-Preview
-version: 8.0.2.87
+version: 9.0.0
 runner: linux
 script:
   files:
@@ -9,7 +9,7 @@ script:
   # Release-<version>-Linux.zip.
   # It must be the Linux zip: that build is self-contained, so no .NET runtime is installed in the prefix.
   - eveo:
-      url: EVE_O_PREVIEW
+      url: https://github.com/lemonpies/eve-o-preview/releases/download/v9.0.0/Release-9.0.0-Linux.zip
       filename: EVEOPreview-Linux.zip
   # A Wine for a folder that has none of its own, so this script needs no other installer to have run first
   - wine: https://github.com/Kron4ek/Wine-Builds/releases/download/10.0/wine-10.0-staging-amd64.tar.xz
