@@ -17,6 +17,9 @@ namespace EveOPreview.Configuration
 		// app-settings file is read by this name too (ProfileImportSections.ReadPermissionAnswers)
 		public const string RetiredLookUpKey = "LookUpCharacterNames";
 
+		// The file's mark of a refusal nobody gave (FileData.GameLogAnswerUnknown), read by the import under this name too
+		internal const string GameLogAnswerUnknownKey = nameof(FileData.GameLogAnswerUnknown);
+
 		private sealed partial class FileData
 		{
 			public bool DisableGameLogFeatures { get; set; }

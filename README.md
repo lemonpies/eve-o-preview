@@ -48,7 +48,7 @@ Other features provide log based intel on previews, identify clients while on ch
 **Profiles and setup**
 - **Profiles** for separate setups, each with its own icon and a **Profile hotkey** to switch at any time.
 - **Setup wizard** in 7 steps: Welcome, Characters, Cycle groups, Switching, Previews, Login & Intel, Done.
-- **Import configuration…** from any preview manager: Eve-O-Preview, EVE-O Plus, EVE-X-Preview, EVE MultiPreview, EVE-APM Preview and EVE-Maj Preview files, with a report of what was unchanged, changed and not imported.
+- **Import configuration…** from any preview manager: Eve-O-Preview, EVE-O Plus, EVE-X-Preview, EVE MultiPreview, EVE-APM Preview and EVE-Maj Preview files, with a report of what was imported as-is, converted and not imported.
 - **Search settings…** in the top bar, a **Dark**, **Light** or **OS default** theme, and 12 languages.
 - **Check for updates when I start Eve-O-Preview** (on by default): you'll receive a notification when a new version is available. Turn it off in the wizard or on the **Setup** page.
 - No telemetry and no logins: Eve-O-Preview never gathers your data.

@@ -63,7 +63,7 @@ Older versions kept everything, character names included, in one `EVE-O-Preview.
 
 4: Debug logs: only while debug mode is enabled. They hold character names, window titles, labels and process IDs.
 
-5: Snapshots and diagnostics zips: only when you ask for one. A zip goes in the folder you choose, and holds the active profile, the app settings, the logs, any crash file and a few facts about your PC, such as its Windows build and monitors. "Leave character names and window titles out" is ticked by default: the zip then leaves out character names, window titles, the lists of characters and any crash file, unless you untick it. The path of your Windows user folder is always replaced with `%USERPROFILE%`. They stay on your PC until you choose to share them, so look at them first.
+5: Snapshots and diagnostics zips: only when you ask for one. A zip goes in the folder you choose, and holds the active profile, the app settings, the logs, any crash file and a few facts about your PC, such as its Windows build and monitors. "Leave character names and window titles out" is ticked by default: the zip then leaves out character names, window titles, the lists of characters and any crash file, unless you untick it. Paths under a Windows `Users` folder (`X:\Users\<name>`) are replaced with `%USERPROFILE%`. They stay on your PC until you choose to share them, so look at them first.
 
 6: Crash file: written only when EVE-O-Preview crashes, also with debug mode off. It holds the error and the last events before it, and may contain window titles, character names and file paths. It stays on your PC and is never sent automatically. The Linux build also notes window-switching problems in this file.
 

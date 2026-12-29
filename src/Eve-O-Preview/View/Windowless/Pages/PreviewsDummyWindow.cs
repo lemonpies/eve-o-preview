@@ -99,8 +99,9 @@ namespace EveOPreview.View.Windowless.Pages
 		internal Func<GameLogMarkerKind, (BleedLook Look, bool Pulse)?> BleedLookOf { get; set; }
 
 		/// <summary>
-		/// A marker's symbol colour (StatusLooks.SymbolColour), the window's: each symbol's corner marks and glyph show in it, an official CCP
-		/// picture in its own colours; the next ShowChips applies it. While none is given (a drawn state built alone), the drawn colours
+		/// A marker's symbol colour (StatusLooks.SymbolColour), the window's: each chip's dot shows in it, and each symbol's corner marks and
+		/// glyph, an official CCP picture in its own colours; the next ShowChips applies it. While none is given (a drawn state built alone),
+		/// the symbols keep the drawn colours and the dots the colour they were given
 		/// </summary>
 		internal Func<GameLogMarkerKind, Color> SymbolColourOf { get; set; }
 
@@ -373,16 +374,22 @@ namespace EveOPreview.View.Windowless.Pages
 		}
 
 		/// <summary>
-		/// Shows what the chips on show: each chip's symbol while it is on and within MaxSymbols (put in the block the first time where the
-		/// view draws none), and the bleed of the highest-priority one with a bleed, in its live look; the pulse runs while that bleed pulses
-		/// and the window shows
+		/// Shows what the chips on show: each chip's dot in its marker's symbol colour, on or off, its symbol while it is on and within
+		/// MaxSymbols (put in the block the first time where the view draws none), and the bleed of the highest-priority one with a bleed, in
+		/// its live look; the pulse runs while that bleed pulses and the window shows
 		/// </summary>
 		internal void ShowChips()
 		{
 			int shown = 0;
 			foreach ((string chip, _, _, GameLogMarkerKind marker) in this.RankedChips())
 			{
-				bool on = this.Find<ChipElement>("chip:" + chip).On;
+				ChipElement element = this.Find<ChipElement>("chip:" + chip);
+				if (this.SymbolColourOf != null)
+				{
+					element.DotColor = this.SymbolColourOf(marker);
+				}
+
+				bool on = element.On;
 				if (on && !this._symbols.ContainsKey(chip))
 				{
 					this.PutSymbol(chip);
