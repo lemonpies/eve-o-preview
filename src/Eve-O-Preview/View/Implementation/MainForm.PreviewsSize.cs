@@ -216,7 +216,12 @@ namespace EveOPreview.View
 			page.PreviewHeightChanged = height => this.BoxEdited(new Size(this._thumbnailSize.Width, (int)height), false);
 			page.RatioLockClicked = () =>
 			{
-				this.TakeSuggestedSize();
+				if (this.TakeSuggestedSize())
+				{
+					// a choice of the size, though it may be the one the profile has and the lock may end as it was
+					this.ThumbnailsSizeChanged?.Invoke();
+				}
+
 				this._keptRatio = default;
 				this.PreviewsEdited(() => this._lockThumbnailSizeRatio = !this._lockThumbnailSizeRatio);
 			};

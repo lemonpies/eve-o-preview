@@ -253,6 +253,7 @@ namespace EveOPreview.Configuration.Implementation
 				return false;
 			}
 
+			this.PreviewSizeChosen();
 			this._activeProfileUnreadableAtStart = false;
 			this._saveFailureLogged = false;
 			this._saveSkipLogged = false;

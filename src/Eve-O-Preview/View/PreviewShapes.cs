@@ -354,6 +354,21 @@ namespace EveOPreview.View
 			return PreviewShapes.ClampKeepingRatio(new Size(PreviewShapes.SuggestedWidth, PreviewShapes.HeightFor(ratio, PreviewShapes.SuggestedWidth)), ratio, minimum, maximum);
 		}
 
+		// The size that has a client area's ratio and covers about as much of the screen as the reference size, inside the limits with the
+		// ratio kept. The reference size, held to the limits, when the client area can't be read (a minimized client's is 0 x 0)
+		public static Size SizeMatchingArea(Size clientArea, Size referenceSize, Size minimum, Size maximum)
+		{
+			if ((clientArea.Width <= 0) || (clientArea.Height <= 0))
+			{
+				return PreviewShapes.ClampEach(referenceSize, minimum, maximum);
+			}
+
+			double ratio = (double)clientArea.Width / clientArea.Height;
+			double area = (double)referenceSize.Width * referenceSize.Height;
+			int width = (int)Math.Round(Math.Sqrt(area * ratio), MidpointRounding.AwayFromZero);
+			return PreviewShapes.ClampKeepingRatio(new Size(width, PreviewShapes.HeightFor(ratio, width)), ratio, minimum, maximum);
+		}
+
 		// How much of the monitor the previews cover in percent, whole: the previews' area (one preview of this size for each) over the
 		// monitor's, held to 0..100
 		public static int CoveragePercent(int previews, Size preview, Size monitor)

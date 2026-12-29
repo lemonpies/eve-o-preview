@@ -177,7 +177,7 @@ namespace EveOPreview.Services
 					{
 						// Everyone's size without one of its own, not the preview's: a per-client size taken out of the profile
 						// (a reset, a reload, a character file) would otherwise stay on the open preview
-						Size size = this._configuration.GetThumbnailSize(view.Title, this._configuration.ThumbnailSize);
+						Size size = this.PreviewSizeOf(view);
 						// Do not even move thumbnails with default caption. Nor while a drag moves every preview (ThumbnailViewMoveAll),
 						// even if the hover ended during it: its places are saved only at its end, so the layout's places would put
 						// the drag back
@@ -265,9 +265,16 @@ namespace EveOPreview.Services
 				var look = new ClientLook(minimized, position.Right - position.Left, position.Bottom - position.Top);
 
 				ClientLook? previous = this._clientLooks.TryGetValue(handle, out ClientLook known) ? known : (ClientLook?)null;
-				if (look.ChangedSince(previous))
+				bool changed = look.ChangedSince(previous);
+				if (changed)
 				{
 					this._refreshForcedFor.Add(handle);
+				}
+
+				if (changed || !previous.HasValue)
+				{
+					// Its shape may be another now (it is read on a first run only)
+					this._firstRunClientAreas.Remove(handle);
 				}
 
 				this._clientLooks[handle] = look;
@@ -278,7 +285,7 @@ namespace EveOPreview.Services
 		{
 			// The configured size is applied to the previews' own places, not to zoomed windows
 			this.UnzoomAll(null);
-			this.SetThumbnailsSize(this._configuration.ThumbnailSize);
+			this.SetThumbnailsSize(null);
 		}
 		public void UpdateCycleGroupIndicator()
 		{
@@ -302,7 +309,8 @@ namespace EveOPreview.Services
 			view.SetCycleGroupIndicator(view.IsExcludedFromCycleGroup && this._configuration.CycleGroupIndicatorEnabled);
 		}
 
-		private void SetThumbnailsSize(Size size)
+		// size: a resize drag's, for every preview without one of its own; null: the size each has by the settings
+		private void SetThumbnailsSize(Size? size)
 		{
 			this.DisableViewEvents();
 
@@ -310,7 +318,7 @@ namespace EveOPreview.Services
 			{
 				if (!this._configuration.PerClientThumbnailSize.ContainsKey(entry.Value.Title))
 				{
-					entry.Value.ThumbnailSize = size;
+					entry.Value.ThumbnailSize = size ?? this.PreviewSizeOf(entry.Value);
 					entry.Value.Refresh(false);
 				}
 			}
@@ -570,7 +578,7 @@ namespace EveOPreview.Services
 				{
 					this._moveAllStarts[entry.Key] = view.IsActive
 						? view.ThumbnailLocation
-						: this.ClampedLayoutLocation(view, this._configuration.GetThumbnailSize(view.Title, this._configuration.ThumbnailSize));
+						: this.ClampedLayoutLocation(view, this.PreviewSizeOf(view));
 				}
 			}
 		}

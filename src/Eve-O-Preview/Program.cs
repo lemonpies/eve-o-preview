@@ -87,6 +87,9 @@ namespace EveOPreview
 			// Its log lines (counts and event names, never an id) go to the identity log, set here so a test writes no log file
 			MainFormPresenter.RealCharacterImportLog = text => UI.Hotkeys.IdentityCsvLog.Write("import", text);
 
+			// The main monitor's shape is a first start's preview shape; set here only, as above
+			ConfigurationStorage.MainMonitorSize = () => Screen.PrimaryScreen?.Bounds.Size;
+
 			IApplicationController controller = Program.InitializeApplicationController(appSettings);
 
 			controller.Run<MainFormPresenter>();

@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Drawing;
+using System.Threading.Tasks;
 using System.Windows.Forms;
 using EveOPreview.Mediator.Messages;
 using EveOPreview.Services;
@@ -18,9 +19,6 @@ namespace EveOPreview.Presenters
 		// the primary screen. A test never reads the real PC's monitor or windows
 		internal Func<IReadOnlyList<Size>> WizardClientAreaSizes { get; set; }
 		internal Func<Size?> WizardMonitorSize { get; set; }
-
-		// The player changed the size or the lock in this wizard run: what the screen shows is no longer a suggestion
-		private bool _wizardPreviewSizeTouched;
 
 		private IReadOnlyList<Size> WizardClientAreaSizesNow()
 		{
@@ -43,10 +41,9 @@ namespace EveOPreview.Presenters
 			return Screen.PrimaryScreen?.Bounds.Size;
 		}
 
-		// What the size editor opens with: the settings as they are. On a fresh profile (made from the defaults at this start, nothing
-		// brought in, the size and the lock still the defaults and untouched by the player) the suggested shape at the width 384 with the
-		// lock on, which Next writes (WriteOnNext), as the screen shows it. A used or imported profile is shown as it is and written only
-		// when the player changes it
+		// What the size editor opens with: the settings as they are. On a fresh profile whose size nobody has chosen yet
+		// (IConfigurationStorage.PreviewSizeUnchosen) the suggested shape at the width 384 with the lock on, which Next writes (WriteOnNext),
+		// as the screen shows it. A used or imported profile is shown as it is and written only when the player changes it
 		private WizardPreviewSizeSource WizardPreviewSizeNow()
 		{
 			Size minimum = this._configuration.ThumbnailMinimumSize;
@@ -68,13 +65,7 @@ namespace EveOPreview.Presenters
 				SavedMonitor = this._configuration.ThumbnailSizeMonitor
 			};
 
-			bool fresh = this._configurationStorage.ProfileCreatedFromDefaultsAtStart
-				&& !this._wizardFoundUsed
-				&& !this._wholeFileBroughtIn
-				&& !this._wizardPreviewSizeTouched
-				&& (source.Size == PreviewShapes.DefaultSize)
-				&& !source.Locked;
-			if (fresh)
+			if (this._configurationStorage.PreviewSizeUnchosen)
 			{
 				PreviewShape suggestion = PreviewShapes.Suggest(clients, monitor).Shape;
 				source.Size = PreviewShapes.SuggestedSize(suggestion, minimum, maximum);
@@ -98,8 +89,10 @@ namespace EveOPreview.Presenters
 			bool lockChanged = this._configuration.LockThumbnailSizeRatio != choice.Locked;
 			string monitor = choice.MonitorName ?? "";
 			bool monitorChanged = !string.Equals(this._configuration.ThumbnailSizeMonitor ?? "", monitor, StringComparison.OrdinalIgnoreCase);
-			this._wizardPreviewSizeTouched = true;
-			if (!sizeChanged && !lockChanged && !monitorChanged)
+			// The first choice ends the clients' own shapes: the previews are told of it even when the size is the one they started from
+			bool firstChoice = this._configurationStorage.PreviewSizeUnchosen;
+			this._configurationStorage.PreviewSizeChosen();
+			if (!sizeChanged && !lockChanged && !monitorChanged && !firstChoice)
 			{
 				return;
 			}
@@ -109,10 +102,32 @@ namespace EveOPreview.Presenters
 			this._configuration.ThumbnailSizeMonitor = monitor;
 			this._lastConfiguredThumbnailSize = size;
 			this.WizardSavePreviews();
-			if (sizeChanged)
+			if (sizeChanged || firstChoice)
 			{
 				await this._mediator.Publish(new ThumbnailConfiguredSizeUpdated());
 			}
+		}
+
+		// A save of the settings window: a size, a lock or a monitor other than the profile had is the player's choice, and the previews
+		// leave their clients' own shapes (PreviewSizeUnchosen) for everyone's size at once
+		private async Task NotePreviewSizeChosen(bool changed)
+		{
+			if (changed && this._configurationStorage.PreviewSizeUnchosen)
+			{
+				this._configurationStorage.PreviewSizeChosen();
+				await this._mediator.Publish(new ThumbnailConfiguredSizeUpdated());
+			}
+		}
+
+		private bool PreviewSizeDiffersFromView()
+		{
+			return (this._configuration.ThumbnailSize != this.View.ThumbnailSize) || this.PreviewShapeDiffersFromView();
+		}
+
+		private bool PreviewShapeDiffersFromView()
+		{
+			return (this._configuration.LockThumbnailSizeRatio != this.View.LockThumbnailSizeRatio)
+				|| !string.Equals(this._configuration.ThumbnailSizeMonitor ?? "", this.View.ThumbnailSizeMonitor ?? "", StringComparison.OrdinalIgnoreCase);
 		}
 
 		// The Previews page's own save reads the window's values, so they are made to show the configuration first (under a push)

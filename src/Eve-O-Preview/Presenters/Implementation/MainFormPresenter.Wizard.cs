@@ -96,7 +96,6 @@ namespace EveOPreview.Presenters
 			this._wizardFoundUsed = false;
 			this._wizardFoundChoiceMade = false;
 			this._wizardPortableWanted = false;
-			this._wizardPreviewSizeTouched = false;
 			WizardState state = this.WizardStateOf();
 			this.ShowWizardSession(state, () => this.OnSetupWizardClosed(state));
 		}

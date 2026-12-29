@@ -75,6 +75,12 @@ namespace EveOPreview.Configuration
 		// offer's "Use it" replaces it, and closing the wizard without a choice removes it. False on any other start. While it
 		// holds, the thumbnail manager saves no placed preview's spot. A default member, like the one above
 		bool IsFirstStartDefaultUntouched() => false;
+		// The profile was made from the defaults at this start and nobody has chosen its preview size since: no size, shape or ratio lock
+		// picked, no whole configuration brought in, no profile switch. While it holds, the wizard suggests a size and each client's preview
+		// has the client's own shape (ThumbnailManager.FirstRunSizes.cs). False on any start but a first one. A default member, like the one above
+		bool PreviewSizeUnchosen => false;
+		// Ends it, for the rest of this run
+		void PreviewSizeChosen() { }
 		// The wizard's opt-out of the AppData default (profiles next to the exe, "portable"): copies the profiles now in use to the Profiles
 		// folder next to the exe and writes the marker file there; the running EVE-O switches there at once. Refused, with nothing changed,
 		// when that folder cannot be written, or holds EVE-O files already and the player didn't say to replace them (replace: they are
