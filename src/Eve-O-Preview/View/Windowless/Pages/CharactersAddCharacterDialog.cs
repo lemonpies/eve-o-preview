@@ -86,10 +86,12 @@ namespace EveOPreview.View.Windowless.Pages
 		private readonly HashSet<string> _refusedNames = new HashSet<string>(StringComparer.Ordinal);
 		private bool _quiet;
 
-		internal CharactersAddCharacterDialog(string language, LayoutTexts texts, int tab = 0)
+		/// <summary>The dialog on a tab; wholeProfile: 4b's box starts ticked (the setup wizard opens it so).</summary>
+		internal CharactersAddCharacterDialog(string language, LayoutTexts texts, int tab = 0, bool wholeProfile = false)
 		{
 			this._language = language;
 			this._texts = texts;
+			this._wholeProfile = wholeProfile;
 			this.Dialog = new DialogWindow(string.Empty, DialogKind.Message, IconName.NavCharacter);
 			bool handedOver = false;
 			try
