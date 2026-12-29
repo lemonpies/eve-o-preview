@@ -21,6 +21,9 @@ namespace EveOPreview.View
 		private Size _thumbnailSize = PreviewShapes.DefaultSize;
 		private bool _lockThumbnailSizeRatio;
 		private string _thumbnailSizeMonitor = string.Empty;
+		// Custom was picked in the Shape list: it stays shown while the size still has a monitor's ratio, until a monitor is picked or the
+		// presenter pushes a profile's monitor
+		private bool _customShapeChosen;
 
 		/// <summary>Test seam: the monitors the Shape list offers, in place of Windows' (each its device name, size and whether it is the main one).</summary>
 		internal Func<IReadOnlyList<PreviewMonitor>> PreviewMonitorsSeam { get; set; }
@@ -48,7 +51,16 @@ namespace EveOPreview.View
 			}
 		}
 
-		public string ThumbnailSizeMonitor { get => this._thumbnailSizeMonitor; set { this._thumbnailSizeMonitor = value ?? string.Empty; this.ShowPreviewsValues(); } }
+		public string ThumbnailSizeMonitor
+		{
+			get => this._thumbnailSizeMonitor;
+			set
+			{
+				this._customShapeChosen = false;
+				this._thumbnailSizeMonitor = value ?? string.Empty;
+				this.ShowPreviewsValues();
+			}
+		}
 
 		public bool LockThumbnailSizeRatio
 		{
@@ -83,9 +95,15 @@ namespace EveOPreview.View
 			return PreviewShapes.MonitorShapes(monitors, Screen.PrimaryScreen?.Bounds.Size);
 		}
 
-		// The shape the size has now: the monitor it was chosen for while it keeps that monitor's ratio, else Custom (the list's last row)
+		// The shape the size has now: Custom (the list's last row) once picked, else the monitor the size was chosen for while it keeps that
+		// monitor's ratio, else Custom
 		private int ChosenShape(IReadOnlyList<PreviewShape> monitors)
 		{
+			if (this._customShapeChosen)
+			{
+				return monitors.Count;
+			}
+
 			int monitor = PreviewShapes.ChosenMonitor(this._thumbnailSize, monitors, this._thumbnailSizeMonitor);
 			return monitor >= 0 ? monitor : monitors.Count;
 		}
@@ -175,12 +193,16 @@ namespace EveOPreview.View
 				if (index < monitors.Count)
 				{
 					// a monitor: its ratio at the width the size has, held to the limits, and the ratio lock on, so a typed side keeps the shape
+					this._customShapeChosen = false;
 					this._lockThumbnailSizeRatio = true;
 					this._thumbnailSizeMonitor = monitors[index].MonitorName ?? string.Empty;
 					this.SizeEdited(PreviewShapes.ClampKeepingRatio(new Size(this._thumbnailSize.Width, PreviewShapes.HeightFor(monitors[index].Ratio, this._thumbnailSize.Width)), monitors[index].Ratio, this._minimumSize, this._maximumSize));
 				}
 				else
 				{
+					// Custom: the size as it is, and the ratio lock off, so a typed side changes alone
+					this._customShapeChosen = true;
+					this._lockThumbnailSizeRatio = false;
 					this._thumbnailSizeMonitor = string.Empty;
 					this.SizeEdited(this._thumbnailSize);
 				}

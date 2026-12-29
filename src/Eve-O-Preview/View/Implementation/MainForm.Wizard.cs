@@ -404,10 +404,11 @@ namespace EveOPreview.View
 			}
 		}
 
-		// Step 5 on a fresh profile: the suggested shape at its width, locked, shown in place of the defaults until Next writes it
+		// Step 5 on a fresh profile: the suggested shape at its width, locked, shown in place of the defaults until Next writes it. Not once
+		// the player picked Custom: at the default size, unlocked, the profile still counts as fresh
 		private void ShowSuggestedSize()
 		{
-			if (this._wizardSizeBefore.HasValue)
+			if (this._wizardSizeBefore.HasValue || this._customShapeChosen)
 			{
 				return;
 			}
