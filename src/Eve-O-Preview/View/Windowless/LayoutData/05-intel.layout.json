@@ -2,7 +2,7 @@
  "format": 1,
  "page": "05-intel",
  "source": "05-intel-redesign.html",
- "sha256": "7e1d52dede4239fe50a84c0f22ca24ed2eb69c0a649147c94f3c853f74557b96",
+ "sha256": "8cdc8e07fe82f7b136ae3b681b7f1ca94efee0f90aad1c0e78038bcab5d97c7a",
  "edge": "Edge 159.0.0.0",
  "readings": ["D1", "D2", "D3"],
  "views": [
@@ -3118,8 +3118,8 @@
                   },
                   "children": [
                    {
-                    "name": "ib-h:9c055c4a65",
-                    "id": "ib-h:9c055c4a65",
+                    "name": "ib-h:6244e5d566",
+                    "id": "ib-h:6244e5d566",
                     "kind": "Label",
                     "layout": "text",
                     "box": [514, 274.59, 385, 12.64],
@@ -3131,16 +3131,16 @@
                      "text": "CardTitle"
                     },
                     "text": {
-                     "key": "9c055c4a65",
-                     "src": "How Dotlan request are routed",
-                     "en": "How Dotlan request are routed",
+                     "key": "6244e5d566",
+                     "src": "How Dotlan requests are routed",
+                     "en": "How Dotlan requests are routed",
                      "sample": false,
                      "role": "ValueBold",
                      "lineHeight": 12.65,
                      "lines": [
-                      [514, 272.59, 669.23, 287.59]
+                      [514, 272.59, 673.97, 287.59]
                      ],
-                     "maxContent": 155.23,
+                     "maxContent": 159.97,
                      "ellipsis": false,
                      "whiteSpace": "normal",
                      "align": "start",
@@ -3152,7 +3152,7 @@
                       "weight": 600,
                       "family": "Segoe UI"
                      },
-                     "locale": "Windowless.t.9c055c4a65",
+                     "locale": "Windowless.t.6244e5d566",
                      "anchor": "left"
                     },
                     "growth": "down"
@@ -9221,8 +9221,8 @@
                   },
                   "children": [
                    {
-                    "name": "ib-h:9c055c4a65",
-                    "id": "ib-h:9c055c4a65",
+                    "name": "ib-h:6244e5d566",
+                    "id": "ib-h:6244e5d566",
                     "kind": "Label",
                     "layout": "text",
                     "box": [514, 260.52, 519, 12.64],
@@ -9234,16 +9234,16 @@
                      "text": "CardTitle"
                     },
                     "text": {
-                     "key": "9c055c4a65",
-                     "src": "How Dotlan request are routed",
-                     "en": "How Dotlan request are routed",
+                     "key": "6244e5d566",
+                     "src": "How Dotlan requests are routed",
+                     "en": "How Dotlan requests are routed",
                      "sample": false,
                      "role": "ValueBold",
                      "lineHeight": 12.65,
                      "lines": [
-                      [514, 258.52, 669.23, 273.52]
+                      [514, 258.52, 673.97, 273.52]
                      ],
-                     "maxContent": 155.23,
+                     "maxContent": 159.97,
                      "ellipsis": false,
                      "whiteSpace": "normal",
                      "align": "start",
@@ -9255,7 +9255,7 @@
                       "weight": 600,
                       "family": "Segoe UI"
                      },
-                     "locale": "Windowless.t.9c055c4a65",
+                     "locale": "Windowless.t.6244e5d566",
                      "anchor": "left"
                     },
                     "growth": "down"
