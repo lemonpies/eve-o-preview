@@ -23,7 +23,7 @@ Other features provide log based intel on previews, identify clients while on ch
 - Any number of named cycle groups; one can be the **priority group**, which resumes where you left off.
 - Mouse buttons and the mouse wheel work as keys too.
 - **Keep the clients stacked in cycle order**: the next client in the cycle sits right behind the one in front, so a click right after the cycle key lands on it. Windows only, and only for clients that are not minimized.
-- **Minimize inactive EVE clients**, with **Prewarm the next client in cycle** and **Use lazy minimize**.
+- **Minimize inactive EVE clients**, with **Prewarm the next client in cycle** (restores the next client behind the active one ahead of time) and **Use lazy minimize** (waits until the new client is in front before minimizing the one you left, avoiding desktop flashes).
 - **Raise CPU priority of active client**, **Raise CPU priority for Eve-O-Preview**, and per-character **CPU Affinity**.
 - **Caption bar style** and **Animation style** for EVE client windows.
 - Global hotkeys: **Minimize all clients**, **Refresh all previews**, **Turns all previews on/off**, **Turns all hotkeys on/off**.
@@ -201,7 +201,6 @@ Released under the [MIT License](LICENSE), except the EVE Online materials named
 - **Previous maintainers:** Aura Asuna, Phrynohyas Tig-Rah, Makari Aeron, StinkRay, Devilen, Dal Shooth, Izakbar
 - **With contributions from:** CCP FoxFour
 - **Translations:** HuntingFighter Oramara (German), Ahikl (Chinese, plus some of the language code and ideas), Atris Chastot (Polish) and AI (Claude) for the other languages and newer features. Better texts are welcome.
-- **Forum thread:** <placeholder> 
 - **Original repositories:** https://bitbucket.org/ulph/eve-o-preview-git and https://github.com/Proopai/eve-o-preview
 
 ## EVE Online copyright and trademark notice
