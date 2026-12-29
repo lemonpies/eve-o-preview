@@ -9,15 +9,16 @@ using EveOPreview.Configuration.Implementation;
 using EveOPreview.Configuration.Import;
 using EveOPreview.View;
 using EveOPreview.View.Windowless.Pages;
+using Newtonsoft.Json;
 
 namespace EveOPreview.Presenters
 {
 	// Add character's Import from config file (A4): a configuration file read for its characters, the titles its per-client settings hold,
 	// each with what the file keeps for it and whether it is on the page. Import puts the ticked titles on the page, where they stay after a
-	// restart (AppSettings.ImportedCharacterNames), and changes nothing of the profile; with "Also import the rest of my profile besides my
-	// characters" ticked the whole file comes into the active profile, as Profiles, Import reads and builds one
-	// (MainFormPresenter.ProfileImport.cs), after the overwrite question for its characters already on the page (O1). The dialog stays open
-	// (A6): the rows brought in show "on the page" at the next read
+	// restart (AppSettings.ImportedCharacterNames), with the file's settings for each in the place of the active profile's, and changes
+	// nothing else of the profile; with "Also import the rest of my profile besides my characters" ticked the whole file comes into the active
+	// profile, as Profiles, Import reads and builds one (MainFormPresenter.ProfileImport.cs). Both ask the overwrite question first for the
+	// characters already on the page (O1). The dialog stays open (A6): the rows brought in show "on the page" at the next read
 	public partial class MainFormPresenter
 	{
 		// The file read last: its profile's report (the default profile's, for a file that holds several), and the characters it holds
@@ -96,10 +97,43 @@ namespace EveOPreview.Presenters
 				return;
 			}
 
-			if ((this._characterFile == null) || (titles == null) || (titles.Count == 0))
+			await this.BringInCharacters(titles);
+		}
+
+		// The ticked characters into the active profile, each as the file has it (ReplaceClientSettingsFrom), put together on a copy before the
+		// one save: while saving is held nothing changes, and the status says so. No setting that a refusal of the game log features turns
+		// off is a character's own, so the refusal stands as it is
+		private async Task BringInCharacters(IReadOnlyList<string> titles)
+		{
+			ThumbnailConfiguration file = this._characterFile;
+			if ((file == null) || (titles == null) || (titles.Count == 0) || !(this._configuration is ThumbnailConfiguration profile))
 			{
 				return;
 			}
+
+			HashSet<string> replaced = this.TitlesAFileReplaces(profile);
+			List<string> overwritten = titles.Where(replaced.Contains).ToList();
+			int loads = this._profileLoads;
+			if ((overwritten.Count > 0) && (!this.View.PromptOverwriteCharacters(overwritten) || (loads != this._profileLoads)))
+			{
+				// Cancel, or the profile was loaded again while the question was open (its file edited outside EVE-O): the answer was for the
+				// characters it had before
+				return;
+			}
+
+			Size size = profile.ThumbnailSize;
+			Dictionary<string, Size> perClientSizes = new Dictionary<string, Size>(profile.PerClientThumbnailSize);
+			ThumbnailConfiguration imported = ConfigurationStorage.ParseProfile(JsonConvert.SerializeObject(profile));
+			imported.ReplaceClientSettingsFrom(file, titles);
+			if (!this._configurationStorage.ReplaceActiveProfile(imported))
+			{
+				ProfileImportLog.WriteFailure(this._characterFilePath, this._configurationStorage.ActiveProfileName, "saving the profile is held");
+				this.ShowSavingHeld();
+				return;
+			}
+
+			this.CancelPendingSizeSave();
+			this.CancelPendingCoalescedSave();
 
 			// Every ticked one is kept by name in the app settings, one on the page now too: an open client's row goes when it closes
 			AppSettings app = this._configurationStorage.AppSettings;
@@ -114,16 +148,32 @@ namespace EveOPreview.Presenters
 				this.SaveAppSettingsOrWarn();
 			}
 
-			this.View.ShowCharactersImported(titles.Count, titles[0]);
+			await this.ShowBroughtIn(titles, size, perClientSizes);
+		}
+
+		// Every title of the profile whose settings a file's would replace: those the page shows, and any other with settings of its own
+		private HashSet<string> TitlesAFileReplaces(ThumbnailConfiguration profile)
+		{
+			return new HashSet<string>(this.CurrentCharacterTitlesOrder().Concat(MainFormPresenter.OwnTitles(profile)), StringComparer.Ordinal);
+		}
+
+		// The active profile was replaced by a file's settings (size, perClientSizes: the preview sizes before): everything that shows the profile
+		// is pushed again, the setup wizard's next steps with it, as after a profile switch, and the titles brought in are on the page
+		private async Task ShowBroughtIn(IReadOnlyList<string> titles, Size size, Dictionary<string, Size> perClientSizes)
+		{
+			this.NoteSizesBefore(size, perClientSizes);
+			await this.ApplyConfigurationToUi();
+			this.RefreshProfilesView();
+			this.View.ShowCharactersImported(titles.Count, titles.FirstOrDefault());
 			this.PushCharactersToView();
 			this.ShowCharacterFileRows();
+			this.ShowProfilesPageHotkeysTaken(this._configurationStorage.ActiveProfileName, this._configuration);
 		}
 
 		// The whole file into the active profile: every section the tab's preview lists, as the profile import builds it (a setting the file
 		// does not hold has its default). What the page has and the file has nothing for stays: a character's or an application's settings
 		// (KeepClientsOf), and its cycle groups (KeepCycleGroups), all put together before the one save. While saving is held nothing changes,
-		// and the status says so. Everything that shows the profile is pushed again, the setup
-		// wizard's next steps with it, as after a profile switch
+		// and the status says so
 		private async Task BringInWholeCharacterFile()
 		{
 			ProfileImportReport report = this._characterFileReport;
@@ -133,9 +183,8 @@ namespace EveOPreview.Presenters
 			}
 
 			List<string> titles = MainFormPresenter.CharacterFileTitles(this._characterFile);
-			HashSet<string> onPage = new HashSet<string>(this.CurrentCharacterTitlesOrder(), StringComparer.Ordinal);
 			// Every title whose settings the file's replace, not only the characters the tab lists or the page shows
-			HashSet<string> replaced = new HashSet<string>(onPage.Concat(MainFormPresenter.OwnTitles(profile)), StringComparer.Ordinal);
+			HashSet<string> replaced = this.TitlesAFileReplaces(profile);
 			List<string> overwritten = MainFormPresenter.OwnTitles(this._characterFile).Where(replaced.Contains).ToList();
 			if ((overwritten.Count > 0) && !this.View.PromptOverwriteCharacters(overwritten))
 			{
@@ -190,13 +239,7 @@ namespace EveOPreview.Presenters
 				this.SwitchGameLogFeaturesOff();
 			}
 
-			this.NoteSizesBefore(size, perClientSizes);
-			await this.ApplyConfigurationToUi();
-			this.RefreshProfilesView();
-			this.View.ShowCharactersImported(titles.Count, titles.FirstOrDefault());
-			this.PushCharactersToView();
-			this.ShowCharacterFileRows();
-			this.ShowProfilesPageHotkeysTaken(this._configurationStorage.ActiveProfileName, this._configuration);
+			await this.ShowBroughtIn(titles, size, perClientSizes);
 		}
 
 		// The profile's groups beside the file's, as the cycle groups' own import adds groups: one whose name the file has too is renamed, a key

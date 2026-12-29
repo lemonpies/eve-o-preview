@@ -7,7 +7,8 @@ namespace EveOPreview.Configuration.Implementation
 {
 	// Add character's Import from config file puts a whole configuration in the place of the active profile's. The characters and applications
 	// of the profile that the file has nothing for stay on the page as they are: what the profile keeps for each is taken over here, every
-	// per-client entry of the title, setting by setting, the preview places in each layout included
+	// per-client entry of the title, setting by setting, the preview places in each layout included. Its ticked characters alone come into the
+	// profile the other way round: the file's entries take the place of the profile's (ReplaceClientSettingsFrom)
 	sealed partial class ThumbnailConfiguration
 	{
 		// What a file may say of a character beside its own settings: a cycle group it is in, its cycle exclusion, the login-screen preset, its
@@ -53,6 +54,40 @@ namespace EveOPreview.Configuration.Implementation
 			}
 
 			this.CharacterOrder = (this.CharacterOrder ?? new List<string>()).Union(profile.CharacterOrder ?? new List<string>(), StringComparer.Ordinal).ToList();
+		}
+
+		// The titles as another configuration has them: this one's own settings of each go (GetOwnClientSettings), and every entry the other has
+		// for it is written. A title's own preview layout stays unless the other has one: it holds the other clients' places too. All titles
+		// are cleared before any is written, as one title's places lie in another's layout. A layout may name clients that neither this
+		// configuration has a setting for nor the titles hold: their places are left out, or they would be on the page unasked
+		internal void ReplaceClientSettingsFrom(ThumbnailConfiguration from, IReadOnlyCollection<string> titles)
+		{
+			HashSet<string> known = new HashSet<string>(this.GetClientSettingTitles().Concat(titles), StringComparer.Ordinal);
+			foreach (string title in titles)
+			{
+				foreach (ClientSettingEntry setting in this.GetOwnClientSettings())
+				{
+					if (setting.Name == nameof(this.PerClientLayout))
+					{
+						ClientKeyRemove.RemovePlaces(this.PerClientLayout, title, true);
+					}
+					else
+					{
+						setting.Remove(title, true);
+					}
+				}
+			}
+
+			foreach (string title in titles)
+			{
+				this.TakeClientSettings(from, title);
+			}
+
+			ClientSettingEntry layouts = this.GetOwnClientSettings().Single(setting => setting.Name == nameof(this.PerClientLayout));
+			foreach (string stranger in layouts.Keys().Where(title => !known.Contains(title)).ToList())
+			{
+				layouts.Remove(stranger, true);
+			}
 		}
 
 		private void TakeClientSettings(ThumbnailConfiguration from, string title)

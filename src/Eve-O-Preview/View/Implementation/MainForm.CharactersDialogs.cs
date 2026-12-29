@@ -85,7 +85,10 @@ namespace EveOPreview.View
 			this._addCharacterTab = 0;
 		}
 
-		/// <summary>The Add character dialog on a tab (Setup's Import characters and the page's Add character… open it on 4a).</summary>
+		/// <summary>
+		/// The Add character dialog on a tab (Setup's Import characters and the page's Add character… open it on 4a). From the setup wizard, the
+		/// file tab's "Also import the rest of my profile besides my characters" starts ticked, whatever the player chose for the game log features
+		/// </summary>
 		internal void ShowAddCharacter(int tab, CharacterImportState state)
 		{
 			if (this._addCharacter != null)
@@ -94,7 +97,7 @@ namespace EveOPreview.View
 			}
 
 			string language = LocalizationExtensions.CurrentLanguage;
-			using (CharactersAddCharacterDialog dialog = new CharactersAddCharacterDialog(language, null, tab))
+			using (CharactersAddCharacterDialog dialog = new CharactersAddCharacterDialog(language, null, tab, wholeProfile: this._wizard != null))
 			{
 				this._addCharacter = dialog;
 				try
@@ -162,12 +165,12 @@ namespace EveOPreview.View
 			}
 		}
 
-		/// <summary>4b's file read: its path, its characters, and what a whole import of it brings.</summary>
+		/// <summary>4b's file read: its path, its characters, each ticked, on the page or not, and what a whole import of it brings.</summary>
 		public void ShowCharacterFile(string path, IReadOnlyList<CharacterFileEntry> rows, ProfileImportReport report)
 		{
 			string language = LocalizationExtensions.CurrentLanguage;
 			this._addCharacter?.ShowFile(path, (rows ?? Array.Empty<CharacterFileEntry>())
-				.Select(r => new CharacterFileRow(r.Title, MainForm.NameOf(r.Title), MainForm.SavedInWords(r, language), r.OnThePage, !r.OnThePage)).ToList(), report);
+				.Select(r => new CharacterFileRow(r.Title, MainForm.NameOf(r.Title), MainForm.SavedInWords(r, language), r.OnThePage, ticked: true)).ToList(), report);
 		}
 
 		// The rows 4b's "Saved in file" names a file's settings by: the table's columns, Hotkey with its key, and the More settings window's sections
