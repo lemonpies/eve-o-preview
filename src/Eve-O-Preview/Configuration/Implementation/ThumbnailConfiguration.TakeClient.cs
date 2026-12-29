@@ -57,7 +57,8 @@ namespace EveOPreview.Configuration.Implementation
 		}
 
 		// The titles as another configuration has them: this one's own settings of each go (GetOwnClientSettings), and every entry the other has
-		// for it is written. A title's own preview layout stays unless the other has one: it holds the other clients' places too. All titles
+		// for it is written. A title's own preview layout stays unless the other has one: it holds the other clients' places too. Only the
+		// title's own place in it goes, or it would win over the other's shared place while that client is in front. All titles
 		// are cleared before any is written, as one title's places lie in another's layout. A layout may name clients that neither this
 		// configuration has a setting for nor the titles hold: their places are left out, or they would be on the page unasked
 		internal void ReplaceClientSettingsFrom(ThumbnailConfiguration from, IReadOnlyCollection<string> titles)
@@ -70,6 +71,7 @@ namespace EveOPreview.Configuration.Implementation
 					if (setting.Name == nameof(this.PerClientLayout))
 					{
 						ClientKeyRemove.RemovePlaces(this.PerClientLayout, title, true);
+						this.RemoveSavedPlace(title, title);
 					}
 					else
 					{
