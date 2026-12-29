@@ -120,7 +120,7 @@ namespace EveOPreview.Services
 				// The hovered one (a client that logged in under the pointer) stays under it, at its zoom's size: its new
 				// spot is kept (KeepPlacedLocation), and the next refresh with none hovered moves it there, as RenameClientView does
 				bool hovered = view.Id == this._hoveredThumbnail;
-				Size size = hovered ? this._configuration.GetThumbnailSize(view.Title, this._configuration.ThumbnailSize) : view.ThumbnailSize;
+				Size size = hovered ? this.PreviewSizeOf(view) : view.ThumbnailSize;
 				// The ones not placed again yet are left out, as if they had not come yet
 				Point? spot = this.FindPreviewSpot(view, size, placed.Skip(i + 1).ToList());
 				if (!spot.HasValue || (!hovered && (spot.Value == view.ThumbnailLocation)))
@@ -167,7 +167,7 @@ namespace EveOPreview.Services
 				Point loginPlace = this.GetClampedThumbnailLocation(this._configuration.LoginThumbnailLocation, loginSize);
 				taken.Add(new Rectangle(loginPlace, loginSize));
 				// Where each stands is taken already; its spot too, where a hovered one goes back to from its zoom
-				taken.AddRange(this.HeldLoginSpots(view, loginSize));
+				taken.AddRange(this.HeldLoginSpots(view));
 			}
 
 			List<(Rectangle Bounds, Rectangle WorkArea)> monitors = this._windowManager.GetAllMonitorBounds()
@@ -251,14 +251,14 @@ namespace EveOPreview.Services
 					Point? afterHover = hovered ? this.PlaceAfterHover(other) : null;
 					if (afterHover.HasValue)
 					{
-						rect = new Rectangle(afterHover.Value, this._configuration.GetThumbnailSize(other.Title, this._configuration.ThumbnailSize));
+						rect = new Rectangle(afterHover.Value, this.PreviewSizeOf(other));
 						taken.Add(rect);
 					}
 					placed?.Add(rect);
 				}
 				else if (this._placesAfterHover.TryGetValue(other.Id, out Point placeAfterHover))
 				{
-					taken.Add(new Rectangle(placeAfterHover, this._configuration.GetThumbnailSize(other.Title, this._configuration.ThumbnailSize)));
+					taken.Add(new Rectangle(placeAfterHover, this.PreviewSizeOf(other)));
 				}
 			}
 		}
@@ -277,9 +277,8 @@ namespace EveOPreview.Services
 		// before: one login screen's preview stands where it always did. With "No preview for a client at the login screen" on,
 		// it holds no spot and goes on the first one, hidden, as before: FindPreviewSpot counts hidden previews too, so a strip
 		// of hidden ones would keep new previews off spots nobody sees (review, finding 1)
-		private Point TakeLoginSpot(IThumbnailView view)
+		private Point TakeLoginSpot(IThumbnailView view, Size size)
 		{
-			Size size = this.LoginPreviewSize();
 			Point start = this.GetClampedThumbnailLocation(this._configuration.LoginThumbnailLocation, size);
 
 			if (this._configuration.HideLoginClientThumbnail)
@@ -288,7 +287,7 @@ namespace EveOPreview.Services
 				return start;
 			}
 
-			List<Rectangle> strip = this.HeldLoginSpots(view, size);
+			List<Rectangle> strip = this.HeldLoginSpots(view);
 			List<Rectangle> others = new List<Rectangle>();
 			this.CollectOtherPreviews(view, null, others, null, strip);
 
@@ -305,17 +304,17 @@ namespace EveOPreview.Services
 		{
 			if (!this._loginSpots.TryGetValue(view.Id, out Point spot))
 			{
-				return this.TakeLoginSpot(view);
+				return this.TakeLoginSpot(view, this.PreviewSizeOf(view));
 			}
 
-			spot = this.GetClampedThumbnailLocation(spot, this.LoginPreviewSize());
+			spot = this.GetClampedThumbnailLocation(spot, this.PreviewSizeOf(view));
 			this._loginSpots[view.Id] = spot;
 			return spot;
 		}
 
-		// The spots the other login screens' previews hold, as rectangles of this size. One whose window is gone, or whose
+		// The spots the other login screens' previews hold, as rectangles of their sizes. One whose window is gone, or whose
 		// preview goes by another name now, is let go here (a log-in lets it go at once: RenameClientView)
-		private List<Rectangle> HeldLoginSpots(IThumbnailView view, Size size)
+		private List<Rectangle> HeldLoginSpots(IThumbnailView view)
 		{
 			List<Rectangle> held = new List<Rectangle>();
 			foreach (KeyValuePair<IntPtr, Point> entry in this._loginSpots.ToList())
@@ -329,14 +328,14 @@ namespace EveOPreview.Services
 
 				if (entry.Key != view.Id)
 				{
-					held.Add(new Rectangle(entry.Value, size));
+					held.Add(new Rectangle(entry.Value, this.PreviewSizeOf(holder)));
 				}
 			}
 
 			return held;
 		}
 
-		// A login screen's preview's size: its own ("EVE" may have one), or everyone's
+		// The size the login screens' first spot is kept free at: "EVE"'s own, or everyone's
 		private Size LoginPreviewSize()
 		{
 			return this._configuration.GetThumbnailSize(ThumbnailManager.DEFAULT_CLIENT_TITLE, this._configuration.ThumbnailSize);
@@ -358,7 +357,7 @@ namespace EveOPreview.Services
 				return null;
 			}
 
-			return this.GetClampedThumbnailLocation(saved, this._configuration.GetThumbnailSize(view.Title, this._configuration.ThumbnailSize));
+			return this.GetClampedThumbnailLocation(saved, this.PreviewSizeOf(view));
 		}
 
 		// A placed preview's place, kept: saved (SavePlacedLocation), but only for this run, in the clamp cache, where the

@@ -293,6 +293,8 @@ namespace EveOPreview.Configuration.Implementation
 				if (!this._loadedOnce)
 				{
 					this._profileCreatedFromDefaultsAtStart = true;
+					this._previewSizeUnchosen = true;
+					this.TakeMainMonitorShape();
 					this._firstStart = ConfigurationStorage.DecideFirstStart(profilesDir);
 					// The wizard-shown flag is per PC, but a first start is per profiles folder: this folder has not had its wizard
 					if (this.AppSettings.SetupWizardShown)

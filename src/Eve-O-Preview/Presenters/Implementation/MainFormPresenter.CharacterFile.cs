@@ -26,10 +26,6 @@ namespace EveOPreview.Presenters
 		private ProfileImportReport _characterFileReport;
 		private ThumbnailConfiguration _characterFile;
 
-		// A whole file came into the active profile: a profile made from the defaults at this start is no longer fresh, so the wizard's preview
-		// size is shown as imported, never the suggested one (WizardPreviewSizeNow)
-		private bool _wholeFileBroughtIn;
-
 		private void InitCharacterFile()
 		{
 			this.View.CharacterFileChosen = this.UserEdit<string>(this.ReadCharacterFile);
@@ -228,7 +224,8 @@ namespace EveOPreview.Presenters
 			this.CancelPendingSizeSave();
 			this.CancelPendingCoalescedSave();
 			this.NoteCycleGroups("import: a whole configuration file brought into the profile");
-			this._wholeFileBroughtIn = true;
+			// The file's preview size is the profile's now: the wizard shows it as imported, never a suggested one (WizardPreviewSizeNow)
+			this._configurationStorage.PreviewSizeChosen();
 			ProfileImportLog.Write(this._characterFilePath, this._configurationStorage.ActiveProfileName, report.KeptCount, report.ChangedCount, report.DroppedCount,
 				"imported into the active profile");
 

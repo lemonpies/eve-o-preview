@@ -253,7 +253,13 @@ namespace EveOPreview.Configuration.Implementation
 					return;
 				}
 
+				var sizeBefore = this.PreviewSizeSettings();
 				ApplyRawData(rawData);
+				if (this.PreviewSizeSettings() != sizeBefore)
+				{
+					this.PreviewSizeChosen();
+				}
+
 				_lastWrittenHash = ComputeHash(rawData);
 				this._rejectedHash = null;
 				this._activeProfileUnreadableAtStart = false;

@@ -188,6 +188,7 @@ namespace EveOPreview.Presenters
 
 			// --- ThumbnailTabPage (Previews) ---
 			this._configuration.ThumbnailOpacity = (float)this.View.ThumbnailOpacity;
+			bool previewSizeEdited = this.PreviewSizeDiffersFromView();
 			this._configuration.ThumbnailSize = this.View.ThumbnailSize;
 			this._configuration.ThumbnailSizeMonitor = this.View.ThumbnailSizeMonitor;
 				this._configuration.LockThumbnailSizeRatio = this.View.LockThumbnailSizeRatio;
@@ -300,6 +301,7 @@ namespace EveOPreview.Presenters
 
 			this.View.RefreshZoomSettings();
 
+			await this.NotePreviewSizeChosen(previewSizeEdited);
 
 			if (frameSettingsChanged)
 			{
@@ -320,9 +322,11 @@ namespace EveOPreview.Presenters
 			// The Character name's Size slider and the Shape list's monitor and ratio lock rest here too, as SaveApplicationSettings writes them
 			this._configuration.OverlayLabelFont = this.View.OverlayLabelFont;
 			this._configuration.OverlayLabelOutlineSize = this.View.OverlayLabelOutlineSize;
+			bool previewShapeEdited = this.PreviewShapeDiffersFromView();
 			this._configuration.ThumbnailSizeMonitor = this.View.ThumbnailSizeMonitor;
 			this._configuration.LockThumbnailSizeRatio = this.View.LockThumbnailSizeRatio;
 			this.View.RefreshZoomSettings();
+			await this.NotePreviewSizeChosen(previewShapeEdited);
 			if (frameSettingsChanged)
 			{
 				await this._mediator.Publish(new ThumbnailFrameSettingsUpdated());

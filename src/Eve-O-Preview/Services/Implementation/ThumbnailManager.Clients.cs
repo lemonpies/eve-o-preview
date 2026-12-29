@@ -402,7 +402,7 @@ namespace EveOPreview.Services
 					// The character's preview is now the other window's, at the character's place: this one goes to the
 					// first free spot of the login screens' strip, as any window at the login screen starts (TakeLoginSpot)
 					this.DisableViewEvents();
-					view.ThumbnailLocation = this.TakeLoginSpot(view);
+					view.ThumbnailLocation = this.TakeLoginSpot(view, this.PreviewSizeOf(view));
 					this.EnableViewEvents();
 				}
 				if (view.Id == this._activeClient.Handle)

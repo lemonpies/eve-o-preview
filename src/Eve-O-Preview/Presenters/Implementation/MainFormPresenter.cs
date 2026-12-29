@@ -350,6 +350,7 @@ namespace EveOPreview.Presenters
 				this._configuration.ThumbnailSize = this.View.ThumbnailSize;
 				// the Shape list's monitor goes with the size it was chosen for
 				this._configuration.ThumbnailSizeMonitor = this.View.ThumbnailSizeMonitor;
+				this._configurationStorage.PreviewSizeChosen();
 				await this._mediator.Publish(new ThumbnailConfiguredSizeUpdated());
 				this.ScheduleCoalescedConfigurationSave();
 			}

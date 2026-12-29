@@ -25,7 +25,7 @@ namespace EveOPreview.Services
 		// preview at a title change, a settings change or as the program's last used one
 		private IThumbnailView AddClientView(ProcessInfo process, string key, OtherWindow other, List<string> viewsAdded, bool firstFound, WindowName? eveName = null)
 		{
-			Size initialSize = this._configuration.GetThumbnailSize(key, this._configuration.ThumbnailSize);
+			Size initialSize = this.PreviewSizeOf(process.Handle, key, process.IsEveClient);
 
 			IThumbnailView view = this._thumbnailViewFactory.Create(process.Handle, key, initialSize, process.Id);
 			view.IsOverlayEnabled = this._configuration.ShowThumbnailOverlays;
@@ -55,7 +55,7 @@ namespace EveOPreview.Services
 				}
 				else
 				{
-					clamped = this.TakeLoginSpot(view);
+					clamped = this.TakeLoginSpot(view, initialSize);
 				}
 				view.ThumbnailLocation = clamped;
 			}
@@ -151,7 +151,7 @@ namespace EveOPreview.Services
 			if (view.Id != this._hoveredThumbnail)
 			{
 				this.DisableViewEvents();
-				Size size = this._configuration.GetThumbnailSize(view.Title, this._configuration.ThumbnailSize);
+				Size size = this.PreviewSizeOf(view);
 				bool fromSaved = false;
 				if (this.IsManageableThumbnail(view))
 				{
@@ -180,7 +180,7 @@ namespace EveOPreview.Services
 				// The hovered one: its free spot is chosen and kept now (KeepPlacedLocation), and the next refresh with none
 				// hovered moves it there (a saved place it has already is found by that refresh); a preview placed meanwhile
 				// keeps clear of it (FindPreviewSpot). Its size unzoomed: its own, or everyone's
-				Size size = this._configuration.GetThumbnailSize(view.Title, this._configuration.ThumbnailSize);
+				Size size = this.PreviewSizeOf(view);
 				this.PlaceNamedPreview(view, size, view.ThumbnailLocation, viewsAdded, out _);
 			}
 
@@ -189,7 +189,7 @@ namespace EveOPreview.Services
 			if (this.IsSharedView(view) && !view.LabelsWindowTitle)
 			{
 				this.DisableViewEvents();
-				this.LeaveEntryPlace(view, this._configuration.GetThumbnailSize(view.Title, this._configuration.ThumbnailSize));
+				this.LeaveEntryPlace(view, this.PreviewSizeOf(view));
 				this.EnableViewEvents();
 			}
 		}
@@ -213,6 +213,7 @@ namespace EveOPreview.Services
 			this.InvalidatePredictionsCache();
 			this._otherProgramWindows.Remove(view.Id);
 			this._placesAfterHover.Remove(view.Id);
+			this._firstRunClientAreas.Remove(view.Id);
 			// A layout kept pending for it goes too, unless another window has the title (a new one is placed anyway)
 			if (!this._thumbnailViews.Values.Any(other => other.Title == view.Title))
 			{

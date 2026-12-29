@@ -40,6 +40,8 @@ namespace EveOPreview.Services
 				return;
 			}
 
+			// The player's choice of everyone's size: a first run's previews leave their clients' own shapes for it
+			this._configurationStorage.PreviewSizeChosen();
 			this.SetThumbnailsSize(view.ThumbnailSize);
 
 			view.Refresh(false);
@@ -78,6 +80,7 @@ namespace EveOPreview.Services
 				return;
 			}
 
+			this._configurationStorage.PreviewSizeChosen();
 			await this._mediator.Publish(new ThumbnailActiveSizeCommitted(view.ThumbnailSize));
 		}
 
@@ -90,7 +93,7 @@ namespace EveOPreview.Services
 				return false;
 			}
 
-			Size originalSize = this._configuration.GetThumbnailSize(view.Title, this._configuration.ThumbnailSize);
+			Size originalSize = this.PreviewSizeOf(view);
 			this.DisableViewEvents();
 			view.ThumbnailSize = originalSize;
 			this.EnableViewEvents();
