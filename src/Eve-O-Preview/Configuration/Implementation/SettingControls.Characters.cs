@@ -47,7 +47,7 @@ namespace EveOPreview.Configuration
 			RegisterCharacters("PerClientOpacity", MoreSettingsHit + "1:cb.sm#0", "f0fa69f38b", CustomPreviewTitle, c => c.PerClientOpacity, null);
 			// The zoom factor and its anchor share the Zoom row: the row is found by the anchor's entry
 			RegisterCharacters("PerClientZoomFactor", MoreSettingsHit + "1:cb.sm@fed8e03a98", "b7ac1c49db", CustomPreviewTitle, c => c.PerClientZoomFactor, null, searchable: false);
-			RegisterCharacters("PerClientActiveClientHighlightColor", MoreSettingsHit + "1:cb.sm#1", "eeffa83765", CustomPreviewTitle, c => c.PerClientActiveClientHighlightColor,
+			RegisterCharacters("PerClientActiveClientHighlightColor", MoreSettingsHit + "1:cb.sm#1", "e0d8447b28", CustomPreviewTitle, c => c.PerClientActiveClientHighlightColor,
 				"CharactersTabPage.CharacterHighlightColorCheckBox");
 			RegisterCharacters("PerClientCoreAffinity", MoreSettingsHit + "2", "47bfa5db6f", null, c => c.PerClientCoreAffinity, "CharactersTabPage.CharacterCoreMaskCheckBox");
 			// no profile key of its own: the positions are part of the layouts, which the file keeps outside the pages' keys

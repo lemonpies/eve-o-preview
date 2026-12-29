@@ -28,7 +28,7 @@ namespace EveOPreview.View.Windowless
 	/// from the edge, the first the accept (a primary at least 74 wide, a danger one in a critical dialog). Enter is the accept, Esc and the
 	/// close "×" the cancel. Its window size follows its content at 368 wide; other languages' sizes come from the layout tools
 	/// </summary>
-	public sealed class DialogWindow : Form
+	public sealed partial class DialogWindow : Form
 	{
 		public const float DialogWidth = 368f;
 		public const float Border = 1f;
@@ -307,6 +307,7 @@ namespace EveOPreview.View.Windowless
 					return this.Answer;
 				}
 
+				this._staysClickable = DialogWindow.StaysClickable(Application.OpenForms.Cast<Form>());
 				this.ShowDialog(owner);
 				return this.Answer;
 			}
@@ -314,6 +315,7 @@ namespace EveOPreview.View.Windowless
 			{
 				// Closed, or the show threw: never counted open after it
 				DialogWindow._openModal--;
+				this._staysClickable = Array.Empty<Form>();
 			}
 		}
 
@@ -364,6 +366,11 @@ namespace EveOPreview.View.Windowless
 		{
 			base.OnShown(e);
 			this._topOwner = null;
+			if (this.Modal)
+			{
+				DialogWindow.EnableAgain(this._staysClickable);
+			}
+
 			if (!this.TopMost)
 			{
 				this.TopMost = true;
