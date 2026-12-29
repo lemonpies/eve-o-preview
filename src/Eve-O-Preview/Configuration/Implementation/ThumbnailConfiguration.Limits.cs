@@ -101,7 +101,7 @@ namespace EveOPreview.Configuration.Implementation
 		// The damage meter's block: the top right, which no other component uses by default (the ISK counter's text is at the bottom left)
 		public const ZoomAnchor GameLogDamageAnchorDefault = ZoomAnchor.NE;
 		// The wormhole class: the right edge, above System name at the bottom right. It has no anchor key
-		public static readonly PartPlace WormholeClassPlaceDefault = new PartPlace(1.0, 0.859);
+		public static readonly PartPlace WormholeClassPlaceDefault = new PartPlace(1.0, 0.78);
 		// The damage meter's lines until the player picks other colours: incoming damage in red, outgoing in cyan
 		public static readonly Color GameLogDamageIncomingColorDefault = Color.FromArgb(239, 68, 68);
 		public static readonly Color GameLogDamageOutgoingColorDefault = Color.FromArgb(34, 211, 238);
