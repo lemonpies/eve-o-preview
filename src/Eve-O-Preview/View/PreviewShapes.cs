@@ -148,6 +148,23 @@ namespace EveOPreview.View
 			return new Size(width, height);
 		}
 
+		// The size a left + right drag gives: the size the drag began at, scaled by the pointer's whole way from there (its projection on the
+		// size's diagonal, so a pull along either side or the diagonal grows it), at the ratio and inside the limits. Always from the start
+		// size and never from the last step's, so the whole pixels' rounding never adds up
+		public static Size ScaleKeepingRatio(Size start, double ratio, int offsetX, int offsetY, Size minimum, Size maximum)
+		{
+			if ((start.Width <= 0) || (start.Height <= 0))
+			{
+				return PreviewShapes.ClampEach(start, minimum, maximum);
+			}
+
+			double width = start.Width;
+			double height = start.Height;
+			double scale = Math.Max(0D, 1D + (((offsetX * width) + (offsetY * height)) / ((width * width) + (height * height))));
+			int scaledWidth = (int)Math.Round(width * scale, MidpointRounding.AwayFromZero);
+			return PreviewShapes.ClampKeepingRatio(new Size(scaledWidth, PreviewShapes.HeightFor(ratio, scaledWidth)), ratio, minimum, maximum);
+		}
+
 		// Width and height each held to the limits, as a size with no shape to keep is
 		public static Size ClampEach(Size size, Size minimum, Size maximum)
 		{
@@ -238,6 +255,22 @@ namespace EveOPreview.View
 			}
 
 			return PreviewShapes.ShapeOf(size, candidates);
+		}
+
+		// The place in the monitors of the one a size was chosen for (savedMonitor; none saved: the main one, the first) while the size has
+		// that monitor's ratio to the pixel; -1: none, the size is Custom
+		public static int ChosenMonitor(Size size, IReadOnlyList<PreviewShape> monitors, string savedMonitor)
+		{
+			for (int i = 0; i < monitors.Count; i++)
+			{
+				bool named = string.IsNullOrEmpty(savedMonitor) ? i == 0 : string.Equals(monitors[i].MonitorName, savedMonitor, StringComparison.OrdinalIgnoreCase);
+				if (named && (PreviewShapes.HeightFor(monitors[i].Ratio, size.Width) == size.Height))
+				{
+					return i;
+				}
+			}
+
+			return -1;
 		}
 
 		// A device name as the list shows it: Windows' "\\.\DISPLAY2" is shown as "DISPLAY2"

@@ -2,8 +2,10 @@ using EveOPreview.Configuration.Implementation;
 using EveOPreview.Services;
 using EveOPreview.UI.Hotkeys;
 using System;
+using System.Collections.Generic;
 using System.ComponentModel;
 using System.Drawing;
+using System.Linq;
 using System.Windows.Forms;
 
 namespace EveOPreview.View
@@ -451,6 +453,13 @@ namespace EveOPreview.View
 		// This drag has resized the preview (left + right buttons): its release ends a resize. Not the size flag
 		// (_isSizeChanged): a refresh during the drag clears that, and a size change that is no resize by the user sets it
 		private bool _isCustomMouseResized;
+		// Where the drag's resize began: the preview's size, the pointer and the ratio every step keeps
+		private Size _resizeStartSize;
+		private Point _resizeStartMouse;
+		private double _resizeRatio;
+
+		// The monitors a preview's shape can be of, read as a resize begins. Test seam: a test gives its own, so none reads the PC's
+		internal Func<IReadOnlyList<PreviewMonitor>> ReadMonitors = () => Screen.AllScreens.Select(screen => new PreviewMonitor(screen.DeviceName, screen.Bounds.Size, screen.Primary)).ToList();
 
 		// The pointer's shape while a drag moves or resizes the preview; null when none does, and each window shows its own:
 		// the overlay's picture box the Hand, the preview form and the overlay's labels the arrow
@@ -519,6 +528,37 @@ namespace EveOPreview.View
 			return (Math.Abs(pointer.X - press.X) > ThumbnailView.DRAG_THRESHOLD) || (Math.Abs(pointer.Y - press.Y) > ThumbnailView.DRAG_THRESHOLD);
 		}
 
+		// The ratio a resize keeps: the exact one of the monitor the previews' size was chosen for, so the Shape list still shows that
+		// monitor at the new size; for a Custom shape or a size of the client's own, the size's
+		private double ResizeRatio()
+		{
+			if (!this._config.PerClientThumbnailSize.ContainsKey(this.Title))
+			{
+				IReadOnlyList<PreviewShape> monitors = PreviewShapes.MonitorShapes(this.ReadMonitors(), null);
+				int chosen = PreviewShapes.ChosenMonitor(this.Size, monitors, this._config.ThumbnailSizeMonitor);
+				if (chosen >= 0)
+				{
+					return monitors[chosen].Ratio;
+				}
+			}
+
+			return (this.Size.Height > 0) ? (double)this.Size.Width / this.Size.Height : 0D;
+		}
+
+		// A step of the left + right drag: the size scaled in its shape by the pointer's way since the resize began
+		private void ResizeKeepingShape(Point mousePosition)
+		{
+			// The form's limits, where 0 is none
+			Size minimum = new Size(Math.Max(1, this.MinimumSize.Width), Math.Max(1, this.MinimumSize.Height));
+			Size maximum = new Size(
+				this.MaximumSize.Width > 0 ? this.MaximumSize.Width : int.MaxValue,
+				this.MaximumSize.Height > 0 ? this.MaximumSize.Height : int.MaxValue);
+			this.Size = PreviewShapes.ScaleKeepingRatio(this._resizeStartSize, this._resizeRatio,
+				mousePosition.X - this._resizeStartMouse.X, mousePosition.Y - this._resizeStartMouse.Y, minimum, maximum);
+			this._baseZoomSize = this.Size;
+			this._isCustomMouseResized = true;
+		}
+
 		private void ProcessCustomMouseMode(bool leftButton, bool rightButton)
 		{
 			Point mousePosition = this.ReadMousePosition();
@@ -539,6 +579,20 @@ namespace EveOPreview.View
 
 			int offsetX = mousePosition.X - this._baseMousePosition.X;
 			int offsetY = mousePosition.Y - this._baseMousePosition.Y;
+			bool isResize = leftButton && rightButton && !_config.LockThumbnailLocation;
+			if (isResize && !this._isCustomMouseResized)
+			{
+				this._resizeStartSize = this.Size;
+				this._resizeStartMouse = this._baseMousePosition;
+				this._resizeRatio = this.ResizeRatio();
+			}
+			else if (!isResize)
+			{
+				// The pointer's way while nothing resizes (the left button up for a while, the lock on) is no part of the resize: it
+				// goes on from where the pointer is when both buttons are down again
+				this._resizeStartMouse.Offset(offsetX, offsetY);
+			}
+
 			this._baseMousePosition = mousePosition;
 
 			if (_config.LockThumbnailLocation)
@@ -552,14 +606,12 @@ namespace EveOPreview.View
 				// drag that has resized stays a resize until every button is up
 				this.ShowDragCursor((leftButton && rightButton) || this._isCustomMouseResized ? Cursors.SizeNWSE : Cursors.SizeAll);
 
-				// Left + Right buttons trigger thumbnail resize
+				// Left + Right buttons trigger thumbnail resize, in the preview's own shape
 				// Right button only trigger thumbnail movement, but not once this drag has resized: letting go of the left
 				// button a frame before the right one must not turn the end of the resize into a move
-				if (leftButton && rightButton)
+				if (isResize)
 				{
-					this.Size = new Size(this.Size.Width + offsetX, this.Size.Height + offsetY);
-					this._baseZoomSize = this.Size;
-					this._isCustomMouseResized = true;
+					this.ResizeKeepingShape(mousePosition);
 				}
 				else if (!this._isCustomMouseResized)
 				{
