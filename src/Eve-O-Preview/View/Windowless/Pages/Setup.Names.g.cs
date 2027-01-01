@@ -299,10 +299,12 @@ namespace EveOPreview.View.Windowless.Pages
 			internal const string Rad = "rad";
 			/// <summary>CheckBox in wizard-4</summary>
 			internal const string CkInd160 = "ck.ind16#0";
+			/// <summary>CheckBox in wizard-4</summary>
+			internal const string CkInd161 = "ck.ind16#1";
 			/// <summary>Radio in wizard-4</summary>
 			internal const string RadD4dc6b9641 = "rad@d4dc6b9641";
 			/// <summary>CheckBox in wizard-4</summary>
-			internal const string CkInd161 = "ck.ind16#1";
+			internal const string CkInd162 = "ck.ind16#2";
 			/// <summary>ListRow in wizard-4</summary>
 			internal const string HkRow0 = "hk-row#0";
 			/// <summary>KeyBox in wizard-4</summary>
@@ -329,8 +331,6 @@ namespace EveOPreview.View.Windowless.Pages
 			internal const string BtnKeys3 = "btn:62281b0f62#3";
 			/// <summary>CheckBox in wizard-4</summary>
 			internal const string Ck5 = "ck#5";
-			/// <summary>CheckBox in wizard-4</summary>
-			internal const string Ck6 = "ck#6";
 			/// <summary>TabStrip in wizard-5</summary>
 			internal const string Tabstrip = "tabstrip";
 			/// <summary>Button in wizard-5</summary>

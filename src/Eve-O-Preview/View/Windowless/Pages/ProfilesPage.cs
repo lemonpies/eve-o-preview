@@ -107,7 +107,19 @@ namespace EveOPreview.View.Windowless.Pages
 			return made;
 		}
 
-		/// <summary>A settings-search hit on the card (06 B46): the Profile hotkey box, or the Profile color tile, takes the keyboard focus.</summary>
+		/// <summary>
+		/// A settings-search hit on the page (06 B46) takes the keyboard focus: the element of the key. Delete is greyed for the active profile,
+		/// so its hit then focuses the list, where another profile is picked
+		/// </summary>
+		internal void FocusSearchHit(string element)
+		{
+			if (this.Built.Elements.TryGetValue(element, out Element hit))
+			{
+				this.Canvas.FocusElement(hit.IsLive ? hit : this.Built.Elements[ProfilesNames.Elements.Plist]);
+			}
+		}
+
+		/// <summary>The Profile hotkey box, or the Profile color tile, takes the keyboard focus (a search hit on one of the card's two settings).</summary>
 		internal void FocusSearchHit(bool hotkey)
 		{
 			Element hit = hotkey ? this._hotkeyKeyBox : this._colorColorTile;
