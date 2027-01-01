@@ -162,7 +162,7 @@ namespace EveOPreview
 			StringBuilder text = new StringBuilder();
 			text.Append("--- recent events: ").Append(lines.Length).Append(lines.Length == 1 ? " line kept, " : " lines kept, ")
 				.Append(overwritten).Append(" older overwritten, oldest first ---").Append(Environment.NewLine);
-			text.Append("These lines are what EVE-O's logs were given just before the crash, with debug mode on or off. They hold character names and window titles, "
+			text.Append("These lines are what EVE-BridgeView's logs were given just before the crash, with debug mode on or off. They hold character names and window titles, "
 				+ "and are written nowhere else when debug mode is off; look them over before you share this file.").Append(Environment.NewLine);
 			foreach (CrashRing.Entry entry in lines)
 			{

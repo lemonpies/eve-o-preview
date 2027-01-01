@@ -33,7 +33,7 @@ namespace EveOPreview.Services.Diagnostics
 		internal static string FileName(string version, DateTime now)
 		{
 			string safe = string.Concat((version ?? "unknown").Select(c => (Array.IndexOf(Path.GetInvalidFileNameChars(), c) >= 0) ? '_' : c));
-			return "EVE-O-Preview-diagnostics-" + safe + "-" + now.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture) + ".zip";
+			return "EVE-BridgeView-diagnostics-" + safe + "-" + now.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture) + ".zip";
 		}
 
 		// What the zip will hold: null and why in error when the profile is missing or a file can't be read. The profile is read now (and
@@ -114,7 +114,7 @@ namespace EveOPreview.Services.Diagnostics
 			}
 			else
 			{
-				settingsNotes.Add("Profile: as EVE-O saved it, with the character names in it.");
+				settingsNotes.Add("Profile: as EVE-BridgeView saved it, with the character names in it.");
 			}
 
 			profile = DiagnosticsScrub.HideUserFolder(profile);
@@ -132,7 +132,7 @@ namespace EveOPreview.Services.Diagnostics
 			}
 			else
 			{
-				settingsNotes.Add("App settings: EVE-O has not saved a file of them yet.");
+				settingsNotes.Add("App settings: EVE-BridgeView has not saved a file of them yet.");
 			}
 
 			string dump = DiagnosticsZip.NewestExisting(inputs.CrashDumpPaths);
@@ -198,7 +198,7 @@ namespace EveOPreview.Services.Diagnostics
 			{
 				Directory.CreateDirectory(folder);
 				string target = DiagnosticsZip.FreeName(folder, DiagnosticsZip.FileName(version, now));
-				temp = Path.Combine(folder, "EVE-O-Preview-diagnostics-" + Guid.NewGuid().ToString("N") + ".tmp");
+				temp = Path.Combine(folder, "EVE-BridgeView-diagnostics-" + Guid.NewGuid().ToString("N") + ".tmp");
 				using (var stream = new FileStream(temp, FileMode.CreateNew, FileAccess.Write, FileShare.None))
 				using (var archive = new ZipArchive(stream, ZipArchiveMode.Create))
 				{
@@ -427,7 +427,7 @@ namespace EveOPreview.Services.Diagnostics
 			{
 				File.Delete(path);
 			}
-			// A file the zip's own stream still holds, or a folder gone: the file is ours, named EVE-O-Preview-diagnostics-<id>.tmp, and
+			// A file the zip's own stream still holds, or a folder gone: the file is ours, named EVE-BridgeView-diagnostics-<id>.tmp, and
 			// the failure that got us here is the one the player is told
 			catch (Exception ex) when (DiagnosticsZip.IsFileFailure(ex))
 			{

@@ -16,7 +16,7 @@ wizard	en-US	860	624
 wizard	zh-CN	861	624	
 wizard	de-DE	896	637	07-setup wizard-2 +36 px wide ("Setup wizard" +42.6 px, "Login Screen" +27.8 px); 07-setup wizard-2 +13 px tall ("Click to set…" +13.4 px, "Other Settings" +12.3 px)
 wizard	es-ES	870	643	07-setup-wizard-states excerpt-6 +10 px wide ("Mining fleet members" +21.9 px, "7 in group · 4 online" +21.8 px); 07-setup wizard-5 +19 px tall ("Wormhole class" +14.6 px, "Like my main monitor (2560 × 1440)" +13.4 px)
-wizard	fr-FR	880	639	07-setup wizard-4 +20 px wide ("Click to capture" +31.3 px, "Keys…" +19.1 px); 07-setup-wizard-states excerpt-1 +15 px tall ("EVE-O-Preview will keep reading and saving them there. To return to AppData later, move or delete the settings files in that folder." +15.2 px)
+wizard	fr-FR	880	639	07-setup wizard-4 +20 px wide ("Click to capture" +31.3 px, "Keys…" +19.1 px); 07-setup-wizard-states excerpt-1 +15 px tall ("EVE-BridgeView will keep reading and saving them there. To return to AppData later, move or delete the settings files in that folder." +15.2 px)
 wizard	ru-RU	905	639	07-setup wizard-3 +15 px tall ("Create cycle groups with their own Forward and Backward hotkeys. Select a group on the left, order its members in the middle, and add characters from the right." +15.2 px, "Cycle groups" +14.2 px)
 wizard	pl-PL	881	631	07-setup-wizard-states excerpt-6 +21 px wide ("Mining fleet members" +48.5 px, "App" +20.7 px); 07-setup wizard-5 +7 px tall ("Wormhole class" +14.6 px)
 wizard	nl-NL	878	624	07-setup wizard-4 +18 px wide ("Use lazy minimize" +35.1 px, "Click to capture" +33.6 px)
@@ -1356,66 +1356,66 @@ all-pages-text-box-selected-text/dialog-rename-profile-3a-dark-theme-368-px-focu
 06-profiles-import-preview/dialog-no-configuration-found	da-DK	368	136	
 06-profiles-import-preview/dialog-no-configuration-found	fi-FI	368	136	
 06-profiles-import-preview/dialog-no-configuration-found	nb-NO	368	136	
-07-setup/dialog-eve-o-preview-files-and-logs	en-US	580	458	
-07-setup/dialog-eve-o-preview-files-and-logs-snapshot-written	en-US	580	458	
-07-setup/dialog-eve-o-preview-files-and-logs-snapshot-failed	en-US	580	458	
-07-setup/dialog-eve-o-preview-files-and-logs-zip-made	en-US	580	458	
-07-setup/dialog-eve-o-preview-files-and-logs-zip-failed	en-US	580	458	
-07-setup/dialog-eve-o-preview-files-and-logs	zh-CN	580	458	
-07-setup/dialog-eve-o-preview-files-and-logs-snapshot-written	zh-CN	580	458	
-07-setup/dialog-eve-o-preview-files-and-logs-snapshot-failed	zh-CN	580	458	
-07-setup/dialog-eve-o-preview-files-and-logs-zip-made	zh-CN	580	458	
-07-setup/dialog-eve-o-preview-files-and-logs-zip-failed	zh-CN	580	458	
-07-setup/dialog-eve-o-preview-files-and-logs	de-DE	586	458	
-07-setup/dialog-eve-o-preview-files-and-logs-snapshot-written	de-DE	586	458	
-07-setup/dialog-eve-o-preview-files-and-logs-snapshot-failed	de-DE	586	458	
-07-setup/dialog-eve-o-preview-files-and-logs-zip-made	de-DE	586	458	
-07-setup/dialog-eve-o-preview-files-and-logs-zip-failed	de-DE	586	458	
-07-setup/dialog-eve-o-preview-files-and-logs	es-ES	592	471	07-setup dialog-eve-o-preview-files-and-logs +13 px tall ("App settings folder:" +13.4 px, "Diagnostic logs:" +13.4 px)
-07-setup/dialog-eve-o-preview-files-and-logs-snapshot-written	es-ES	592	471	07-setup dialog-eve-o-preview-files-and-logs +13 px tall ("App settings folder:" +13.4 px, "Diagnostic logs:" +13.4 px)
-07-setup/dialog-eve-o-preview-files-and-logs-snapshot-failed	es-ES	592	471	07-setup dialog-eve-o-preview-files-and-logs +13 px tall ("App settings folder:" +13.4 px, "Diagnostic logs:" +13.4 px)
-07-setup/dialog-eve-o-preview-files-and-logs-zip-made	es-ES	592	485	07-setup dialog-eve-o-preview-files-and-logs +13 px tall ("App settings folder:" +13.4 px, "Diagnostic logs:" +13.4 px)
-07-setup/dialog-eve-o-preview-files-and-logs-zip-failed	es-ES	592	471	07-setup dialog-eve-o-preview-files-and-logs +13 px tall ("App settings folder:" +13.4 px, "Diagnostic logs:" +13.4 px)
-07-setup/dialog-eve-o-preview-files-and-logs	fr-FR	599	471	07-setup dialog-eve-o-preview-files-and-logs +13 px tall ("App settings folder:" +13.4 px, "Open folder" +13.4 px)
-07-setup/dialog-eve-o-preview-files-and-logs-snapshot-written	fr-FR	599	471	07-setup dialog-eve-o-preview-files-and-logs +13 px tall ("App settings folder:" +13.4 px, "Open folder" +13.4 px)
-07-setup/dialog-eve-o-preview-files-and-logs-snapshot-failed	fr-FR	599	471	07-setup dialog-eve-o-preview-files-and-logs +13 px tall ("App settings folder:" +13.4 px, "Open folder" +13.4 px)
-07-setup/dialog-eve-o-preview-files-and-logs-zip-made	fr-FR	599	471	07-setup dialog-eve-o-preview-files-and-logs +13 px tall ("App settings folder:" +13.4 px, "Open folder" +13.4 px)
-07-setup/dialog-eve-o-preview-files-and-logs-zip-failed	fr-FR	599	471	07-setup dialog-eve-o-preview-files-and-logs +13 px tall ("App settings folder:" +13.4 px, "Open folder" +13.4 px)
-07-setup/dialog-eve-o-preview-files-and-logs	ru-RU	585	471	07-setup dialog-eve-o-preview-files-and-logs +13 px tall ("App settings folder:" +13.4 px, "Diagnostic logs:" +13.4 px)
-07-setup/dialog-eve-o-preview-files-and-logs-snapshot-written	ru-RU	585	471	07-setup dialog-eve-o-preview-files-and-logs +13 px tall ("App settings folder:" +13.4 px, "Diagnostic logs:" +13.4 px)
-07-setup/dialog-eve-o-preview-files-and-logs-snapshot-failed	ru-RU	585	471	07-setup dialog-eve-o-preview-files-and-logs +13 px tall ("App settings folder:" +13.4 px, "Diagnostic logs:" +13.4 px)
-07-setup/dialog-eve-o-preview-files-and-logs-zip-made	ru-RU	585	471	07-setup dialog-eve-o-preview-files-and-logs +13 px tall ("App settings folder:" +13.4 px, "Diagnostic logs:" +13.4 px)
-07-setup/dialog-eve-o-preview-files-and-logs-zip-failed	ru-RU	585	471	07-setup dialog-eve-o-preview-files-and-logs +13 px tall ("App settings folder:" +13.4 px, "Diagnostic logs:" +13.4 px)
-07-setup/dialog-eve-o-preview-files-and-logs	pl-PL	590	458	
-07-setup/dialog-eve-o-preview-files-and-logs-snapshot-written	pl-PL	590	458	
-07-setup/dialog-eve-o-preview-files-and-logs-snapshot-failed	pl-PL	590	458	
-07-setup/dialog-eve-o-preview-files-and-logs-zip-made	pl-PL	590	471	
-07-setup/dialog-eve-o-preview-files-and-logs-zip-failed	pl-PL	590	458	
-07-setup/dialog-eve-o-preview-files-and-logs	nl-NL	580	458	
-07-setup/dialog-eve-o-preview-files-and-logs-snapshot-written	nl-NL	580	458	
-07-setup/dialog-eve-o-preview-files-and-logs-snapshot-failed	nl-NL	580	458	
-07-setup/dialog-eve-o-preview-files-and-logs-zip-made	nl-NL	580	471	
-07-setup/dialog-eve-o-preview-files-and-logs-zip-failed	nl-NL	580	458	
-07-setup/dialog-eve-o-preview-files-and-logs	sv-SE	597	458	07-setup dialog-eve-o-preview-files-and-logs +17 px wide ("App settings folder:" +16.4 px, "Storage folders" +5.2 px)
-07-setup/dialog-eve-o-preview-files-and-logs-snapshot-written	sv-SE	597	458	07-setup dialog-eve-o-preview-files-and-logs +17 px wide ("App settings folder:" +16.4 px, "Storage folders" +5.2 px)
-07-setup/dialog-eve-o-preview-files-and-logs-snapshot-failed	sv-SE	597	458	07-setup dialog-eve-o-preview-files-and-logs +17 px wide ("App settings folder:" +16.4 px, "Storage folders" +5.2 px)
-07-setup/dialog-eve-o-preview-files-and-logs-zip-made	sv-SE	597	458	07-setup dialog-eve-o-preview-files-and-logs +17 px wide ("App settings folder:" +16.4 px, "Storage folders" +5.2 px)
-07-setup/dialog-eve-o-preview-files-and-logs-zip-failed	sv-SE	597	458	07-setup dialog-eve-o-preview-files-and-logs +17 px wide ("App settings folder:" +16.4 px, "Storage folders" +5.2 px)
-07-setup/dialog-eve-o-preview-files-and-logs	da-DK	600	458	07-setup dialog-eve-o-preview-files-and-logs +20 px wide ("App settings folder:" +19.6 px, "Storage folders" +5.4 px)
-07-setup/dialog-eve-o-preview-files-and-logs-snapshot-written	da-DK	600	458	07-setup dialog-eve-o-preview-files-and-logs +20 px wide ("App settings folder:" +19.6 px, "Storage folders" +5.4 px)
-07-setup/dialog-eve-o-preview-files-and-logs-snapshot-failed	da-DK	600	458	07-setup dialog-eve-o-preview-files-and-logs +20 px wide ("App settings folder:" +19.6 px, "Storage folders" +5.4 px)
-07-setup/dialog-eve-o-preview-files-and-logs-zip-made	da-DK	600	458	07-setup dialog-eve-o-preview-files-and-logs +20 px wide ("App settings folder:" +19.6 px, "Storage folders" +5.4 px)
-07-setup/dialog-eve-o-preview-files-and-logs-zip-failed	da-DK	600	458	07-setup dialog-eve-o-preview-files-and-logs +20 px wide ("App settings folder:" +19.6 px, "Storage folders" +5.4 px)
-07-setup/dialog-eve-o-preview-files-and-logs	fi-FI	580	458	
-07-setup/dialog-eve-o-preview-files-and-logs-snapshot-written	fi-FI	580	458	
-07-setup/dialog-eve-o-preview-files-and-logs-snapshot-failed	fi-FI	580	458	
-07-setup/dialog-eve-o-preview-files-and-logs-zip-made	fi-FI	580	471	
-07-setup/dialog-eve-o-preview-files-and-logs-zip-failed	fi-FI	580	458	
-07-setup/dialog-eve-o-preview-files-and-logs	nb-NO	580	458	
-07-setup/dialog-eve-o-preview-files-and-logs-snapshot-written	nb-NO	580	458	
-07-setup/dialog-eve-o-preview-files-and-logs-snapshot-failed	nb-NO	580	458	
-07-setup/dialog-eve-o-preview-files-and-logs-zip-made	nb-NO	580	471	
-07-setup/dialog-eve-o-preview-files-and-logs-zip-failed	nb-NO	580	458	
+07-setup/dialog-eve-bridgeview-files-and-logs	en-US	580	458	
+07-setup/dialog-eve-bridgeview-files-and-logs-snapshot-written	en-US	580	458	
+07-setup/dialog-eve-bridgeview-files-and-logs-snapshot-failed	en-US	580	458	
+07-setup/dialog-eve-bridgeview-files-and-logs-zip-made	en-US	580	458	
+07-setup/dialog-eve-bridgeview-files-and-logs-zip-failed	en-US	580	458	
+07-setup/dialog-eve-bridgeview-files-and-logs	zh-CN	580	458	
+07-setup/dialog-eve-bridgeview-files-and-logs-snapshot-written	zh-CN	580	458	
+07-setup/dialog-eve-bridgeview-files-and-logs-snapshot-failed	zh-CN	580	458	
+07-setup/dialog-eve-bridgeview-files-and-logs-zip-made	zh-CN	580	458	
+07-setup/dialog-eve-bridgeview-files-and-logs-zip-failed	zh-CN	580	458	
+07-setup/dialog-eve-bridgeview-files-and-logs	de-DE	586	458	
+07-setup/dialog-eve-bridgeview-files-and-logs-snapshot-written	de-DE	586	458	
+07-setup/dialog-eve-bridgeview-files-and-logs-snapshot-failed	de-DE	586	458	
+07-setup/dialog-eve-bridgeview-files-and-logs-zip-made	de-DE	586	458	
+07-setup/dialog-eve-bridgeview-files-and-logs-zip-failed	de-DE	586	458	
+07-setup/dialog-eve-bridgeview-files-and-logs	es-ES	592	471	07-setup dialog-eve-bridgeview-files-and-logs +13 px tall ("App settings folder:" +13.4 px, "Diagnostic logs:" +13.4 px)
+07-setup/dialog-eve-bridgeview-files-and-logs-snapshot-written	es-ES	592	471	07-setup dialog-eve-bridgeview-files-and-logs +13 px tall ("App settings folder:" +13.4 px, "Diagnostic logs:" +13.4 px)
+07-setup/dialog-eve-bridgeview-files-and-logs-snapshot-failed	es-ES	592	471	07-setup dialog-eve-bridgeview-files-and-logs +13 px tall ("App settings folder:" +13.4 px, "Diagnostic logs:" +13.4 px)
+07-setup/dialog-eve-bridgeview-files-and-logs-zip-made	es-ES	592	485	07-setup dialog-eve-bridgeview-files-and-logs +13 px tall ("App settings folder:" +13.4 px, "Diagnostic logs:" +13.4 px)
+07-setup/dialog-eve-bridgeview-files-and-logs-zip-failed	es-ES	592	471	07-setup dialog-eve-bridgeview-files-and-logs +13 px tall ("App settings folder:" +13.4 px, "Diagnostic logs:" +13.4 px)
+07-setup/dialog-eve-bridgeview-files-and-logs	fr-FR	599	471	07-setup dialog-eve-bridgeview-files-and-logs +13 px tall ("App settings folder:" +13.4 px, "Open folder" +13.4 px)
+07-setup/dialog-eve-bridgeview-files-and-logs-snapshot-written	fr-FR	599	471	07-setup dialog-eve-bridgeview-files-and-logs +13 px tall ("App settings folder:" +13.4 px, "Open folder" +13.4 px)
+07-setup/dialog-eve-bridgeview-files-and-logs-snapshot-failed	fr-FR	599	471	07-setup dialog-eve-bridgeview-files-and-logs +13 px tall ("App settings folder:" +13.4 px, "Open folder" +13.4 px)
+07-setup/dialog-eve-bridgeview-files-and-logs-zip-made	fr-FR	599	471	07-setup dialog-eve-bridgeview-files-and-logs +13 px tall ("App settings folder:" +13.4 px, "Open folder" +13.4 px)
+07-setup/dialog-eve-bridgeview-files-and-logs-zip-failed	fr-FR	599	471	07-setup dialog-eve-bridgeview-files-and-logs +13 px tall ("App settings folder:" +13.4 px, "Open folder" +13.4 px)
+07-setup/dialog-eve-bridgeview-files-and-logs	ru-RU	585	471	07-setup dialog-eve-bridgeview-files-and-logs +13 px tall ("App settings folder:" +13.4 px, "Diagnostic logs:" +13.4 px)
+07-setup/dialog-eve-bridgeview-files-and-logs-snapshot-written	ru-RU	585	471	07-setup dialog-eve-bridgeview-files-and-logs +13 px tall ("App settings folder:" +13.4 px, "Diagnostic logs:" +13.4 px)
+07-setup/dialog-eve-bridgeview-files-and-logs-snapshot-failed	ru-RU	585	471	07-setup dialog-eve-bridgeview-files-and-logs +13 px tall ("App settings folder:" +13.4 px, "Diagnostic logs:" +13.4 px)
+07-setup/dialog-eve-bridgeview-files-and-logs-zip-made	ru-RU	585	471	07-setup dialog-eve-bridgeview-files-and-logs +13 px tall ("App settings folder:" +13.4 px, "Diagnostic logs:" +13.4 px)
+07-setup/dialog-eve-bridgeview-files-and-logs-zip-failed	ru-RU	585	471	07-setup dialog-eve-bridgeview-files-and-logs +13 px tall ("App settings folder:" +13.4 px, "Diagnostic logs:" +13.4 px)
+07-setup/dialog-eve-bridgeview-files-and-logs	pl-PL	590	458	
+07-setup/dialog-eve-bridgeview-files-and-logs-snapshot-written	pl-PL	590	458	
+07-setup/dialog-eve-bridgeview-files-and-logs-snapshot-failed	pl-PL	590	458	
+07-setup/dialog-eve-bridgeview-files-and-logs-zip-made	pl-PL	590	471	
+07-setup/dialog-eve-bridgeview-files-and-logs-zip-failed	pl-PL	590	458	
+07-setup/dialog-eve-bridgeview-files-and-logs	nl-NL	580	458	
+07-setup/dialog-eve-bridgeview-files-and-logs-snapshot-written	nl-NL	580	458	
+07-setup/dialog-eve-bridgeview-files-and-logs-snapshot-failed	nl-NL	580	458	
+07-setup/dialog-eve-bridgeview-files-and-logs-zip-made	nl-NL	580	471	
+07-setup/dialog-eve-bridgeview-files-and-logs-zip-failed	nl-NL	580	458	
+07-setup/dialog-eve-bridgeview-files-and-logs	sv-SE	597	458	07-setup dialog-eve-bridgeview-files-and-logs +17 px wide ("App settings folder:" +16.4 px, "Storage folders" +5.2 px)
+07-setup/dialog-eve-bridgeview-files-and-logs-snapshot-written	sv-SE	597	458	07-setup dialog-eve-bridgeview-files-and-logs +17 px wide ("App settings folder:" +16.4 px, "Storage folders" +5.2 px)
+07-setup/dialog-eve-bridgeview-files-and-logs-snapshot-failed	sv-SE	597	458	07-setup dialog-eve-bridgeview-files-and-logs +17 px wide ("App settings folder:" +16.4 px, "Storage folders" +5.2 px)
+07-setup/dialog-eve-bridgeview-files-and-logs-zip-made	sv-SE	597	458	07-setup dialog-eve-bridgeview-files-and-logs +17 px wide ("App settings folder:" +16.4 px, "Storage folders" +5.2 px)
+07-setup/dialog-eve-bridgeview-files-and-logs-zip-failed	sv-SE	597	458	07-setup dialog-eve-bridgeview-files-and-logs +17 px wide ("App settings folder:" +16.4 px, "Storage folders" +5.2 px)
+07-setup/dialog-eve-bridgeview-files-and-logs	da-DK	600	458	07-setup dialog-eve-bridgeview-files-and-logs +20 px wide ("App settings folder:" +19.6 px, "Storage folders" +5.4 px)
+07-setup/dialog-eve-bridgeview-files-and-logs-snapshot-written	da-DK	600	458	07-setup dialog-eve-bridgeview-files-and-logs +20 px wide ("App settings folder:" +19.6 px, "Storage folders" +5.4 px)
+07-setup/dialog-eve-bridgeview-files-and-logs-snapshot-failed	da-DK	600	458	07-setup dialog-eve-bridgeview-files-and-logs +20 px wide ("App settings folder:" +19.6 px, "Storage folders" +5.4 px)
+07-setup/dialog-eve-bridgeview-files-and-logs-zip-made	da-DK	600	458	07-setup dialog-eve-bridgeview-files-and-logs +20 px wide ("App settings folder:" +19.6 px, "Storage folders" +5.4 px)
+07-setup/dialog-eve-bridgeview-files-and-logs-zip-failed	da-DK	600	458	07-setup dialog-eve-bridgeview-files-and-logs +20 px wide ("App settings folder:" +19.6 px, "Storage folders" +5.4 px)
+07-setup/dialog-eve-bridgeview-files-and-logs	fi-FI	580	458	
+07-setup/dialog-eve-bridgeview-files-and-logs-snapshot-written	fi-FI	580	458	
+07-setup/dialog-eve-bridgeview-files-and-logs-snapshot-failed	fi-FI	580	458	
+07-setup/dialog-eve-bridgeview-files-and-logs-zip-made	fi-FI	580	471	
+07-setup/dialog-eve-bridgeview-files-and-logs-zip-failed	fi-FI	580	458	
+07-setup/dialog-eve-bridgeview-files-and-logs	nb-NO	580	458	
+07-setup/dialog-eve-bridgeview-files-and-logs-snapshot-written	nb-NO	580	458	
+07-setup/dialog-eve-bridgeview-files-and-logs-snapshot-failed	nb-NO	580	458	
+07-setup/dialog-eve-bridgeview-files-and-logs-zip-made	nb-NO	580	471	
+07-setup/dialog-eve-bridgeview-files-and-logs-zip-failed	nb-NO	580	458	
 07-setup-wizard-empty-characters-and-collect-diagnostics/dialog-collect-diagnostics	en-US	368	268	
 07-setup-wizard-empty-characters-and-collect-diagnostics/dialog-collect-diagnostics-dark-368-307-px	en-US	368	284	
 07-setup-wizard-empty-characters-and-collect-diagnostics/dialog-collect-diagnostics	zh-CN	368	268	

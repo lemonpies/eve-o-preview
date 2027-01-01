@@ -2,7 +2,7 @@ using EveOPreview.Configuration.Implementation;
 
 namespace EveOPreview.Configuration
 {
-	// The drawn Setup page's settings and Debug mode in its Eve-O-Preview files and logs window (07-setup), registered on the page's own name,
+	// The drawn Setup page's settings and Debug mode in its EVE-BridgeView files and logs window (07-setup), registered on the page's own name,
 	// so the search, the defaults and the save checks find them. Each is named by the record's drawn label (its locale row,
 	// Windowless.t.<key>) and keeps the search words of its old control (SearchWordsKeys); the element keys stand for the controls: the page,
 	// and the window for Debug mode, focus a search hit's element by its key. The app-wide ones (the app settings file, not the profile) answer
@@ -27,7 +27,7 @@ namespace EveOPreview.Configuration
 			Register(new SettingControlEntry("MinimizeInsteadOfClosing", "ck#3", SettingControls.SetupPageName, SettingLevel.Normal, defaults.MinimizeInsteadOfClosing, c => c.MinimizeInsteadOfClosing,
 				(c, v) => c.MinimizeInsteadOfClosing = (bool)v, labelLocaleKey: "Windowless.t.49b6038de5", searchWordsKey: "GeneralTabPage.MinimizeInsteadOfClosingCheckBox"));
 			Register(new SettingControlEntry("CheckForUpdates", "ck#4", SettingControls.SetupPageName, SettingLevel.Normal, true, c => true, (c, v) => { },
-				labelLocaleKey: "Windowless.t.1925c039b8", searchWordsKey: "GeneralTabPage.CheckForUpdatesCheckBox"));
+				labelLocaleKey: "Windowless.t.a34a7fc11f", searchWordsKey: "GeneralTabPage.CheckForUpdatesCheckBox"));
 			Register(new SettingControlEntry("CaptionOnClientsStyle", "seg@2a4f1f70eb", SettingControls.SetupPageName, SettingLevel.Normal, defaults.CaptionOnClientsStyle, c => c.CaptionOnClientsStyle,
 				(c, v) => c.CaptionOnClientsStyle = (CaptionBarStyle)v, labelLocaleKey: "Windowless.t.2a4f1f70eb", searchWordsKey: "ProfileGeneralTabPage.CaptionBarStylePanel"));
 			Register(new SettingControlEntry("WindowsAnimationStyle", "seg@62afd21e88", SettingControls.SetupPageName, SettingLevel.Normal, defaults.WindowsAnimationStyle, c => c.WindowsAnimationStyle,

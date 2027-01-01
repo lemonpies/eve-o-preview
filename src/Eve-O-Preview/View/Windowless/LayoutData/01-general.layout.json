@@ -2,7 +2,7 @@
  "format": 1,
  "page": "01-general",
  "source": "01-general-redesign.html",
- "sha256": "d3e057a9e268d4011f4b511e1be58ffb3759a0fade4f372cb6156e769eb28346",
+ "sha256": "05e6d282ea897c020207fb3c9b18fff90e5d026a137ac7958d5ec39e7b113d2f",
  "edge": "Edge 159.0.0.0",
  "readings": ["D1", "D2", "D3"],
  "views": [
@@ -93,7 +93,7 @@
         "id": "title",
         "kind": "Label",
         "layout": "text",
-        "box": [33, 11.78, 79.11, 13.42],
+        "box": [33, 11.78, 84.5, 13.42],
         "pw": [0, 0.0, 0.0, 0.0],
         "ph": [0, 0.0, 0.0, 0.0],
         "row": ".top .title",
@@ -104,15 +104,15 @@
         },
         "text": {
          "key": null,
-         "src": "EVE-O-Preview",
-         "en": "EVE-O-Preview",
+         "src": "EVE-BridgeView",
+         "en": "EVE-BridgeView",
          "sample": false,
          "role": "BodyBold",
          "lineHeight": 13.42,
          "lines": [
-          [33, 9.78, 112.11, 25.78]
+          [33, 9.78, 117.5, 25.78]
          ],
-         "maxContent": 79.11,
+         "maxContent": 84.5,
          "ellipsis": false,
          "whiteSpace": "normal",
          "align": "start",
@@ -134,7 +134,7 @@
         "id": "sp",
         "kind": "Box",
         "layout": "leaf",
-        "box": [112.11, 18.5, 716.89, 0],
+        "box": [117.5, 18.5, 711.5, 0],
         "pw": [0.0, 0.0, 94.0, 0],
         "ph": [0.0, 0.0, 0.0, 0],
         "row": ".top .sp",
@@ -1688,27 +1688,27 @@
                     "drawnBy": "ck#4"
                    },
                    {
-                    "name": "span:0240dac6fa",
-                    "id": "span:0240dac6fa",
+                    "name": "span:907f01c3a7",
+                    "id": "span:907f01c3a7",
                     "kind": "Label",
                     "layout": "text",
-                    "box": [165, 243.16, 189.83, 14.58],
+                    "box": [165, 243.16, 194.73, 14.58],
                     "pw": [0, 0.0, 0.0, 0.0],
                     "ph": [0, 0.0, 0.0, 0.0],
                     "tokens": {
                      "text": "InputText"
                     },
                     "text": {
-                     "key": "0240dac6fa",
-                     "src": "Raise CPU priority for EVE-O-Preview",
-                     "en": "Raise CPU priority for EVE-O-Preview",
+                     "key": "907f01c3a7",
+                     "src": "Raise CPU priority for EVE-BridgeView",
+                     "en": "Raise CPU priority for EVE-BridgeView",
                      "sample": false,
                      "role": "Body",
                      "lineHeight": 14.59,
                      "lines": [
-                      [165, 242.16, 354.83, 258.16]
+                      [165, 242.16, 359.73, 258.16]
                      ],
-                     "maxContent": 189.83,
+                     "maxContent": 194.73,
                      "ellipsis": false,
                      "whiteSpace": "normal",
                      "align": "start",
@@ -1720,7 +1720,7 @@
                       "weight": 400,
                       "family": "Segoe UI"
                      },
-                     "locale": "Windowless.t.0240dac6fa",
+                     "locale": "Windowless.t.907f01c3a7",
                      "anchor": "left"
                     },
                     "growth": "right"
@@ -4105,7 +4105,7 @@
         "id": "title",
         "kind": "Label",
         "layout": "text",
-        "box": [33, 11.78, 79.11, 13.42],
+        "box": [33, 11.78, 84.5, 13.42],
         "pw": [0, 0.0, 0.0, 0.0],
         "ph": [0, 0.0, 0.0, 0.0],
         "row": ".top .title",
@@ -4116,15 +4116,15 @@
         },
         "text": {
          "key": null,
-         "src": "EVE-O-Preview",
-         "en": "EVE-O-Preview",
+         "src": "EVE-BridgeView",
+         "en": "EVE-BridgeView",
          "sample": false,
          "role": "BodyBold",
          "lineHeight": 13.42,
          "lines": [
-          [33, 9.78, 112.11, 25.78]
+          [33, 9.78, 117.5, 25.78]
          ],
-         "maxContent": 79.11,
+         "maxContent": 84.5,
          "ellipsis": false,
          "whiteSpace": "normal",
          "align": "start",
@@ -4146,7 +4146,7 @@
         "id": "sp",
         "kind": "Box",
         "layout": "leaf",
-        "box": [112.11, 18.5, 1066.89, 0],
+        "box": [117.5, 18.5, 1061.5, 0],
         "pw": [0.0, 0.0, 94.0, 0],
         "ph": [0.0, 0.0, 0.0, 0],
         "row": ".top .sp",
@@ -5699,27 +5699,27 @@
                     "drawnBy": "ck#4"
                    },
                    {
-                    "name": "span:0240dac6fa",
-                    "id": "span:0240dac6fa",
+                    "name": "span:907f01c3a7",
+                    "id": "span:907f01c3a7",
                     "kind": "Label",
                     "layout": "text",
-                    "box": [165, 231, 189.83, 14.58],
+                    "box": [165, 231, 194.73, 14.58],
                     "pw": [0, 0, 0.0, 0.0],
                     "ph": [0, 0, 0.0, 0.0],
                     "tokens": {
                      "text": "InputText"
                     },
                     "text": {
-                     "key": "0240dac6fa",
-                     "src": "Raise CPU priority for EVE-O-Preview",
-                     "en": "Raise CPU priority for EVE-O-Preview",
+                     "key": "907f01c3a7",
+                     "src": "Raise CPU priority for EVE-BridgeView",
+                     "en": "Raise CPU priority for EVE-BridgeView",
                      "sample": false,
                      "role": "Body",
                      "lineHeight": 14.59,
                      "lines": [
-                      [165, 230, 354.83, 246]
+                      [165, 230, 359.73, 246]
                      ],
-                     "maxContent": 189.83,
+                     "maxContent": 194.73,
                      "ellipsis": false,
                      "whiteSpace": "normal",
                      "align": "start",
@@ -5731,7 +5731,7 @@
                       "weight": 400,
                       "family": "Segoe UI"
                      },
-                     "locale": "Windowless.t.0240dac6fa",
+                     "locale": "Windowless.t.907f01c3a7",
                      "anchor": "left"
                     },
                     "growth": "right"
@@ -7258,7 +7258,7 @@
         "id": "title",
         "kind": "Label",
         "layout": "text",
-        "box": [33, 11.78, 79.11, 13.42],
+        "box": [33, 11.78, 84.5, 13.42],
         "pw": [0, 0.0, 0.0, 0.0],
         "ph": [0, 0.0, 0.0, 0.0],
         "row": ".top .title",
@@ -7269,15 +7269,15 @@
         },
         "text": {
          "key": null,
-         "src": "EVE-O-Preview",
-         "en": "EVE-O-Preview",
+         "src": "EVE-BridgeView",
+         "en": "EVE-BridgeView",
          "sample": false,
          "role": "BodyBold",
          "lineHeight": 13.42,
          "lines": [
-          [33, 9.78, 112.11, 25.78]
+          [33, 9.78, 117.5, 25.78]
          ],
-         "maxContent": 79.11,
+         "maxContent": 84.5,
          "ellipsis": false,
          "whiteSpace": "normal",
          "align": "start",
@@ -7299,7 +7299,7 @@
         "id": "sp",
         "kind": "Box",
         "layout": "leaf",
-        "box": [112.11, 18.5, 716.89, 0],
+        "box": [117.5, 18.5, 711.5, 0],
         "pw": [0.0, 0.0, 94.0, 0],
         "ph": [0.0, 0.0, 0.0, 0],
         "row": ".top .sp",
@@ -8853,27 +8853,27 @@
                     "drawnBy": "ck#4"
                    },
                    {
-                    "name": "span:0240dac6fa",
-                    "id": "span:0240dac6fa",
+                    "name": "span:907f01c3a7",
+                    "id": "span:907f01c3a7",
                     "kind": "Label",
                     "layout": "text",
-                    "box": [165, 243.16, 189.83, 14.58],
+                    "box": [165, 243.16, 194.73, 14.58],
                     "pw": [0, 0.0, 0.0, 0.0],
                     "ph": [0, 0.0, 0.0, 0.0],
                     "tokens": {
                      "text": "InputText"
                     },
                     "text": {
-                     "key": "0240dac6fa",
-                     "src": "Raise CPU priority for EVE-O-Preview",
-                     "en": "Raise CPU priority for EVE-O-Preview",
+                     "key": "907f01c3a7",
+                     "src": "Raise CPU priority for EVE-BridgeView",
+                     "en": "Raise CPU priority for EVE-BridgeView",
                      "sample": false,
                      "role": "Body",
                      "lineHeight": 14.59,
                      "lines": [
-                      [165, 242.16, 354.83, 258.16]
+                      [165, 242.16, 359.73, 258.16]
                      ],
-                     "maxContent": 189.83,
+                     "maxContent": 194.73,
                      "ellipsis": false,
                      "whiteSpace": "normal",
                      "align": "start",
@@ -8885,7 +8885,7 @@
                       "weight": 400,
                       "family": "Segoe UI"
                      },
-                     "locale": "Windowless.t.0240dac6fa",
+                     "locale": "Windowless.t.907f01c3a7",
                      "anchor": "left"
                     },
                     "growth": "right"
@@ -10476,7 +10476,7 @@
         "id": "title",
         "kind": "Label",
         "layout": "text",
-        "box": [33, 11.78, 79.11, 13.42],
+        "box": [33, 11.78, 84.5, 13.42],
         "pw": [0, 0.0, 0.0, 0.0],
         "ph": [0, 0.0, 0.0, 0.0],
         "row": ".top .title",
@@ -10487,15 +10487,15 @@
         },
         "text": {
          "key": null,
-         "src": "EVE-O-Preview",
-         "en": "EVE-O-Preview",
+         "src": "EVE-BridgeView",
+         "en": "EVE-BridgeView",
          "sample": false,
          "role": "BodyBold",
          "lineHeight": 13.42,
          "lines": [
-          [33, 9.78, 112.11, 25.78]
+          [33, 9.78, 117.5, 25.78]
          ],
-         "maxContent": 79.11,
+         "maxContent": 84.5,
          "ellipsis": false,
          "whiteSpace": "normal",
          "align": "start",
@@ -10517,7 +10517,7 @@
         "id": "sp",
         "kind": "Box",
         "layout": "leaf",
-        "box": [112.11, 18.5, 1066.89, 0],
+        "box": [117.5, 18.5, 1061.5, 0],
         "pw": [0.0, 0.0, 94.0, 0],
         "ph": [0.0, 0.0, 0.0, 0],
         "row": ".top .sp",
@@ -12070,27 +12070,27 @@
                     "drawnBy": "ck#4"
                    },
                    {
-                    "name": "span:0240dac6fa",
-                    "id": "span:0240dac6fa",
+                    "name": "span:907f01c3a7",
+                    "id": "span:907f01c3a7",
                     "kind": "Label",
                     "layout": "text",
-                    "box": [165, 231, 189.83, 14.58],
+                    "box": [165, 231, 194.73, 14.58],
                     "pw": [0, 0, 0.0, 0.0],
                     "ph": [0, 0, 0.0, 0.0],
                     "tokens": {
                      "text": "InputText"
                     },
                     "text": {
-                     "key": "0240dac6fa",
-                     "src": "Raise CPU priority for EVE-O-Preview",
-                     "en": "Raise CPU priority for EVE-O-Preview",
+                     "key": "907f01c3a7",
+                     "src": "Raise CPU priority for EVE-BridgeView",
+                     "en": "Raise CPU priority for EVE-BridgeView",
                      "sample": false,
                      "role": "Body",
                      "lineHeight": 14.59,
                      "lines": [
-                      [165, 230, 354.83, 246]
+                      [165, 230, 359.73, 246]
                      ],
-                     "maxContent": 189.83,
+                     "maxContent": 194.73,
                      "ellipsis": false,
                      "whiteSpace": "normal",
                      "align": "start",
@@ -12102,7 +12102,7 @@
                       "weight": 400,
                       "family": "Segoe UI"
                      },
-                     "locale": "Windowless.t.0240dac6fa",
+                     "locale": "Windowless.t.907f01c3a7",
                      "anchor": "left"
                     },
                     "growth": "right"
@@ -26899,7 +26899,7 @@
   {
    "name": "specimen",
    "kind": "specimen",
-   "size": [1336, 239.86],
+   "size": [1328, 239.86],
    "probe": [94, 112],
    "caption": "5. General Controls — Dark & Light Themes",
    "root": {
@@ -26907,7 +26907,7 @@
     "id": "spec-wrap",
     "kind": "-",
     "layout": "wrap",
-    "box": [0, 0, 1336, 239.86],
+    "box": [0, 0, 1328, 239.86],
     "pw": [0, 0, 0, 0],
     "ph": [0, 0, 0, 0],
     "row": ".spec-wrap",
@@ -29181,16 +29181,16 @@
    "locale": "Windowless.t.bec4609e14"
   },
   {
-   "key": "568444235c",
-   "locale": "Windowless.t.568444235c"
+   "key": "ea23efcf5d",
+   "locale": "Windowless.t.ea23efcf5d"
   },
   {
    "key": "f66a59e971",
    "locale": "Windowless.t.f66a59e971"
   },
   {
-   "key": "52703cd226",
-   "locale": "Windowless.t.52703cd226"
+   "key": "452e442a52",
+   "locale": "Windowless.t.452e442a52"
   },
   {
    "key": "4135697a4b",
@@ -29201,8 +29201,8 @@
    "locale": "Windowless.t.1b73455e9f"
   },
   {
-   "key": "a672dc0595",
-   "locale": "Windowless.t.a672dc0595"
+   "key": "355a8d3f91",
+   "locale": "Windowless.t.355a8d3f91"
   },
   {
    "key": "dc38d0dcae",

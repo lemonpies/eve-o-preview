@@ -12,7 +12,7 @@ namespace EveOPreview.View
 	// draws the whole window, the shell round its page. Its tools (Setup wizard…, Import characters…, Import configuration…) run 03's Add
 	// character, 06's import and the wizard; its preferences (Language, Theme, Always on top, Minimize to tray, Start minimized, Minimize instead of
 	// closing, Check for updates, Caption bar, Animation) are kept here and read by the presenter as the old Preferences window's were;
-	// Eve-O-Preview files and logs… opens 2a (MainForm.FilesAndLogs.cs)
+	// EVE-BridgeView files and logs… opens 2a (MainForm.FilesAndLogs.cs)
 	public partial class MainForm
 	{
 		private Canvas _setupCanvas;

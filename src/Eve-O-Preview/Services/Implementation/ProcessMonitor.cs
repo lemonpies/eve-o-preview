@@ -12,7 +12,7 @@ namespace EveOPreview.Services.Implementation
 	sealed class ProcessMonitor : IProcessMonitor
 	{
 		#region Private constants
-		private const string CURRENT_PROCESS_NAME = "EVE-O-Preview";
+		private const string CURRENT_PROCESS_NAME = "EVE-BridgeView";
 		#endregion
 
 		// EVE's process name, as the system process list gives it (the default ExecutablesToPreview names it too). A build

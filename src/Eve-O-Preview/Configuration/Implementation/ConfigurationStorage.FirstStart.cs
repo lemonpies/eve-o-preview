@@ -20,13 +20,15 @@ namespace EveOPreview.Configuration.Implementation
 		}
 
 		// Older configs, listed and never taken over: the legacy EVE-O-Preview.json / "EVE-O Preview.json" next to the exe and in
-		// %APPDATA%\EVE-O Preview, and the profile files of the two Profiles folders (except the one this start uses) that carry no
+		// %APPDATA%\EVE-BridgeView and %APPDATA%\EVE-O Preview (the folder's name up to 9.0.0), and the profile files of the Profiles folders
+		// next to the exe and in those two (except the one this start uses) that carry no
 		// stamp of 9 or newer. Read only; the same places as FindConfigOfNineOrNewer plus the two legacy names
 		internal static IReadOnlyList<string> FindOlderConfigs(string usedProfilesDir, string exeDirectory, string appDataDirectory)
 		{
 			List<string> result = new List<string>();
 			string appDataConfigDir = Path.Combine(appDataDirectory, CONFIG_FOLDER_NAME);
-			foreach (string folder in new[] { exeDirectory, appDataConfigDir })
+			string legacyConfigDir = Path.Combine(appDataDirectory, LEGACY_CONFIG_FOLDER_NAME);
+			foreach (string folder in new[] { exeDirectory, appDataConfigDir, legacyConfigDir })
 			{
 				foreach (string name in new[] { LEGACY_CONFIG_FILE_NAME, LEGACY_SPACE_CONFIG_FILE_NAME })
 				{
@@ -39,7 +41,7 @@ namespace EveOPreview.Configuration.Implementation
 			}
 
 			string used = Path.GetFullPath(usedProfilesDir).TrimEnd(Path.DirectorySeparatorChar);
-			foreach (string place in new[] { Path.Combine(exeDirectory, PROFILES_FOLDER_NAME), Path.Combine(appDataConfigDir, PROFILES_FOLDER_NAME) })
+			foreach (string place in new[] { exeDirectory, appDataConfigDir, legacyConfigDir }.Select(folder => Path.Combine(folder, PROFILES_FOLDER_NAME)))
 			{
 				if (string.Equals(Path.GetFullPath(place).TrimEnd(Path.DirectorySeparatorChar), used, StringComparison.OrdinalIgnoreCase))
 				{
@@ -469,7 +471,7 @@ namespace EveOPreview.Configuration.Implementation
 		}
 
 		// The places looked in, and nowhere else on disk: the Profiles folder next to the exe and the Profiles folder in
-		// %APPDATA%\EVE-O Preview, except the folder this start uses. Only EVE-O's own *.json profile files are read. The
+		// %APPDATA%\EVE-BridgeView and %APPDATA%\EVE-O Preview, except the folder this start uses. Only EVE-O's own *.json profile files are read. The
 		// newest file whose AppVersion stamp reads as 9 or newer is found; none when there is none
 		internal static FoundConfig FindConfigOfNineOrNewer(string usedProfilesDir, string exeDirectory, string appDataDirectory)
 		{
@@ -477,7 +479,8 @@ namespace EveOPreview.Configuration.Implementation
 			IEnumerable<string> places = new[]
 			{
 				Path.Combine(exeDirectory, PROFILES_FOLDER_NAME),
-				Path.Combine(appDataDirectory, CONFIG_FOLDER_NAME, PROFILES_FOLDER_NAME)
+				Path.Combine(appDataDirectory, CONFIG_FOLDER_NAME, PROFILES_FOLDER_NAME),
+				Path.Combine(appDataDirectory, LEGACY_CONFIG_FOLDER_NAME, PROFILES_FOLDER_NAME)
 			}.Where(place => !string.Equals(Path.GetFullPath(place).TrimEnd(Path.DirectorySeparatorChar), used, StringComparison.OrdinalIgnoreCase));
 
 			FoundConfig newest = null;

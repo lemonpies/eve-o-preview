@@ -2,7 +2,7 @@
  "format": 1,
  "page": "01-general-accounts-and-characters-window",
  "source": "01-general-accounts-and-characters-window.html",
- "sha256": "df2823c1615bddc7f12591cd58e269d039fc09755e0a3117fcbbb66bdfd741de",
+ "sha256": "f3712b825b2e5c323e3942c2e508e23cb4ec3ceb0e3dff10fd676aeb5867fc35",
  "edge": "Edge 159.0.0.0",
  "readings": ["D1", "D2", "D3"],
  "views": [
@@ -3302,8 +3302,8 @@
           ]
          },
          {
-          "name": "tbl-empty:8db84c7e91",
-          "id": "tbl-empty:8db84c7e91",
+          "name": "tbl-empty:882b403af0",
+          "id": "tbl-empty:882b403af0",
           "kind": "Label",
           "layout": "text",
           "box": [12, 116.08, 504, 63.72],
@@ -3317,17 +3317,17 @@
            "text": "GeneralEveRowHintText"
           },
           "text": {
-           "key": "8db84c7e91",
-           "src": "No accounts known yet. EVE-O-Preview learns an account when a character logs in on a client the EVE launcher started.",
-           "en": "No accounts known yet. EVE-O-Preview learns an account when a character logs in on a client the EVE launcher started.",
+           "key": "882b403af0",
+           "src": "No accounts known yet. EVE-BridgeView learns an account when a character logs in on a client the EVE launcher started.",
+           "en": "No accounts known yet. EVE-BridgeView learns an account when a character logs in on a client the EVE launcher started.",
            "sample": false,
            "role": "Small",
            "lineHeight": 13.87,
            "lines": [
-            [34.84, 133.08, 493.16, 148.08],
+            [32.59, 133.08, 495.41, 148.08],
             [214.66, 146.94, 313.34, 161.94]
            ],
-           "maxContent": 587.92,
+           "maxContent": 592.42,
            "ellipsis": false,
            "whiteSpace": "normal",
            "align": "center",
@@ -3339,7 +3339,7 @@
             "weight": 400,
             "family": "Segoe UI"
            },
-           "locale": "Windowless.t.8db84c7e91",
+           "locale": "Windowless.t.882b403af0",
            "anchor": "centre"
           },
           "growth": "down"

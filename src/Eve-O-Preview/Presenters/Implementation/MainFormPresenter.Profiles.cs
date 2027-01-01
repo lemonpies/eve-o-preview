@@ -49,7 +49,7 @@ namespace EveOPreview.Presenters
 			this.View.OpenFolder(Directory.Exists(folder) ? folder : Path.GetDirectoryName(folder));
 		}
 
-		// --- Debug mode --- The card in the Setup page's Eve-O-Preview files and logs window and the start's reminder. Null with a view that has no
+		// --- Debug mode --- The card in the Setup page's EVE-BridgeView files and logs window and the start's reminder. Null with a view that has no
 		// card (IDebugModeView)
 		private IDebugModeView _debugModeView;
 
@@ -607,7 +607,7 @@ namespace EveOPreview.Presenters
 			}
 		}
 
-		// The write of the profile hotkeys file failed (the change just made is lost, though the key works until EVE-O restarts): the
+		// The write of the profile hotkeys file failed (the change just made is lost, though the key works until EVE-BridgeView restarts): the
 		// same as for the profile file, the status says so each time and one tray notice is shown for a streak, which the storage
 		// marks (it ends with a write that goes through). Never a box
 		private void OnProfileHotkeysSaveFailed(bool startsStreak)
@@ -615,7 +615,7 @@ namespace EveOPreview.Presenters
 			this.View.ShowFooter(FooterLine.HotkeyNotSaved);
 			if (startsStreak)
 			{
-				this.View.ShowNotice(MainFormPresenter.ProfileHotkeyText("HotkeysNotSavedNotice", "The profile hotkey you just set could not be saved: its file (EVE-O-Preview.profile-hotkeys) is locked or can't be written. It works until EVE-O restarts. Close whatever holds the file, then set the hotkey again."));
+				this.View.ShowNotice(MainFormPresenter.ProfileHotkeyText("HotkeysNotSavedNotice", "The profile hotkey you just set could not be saved: its file (EVE-O-Preview.profile-hotkeys) is locked or can't be written. It works until EVE-BridgeView restarts. Close whatever holds the file, then set the hotkey again."));
 			}
 		}
 

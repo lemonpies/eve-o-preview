@@ -1,11 +1,11 @@
 THIRD-PARTY NOTICES
 
-EVE-O-Preview's own licence is in the file LICENSE. The releases also contain
+EVE-BridgeView's own licence is in the file LICENSE. The releases also contain
 the EVE Online material and the third-party components below, each under its
 own licence.
 
 -------------------------------------------------------------------------------
-EVE Online material (NOT covered by EVE-O-Preview's MIT License)
+EVE Online material (NOT covered by EVE-BridgeView's MIT License)
 https://developers.eveonline.com/license-agreement
 
 © 2014 CCP hf. All rights reserved. "EVE", "EVE Online", "CCP", and all
@@ -13,13 +13,13 @@ related logos and images are trademarks or registered trademarks of CCP hf.
 CCP hf. now operates as Fenris Creations hf.
 
 The five pictures and the two data tables listed here are the property of
-Fenris Creations hf. EVE-O-Preview uses them non-commercially under the
+Fenris Creations hf. EVE-BridgeView uses them non-commercially under the
 EVE Online Developer License Agreement. The MIT License in the file LICENSE
 does not cover them and grants no rights to them: anyone who reuses them needs
 their own right to do so from Fenris Creations hf.
 
 Fenris Creations hf. does not endorse, and is not in any way affiliated with,
-EVE-O-Preview.
+EVE-BridgeView.
 
 Pictures: Icons/markers/ccp/ in the program's source folder (built into the
 program)

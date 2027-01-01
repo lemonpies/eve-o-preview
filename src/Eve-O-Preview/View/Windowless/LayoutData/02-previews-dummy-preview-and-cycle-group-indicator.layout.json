@@ -2,7 +2,7 @@
  "format": 1,
  "page": "02-previews-dummy-preview-and-cycle-group-indicator",
  "source": "02-previews-dummy-preview-and-cycle-group-indicator.html",
- "sha256": "03634bf07a74c4504b4be6eb33d2fdae9b36b66200635cdfb0262c54e72587dc",
+ "sha256": "0c35dd060efcd772998eb56d407995a0aeef0865cbd7d60fcc9fde4e6b901881",
  "edge": "Edge 159.0.0.0",
  "readings": ["D1", "D2", "D3"],
  "views": [

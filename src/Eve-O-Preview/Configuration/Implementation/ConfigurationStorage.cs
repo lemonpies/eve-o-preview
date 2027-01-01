@@ -17,7 +17,7 @@ namespace EveOPreview.Configuration.Implementation
 	// Dispose releases the watcher and its timer. Nothing disposes the container, so in EVE-O they last as long as the process.
 	sealed partial class ConfigurationStorage : IConfigurationStorage, IDisposable
 	{
-		internal const string CONFIG_FOLDER_NAME = "EVE-O Preview";
+		internal const string CONFIG_FOLDER_NAME = "EVE-BridgeView";
 		internal const string PROFILES_FOLDER_NAME = "Profiles";
 		internal const string PROFILE_FILE_EXTENSION = ".json";
 		private const string DEFAULT_PROFILE_NAME = "Default";
@@ -646,30 +646,37 @@ namespace EveOPreview.Configuration.Implementation
 				{
 					this.MigrateAppSettings();
 					// Load tells a file or folder that can't be reached from no file, and throws for neither. A file left behind
-					// is read where it lies: while locked, it gives both answers as refused
-					this._appSettings = AppSettings.Load(this._oldSettingsLeftBehind ?? GetAppSettingsPath());
+					// is read where it lies: while locked, it gives both answers as refused. It is never written there
+					AppSettings settings = AppSettings.Load(this._oldSettingsLeftBehind ?? GetAppSettingsPath());
+					if (this._oldSettingsLeftBehind != null)
+					{
+						settings.Path = GetAppSettingsPath();
+						settings.BringIn = this.BringInOldSettings;
+					}
+
+					this._appSettings = settings;
 				}
 
 				return this._appSettings;
 			}
 		}
 
+		// Every save asks this first (AppSettings.BringIn), also one that does not come through SaveAppSettings
+		private bool BringInOldSettings()
+		{
+			if (this._oldSettingsLeftBehind != null)
+			{
+				this.MigrateAppSettings();
+			}
+
+			return this._oldSettingsLeftBehind == null;
+		}
+
 		public bool SaveAppSettings()
 		{
 			try
 			{
-				AppSettings settings = this.AppSettings;
-				if (this._oldSettingsLeftBehind != null)
-				{
-					this.MigrateAppSettings();
-					if (this._oldSettingsLeftBehind != null)
-					{
-						settings.SavePending = true;
-						return false;
-					}
-				}
-
-				return settings.Save(GetAppSettingsPath());
+				return this.AppSettings.Save(GetAppSettingsPath());
 			}
 			// The path helper creates the AppData folder and can throw; failed save sets SavePending and returns false
 			catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
@@ -824,20 +831,12 @@ namespace EveOPreview.Configuration.Implementation
 		}
 
 
-		// One-time migration of existing app-settings into %APPDATA%\EVE-O Preview.
+		// One-time migration of existing app-settings into %APPDATA%\EVE-BridgeView.
 		// Never overwrites an existing file in AppData.
 		internal void MigrateAppSettings()
 		{
-			string targetPath = GetAppSettingsPath();
-			string leftBefore = this._oldSettingsLeftBehind;
 			this._oldSettingsLeftBehind = null;
-			this.TryMigrateAppSettings(targetPath);
-
-			// Settings read from the old place follow the file to its new one
-			if (leftBefore != null && this._oldSettingsLeftBehind == null && this._appSettings != null)
-			{
-				this._appSettings.Path = targetPath;
-			}
+			this.TryMigrateAppSettings(GetAppSettingsPath());
 		}
 
 		private void TryMigrateAppSettings(string targetPath)
@@ -849,7 +848,14 @@ namespace EveOPreview.Configuration.Implementation
 					return;
 				}
 
-				// Look first in the active profiles folder (e.g. Profiles\EVE-O-Preview.app-settings)
+				// The folder of the name up to 9.0.0 comes first, as at the start (DecideUseAppdata), which told of a failed copy already
+				this._oldSettingsLeftBehind = BringInLegacyAppSettings(Path.GetDirectoryName(targetPath), false);
+				if (this._oldSettingsLeftBehind != null || File.Exists(targetPath))
+				{
+					return;
+				}
+
+				// Then look in the active profiles folder (e.g. Profiles\EVE-O-Preview.app-settings)
 				string activeProfilesDir = this.GetProfilesDirectory();
 				string activeCandidate = Path.Combine(activeProfilesDir, APP_SETTINGS_NAME);
 

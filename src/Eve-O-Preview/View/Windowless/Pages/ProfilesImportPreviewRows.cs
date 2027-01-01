@@ -357,7 +357,7 @@ namespace EveOPreview.View.Windowless.Pages
 				case "clamped":
 					return (Word("9136fcdc64"), Row("b3e017652b", ProfilesImportPreviewRows.Value(entry.OldValue, language), ProfilesImportPreviewRows.Value(entry.NewValue, language)));
 				case "retired":
-					return (Word("df1b7a02e2"), Row("20048fddfa"));
+					return (Word("df1b7a02e2"), Row("dbf8301601"));
 				case "broken":
 					return (Word("455c8aeb0c"), Row("75b93eb1bb", ProfileImportReader.BrokenLineOf(entry).ToString(CultureInfo.InvariantCulture)));
 				case "syntax":
@@ -368,7 +368,7 @@ namespace EveOPreview.View.Windowless.Pages
 				case "unparseable":
 					return (Word("eac69b3972"), ProfilesImportPreviewRows.Unreadable(entry, language));
 				case "unknown":
-					return (Word("50d8b4a941"), Row("7e6a052485"));
+					return (Word("50d8b4a941"), Row("92c60cff24"));
 				case "renamed":
 					Match renamed = ProfilesImportPreviewRows.RenamedTo.Match(text);
 					return (Word("876207095e"), renamed.Success ? Row("617fbaf1b1", renamed.Groups["key"].Value) : string.Empty);
@@ -381,7 +381,7 @@ namespace EveOPreview.View.Windowless.Pages
 					// The other program's game log monitoring has its own pattern (P16); everything else is "only in" the program (P15)
 					string word = Word(ProfilesImportPreviewRows.ReasonWords[code]);
 					return text.IndexOf("game-log", StringComparison.OrdinalIgnoreCase) >= 0 || text.IndexOf("game log", StringComparison.OrdinalIgnoreCase) >= 0
-						? (word, Row("984e86e4fe"))
+						? (word, Row("741a6a380d"))
 						: (word, Row("a46865be33", ProfilesImportPreviewRows.ProgramName(dialect)));
 				case "extra key":
 					return (Word("3b2b0f618e"), Row("450fcf0348"));
@@ -424,7 +424,7 @@ namespace EveOPreview.View.Windowless.Pages
 				return ProfilesPage.Row("45db1219af", language);
 			}
 
-			return text.IndexOf("number", StringComparison.OrdinalIgnoreCase) >= 0 ? ProfilesPage.Row("8e1c89e828", language) : ProfilesPage.Row("3b8b67a706", language);
+			return text.IndexOf("number", StringComparison.OrdinalIgnoreCase) >= 0 ? ProfilesPage.Row("8e1c89e828", language) : ProfilesPage.Row("cb65fc1fe8", language);
 		}
 
 		// "new format": now written as the new value (P12), or moved into another setting (P13); EVE-APM's positions note is the display
@@ -453,7 +453,7 @@ namespace EveOPreview.View.Windowless.Pages
 			return (word, ProfilesPage.Row("bcade0947b", language, ProfilesImportPreviewRows.Value(entry.NewValue, language)));
 		}
 
-		// "can't be a hotkey": the mouse buttons' sentence (P20) or the AutoHotkey part Eve-O-Preview can't use (P21); a hotkey switched off in
+		// "can't be a hotkey": the mouse buttons' sentence (P20) or the AutoHotkey part EVE-BridgeView can't use (P21); a hotkey switched off in
 		// EVE-APM is "not imported: turned off in EVE-APM Preview" (sync 8 Q3, its default), and so is what the switch of an EVE-X-Preview or
 		// EVE MultiPreview file leaves off, with that program's name; a hotkey that couldn't be read is "invalid value" (P05, Q5)
 		private static (string Word, string Detail) Refused(ProfileImportEntry entry, string dialect, string language)
@@ -467,18 +467,18 @@ namespace EveOPreview.View.Windowless.Pages
 
 			if (text == ProfilesImportPreviewRows.WindowsKey)
 			{
-				return (word, ProfilesPage.Row("3eb139af95", language, "#"));
+				return (word, ProfilesPage.Row("2e17b1d976", language, "#"));
 			}
 
 			if (text == ProfilesImportPreviewRows.Wildcard)
 			{
-				return (word, ProfilesPage.Row("3eb139af95", language, "*"));
+				return (word, ProfilesPage.Row("2e17b1d976", language, "*"));
 			}
 
 			Match combo = ProfilesImportPreviewRows.TwoKeyCombo.Match(text);
 			if (combo.Success)
 			{
-				return (word, ProfilesPage.Row("3eb139af95", language, combo.Groups["combo"].Value));
+				return (word, ProfilesPage.Row("2e17b1d976", language, combo.Groups["combo"].Value));
 			}
 
 			if (text == ProfilesImportPreviewRows.ApmHotkeyOff || text == ProfileImportReader.TurnedOffDetail)

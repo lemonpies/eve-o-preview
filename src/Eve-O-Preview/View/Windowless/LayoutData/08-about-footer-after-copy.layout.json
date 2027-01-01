@@ -2,7 +2,7 @@
  "format": 1,
  "page": "08-about-footer-after-copy",
  "source": "08-about-footer-after-copy.html",
- "sha256": "6120307e224e4e1a9bbf1794c4bf3262e3c2928b2cbede60002101ffa08796f5",
+ "sha256": "d383f5054b37a8e98897e720ffc9e0566b9fda41652decb1d12f1578a3a639be",
  "edge": "Edge 159.0.0.0",
  "readings": ["D1", "D2", "D3"],
  "views": [
@@ -269,7 +269,7 @@
         "id": "title",
         "kind": "Label",
         "layout": "text",
-        "box": [33, 11.78, 79.11, 13.42],
+        "box": [33, 11.78, 84.5, 13.42],
         "pw": [0, 0.0, 0.0, 0.0],
         "ph": [0, 0.0, 0.0, 0.0],
         "row": ".top .title",
@@ -280,15 +280,15 @@
         },
         "text": {
          "key": null,
-         "src": "EVE-O-Preview",
-         "en": "EVE-O-Preview",
+         "src": "EVE-BridgeView",
+         "en": "EVE-BridgeView",
          "sample": false,
          "role": "BodyBold",
          "lineHeight": 13.42,
          "lines": [
-          [33, 9.78, 112.11, 25.78]
+          [33, 9.78, 117.5, 25.78]
          ],
-         "maxContent": 79.11,
+         "maxContent": 84.5,
          "ellipsis": false,
          "whiteSpace": "normal",
          "align": "start",
@@ -310,7 +310,7 @@
         "id": "sp",
         "kind": "Box",
         "layout": "leaf",
-        "box": [112.11, 18.5, 716.89, 0],
+        "box": [117.5, 18.5, 711.5, 0],
         "pw": [0.0, 0.0, 94.0, 0],
         "ph": [0.0, 0.0, 0.0, 0],
         "row": ".top .sp",
@@ -1207,9 +1207,9 @@
               "id": "hero-left",
               "kind": "Box",
               "layout": "row",
-              "box": [148, 53, 136.3, 28],
-              "pw": [0, 0, 0.0, 0],
-              "ph": [0, 0, 0.0, 0],
+              "box": [148, 53, 143, 28],
+              "pw": [0, 0, 0, 0],
+              "ph": [0, 0, 0, 0],
               "row": ".card .hero-left",
               "cls": "hero-left",
               "gap": [10, 10],
@@ -1253,24 +1253,24 @@
                 "id": "hero-name",
                 "kind": "Label",
                 "layout": "text",
-                "box": [186, 58.66, 98.3, 16.67],
-                "pw": [0, 0.0, 0.0, 0.0],
-                "ph": [0, 0.0, 0.0, 0.0],
+                "box": [186, 58.66, 105, 16.67],
+                "pw": [0, 0.0, 0, 0.0],
+                "ph": [0, 0.0, 0, 0.0],
                 "cls": "hero-name",
                 "tokens": {
                  "text": "Text"
                 },
                 "text": {
                  "key": null,
-                 "src": "EVE-O-Preview",
-                 "en": "EVE-O-Preview",
+                 "src": "EVE-BridgeView",
+                 "en": "EVE-BridgeView",
                  "sample": false,
                  "role": "Hero",
                  "lineHeight": 16.68,
                  "lines": [
-                  [186, 56.66, 284.3, 76.66]
+                  [186, 56.66, 291, 76.66]
                  ],
-                 "maxContent": 98.3,
+                 "maxContent": 105,
                  "ellipsis": false,
                  "whiteSpace": "nowrap",
                  "align": "start",
@@ -2618,8 +2618,8 @@
               ]
              },
              {
-              "name": "legal-text:d373b9ef82",
-              "id": "legal-text:d373b9ef82",
+              "name": "legal-text:169c2b5580",
+              "id": "legal-text:169c2b5580",
               "kind": "Label",
               "layout": "text",
               "box": [146, 402.41, 764, 52.75],
@@ -2631,19 +2631,19 @@
                "text": "SetupDispRightMonCapText"
               },
               "text": {
-               "key": "d373b9ef82",
-               "src": "© 2014 CCP hf. All rights reserved. \"EVE\", \"EVE Online\", \"CCP\", and all related logos and images are trademarks or registered trademarks of CCP hf. CCP hf. now operates as Fenris Creations hf. All other trademarks are the property of their respective owners. EVE-O-Preview is a free, non-commercial application that uses EVE Online materials under the EVE Online Developer License Agreement. Fenris Creations hf. does not endorse, and is not in any way affiliated with, EVE-O-Preview. Fenris Creations hf. is in no way responsible for the content on or functioning of this program, nor can it be liable for any damage arising from the use of this program.",
-               "en": "© 2014 CCP hf. All rights reserved. \"EVE\", \"EVE Online\", \"CCP\", and all related logos and images are trademarks or registered trademarks of CCP hf. CCP hf. now operates as Fenris Creations hf. All other trademarks are the property of their respective owners. EVE-O-Preview is a free, non-commercial application that uses EVE Online materials under the EVE Online Developer License Agreement. Fenris Creations hf. does not endorse, and is not in any way affiliated with, EVE-O-Preview. Fenris Creations hf. is in no way responsible for the content on or functioning of this program, nor can it be liable for any damage arising from the use of this program.",
+               "key": "169c2b5580",
+               "src": "© 2014 CCP hf. All rights reserved. \"EVE\", \"EVE Online\", \"CCP\", and all related logos and images are trademarks or registered trademarks of CCP hf. CCP hf. now operates as Fenris Creations hf. All other trademarks are the property of their respective owners. EVE-BridgeView is a free, non-commercial application that uses EVE Online materials under the EVE Online Developer License Agreement. Fenris Creations hf. does not endorse, and is not in any way affiliated with, EVE-BridgeView. Fenris Creations hf. is in no way responsible for the content on or functioning of this program, nor can it be liable for any damage arising from the use of this program.",
+               "en": "© 2014 CCP hf. All rights reserved. \"EVE\", \"EVE Online\", \"CCP\", and all related logos and images are trademarks or registered trademarks of CCP hf. CCP hf. now operates as Fenris Creations hf. All other trademarks are the property of their respective owners. EVE-BridgeView is a free, non-commercial application that uses EVE Online materials under the EVE Online Developer License Agreement. Fenris Creations hf. does not endorse, and is not in any way affiliated with, EVE-BridgeView. Fenris Creations hf. is in no way responsible for the content on or functioning of this program, nor can it be liable for any damage arising from the use of this program.",
                "sample": false,
                "role": "Pill",
                "lineHeight": 13.2,
                "lines": [
                 [146, 401.41, 900.11, 415.41],
-                [146, 414.59, 885.27, 428.59],
-                [146, 427.78, 897.09, 441.78],
+                [146, 414.59, 889.47, 428.59],
+                [146, 427.78, 901.31, 441.78],
                 [146, 440.97, 758.53, 454.97]
                ],
-               "maxContent": 2865.19,
+               "maxContent": 2873.61,
                "ellipsis": false,
                "whiteSpace": "normal",
                "align": "start",
@@ -2655,7 +2655,7 @@
                 "weight": 400,
                 "family": "Segoe UI"
                },
-               "locale": "Windowless.t.d373b9ef82",
+               "locale": "Windowless.t.169c2b5580",
                "anchor": "left"
               },
               "growth": "down"
@@ -2806,7 +2806,7 @@
         "id": "title",
         "kind": "Label",
         "layout": "text",
-        "box": [33, 11.78, 79.11, 13.42],
+        "box": [33, 11.78, 84.5, 13.42],
         "pw": [0, 0.0, 0.0, 0.0],
         "ph": [0, 0.0, 0.0, 0.0],
         "row": ".top .title",
@@ -2817,15 +2817,15 @@
         },
         "text": {
          "key": null,
-         "src": "EVE-O-Preview",
-         "en": "EVE-O-Preview",
+         "src": "EVE-BridgeView",
+         "en": "EVE-BridgeView",
          "sample": false,
          "role": "BodyBold",
          "lineHeight": 13.42,
          "lines": [
-          [33, 9.78, 112.11, 25.78]
+          [33, 9.78, 117.5, 25.78]
          ],
-         "maxContent": 79.11,
+         "maxContent": 84.5,
          "ellipsis": false,
          "whiteSpace": "normal",
          "align": "start",
@@ -2847,7 +2847,7 @@
         "id": "sp",
         "kind": "Box",
         "layout": "leaf",
-        "box": [112.11, 18.5, 716.89, 0],
+        "box": [117.5, 18.5, 711.5, 0],
         "pw": [0.0, 0.0, 94.0, 0],
         "ph": [0.0, 0.0, 0.0, 0],
         "row": ".top .sp",
@@ -3744,9 +3744,9 @@
               "id": "hero-left",
               "kind": "Box",
               "layout": "row",
-              "box": [148, 53, 136.3, 28],
-              "pw": [0, 0, 0.0, 0],
-              "ph": [0, 0, 0.0, 0],
+              "box": [148, 53, 143, 28],
+              "pw": [0, 0, 0, 0],
+              "ph": [0, 0, 0, 0],
               "row": ".card .hero-left",
               "cls": "hero-left",
               "gap": [10, 10],
@@ -3790,24 +3790,24 @@
                 "id": "hero-name",
                 "kind": "Label",
                 "layout": "text",
-                "box": [186, 58.66, 98.3, 16.67],
-                "pw": [0, 0.0, 0.0, 0.0],
-                "ph": [0, 0.0, 0.0, 0.0],
+                "box": [186, 58.66, 105, 16.67],
+                "pw": [0, 0.0, 0, 0.0],
+                "ph": [0, 0.0, 0, 0.0],
                 "cls": "hero-name",
                 "tokens": {
                  "text": "Text"
                 },
                 "text": {
                  "key": null,
-                 "src": "EVE-O-Preview",
-                 "en": "EVE-O-Preview",
+                 "src": "EVE-BridgeView",
+                 "en": "EVE-BridgeView",
                  "sample": false,
                  "role": "Hero",
                  "lineHeight": 16.68,
                  "lines": [
-                  [186, 56.66, 284.3, 76.66]
+                  [186, 56.66, 291, 76.66]
                  ],
-                 "maxContent": 98.3,
+                 "maxContent": 105,
                  "ellipsis": false,
                  "whiteSpace": "nowrap",
                  "align": "start",
@@ -5155,8 +5155,8 @@
               ]
              },
              {
-              "name": "legal-text:d373b9ef82",
-              "id": "legal-text:d373b9ef82",
+              "name": "legal-text:169c2b5580",
+              "id": "legal-text:169c2b5580",
               "kind": "Label",
               "layout": "text",
               "box": [146, 402.41, 764, 52.75],
@@ -5168,19 +5168,19 @@
                "text": "SetupDispRightMonCapText"
               },
               "text": {
-               "key": "d373b9ef82",
-               "src": "© 2014 CCP hf. All rights reserved. \"EVE\", \"EVE Online\", \"CCP\", and all related logos and images are trademarks or registered trademarks of CCP hf. CCP hf. now operates as Fenris Creations hf. All other trademarks are the property of their respective owners. EVE-O-Preview is a free, non-commercial application that uses EVE Online materials under the EVE Online Developer License Agreement. Fenris Creations hf. does not endorse, and is not in any way affiliated with, EVE-O-Preview. Fenris Creations hf. is in no way responsible for the content on or functioning of this program, nor can it be liable for any damage arising from the use of this program.",
-               "en": "© 2014 CCP hf. All rights reserved. \"EVE\", \"EVE Online\", \"CCP\", and all related logos and images are trademarks or registered trademarks of CCP hf. CCP hf. now operates as Fenris Creations hf. All other trademarks are the property of their respective owners. EVE-O-Preview is a free, non-commercial application that uses EVE Online materials under the EVE Online Developer License Agreement. Fenris Creations hf. does not endorse, and is not in any way affiliated with, EVE-O-Preview. Fenris Creations hf. is in no way responsible for the content on or functioning of this program, nor can it be liable for any damage arising from the use of this program.",
+               "key": "169c2b5580",
+               "src": "© 2014 CCP hf. All rights reserved. \"EVE\", \"EVE Online\", \"CCP\", and all related logos and images are trademarks or registered trademarks of CCP hf. CCP hf. now operates as Fenris Creations hf. All other trademarks are the property of their respective owners. EVE-BridgeView is a free, non-commercial application that uses EVE Online materials under the EVE Online Developer License Agreement. Fenris Creations hf. does not endorse, and is not in any way affiliated with, EVE-BridgeView. Fenris Creations hf. is in no way responsible for the content on or functioning of this program, nor can it be liable for any damage arising from the use of this program.",
+               "en": "© 2014 CCP hf. All rights reserved. \"EVE\", \"EVE Online\", \"CCP\", and all related logos and images are trademarks or registered trademarks of CCP hf. CCP hf. now operates as Fenris Creations hf. All other trademarks are the property of their respective owners. EVE-BridgeView is a free, non-commercial application that uses EVE Online materials under the EVE Online Developer License Agreement. Fenris Creations hf. does not endorse, and is not in any way affiliated with, EVE-BridgeView. Fenris Creations hf. is in no way responsible for the content on or functioning of this program, nor can it be liable for any damage arising from the use of this program.",
                "sample": false,
                "role": "Pill",
                "lineHeight": 13.2,
                "lines": [
                 [146, 401.41, 900.11, 415.41],
-                [146, 414.59, 885.27, 428.59],
-                [146, 427.78, 897.09, 441.78],
+                [146, 414.59, 889.47, 428.59],
+                [146, 427.78, 901.31, 441.78],
                 [146, 440.97, 758.53, 454.97]
                ],
-               "maxContent": 2865.19,
+               "maxContent": 2873.61,
                "ellipsis": false,
                "whiteSpace": "normal",
                "align": "start",
@@ -5192,7 +5192,7 @@
                 "weight": 400,
                 "family": "Segoe UI"
                },
-               "locale": "Windowless.t.d373b9ef82",
+               "locale": "Windowless.t.169c2b5580",
                "anchor": "left"
               },
               "growth": "down"
@@ -5343,7 +5343,7 @@
         "id": "title",
         "kind": "Label",
         "layout": "text",
-        "box": [33, 11.78, 79.11, 13.42],
+        "box": [33, 11.78, 84.5, 13.42],
         "pw": [0, 0.0, 0.0, 0.0],
         "ph": [0, 0.0, 0.0, 0.0],
         "row": ".top .title",
@@ -5354,15 +5354,15 @@
         },
         "text": {
          "key": null,
-         "src": "EVE-O-Preview",
-         "en": "EVE-O-Preview",
+         "src": "EVE-BridgeView",
+         "en": "EVE-BridgeView",
          "sample": false,
          "role": "BodyBold",
          "lineHeight": 13.42,
          "lines": [
-          [33, 9.78, 112.11, 25.78]
+          [33, 9.78, 117.5, 25.78]
          ],
-         "maxContent": 79.11,
+         "maxContent": 84.5,
          "ellipsis": false,
          "whiteSpace": "normal",
          "align": "start",
@@ -5384,7 +5384,7 @@
         "id": "sp",
         "kind": "Box",
         "layout": "leaf",
-        "box": [112.11, 18.5, 1066.89, 0],
+        "box": [117.5, 18.5, 1061.5, 0],
         "pw": [0.0, 0.0, 94.0, 0],
         "ph": [0.0, 0.0, 0.0, 0],
         "row": ".top .sp",
@@ -6281,9 +6281,9 @@
               "id": "hero-left",
               "kind": "Box",
               "layout": "row",
-              "box": [148, 53, 136.3, 28],
-              "pw": [0, 0, 0.0, 0],
-              "ph": [0, 0, 0.0, 0],
+              "box": [148, 53, 143, 28],
+              "pw": [0, 0, 0, 0],
+              "ph": [0, 0, 0, 0],
               "row": ".card .hero-left",
               "cls": "hero-left",
               "gap": [10, 10],
@@ -6327,24 +6327,24 @@
                 "id": "hero-name",
                 "kind": "Label",
                 "layout": "text",
-                "box": [186, 58.66, 98.3, 16.67],
-                "pw": [0, 0.0, 0.0, 0.0],
-                "ph": [0, 0.0, 0.0, 0.0],
+                "box": [186, 58.66, 105, 16.67],
+                "pw": [0, 0.0, 0, 0.0],
+                "ph": [0, 0.0, 0, 0.0],
                 "cls": "hero-name",
                 "tokens": {
                  "text": "Text"
                 },
                 "text": {
                  "key": null,
-                 "src": "EVE-O-Preview",
-                 "en": "EVE-O-Preview",
+                 "src": "EVE-BridgeView",
+                 "en": "EVE-BridgeView",
                  "sample": false,
                  "role": "Hero",
                  "lineHeight": 16.68,
                  "lines": [
-                  [186, 56.66, 284.3, 76.66]
+                  [186, 56.66, 291, 76.66]
                  ],
-                 "maxContent": 98.3,
+                 "maxContent": 105,
                  "ellipsis": false,
                  "whiteSpace": "nowrap",
                  "align": "start",
@@ -7692,8 +7692,8 @@
               ]
              },
              {
-              "name": "legal-text:d373b9ef82",
-              "id": "legal-text:d373b9ef82",
+              "name": "legal-text:169c2b5580",
+              "id": "legal-text:169c2b5580",
               "kind": "Label",
               "layout": "text",
               "box": [146, 402.41, 878, 52.75],
@@ -7705,19 +7705,19 @@
                "text": "SetupDispRightMonCapText"
               },
               "text": {
-               "key": "d373b9ef82",
-               "src": "© 2014 CCP hf. All rights reserved. \"EVE\", \"EVE Online\", \"CCP\", and all related logos and images are trademarks or registered trademarks of CCP hf. CCP hf. now operates as Fenris Creations hf. All other trademarks are the property of their respective owners. EVE-O-Preview is a free, non-commercial application that uses EVE Online materials under the EVE Online Developer License Agreement. Fenris Creations hf. does not endorse, and is not in any way affiliated with, EVE-O-Preview. Fenris Creations hf. is in no way responsible for the content on or functioning of this program, nor can it be liable for any damage arising from the use of this program.",
-               "en": "© 2014 CCP hf. All rights reserved. \"EVE\", \"EVE Online\", \"CCP\", and all related logos and images are trademarks or registered trademarks of CCP hf. CCP hf. now operates as Fenris Creations hf. All other trademarks are the property of their respective owners. EVE-O-Preview is a free, non-commercial application that uses EVE Online materials under the EVE Online Developer License Agreement. Fenris Creations hf. does not endorse, and is not in any way affiliated with, EVE-O-Preview. Fenris Creations hf. is in no way responsible for the content on or functioning of this program, nor can it be liable for any damage arising from the use of this program.",
+               "key": "169c2b5580",
+               "src": "© 2014 CCP hf. All rights reserved. \"EVE\", \"EVE Online\", \"CCP\", and all related logos and images are trademarks or registered trademarks of CCP hf. CCP hf. now operates as Fenris Creations hf. All other trademarks are the property of their respective owners. EVE-BridgeView is a free, non-commercial application that uses EVE Online materials under the EVE Online Developer License Agreement. Fenris Creations hf. does not endorse, and is not in any way affiliated with, EVE-BridgeView. Fenris Creations hf. is in no way responsible for the content on or functioning of this program, nor can it be liable for any damage arising from the use of this program.",
+               "en": "© 2014 CCP hf. All rights reserved. \"EVE\", \"EVE Online\", \"CCP\", and all related logos and images are trademarks or registered trademarks of CCP hf. CCP hf. now operates as Fenris Creations hf. All other trademarks are the property of their respective owners. EVE-BridgeView is a free, non-commercial application that uses EVE Online materials under the EVE Online Developer License Agreement. Fenris Creations hf. does not endorse, and is not in any way affiliated with, EVE-BridgeView. Fenris Creations hf. is in no way responsible for the content on or functioning of this program, nor can it be liable for any damage arising from the use of this program.",
                "sample": false,
                "role": "Pill",
                "lineHeight": 13.2,
                "lines": [
                 [146, 401.41, 1000.78, 415.41],
-                [146, 414.59, 1017.78, 428.59],
-                [146, 427.78, 1016.89, 441.78],
+                [146, 414.59, 1021.98, 428.59],
+                [146, 427.78, 1021.09, 441.78],
                 [146, 440.97, 405.55, 454.97]
                ],
-               "maxContent": 2865.19,
+               "maxContent": 2873.61,
                "ellipsis": false,
                "whiteSpace": "normal",
                "align": "start",
@@ -7729,7 +7729,7 @@
                 "weight": 400,
                 "family": "Segoe UI"
                },
-               "locale": "Windowless.t.d373b9ef82",
+               "locale": "Windowless.t.169c2b5580",
                "anchor": "left"
               },
               "growth": "down"
@@ -7880,7 +7880,7 @@
         "id": "title",
         "kind": "Label",
         "layout": "text",
-        "box": [33, 11.78, 79.11, 13.42],
+        "box": [33, 11.78, 84.5, 13.42],
         "pw": [0, 0.0, 0.0, 0.0],
         "ph": [0, 0.0, 0.0, 0.0],
         "row": ".top .title",
@@ -7891,15 +7891,15 @@
         },
         "text": {
          "key": null,
-         "src": "EVE-O-Preview",
-         "en": "EVE-O-Preview",
+         "src": "EVE-BridgeView",
+         "en": "EVE-BridgeView",
          "sample": false,
          "role": "BodyBold",
          "lineHeight": 13.42,
          "lines": [
-          [33, 9.78, 112.11, 25.78]
+          [33, 9.78, 117.5, 25.78]
          ],
-         "maxContent": 79.11,
+         "maxContent": 84.5,
          "ellipsis": false,
          "whiteSpace": "normal",
          "align": "start",
@@ -7921,7 +7921,7 @@
         "id": "sp",
         "kind": "Box",
         "layout": "leaf",
-        "box": [112.11, 18.5, 1066.89, 0],
+        "box": [117.5, 18.5, 1061.5, 0],
         "pw": [0.0, 0.0, 94.0, 0],
         "ph": [0.0, 0.0, 0.0, 0],
         "row": ".top .sp",
@@ -8818,9 +8818,9 @@
               "id": "hero-left",
               "kind": "Box",
               "layout": "row",
-              "box": [148, 53, 136.3, 28],
-              "pw": [0, 0, 0.0, 0],
-              "ph": [0, 0, 0.0, 0],
+              "box": [148, 53, 143, 28],
+              "pw": [0, 0, 0, 0],
+              "ph": [0, 0, 0, 0],
               "row": ".card .hero-left",
               "cls": "hero-left",
               "gap": [10, 10],
@@ -8864,24 +8864,24 @@
                 "id": "hero-name",
                 "kind": "Label",
                 "layout": "text",
-                "box": [186, 58.66, 98.3, 16.67],
-                "pw": [0, 0.0, 0.0, 0.0],
-                "ph": [0, 0.0, 0.0, 0.0],
+                "box": [186, 58.66, 105, 16.67],
+                "pw": [0, 0.0, 0, 0.0],
+                "ph": [0, 0.0, 0, 0.0],
                 "cls": "hero-name",
                 "tokens": {
                  "text": "Text"
                 },
                 "text": {
                  "key": null,
-                 "src": "EVE-O-Preview",
-                 "en": "EVE-O-Preview",
+                 "src": "EVE-BridgeView",
+                 "en": "EVE-BridgeView",
                  "sample": false,
                  "role": "Hero",
                  "lineHeight": 16.68,
                  "lines": [
-                  [186, 56.66, 284.3, 76.66]
+                  [186, 56.66, 291, 76.66]
                  ],
-                 "maxContent": 98.3,
+                 "maxContent": 105,
                  "ellipsis": false,
                  "whiteSpace": "nowrap",
                  "align": "start",
@@ -10229,8 +10229,8 @@
               ]
              },
              {
-              "name": "legal-text:d373b9ef82",
-              "id": "legal-text:d373b9ef82",
+              "name": "legal-text:169c2b5580",
+              "id": "legal-text:169c2b5580",
               "kind": "Label",
               "layout": "text",
               "box": [146, 402.41, 878, 52.75],
@@ -10242,19 +10242,19 @@
                "text": "SetupDispRightMonCapText"
               },
               "text": {
-               "key": "d373b9ef82",
-               "src": "© 2014 CCP hf. All rights reserved. \"EVE\", \"EVE Online\", \"CCP\", and all related logos and images are trademarks or registered trademarks of CCP hf. CCP hf. now operates as Fenris Creations hf. All other trademarks are the property of their respective owners. EVE-O-Preview is a free, non-commercial application that uses EVE Online materials under the EVE Online Developer License Agreement. Fenris Creations hf. does not endorse, and is not in any way affiliated with, EVE-O-Preview. Fenris Creations hf. is in no way responsible for the content on or functioning of this program, nor can it be liable for any damage arising from the use of this program.",
-               "en": "© 2014 CCP hf. All rights reserved. \"EVE\", \"EVE Online\", \"CCP\", and all related logos and images are trademarks or registered trademarks of CCP hf. CCP hf. now operates as Fenris Creations hf. All other trademarks are the property of their respective owners. EVE-O-Preview is a free, non-commercial application that uses EVE Online materials under the EVE Online Developer License Agreement. Fenris Creations hf. does not endorse, and is not in any way affiliated with, EVE-O-Preview. Fenris Creations hf. is in no way responsible for the content on or functioning of this program, nor can it be liable for any damage arising from the use of this program.",
+               "key": "169c2b5580",
+               "src": "© 2014 CCP hf. All rights reserved. \"EVE\", \"EVE Online\", \"CCP\", and all related logos and images are trademarks or registered trademarks of CCP hf. CCP hf. now operates as Fenris Creations hf. All other trademarks are the property of their respective owners. EVE-BridgeView is a free, non-commercial application that uses EVE Online materials under the EVE Online Developer License Agreement. Fenris Creations hf. does not endorse, and is not in any way affiliated with, EVE-BridgeView. Fenris Creations hf. is in no way responsible for the content on or functioning of this program, nor can it be liable for any damage arising from the use of this program.",
+               "en": "© 2014 CCP hf. All rights reserved. \"EVE\", \"EVE Online\", \"CCP\", and all related logos and images are trademarks or registered trademarks of CCP hf. CCP hf. now operates as Fenris Creations hf. All other trademarks are the property of their respective owners. EVE-BridgeView is a free, non-commercial application that uses EVE Online materials under the EVE Online Developer License Agreement. Fenris Creations hf. does not endorse, and is not in any way affiliated with, EVE-BridgeView. Fenris Creations hf. is in no way responsible for the content on or functioning of this program, nor can it be liable for any damage arising from the use of this program.",
                "sample": false,
                "role": "Pill",
                "lineHeight": 13.2,
                "lines": [
                 [146, 401.41, 1000.78, 415.41],
-                [146, 414.59, 1017.78, 428.59],
-                [146, 427.78, 1016.89, 441.78],
+                [146, 414.59, 1021.98, 428.59],
+                [146, 427.78, 1021.09, 441.78],
                 [146, 440.97, 405.55, 454.97]
                ],
-               "maxContent": 2865.19,
+               "maxContent": 2873.61,
                "ellipsis": false,
                "whiteSpace": "normal",
                "align": "start",
@@ -10266,7 +10266,7 @@
                 "weight": 400,
                 "family": "Segoe UI"
                },
-               "locale": "Windowless.t.d373b9ef82",
+               "locale": "Windowless.t.169c2b5580",
                "anchor": "left"
               },
               "growth": "down"

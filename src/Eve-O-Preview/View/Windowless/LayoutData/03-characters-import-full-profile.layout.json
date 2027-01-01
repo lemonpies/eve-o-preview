@@ -2,7 +2,7 @@
  "format": 1,
  "page": "03-characters-import-full-profile",
  "source": "03-characters-import-full-profile.html",
- "sha256": "49223891e502d912732f35c50cf79a3955819101547065efbba68b45179465a9",
+ "sha256": "9db1ea7db1cc24ce3f9478885407d01a68fe7c76a707ba3ea1668ba729d49eae",
  "edge": "Edge 159.0.0.0",
  "readings": ["D1", "D2", "D3"],
  "views": [
@@ -8785,8 +8785,8 @@
                   "group": "grid"
                  },
                  {
-                  "name": "td:20048fddfa#0",
-                  "id": "td:20048fddfa#0",
+                  "name": "td:dbf8301601#0",
+                  "id": "td:dbf8301601#0",
                   "kind": "Box",
                   "layout": "text",
                   "box": [370, 177.33, 268, 26],
@@ -8802,16 +8802,16 @@
                    "text": "Text"
                   },
                   "text": {
-                   "key": "20048fddfa",
-                   "src": "key is retired in EVE-O-Preview",
-                   "en": "key is retired in EVE-O-Preview",
+                   "key": "dbf8301601",
+                   "src": "key is retired in EVE-BridgeView",
+                   "en": "key is retired in EVE-BridgeView",
                    "sample": false,
                    "role": "Body",
                    "lineHeight": 13.42,
                    "lines": [
-                    [374, 181.61, 532.36, 197.61]
+                    [374, 181.61, 537.28, 197.61]
                    ],
-                   "maxContent": 166.36,
+                   "maxContent": 171.28,
                    "ellipsis": true,
                    "whiteSpace": "nowrap",
                    "align": "start",
@@ -8823,7 +8823,7 @@
                     "weight": 400,
                     "family": "Segoe UI"
                    },
-                   "locale": "Windowless.t.20048fddfa",
+                   "locale": "Windowless.t.dbf8301601",
                    "anchor": "left"
                   },
                   "growth": "D3",
@@ -8978,8 +8978,8 @@
                   "group": "grid"
                  },
                  {
-                  "name": "td:20048fddfa#1",
-                  "id": "td:20048fddfa#1",
+                  "name": "td:dbf8301601#1",
+                  "id": "td:dbf8301601#1",
                   "kind": "Label",
                   "layout": "text",
                   "box": [370, 203.33, 268, 26],
@@ -8995,16 +8995,16 @@
                    "text": "InputText"
                   },
                   "text": {
-                   "key": "20048fddfa",
-                   "src": "key is retired in EVE-O-Preview",
-                   "en": "key is retired in EVE-O-Preview",
+                   "key": "dbf8301601",
+                   "src": "key is retired in EVE-BridgeView",
+                   "en": "key is retired in EVE-BridgeView",
                    "sample": false,
                    "role": "Body",
                    "lineHeight": 13.42,
                    "lines": [
-                    [374, 207.61, 532.36, 223.61]
+                    [374, 207.61, 537.28, 223.61]
                    ],
-                   "maxContent": 166.36,
+                   "maxContent": 171.28,
                    "ellipsis": true,
                    "whiteSpace": "nowrap",
                    "align": "start",
@@ -9016,7 +9016,7 @@
                     "weight": 400,
                     "family": "Segoe UI"
                    },
-                   "locale": "Windowless.t.20048fddfa",
+                   "locale": "Windowless.t.dbf8301601",
                    "anchor": "left"
                   },
                   "growth": "D3",

@@ -18,7 +18,7 @@ namespace EveOPreview.Configuration.Import
 			List<ProfileImportEntry> dropped)
 		{
 			// 1. Dropped, no equivalent in EVE-O
-			const string regionDetail = "screen regions that previews dock into: no equivalent in EVE-O";
+			const string regionDetail = "screen regions that previews dock into: no equivalent in EVE-BridgeView";
 			DropEveOPlusNoEquivalent(root, "ThumbnailRegions", ProfileImportSection.Previews, dropped, regionDetail);
 			DropEveOPlusNoEquivalent(root, "ClientRegionAssignments", ProfileImportSection.Previews, dropped, regionDetail);
 			DropEveOPlusNoEquivalent(root, "FpsLimiterSettings", ProfileImportSection.Behaviour, dropped);
@@ -312,7 +312,7 @@ namespace EveOPreview.Configuration.Import
 				: Enumerable.Empty<string>();
 		}
 
-		private const string EveOPlusNoEquivalentDetail = "feature not supported in EVE-O Preview";
+		private const string EveOPlusNoEquivalentDetail = "feature not supported in EVE-BridgeView";
 
 		private static void DropEveOPlusNoEquivalent(JObject root, string key, ProfileImportSection section, List<ProfileImportEntry> dropped, string detail = EveOPlusNoEquivalentDetail)
 		{

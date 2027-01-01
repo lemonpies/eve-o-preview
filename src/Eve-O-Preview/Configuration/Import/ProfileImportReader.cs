@@ -339,7 +339,7 @@ namespace EveOPreview.Configuration.Import
 
 				if (ProfileImportSections.IsRetiredKey(prop.Name))
 				{
-					dropped.Add(new ProfileImportEntry(ProfileImportSection.Behaviour, prop.Name, ImportEntryKind.Dropped, prop.Value?.ToString(Formatting.None), null, "retired", "key is retired in EVE-O Preview"));
+					dropped.Add(new ProfileImportEntry(ProfileImportSection.Behaviour, prop.Name, ImportEntryKind.Dropped, prop.Value?.ToString(Formatting.None), null, "retired", "key is retired in EVE-BridgeView"));
 					prop.Remove();
 					continue;
 				}

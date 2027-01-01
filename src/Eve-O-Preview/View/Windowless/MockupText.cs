@@ -559,8 +559,9 @@ namespace EveOPreview.View.Windowless
 		}
 
 		// The product's name is one word: no line breaks at its hyphens (the coordinator's od decision of 2026-12-08T03:30Z; README section 3,
-		// a word is never split); its short name "EVE-O" too (the coordinator, 2026-12-08T03:53Z)
-		private static readonly string[] WholeNames = { "EVE-O-Preview", "EVE-O" };
+		// a word is never split), with the endings Finnish ("in") and the Scandinavian languages ("s") write onto it; the older program's name, which
+		// the import's texts hold, and its short form "EVE-O" too (the coordinator, 2026-12-08T03:53Z)
+		private static readonly string[] WholeNames = { "EVE-BridgeView", "EVE-BridgeViewin", "EVE-BridgeViews", "EVE-O-Preview", "EVE-O" };
 
 		// The places inside a name that keeps whole: no break after them. A name counts only as a word of its own, with no letter or digit of
 		// a spaced script right before or after it: German's "EVE-Ordner" (the EVE folder) is not the short name and may break after its

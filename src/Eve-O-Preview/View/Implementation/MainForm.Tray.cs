@@ -69,7 +69,7 @@ namespace EveOPreview.View
 		}
 
 		// A row chosen: a profile is activated (TR4), the two ticked rows toggle what they show (TR10), the last two open the settings window
-		// and close Eve-O-Preview as Restore and Exit did (TR11, TR13)
+		// and close EVE-BridgeView as Restore and Exit did (TR11, TR13)
 		private void TrayItemChosen(TrayMenuItem item)
 		{
 			switch (item.Id)

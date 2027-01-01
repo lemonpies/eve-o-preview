@@ -2,7 +2,7 @@
  "format": 1,
  "page": "07-setup-wizard-empty-characters-and-collect-diagnostics",
  "source": "07-setup-wizard-empty-characters-and-collect-diagnostics.html",
- "sha256": "7dd9a95ca431a09a27d79da4ade0bb1bf7bb7e1b644b9c7a963dc2aa7c7d6957",
+ "sha256": "6b52239be28e19e9d6968e8ca4677e87eaa8e1a9ca0ecd307c4030c78cefacc0",
  "edge": "Edge 159.0.0.0",
  "readings": ["D1", "D2", "D3"],
  "views": [
