@@ -94,7 +94,7 @@ namespace EveOPreview.Services
 		}
 
 		/// <summary>
-		/// EVE-O's own process class from the profile's Raise CPU priority for Eve-O-Preview setting (C4): AboveNormal while it is on, Normal
+		/// EVE-O's own process class from the profile's Raise CPU priority for EVE-BridgeView setting (C4): AboveNormal while it is on, Normal
 		/// while it is off; at start, on every profile switch or reload and when the setting is edited. Never another process
 		/// </summary>
 		public void ApplyEveOPriority()

@@ -60,7 +60,7 @@ namespace EveOPreview.View.Windowless.Pages
 			this._dotlanClipboardHotkeyKeyBox = this.Find<KeyBoxElement>("keybox@e659cdd9f0#1");
 			this._dotlanSizeSlider = this.Find<SliderElement>("sl@6779b6807d#1");
 			this._onlyShowWhenFocusedCheckBox = this.Find<CheckBoxElement>("ck@d2ed652578");
-			this._resetPositionsButton = this.Find<ButtonElement>("btn@73a7966223");
+			this._resetPositionsButton = this.Find<ButtonElement>("btn@3d2fba5d07");
 			this._intelModeSegmented.SelectionChanged += (sender, e) => this.Raise(() => this.IntelModeChanged?.Invoke(this._intelModeSegmented.SelectedIndex));
 			this._intelHotkeyKeyBox.HotkeyChanged += (sender, e) => this.Raise(() => this.IntelHotkeyChanged?.Invoke(this._intelHotkeyKeyBox.Hotkey));
 			this._intelSizeSlider.PositionChanged += (sender, e) => this.Raise(() => this.IntelSizeChanged?.Invoke(this._intelSizeSlider.Position));
@@ -110,7 +110,7 @@ namespace EveOPreview.View.Windowless.Pages
 		/// <summary>ck@d2ed652578 its value changed by the user.</summary>
 		internal Action<bool> OnlyShowWhenFocusedChanged { get; set; }
 
-		/// <summary>btn@73a7966223 clicked.</summary>
+		/// <summary>btn@3d2fba5d07 clicked.</summary>
 		internal Action ResetPositionsClicked { get; set; }
 
 		/// <summary>The texts foot:6d7ea191cf shows: the drawn one, or the text a state names (the spec's texts row).</summary>

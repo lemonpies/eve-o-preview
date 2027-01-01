@@ -31,7 +31,7 @@ namespace EveOPreview.Configuration
 			RegisterIntel("DotlanButtonScalePercent", "sl@6779b6807d#1", defaults.DotlanButtonScalePercent, c => c.DotlanButtonScalePercent, (c, v) => c.DotlanButtonScalePercent = (int)v, "6779b6807d", "121a0b5f61");
 
 			// The shared bar under both cards (1263e): both buttons drawn only while an EVE client or EVE-O has the focus
-			RegisterIntel("IntelButtonsOnlyWhenFocused", "ck@d2ed652578", defaults.IntelButtonsOnlyWhenFocused, c => c.IntelButtonsOnlyWhenFocused, (c, v) => c.IntelButtonsOnlyWhenFocused = (bool)v, "73a7966223");
+			RegisterIntel("IntelButtonsOnlyWhenFocused", "ck@d2ed652578", defaults.IntelButtonsOnlyWhenFocused, c => c.IntelButtonsOnlyWhenFocused, (c, v) => c.IntelButtonsOnlyWhenFocused = (bool)v, "3d2fba5d07");
 		}
 
 		private static void RegisterIntel(string propertyName, string element, object defaultValue, System.Func<IThumbnailConfiguration, object> getter,

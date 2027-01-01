@@ -34,7 +34,10 @@ namespace EveOPreview
 
 	static partial class Program
 	{
-		public const string MAIN_WINDOW_TITLE = "EVE-O-Preview";
+		public const string MAIN_WINDOW_TITLE = "EVE-BridgeView";
+
+		// The title up to 9.0.0: a copy of that version still running is found by it, as the single-instance name is the same
+		internal const string LEGACY_MAIN_WINDOW_TITLE = "EVE-O-Preview";
 
 		// Finds the running EVE-O main window and posts the restore message there.
 		// Never broadcasts (no HWND_BROADCAST), and never posts to exefile (EVE).
@@ -268,7 +271,8 @@ namespace EveOPreview
 				return false;
 			}
 
-			return title.StartsWith(Program.MAIN_WINDOW_TITLE, StringComparison.Ordinal);
+			return title.StartsWith(Program.MAIN_WINDOW_TITLE, StringComparison.Ordinal)
+				|| title.StartsWith(Program.LEGACY_MAIN_WINDOW_TITLE, StringComparison.Ordinal);
 		}
 
 		private static string GetWindowTitle(IntPtr window)

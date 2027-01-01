@@ -163,7 +163,7 @@ namespace EveOPreview.Configuration.Import
 		public string FormatAsText(string targetProfileName, ISet<ProfileImportSection> enabledSections)
 		{
 			StringBuilder sb = new StringBuilder();
-			sb.AppendLine("EVE-O Preview Profile Import Report");
+			sb.AppendLine("EVE-BridgeView Profile Import Report");
 			sb.AppendLine("===================================");
 			sb.AppendLine($"Source file: {this.SourcePath}");
 			sb.AppendLine($"Target profile: {targetProfileName ?? ""}");

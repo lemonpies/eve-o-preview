@@ -94,7 +94,7 @@ namespace EveOPreview.View
 		public bool WasNotShown { get; set; }
 	}
 
-	// What the storage did when Finish kept the settings next to Eve-O-Preview.exe: done, a file not copied, the folder not writable, or the
+	// What the storage did when Finish kept the settings next to EVE-BridgeView.exe: done, a file not copied, the folder not writable, or the
 	// folder holding profiles already (their names), which Finish asks about first
 	public enum WizardPortableOutcome
 	{
@@ -115,9 +115,9 @@ namespace EveOPreview.View
 		Func<bool> WizardFoundDeleteRequested { get; set; }
 		// Step 6's "Character Selection Screen support": (keep the character after log-off, tell login screens apart)
 		Action<bool, bool> WizardLoginChosen { get; set; }
-		// Step 7: keep the settings next to Eve-O-Preview.exe ticked or not
+		// Step 7: keep the settings next to EVE-BridgeView.exe ticked or not
 		Action<bool> WizardPortableChosen { get; set; }
-		// Finish: the settings go next to Eve-O-Preview.exe where it is ticked (replace: the profiles there are replaced, after the question);
+		// Finish: the settings go next to EVE-BridgeView.exe where it is ticked (replace: the profiles there are replaced, after the question);
 		// what came of it, the profiles already there with HasProfiles
 		Func<bool, (WizardPortableOutcome Outcome, IReadOnlyList<string> Profiles)> WizardFinishRequested { get; set; }
 		// Step 1: the language (applied at once, so the rest is translated) and the theme

@@ -10,7 +10,7 @@ namespace EveOPreview.Services.Implementation.Intel
 {
 	// The intel button's requests, for a local list and a d-scan only, shaped as the character name lookup's (EsiCharacterNameLookup) and
 	// the update check's (HttpUpdateSource): one POST per press, no cookies, no redirect followed (a Location is read as the link a site
-	// answers), a capped body, a bounded timeout, the User-Agent that names EVE-O Preview and its version. What it sends is the clipboard
+	// answers), a capped body, a bounded timeout, the User-Agent that names EVE-BridgeView and its version. What it sends is the clipboard
 	// text the player pressed the button for; nothing else (no character list, no window title, no profile). A single line sends nothing
 	// through it: the browser opens zkillboard's search page for it (IntelTargets.ZkillSearch). Neither does the Dotlan button, which
 	// finds a system's region in EVE-O's own table (DotlanRegions). Every failure ends in an answer with the status and the kind of

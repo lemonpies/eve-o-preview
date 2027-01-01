@@ -48,7 +48,7 @@ namespace EveOPreview.Configuration
 
 		public const string LoginScreensWindow = "LoginScreens";
 
-		// The Eve-O-Preview files and logs window of the Setup page (SetupFilesAndLogsWindow); its entry, debug mode, is on the Setup page
+		// The EVE-BridgeView files and logs window of the Setup page (SetupFilesAndLogsWindow); its entry, debug mode, is on the Setup page
 		public const string FilesAndLogsWindow = "FilesAndLogs";
 
 		// A drawn page's label and context (05 D48): whole locale keys of the record's texts (Windowless.t.<key>), which name the setting in

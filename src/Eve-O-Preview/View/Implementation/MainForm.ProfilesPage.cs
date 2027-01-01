@@ -233,7 +233,7 @@ namespace EveOPreview.View
 		{
 			using (SaveFileDialog dialog = new SaveFileDialog())
 			{
-				dialog.Filter = ProfilesPage.Row("b9bc99567b", LocalizationExtensions.CurrentLanguage);
+				dialog.Filter = ProfilesPage.Row("a8e70038a5", LocalizationExtensions.CurrentLanguage);
 				return (this.ShowCommonDialog(dialog) == DialogResult.OK) ? dialog.FileName : null;
 			}
 		}

@@ -37,6 +37,17 @@ namespace EveOPreview.Configuration.Implementation
 			AddCandidate(Path.Combine(configDir, LEGACY_CONFIG_FILE_NAME), LEGACY_CONFIG_FILE_NAME);
 			AddCandidate(Path.Combine(configDir, LEGACY_SPACE_CONFIG_FILE_NAME), LEGACY_SPACE_CONFIG_FILE_NAME);
 
+			// The same two in the folder's name up to 9.0.0, but not a file the move to the new name copied (ConfigurationStorage.LegacyFolder)
+			string appDataConfigDir = Path.Combine(GetAppDataDirectory(), CONFIG_FOLDER_NAME);
+			string legacyConfigDir = Path.Combine(GetAppDataDirectory(), LEGACY_CONFIG_FOLDER_NAME);
+			foreach (string name in new[] { LEGACY_CONFIG_FILE_NAME, LEGACY_SPACE_CONFIG_FILE_NAME })
+			{
+				if (!File.Exists(Path.Combine(appDataConfigDir, name)))
+				{
+					AddCandidate(Path.Combine(legacyConfigDir, name), name);
+				}
+			}
+
 			// 2. Exe folder candidate files (if different from config folder)
 			if (!string.Equals(configDir, exeDir, StringComparison.OrdinalIgnoreCase))
 			{
@@ -52,7 +63,7 @@ namespace EveOPreview.Configuration.Implementation
 			}
 			else
 			{
-				otherProfilesDir = Path.Combine(GetAppDataDirectory(), CONFIG_FOLDER_NAME, PROFILES_FOLDER_NAME);
+				otherProfilesDir = Path.Combine(appDataConfigDir, PROFILES_FOLDER_NAME);
 			}
 
 			try
@@ -72,13 +83,34 @@ namespace EveOPreview.Configuration.Implementation
 				// Other profiles directory unreadable
 			}
 
+			// The profiles in the folder's name up to 9.0.0, but not one whose name the new folder has too
+			try
+			{
+				string legacyProfilesDir = Path.Combine(legacyConfigDir, PROFILES_FOLDER_NAME);
+				if (Directory.Exists(legacyProfilesDir))
+				{
+					foreach (string file in Directory.GetFiles(legacyProfilesDir, "*" + PROFILE_FILE_EXTENSION))
+					{
+						string fileName = Path.GetFileName(file);
+						if (!File.Exists(Path.Combine(appDataConfigDir, PROFILES_FOLDER_NAME, fileName)))
+						{
+							AddCandidate(file, fileName);
+						}
+					}
+				}
+			}
+			// The old folder can't be listed: nothing of it is offered
+			catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
+			{
+			}
+
 			// 4. EveOPlus profiles: Profiles\*\EVE-O Preview.json in %LOCALAPPDATA%\Eve-O Preview, or beside the exe when it shares a portable
 			// EveOPlus's folder
 			string localAppData = GetLocalAppDataDirectory();
 			string[] candidateRoots = new[]
 			{
 				Path.Combine(localAppData, "Eve-O Preview", PROFILES_FOLDER_NAME),
-				Path.Combine(localAppData, CONFIG_FOLDER_NAME, PROFILES_FOLDER_NAME),
+				Path.Combine(localAppData, LEGACY_CONFIG_FOLDER_NAME, PROFILES_FOLDER_NAME),
 				Path.Combine(exeDir, PROFILES_FOLDER_NAME)
 			};
 

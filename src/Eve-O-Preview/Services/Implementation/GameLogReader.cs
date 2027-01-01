@@ -37,7 +37,7 @@ namespace EveOPreview.Services.Implementation
 		public const string GamelogFolderName = "Gamelogs";
 		public const string ChatlogFolderName = "Chatlogs";
 
-		// A suite build's Documents, next to its EVE-O-Preview.exe (see SuiteLogsFolder)
+		// A suite build's Documents, next to its EVE-BridgeView.exe (see SuiteLogsFolder)
 		public const string SuiteDocumentsFolderName = "suite-documents";
 
 		public const long MaxFileBytes = 64L * 1024 * 1024;

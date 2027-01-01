@@ -4,7 +4,7 @@ using System.Windows.Forms;
 
 namespace EveOPreview
 {
-	// The message of a second start (SecondStart): "EVE-O-Preview is already running", the running copy's version and folder when
+	// The message of a second start (SecondStart): "EVE-BridgeView is already running", the running copy's version and folder when
 	// it told them, and two buttons: Show it (the running copy comes to the front) and Close (nothing changes). A small window of
 	// the second process, which ends when it closes; nothing of the running copy is touched before Show it is chosen.
 	internal sealed class SecondStartDialog : Form
@@ -26,7 +26,7 @@ namespace EveOPreview
 			this.StartPosition = FormStartPosition.CenterScreen;
 			this.MinimizeBox = false;
 			this.MaximizeBox = false;
-			// A window of a process nobody else knows: in the taskbar and on top, so the player who just started EVE-O Preview finds it
+			// A window of a process nobody else knows: in the taskbar and on top, so the player who just started EVE-BridgeView finds it
 			this.ShowInTaskbar = true;
 			this.TopMost = true;
 			this.AutoScaleMode = AutoScaleMode.Dpi;

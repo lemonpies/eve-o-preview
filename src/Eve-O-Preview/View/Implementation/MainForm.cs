@@ -161,7 +161,7 @@ namespace EveOPreview.View
 
 		public void ShowMessage(string message)
 		{
-			DialogBase dialog = this.BuildMessageDialog(message, "EVE-O Preview");
+			DialogBase dialog = this.BuildMessageDialog(message, "EVE-BridgeView");
 			this.RunPopup(dialog);
 		}
 

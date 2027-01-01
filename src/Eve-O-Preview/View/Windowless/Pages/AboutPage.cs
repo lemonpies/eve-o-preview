@@ -14,7 +14,7 @@ namespace EveOPreview.View.Windowless.Pages
 	internal sealed partial class AboutPage
 	{
 		/// <summary>The address the support line's link opens (D9).</summary>
-		internal const string GitHubUrl = "https://github.com/lemonpies/eve-o-preview";
+		internal const string GitHubUrl = "https://github.com/lemonpies/eve-bridgeview";
 
 		// The Runtime card's value labels (08-about.layout.json: rt-v is the Version's, the other two are text rows of the locale)
 		private const string VersionValue = "rt-v";

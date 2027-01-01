@@ -57,19 +57,19 @@ namespace EveOPreview.Configuration.Import
 				ProfileImportSection section = SectionOfUnreadEveXKey(key);
 				if (EveXPartOfClientKeys.Contains(key))
 				{
-					dropped.Add(new ProfileImportEntry(section, key, ImportEntryKind.Dropped, null, null, "forbidden", "shows part of a client: forbidden in EVE-O Preview"));
+					dropped.Add(new ProfileImportEntry(section, key, ImportEntryKind.Dropped, null, null, "forbidden", "shows part of a client: forbidden in EVE-BridgeView"));
 				}
 				else if (EveXGameLogKeys.Contains(key))
 				{
-					dropped.Add(new ProfileImportEntry(section, key, ImportEntryKind.Dropped, null, null, "not supported", "game log features are set up in EVE-O Preview itself"));
+					dropped.Add(new ProfileImportEntry(section, key, ImportEntryKind.Dropped, null, null, "not supported", "game log features are set up in EVE-BridgeView itself"));
 				}
 				else if (EveXOnlyFeatureKeys.Contains(key))
 				{
-					dropped.Add(new ProfileImportEntry(section, key, ImportEntryKind.Dropped, null, null, "not supported", "feature not supported in EVE-O Preview"));
+					dropped.Add(new ProfileImportEntry(section, key, ImportEntryKind.Dropped, null, null, "not supported", "feature not supported in EVE-BridgeView"));
 				}
 				else if (EveXNoEquivalentKeys.Contains(key))
 				{
-					dropped.Add(new ProfileImportEntry(section, key, ImportEntryKind.Dropped, null, null, "no equivalent", "no equivalent in EVE-O"));
+					dropped.Add(new ProfileImportEntry(section, key, ImportEntryKind.Dropped, null, null, "no equivalent", "no equivalent in EVE-BridgeView"));
 				}
 				else
 				{

@@ -302,7 +302,7 @@ namespace EveOPreview.View
 		// none). A new one goes here; the order is the order they close in with the main window
 		internal IReadOnlyList<Func<Form>> KeptOpenWindows => this._keptOpenWindows ??= new Func<Form>[]
 		{
-			// The Setup page's Eve-O-Preview files and logs window, a drawn dialog
+			// The Setup page's EVE-BridgeView files and logs window, a drawn dialog
 			() => this._filesAndLogsWindow?.Dialog,
 			// The setup wizard, a drawn window
 			() => this._wizard?.Dialog

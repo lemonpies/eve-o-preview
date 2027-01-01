@@ -590,7 +590,7 @@ namespace EveOPreview.Presenters
 		// The Linux build's notice that wmctrl is missing (WindowManager.WmctrlMissingNotice), in the words of the README's
 		// Linux requirement
 		internal const string WmctrlMissingKey = "MainForm.WmctrlMissing";
-		internal const string WmctrlMissingEnglish = "wmctrl was not found, so client switching doesn't work in Wine compatibility mode. Install the package wmctrl on the host (or set EVEO_WMCTRL to its path) and restart EVE-O.";
+		internal const string WmctrlMissingEnglish = "wmctrl was not found, so client switching doesn't work in Wine compatibility mode. Install the package wmctrl on the host (or set EVEO_WMCTRL to its path) and restart EVE-BridgeView.";
 
 		// The notice is posted, as the hotkey clash notice is: the lookup runs inside Activate's StartService and a dropped switch
 		// may run on a pool thread, and the notice tells itself once, so this posts once per session

@@ -101,7 +101,7 @@ namespace EveOPreview.Presenters
 			await this.ApplyConfigurationToUi();
 		}
 
-		// Step 7's Finish with "keep my settings in the same folder as Eve-O-Preview.exe" ticked: the storage does it now (replace: the profiles
+		// Step 7's Finish with "keep my settings in the same folder as EVE-BridgeView.exe" ticked: the storage does it now (replace: the profiles
 		// already there go, after the wizard's question), and the wizard says what came of it. The storage refuses when it can't do it safely
 		private (WizardPortableOutcome Outcome, IReadOnlyList<string> Profiles) WizardApplyPortable(bool replace)
 		{
@@ -114,7 +114,7 @@ namespace EveOPreview.Presenters
 			{
 				case PortableResult.Done:
 					this._wizardPortableWanted = false;
-					// EnablePortable has switched the running EVE-O to the exe folder: the Setup page's Eve-O-Preview files and logs window shows
+					// EnablePortable has switched the running EVE-O to the exe folder: the Setup page's EVE-BridgeView files and logs window shows
 					// the new place
 					this.View.SetStorageDetails(this._configurationStorage.ProfilesDirectory, this._configurationStorage.AppSettingsDirectory, this._configurationStorage.StorageSource);
 					return (WizardPortableOutcome.Done, null);

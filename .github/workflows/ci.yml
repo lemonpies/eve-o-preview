@@ -1,4 +1,4 @@
-# Builds EVE-O-Preview from the source in this repository, the same two builds a release holds (release-build.yml).
+# Builds EVE-BridgeView from the source in this repository, the same two builds a release holds (release-build.yml).
 # The Linux build is a Windows program too: a self-contained win-x64 exe that runs under Wine, so both build on Windows.
 # Actions are pinned to the commit of the release named beside them.
 name: CI

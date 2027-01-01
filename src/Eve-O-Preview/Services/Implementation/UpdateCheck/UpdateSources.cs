@@ -12,11 +12,11 @@ namespace EveOPreview.Services.Implementation.UpdateCheck
 	public static class UpdateSources
 	{
 		// The product field a file must hold to count: the base fork's own version line is never offered to a player of this EVE-O
-		public const string Product = "lemonpies/eve-o-preview";
+		public const string Product = "lemonpies/eve-bridgeview";
 
 		public static readonly IReadOnlyList<string> BuiltIn = new[]
 		{
-			"https://raw.githubusercontent.com/lemonpies/eve-o-preview/main/update.json"
+			"https://raw.githubusercontent.com/lemonpies/eve-bridgeview/main/update.json"
 		};
 
 		private static readonly string[] AllowedHosts = { "raw.githubusercontent.com", "github.com", "objects.githubusercontent.com" };
@@ -35,7 +35,7 @@ namespace EveOPreview.Services.Implementation.UpdateCheck
 
 		// The one place a file's own addresses may point to: this repository on github.com. The hosts above serve every GitHub user's
 		// repositories, so a host alone would let a file (one a source field named) send the player anywhere there
-		public const string RepositoryPrefix = "https://github.com/lemonpies/eve-o-preview/";
+		public const string RepositoryPrefix = "https://github.com/lemonpies/eve-bridgeview/";
 
 		private static readonly Uri Repository = new Uri(UpdateSources.RepositoryPrefix);
 
@@ -43,7 +43,7 @@ namespace EveOPreview.Services.Implementation.UpdateCheck
 		// starting with a dot, so no . or .. segment the browser would step out of the repository with. One slash between two segments, so
 		// the match never backtracks
 		private static readonly Regex RepositoryPath = new Regex(
-			@"^/lemonpies/eve-o-preview/(?:[A-Za-z0-9_~-][A-Za-z0-9._~-]*(?:/[A-Za-z0-9_~-][A-Za-z0-9._~-]*)*/?)?$",
+			@"^/lemonpies/eve-bridgeview/(?:[A-Za-z0-9_~-][A-Za-z0-9._~-]*(?:/[A-Za-z0-9_~-][A-Za-z0-9._~-]*)*/?)?$",
 			RegexOptions.CultureInvariant | RegexOptions.IgnoreCase);
 
 		// An https address on github.com, on the default port, with no user info, inside this repository (RepositoryPrefix). The update

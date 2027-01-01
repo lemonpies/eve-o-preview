@@ -46,7 +46,7 @@ namespace EveOPreview.View
 			// NotifyIcon
 			// 
 			NotifyIcon.Icon = (Icon)resources.GetObject("NotifyIcon.Icon");
-			NotifyIcon.Text = "EVE-O-Preview";
+			NotifyIcon.Text = "EVE-BridgeView";
 			NotifyIcon.MouseDoubleClick += NotifyIconMouseDoubleClick;
 			// 
 			// MainForm
@@ -60,7 +60,7 @@ namespace EveOPreview.View
 			Icon = (Icon)resources.GetObject("$this.Icon");
 			Margin = new Padding(0);
 			Name = "MainForm";
-			Text = "EVE-O-Preview";
+			Text = "EVE-BridgeView";
 			TopMost = false;
 			FormClosing += MainFormClosing_Handler;
 			Load += MainFormResize_Handler;

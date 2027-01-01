@@ -2,7 +2,7 @@
  "format": 1,
  "page": "02-previews-dummy-preview-isk-and-label-shared-cell",
  "source": "02-previews-dummy-preview-isk-and-label-shared-cell.html",
- "sha256": "d68b523d76ab03aa71c4a6ede6f0b82dde0d601e40ce5edb837be6a0b32d926b",
+ "sha256": "bc04aaa8cececc5bab13ed165f550236d34785531a98a161be7da64f7a200199",
  "edge": "Edge 159.0.0.0",
  "readings": ["D1", "D2", "D3"],
  "views": [

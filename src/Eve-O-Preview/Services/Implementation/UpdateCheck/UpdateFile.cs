@@ -7,7 +7,7 @@ using Newtonsoft.Json.Linq;
 
 namespace EveOPreview.Services.Implementation.UpdateCheck
 {
-	// One update.json, read: {"product": "lemonpies/eve-o-preview", "version": "8.0.2.89", "name": "8.0.2.89", "url": "https://...",
+	// One update.json, read: {"product": "lemonpies/eve-bridgeview", "version": "8.0.2.89", "name": "8.0.2.89", "url": "https://...",
 	// "why": "one line", "source": "https://..."}. A file that is not JSON, names another product, has no version of up to four numbers
 	// or no https url in this repository on github.com is no file at all (Parse gives null), and nothing says so
 	public sealed class UpdateFile

@@ -8,7 +8,7 @@ namespace EveOPreview.View
 		{
 			if (this.NotifyIcon != null && this.NotifyIcon.Visible)
 			{
-				this.NotifyIcon.ShowBalloonTip(4000, "EVE-O Preview", message, ToolTipIcon.Info);
+				this.NotifyIcon.ShowBalloonTip(4000, "EVE-BridgeView", message, ToolTipIcon.Info);
 			}
 		}
 	}

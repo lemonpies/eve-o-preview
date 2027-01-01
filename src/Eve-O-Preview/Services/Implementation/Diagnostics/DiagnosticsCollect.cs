@@ -8,7 +8,7 @@ using EveOPreview.UI.Hotkeys;
 
 namespace EveOPreview.Services.Diagnostics
 {
-	// What Collect diagnostics, in the Setup page's Eve-O-Preview files and logs window, works from: the files and settings of this run, the
+	// What Collect diagnostics, in the Setup page's EVE-BridgeView files and logs window, works from: the files and settings of this run, the
 	// folder its folder picker starts in, and Explorer showing the zip. No window of its own: the window asks (MainForm.FilesAndLogs.cs).
 	// Nothing is sent anywhere: the zip is the only thing that leaves the program, into a folder the player picked
 	static class DiagnosticsCollect

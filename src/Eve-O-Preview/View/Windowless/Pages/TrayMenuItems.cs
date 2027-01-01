@@ -7,7 +7,7 @@ namespace EveOPreview.View.Windowless.Pages
 	/// <summary>
 	/// The tray icon's menu as shell-tray-icon-menu.html draws it (TR1-TR27 of the page 06 comparison): Profiles with its submenu (one row per
 	/// profile, the active one ticked, a name past 320 px cut with "…" and shown whole on hover: TrayMenuElement), Hide all previews and
-	/// Hotkeys on (ticked while previews are hidden, while the hotkeys are on), Open settings window, a separator and Close Eve-O-Preview. The
+	/// Hotkeys on (ticked while previews are hidden, while the hotkeys are on), Open settings window, a separator and Close EVE-BridgeView. The
 	/// Dark Mode item and the title row are not drawn and go (TR14, TR15); the tray icon's double-click and its tooltip stay (TR25, TR26). The
 	/// rows' texts are the mock-up's, in the current language
 	/// </summary>
@@ -37,7 +37,7 @@ namespace EveOPreview.View.Windowless.Pages
 				new TrayMenuItem(HotkeysOnId, TrayMenuItems.Text("2443aac8d5", "Hotkeys on")) { Ticked = hotkeysOn },
 				new TrayMenuItem(OpenSettingsId, TrayMenuItems.Text("5edc629067", "Open settings window")),
 				TrayMenuItem.Separator(),
-				new TrayMenuItem(CloseId, TrayMenuItems.Text("6e50b4b80b", "Close EVE-O-Preview"))
+				new TrayMenuItem(CloseId, TrayMenuItems.Text("0a0ea4f70c", "Close EVE-BridgeView"))
 			};
 		}
 

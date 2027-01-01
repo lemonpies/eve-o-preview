@@ -28,7 +28,7 @@ namespace EveOPreview.Presenters
 		private FoundConfig _wizardFound;
 		private bool _wizardFoundUsed;
 		private bool _wizardFoundChoiceMade;
-		// Step 7's "keep my settings in the same folder as Eve-O-Preview.exe" is ticked: done at Finish
+		// Step 7's "keep my settings in the same folder as EVE-BridgeView.exe" is ticked: done at Finish
 		private bool _wizardPortableWanted;
 		// Test seam: whether the settings window is on screen as far as the wizard is concerned. null: it is (IsSettingsWindowShowing). A test
 		// never shows a window, so Visible is never true in one

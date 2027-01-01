@@ -45,7 +45,7 @@ namespace EveOPreview.Services.Diagnostics
 		internal static string Build(DiagnosticsFacts facts, bool debugModeOn, int logCount, string crashDumpNote, string settingsNote)
 		{
 			var text = new StringBuilder();
-			text.AppendLine("EVE-O Preview diagnostics");
+			text.AppendLine("EVE-BridgeView diagnostics");
 			text.AppendLine("Version: " + DiagnosticsAbout.Clean(facts.Version));
 			text.AppendLine("OS build: Windows " + DiagnosticsAbout.Clean(facts.OsBuild));
 			text.AppendLine("Logical CPUs: " + facts.LogicalCpus.ToString(CultureInfo.InvariantCulture));
@@ -85,7 +85,7 @@ namespace EveOPreview.Services.Diagnostics
 
 			return debugModeOn
 				? "Logs: none yet: debug mode is on, but no log has been written."
-				: "Logs: none, the logs are empty because debug mode is off. The setting is \"" + DiagnosticsAbout.DebugModeSetting + "\" in the EVE-O files and logs window of the Setup page.";
+				: "Logs: none, the logs are empty because debug mode is off. The setting is \"" + DiagnosticsAbout.DebugModeSetting + "\" in the EVE-BridgeView files and logs window of the Setup page.";
 		}
 
 		// One line, one value: a line break in a value would make a line of its own

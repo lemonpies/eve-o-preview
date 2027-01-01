@@ -189,7 +189,7 @@ namespace EveOPreview.Configuration.Import
 			{
 				if (characters.Any(character => !string.IsNullOrWhiteSpace(ColorAt(lists[list], character.Index))))
 				{
-					dropped.Add(new ProfileImportEntry(ProfileImportSection.ColorsAndOverlay, "Custom Colors." + list, ImportEntryKind.Dropped, list, null, "no equivalent", "this color per character is not supported in EVE-O Preview"));
+					dropped.Add(new ProfileImportEntry(ProfileImportSection.ColorsAndOverlay, "Custom Colors." + list, ImportEntryKind.Dropped, list, null, "no equivalent", "this color per character is not supported in EVE-BridgeView"));
 				}
 			}
 

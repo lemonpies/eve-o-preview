@@ -52,7 +52,7 @@ namespace EveOPreview.Configuration.Implementation
 		{
 			List<string> rows = new List<string>
 			{
-				"EVE-O Preview log, writing began " + now.ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture),
+				"EVE-BridgeView log, writing began " + now.ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture),
 				"version: " + LogSessionHeader.Clean(version),
 				"os: Windows " + LogSessionHeader.Clean(osVersion),
 				"logical cpus: " + logicalCpus.ToString(CultureInfo.InvariantCulture)
