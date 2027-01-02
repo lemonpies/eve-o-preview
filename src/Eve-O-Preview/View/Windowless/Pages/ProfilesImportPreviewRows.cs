@@ -504,6 +504,8 @@ namespace EveOPreview.View.Windowless.Pages
 					return "EVE-O Plus";
 				case ProfileImportDialect.EveMaj:
 					return "EVE-Maj Preview";
+				case ProfileImportDialect.EveBridgeView:
+					return "EVE-BridgeView";
 				default:
 					return "EVE-O-Preview";
 			}

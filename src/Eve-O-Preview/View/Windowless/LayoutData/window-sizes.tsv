@@ -1348,10 +1348,10 @@ all-pages-text-box-selected-text/dialog-rename-profile-3a-dark-theme-368-px-focu
 06-profiles-import-preview/dialog-no-configuration-found	zh-CN	368	136	
 06-profiles-import-preview/dialog-no-configuration-found	de-DE	374	136	
 06-profiles-import-preview/dialog-no-configuration-found	es-ES	368	136	
-06-profiles-import-preview/dialog-no-configuration-found	fr-FR	368	151	06-profiles-import-preview dialog-no-configuration-found +15 px tall ("No EVE-O-Preview configuration was found where EVE-O-Preview keeps its files. Use “Import from config file” to open a file of your choice." +15.8 px)
+06-profiles-import-preview/dialog-no-configuration-found	fr-FR	368	151	06-profiles-import-preview dialog-no-configuration-found +15 px tall ("No configuration was found where EVE-BridgeView or EVE-O-Preview keep their files. Use “Import from config file” to open a file of your choice." +15.8 px)
 06-profiles-import-preview/dialog-no-configuration-found	ru-RU	368	136	
 06-profiles-import-preview/dialog-no-configuration-found	pl-PL	368	136	
-06-profiles-import-preview/dialog-no-configuration-found	nl-NL	368	136	
+06-profiles-import-preview/dialog-no-configuration-found	nl-NL	380	136	
 06-profiles-import-preview/dialog-no-configuration-found	sv-SE	368	136	
 06-profiles-import-preview/dialog-no-configuration-found	da-DK	368	136	
 06-profiles-import-preview/dialog-no-configuration-found	fi-FI	368	136	

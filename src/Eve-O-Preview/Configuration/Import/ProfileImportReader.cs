@@ -170,10 +170,10 @@ namespace EveOPreview.Configuration.Import
 			return (config.CycleGroups ?? new List<CycleGroupConfiguration>()).Where(group => group != null).ToList();
 		}
 
-		// An EVE-O Preview configuration, or a folder holding one: EVE-X, EVE MultiPreview, EVE-APM and EVE-O Plus keep no such file
+		// An EVE-BridgeView or EVE-O Preview configuration, or a folder holding one: EVE-X, EVE MultiPreview, EVE-APM and EVE-O Plus keep no such file
 		private static bool IsEveOPreviewImport(ProfileImportReport report)
 		{
-			bool IsEveO(string dialect) => dialect == ProfileImportDialect.EveO || dialect == ProfileImportDialect.OlderEveO;
+			bool IsEveO(string dialect) => dialect == ProfileImportDialect.EveO || dialect == ProfileImportDialect.EveBridgeView || dialect == ProfileImportDialect.OlderEveO;
 			return IsEveO(report.Dialect) || report.AvailableProfiles.Any(p => IsEveO(report.GetReportForProfile(p).Dialect));
 		}
 
@@ -257,6 +257,12 @@ namespace EveOPreview.Configuration.Import
 			if (dialect == ProfileImportDialect.EveMaj)
 			{
 				return ReadEveMaj(root, sourcePath).WithBrokenSettings(brokenSettings);
+			}
+
+			// The program's own file, by the name it had when it last saved it. Read here: step 1 takes the stamp out
+			if (dialect == ProfileImportDialect.EveO && AppVersionStamp.IsBridgeView(AppVersionStamp.Of(root)))
+			{
+				dialect = ProfileImportDialect.EveBridgeView;
 			}
 
 			List<ProfileImportEntry> kept = new List<ProfileImportEntry>();
