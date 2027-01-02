@@ -9,15 +9,13 @@ using EveOPreview.View.Windowless.Layout;
 namespace EveOPreview.View.Windowless
 {
 	/// <summary>
-	/// The key-capture box as the mock-up draws it (06-profiles.geometry.txt "keybox.unset" and the specimen's "keybox": 164 x 22, radius 5,
-	/// the input colours). With no key: the keycap and the unset words ("Click to capture") 8 px; with a key: the key 8 px in and the small "×" 8 px from
-	/// the right, which clears it as Backspace does. The capture itself is EVE-O's HotkeyInputControl, hidden behind the face (an empty window region; no
-	/// tooltip). While it captures, the box keeps its drawn look, set or unset, its border takes the accent colour and its words become the capturing words
-	/// ("Capturing hotkey", the keycap beside them, a set box's "×" kept): no bar, no size change. Disabled it draws 00's .keybox.dis with its content (the keycap and words, or the key) in that look's text colour and its "×" greyed
-	/// (05:1274), and is no Tab stop (E22). A box built from layout data takes its unset words only from an unset specimen; one built from a set specimen
-	/// has no key until its page gives it (UnsetText, Hotkey: the batch-2 review's note 4), and while it has none draws the keycap with the
-	/// unset words' row in its canvas's language (ShownUnsetText), as every page's unset specimen draws them. A key cell (.hk-cell) shows only
-	/// its keycap while it has no key, and only its key once one is set
+	/// The key-capture box as the mock-up draws it (06-profiles.geometry.txt "keybox.unset" and the specimen's "keybox": 164 x 22, radius 5, the input colours). With no key: the keycap and the unset words ("Click to capture") 8 px;
+	/// with a key: the key 8 px in and the small "×" 8 px from the right, which clears it as Backspace does. The capture itself is EVE-O's HotkeyInputControl, hidden behind the face (an empty window region; no tooltip). While it
+	/// captures, the box keeps its drawn look, set or unset, its border takes the accent colour and its words become the capturing words ("Capturing hotkey", the keycap beside them, a set box's "×" kept): no bar, no size change.
+	/// Disabled it draws 00's .keybox.dis with its content (the keycap and words, or the key) in that look's text colour and its "×" greyed (05:1274), and is no Tab stop (E22). The focus alone starts no capture: a click, Space or
+	/// Enter does, and its first key, Tab included, ends it. A box built from layout data takes its unset words only from an unset specimen; one built from a set specimen has no key until its page gives it (UnsetText, Hotkey: the
+	/// batch-2 review's note 4), and while it has none draws the keycap with the unset words' row in its canvas's language (ShownUnsetText), as every page's unset specimen draws them. A key cell (.hk-cell) shows only its keycap
+	/// while it has no key, and only its key once one is set
 	/// </summary>
 	public class KeyBoxElement : Element
 	{
@@ -223,7 +221,7 @@ namespace EveOPreview.View.Windowless
 		}
 
 		/// <summary>
-		/// Space or Enter on the focused box while it doesn't capture (after the "×" cleared its key, or after the time limit) starts a capture,
+		/// Space or Enter (but for the Enter that EnterKey leaves to the window) on the focused box while it doesn't capture starts a capture,
 		/// as a click on it does, at the key's release; the key that started it is not recorded (coordinator, 2026-12-08, decision (a); README
 		/// section 6 "Space and Enter act"). Until that release the key's repeats do nothing: a held Space isn't recorded as the key, a held
 		/// Enter doesn't reach the window's accept (the coordinator's F3, 2026-12-08). True when the key was taken; while the box captures,
@@ -242,7 +240,7 @@ namespace EveOPreview.View.Windowless
 				return true;
 			}
 
-			if (!this._box.CaptureTimeLimitState.EndedAtTimeLimit)
+			if (this.Capturing)
 			{
 				return false;
 			}
@@ -261,7 +259,7 @@ namespace EveOPreview.View.Windowless
 			}
 
 			this._heldKey = Keys.None;
-			if (this._startsOnRelease && ReferenceEquals(this.Canvas?.FocusedElement, this) && this._box.CaptureTimeLimitState.EndedAtTimeLimit)
+			if (this._startsOnRelease && ReferenceEquals(this.Canvas?.FocusedElement, this) && !this.Capturing)
 			{
 				this._box.StartCaptureTimeLimit();
 			}
@@ -288,14 +286,37 @@ namespace EveOPreview.View.Windowless
 		// The default action (a screen reader's) starts a capture as a click does
 		public override void Activate()
 		{
-			if (ReferenceEquals(this.Canvas?.FocusedElement, this) && this._box.CaptureTimeLimitState.EndedAtTimeLimit)
+			if (ReferenceEquals(this.Canvas?.FocusedElement, this) && !this.Capturing)
 			{
 				this._box.StartCaptureTimeLimit();
 			}
 		}
 
+		/// <summary>
+		/// Tab or Shift+Tab reaching the canvas while the box captures is the key it takes, as at its hidden box (which takes it first while it
+		/// has the real focus); false while it doesn't capture: the key moves the focus
+		/// </summary>
+		internal bool TakeTab(Keys keyData) => this.Capturing && this._box.TakeKey(keyData);
+
+		/// <summary>
+		/// Enter on the focused box. The Enter that ended the capture (at the hidden box, before it came here) goes on to the window's accept;
+		/// a page has none, and there it does nothing more. Right after a capture took a key, Enter is the window's accept too, so the Keys…
+		/// window adds the key that waits (D14). Otherwise (the focus came by Tab or the search, the key was cleared, the time limit ended the
+		/// capture, or there is nothing to accept) it starts a capture (StartCaptureByKey)
+		/// </summary>
 		internal override bool EnterKey()
 		{
+			bool accepts = this.Canvas?.AcceptAction != null;
+			if (this._box.EnterEndedCapture)
+			{
+				return !accepts;
+			}
+
+			if (accepts && this._heldKey == Keys.None && this._box.HoldsTakenKey)
+			{
+				return false;
+			}
+
 			return this.StartCaptureByKey(Keys.Enter);
 		}
 
@@ -372,8 +393,8 @@ namespace EveOPreview.View.Windowless
 		/// <summary>
 		/// Named test seam (/R-66, the coordinator's of 2026-12-07): a key to the box's capture as its hidden box takes it while it has the
 		/// focus (HotkeyInputControl.TakeKey), so only while the box is the canvas's focused element; true when the key was recorded. An
-		/// unshown window's hidden box never gets the system focus, so no key reaches its capture: a test types through here. A capture that
-		/// ended at its time limit records nothing, as in a shown window
+		/// unshown window's hidden box never gets the system focus, so no key reaches its capture: a test types through here. A box that
+		/// doesn't capture records nothing, as in a shown window
 		/// </summary>
 		internal bool CaptureKey(Keys keyData)
 		{
@@ -430,7 +451,7 @@ namespace EveOPreview.View.Windowless
 
 		/// <summary>
 		/// The "×" acted (a click, Space or Enter): the key goes; the box takes the focus back from the "×", which is gone, and doesn't capture
-		/// (as after the time limit: the batch-2 review's note 5); Space or Enter on it then starts a capture (StartCaptureByKey)
+		/// (the batch-2 review's note 5); Space or Enter on it then starts a capture (StartCaptureByKey)
 		/// </summary>
 		internal void ClearKey()
 		{
@@ -438,13 +459,8 @@ namespace EveOPreview.View.Windowless
 			this._box.Hotkey = Keys.None;
 			if (focused)
 			{
-				// The box takes the focus back without asking for a key, as after Backspace: the real focus coming to its hidden box starts
-				// a capture there (HotkeyInputControl's OnGotFocus), which ends again at once, without its message; the control's own call
-				// for a capture that is over (the batch 1 review's finding 2)
-				this._quietFocus = true;
+				// The box takes the focus back without asking for a key, as after Backspace
 				this.Canvas?.FocusElement(this);
-				this._quietFocus = false;
-				this.EndCapture();
 				// The Space or Enter that cleared it is still down: its repeats and its release start no capture (F3)
 				Keys key = this.Canvas?.PressingKey ?? Keys.None;
 				if (key == Keys.Space || key == Keys.Enter)
@@ -456,8 +472,8 @@ namespace EveOPreview.View.Windowless
 		}
 
 		/// <summary>
-		/// The box's capture is over, as after the time limit, without its message: the real focus its window gives back to the hidden box (a
-		/// question over the page closed) starts none; a click, Space or Enter on the box does
+		/// The box's capture is over, as after the time limit, without its message (a question over the page closed); a click, Space or Enter on
+		/// the box starts one
 		/// </summary>
 		internal void EndCapture()
 		{
@@ -466,30 +482,18 @@ namespace EveOPreview.View.Windowless
 
 		/// <summary>
 		/// The box takes the focus from the box it stands for now (a table row made again: TableRows.CarryOver), its capture as it stood there:
-		/// one that waited waits on to the same time, one that was over stays over. The focus alone would start a new capture nobody asked for
+		/// one that waited waits on to the same time, one that was over stays over
 		/// </summary>
 		internal void TakeFocusFrom(KeyBoxElement was)
 		{
-			if (!was._toldFocus)
-			{
-				// The focus was still on its way to the old box (the box it left committed a text, which made the rows again): it asks for a key
-				this.Canvas?.FocusElement(this, false);
-				return;
-			}
-
-			// Read first: the old box ends its wait as the focus leaves it. A box that took its key captures no more
-			(long? Deadline, bool EndedAtTimeLimit) state = was.Capturing ? was._box.CaptureTimeLimitState : (null, true);
-			this._quietFocus = true;
+			// The click that brings the focus to the old box can itself make the rows again (the box it left committed a text): its press goes
+			// on to this box, which it asks for a key
+			this.Canvas?.MovePress(was, this);
+			// Read first: the old box ends its capture as the focus leaves it
+			(long? Deadline, bool Idle) state = was._box.CaptureTimeLimitState;
 			this.Canvas?.FocusElement(this, false);
-			this._quietFocus = false;
 			this._box.RestoreCaptureTimeLimit(state);
 		}
-
-		// The box has the focus and was told so
-		private bool _toldFocus;
-
-		// The focus comes back from the "×", or from the row's old box: no capture starts
-		private bool _quietFocus;
 
 		internal override void JoinedCanvas(Canvas canvas)
 		{
@@ -519,17 +523,6 @@ namespace EveOPreview.View.Windowless
 			this._box.Font = EngineFonts.Get(FontRole.Body, scale, canvas?.Language ?? EngineFonts.CurrentLanguage);
 			// As large as the inside, so the wheel over the box is over the capture (HotkeyInputControl.IsRecordingWheel)
 			Element.PlaceAt(this._box, Rectangle.Inflate(device, -1, -1));
-		}
-
-		// The focus coming to the box (Tab, a click, the settings search) asks for a key and waits with the time limit, as WinForms' Tab did
-		// (HotkeyInputControl.StartCaptureTimeLimit: nothing while the box hasn't the focus)
-		public override void FocusChanged(bool focused)
-		{
-			this._toldFocus = focused;
-			if (focused && !this._quietFocus)
-			{
-				this._box.StartCaptureTimeLimit();
-			}
 		}
 
 		/// <summary>

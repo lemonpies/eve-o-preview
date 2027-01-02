@@ -468,7 +468,7 @@ namespace EveOPreview.View.Windowless.Pages
 				return;
 			}
 
-			// The question closing gave the focus back to a key box it was asked over, which started a capture with no time limit
+			// The question closing gave the focus back to a key box it was asked over: its capture stays over
 			this.Canvas.EndKeyCapture();
 		}
 

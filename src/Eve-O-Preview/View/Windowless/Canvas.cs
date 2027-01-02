@@ -476,7 +476,7 @@ namespace EveOPreview.View.Windowless
 		}
 
 		/// <summary>
-		/// A key the canvas acts on (the test seam; the key handlers call it): Tab and Shift+Tab move the focus, Space acts, Enter acts on a
+		/// A key the canvas acts on (the test seam; the key handlers call it): Tab and Shift+Tab move the focus (a capturing key box takes them), Space acts, Enter acts on a
 		/// focused button and is the accept otherwise, Esc ends a drag or is the cancel, the arrows, Home and End move within the focused choice,
 		/// list or slider. True when the key was used
 		/// </summary>
@@ -520,6 +520,12 @@ namespace EveOPreview.View.Windowless
 					if (this.TabStops.Count == 0)
 					{
 						return false;
+					}
+
+					// A key box that captures takes it as its key
+					if (this._focused is KeyBoxElement keyBox && keyBox.TakeTab(keyData))
+					{
+						return true;
 					}
 
 					// A key that moves the focus turns its mark on (coordinator, 2026-12-07, F4 and R1): Tab, Shift+Tab, and the arrows,

@@ -317,8 +317,8 @@ namespace EveOPreview.View
 				ProfilesPage.Row(SameAccountRow, language), ProfilesPage.Row(StealHotkeyRow, language), ProfilesPage.Row(CancelRow, language),
 				Windowless.IconName.MenuCharacters);
 			DialogResult answer = EngineMessages.Show(question, this.ModalWindowToOpenOver(null) ?? this);
-			// The question closing gave the focus back to the cell's hidden box, which started a capture again (HotkeyInputControl.OnGotFocus), or
-			// does so yet. The cell's key was taken, so its capture is over: the cell shows the answer's key
+			// The question closing gave the focus back to the cell's hidden box, or does so yet. The cell's key was taken, so its capture is
+			// over: the cell shows the answer's key
 			this.CharactersActing?.EndHotkeyCapture();
 			switch (answer)
 			{
