@@ -64,10 +64,10 @@ namespace EveOPreview.View.Windowless.Pages
 			this._keepStackedCheckBox = this.Find<CheckBoxElement>("ck#0");
 			this._minimizeInactiveCheckBox = this.Find<CheckBoxElement>("ck#1");
 			this._prewarmCheckBox = this.Find<CheckBoxElement>("ck.ind16#0");
-			this._lazyMinimizeCheckBox = this.Find<CheckBoxElement>("ck#2");
-			this._raiseActiveCheckBox = this.Find<CheckBoxElement>("ck#3");
-			this._raiseNextCheckBox = this.Find<CheckBoxElement>("ck.ind16#1");
-			this._raiseEveOCheckBox = this.Find<CheckBoxElement>("ck#4");
+			this._lazyMinimizeCheckBox = this.Find<CheckBoxElement>("ck.ind16#1");
+			this._raiseActiveCheckBox = this.Find<CheckBoxElement>("ck#2");
+			this._raiseNextCheckBox = this.Find<CheckBoxElement>("ck.ind16#2");
+			this._raiseEveOCheckBox = this.Find<CheckBoxElement>("ck#3");
 			this._minimizeAllHotkeyKeyBox = this.Find<KeyBoxElement>("keybox#0");
 			this._refreshAllHotkeyKeyBox = this.Find<KeyBoxElement>("keybox#1");
 			this._hideAllPreviewsHotkeyKeyBox = this.Find<KeyBoxElement>("keybox#2");
@@ -76,9 +76,9 @@ namespace EveOPreview.View.Windowless.Pages
 			this._refreshAllKeysButton = this.Find<ButtonElement>("btn:62281b0f62#1");
 			this._hideAllPreviewsKeysButton = this.Find<ButtonElement>("btn:62281b0f62#2");
 			this._toggleHotkeysKeysButton = this.Find<ButtonElement>("btn:62281b0f62#3");
-			this._contextualDisableCheckBox = this.Find<CheckBoxElement>("ck#5");
-			this._caretDisableCheckBox = this.Find<CheckBoxElement>("ck#6");
-			this._switchKeysWithHeldModifiersCheckBox = this.Find<CheckBoxElement>("ck#7");
+			this._contextualDisableCheckBox = this.Find<CheckBoxElement>("ck#4");
+			this._caretDisableCheckBox = this.Find<CheckBoxElement>("ck#5");
+			this._switchKeysWithHeldModifiersCheckBox = this.Find<CheckBoxElement>("ck#6");
 			this._loginScreensButton = this.Find<ButtonElement>("btn:210ef1765e");
 			this._keepStackedCheckBox.CheckedChanged += (sender, e) => this.Raise(() => this.KeepStackedChanged?.Invoke(this._keepStackedCheckBox.Checked));
 			this._minimizeInactiveCheckBox.CheckedChanged += (sender, e) => this.Raise(() => this.MinimizeInactiveChanged?.Invoke(this._minimizeInactiveCheckBox.Checked));
@@ -120,16 +120,16 @@ namespace EveOPreview.View.Windowless.Pages
 		/// <summary>ck.ind16#0 its value changed by the user.</summary>
 		internal Action<bool> PrewarmChanged { get; set; }
 
-		/// <summary>ck#2 its value changed by the user.</summary>
+		/// <summary>ck.ind16#1 its value changed by the user.</summary>
 		internal Action<bool> LazyMinimizeChanged { get; set; }
 
-		/// <summary>ck#3 its value changed by the user.</summary>
+		/// <summary>ck#2 its value changed by the user.</summary>
 		internal Action<bool> RaiseActiveChanged { get; set; }
 
-		/// <summary>ck.ind16#1 its value changed by the user.</summary>
+		/// <summary>ck.ind16#2 its value changed by the user.</summary>
 		internal Action<bool> RaiseNextChanged { get; set; }
 
-		/// <summary>ck#4 its value changed by the user.</summary>
+		/// <summary>ck#3 its value changed by the user.</summary>
 		internal Action<bool> RaiseEveOChanged { get; set; }
 
 		/// <summary>keybox#0 its value changed by the user.</summary>
@@ -156,13 +156,13 @@ namespace EveOPreview.View.Windowless.Pages
 		/// <summary>btn:62281b0f62#3 clicked.</summary>
 		internal Action ToggleHotkeysKeysClicked { get; set; }
 
-		/// <summary>ck#5 its value changed by the user.</summary>
+		/// <summary>ck#4 its value changed by the user.</summary>
 		internal Action<bool> ContextualDisableChanged { get; set; }
 
-		/// <summary>ck#6 its value changed by the user.</summary>
+		/// <summary>ck#5 its value changed by the user.</summary>
 		internal Action<bool> CaretDisableChanged { get; set; }
 
-		/// <summary>ck#7 its value changed by the user.</summary>
+		/// <summary>ck#6 its value changed by the user.</summary>
 		internal Action<bool> SwitchKeysWithHeldModifiersChanged { get; set; }
 
 		/// <summary>btn:210ef1765e clicked.</summary>
@@ -210,56 +210,56 @@ namespace EveOPreview.View.Windowless.Pages
 			set => this._prewarmCheckBox.Enabled = value;
 		}
 
-		/// <summary>The value of ck#2: set without raising LazyMinimizeChanged (a drawn view's typed state).</summary>
+		/// <summary>The value of ck.ind16#1: set without raising LazyMinimizeChanged (a drawn view's typed state).</summary>
 		internal bool LazyMinimizeValue
 		{
 			get => this._lazyMinimizeCheckBox.Checked;
 			set => this.Quietly(() => this._lazyMinimizeCheckBox.Checked = value);
 		}
 
-		/// <summary>Whether ck#2 is enabled (a drawn view's typed state).</summary>
+		/// <summary>Whether ck.ind16#1 is enabled (a drawn view's typed state).</summary>
 		internal bool LazyMinimizeEnabled
 		{
 			get => this._lazyMinimizeCheckBox.Enabled;
 			set => this._lazyMinimizeCheckBox.Enabled = value;
 		}
 
-		/// <summary>The value of ck#3: set without raising RaiseActiveChanged (a drawn view's typed state).</summary>
+		/// <summary>The value of ck#2: set without raising RaiseActiveChanged (a drawn view's typed state).</summary>
 		internal bool RaiseActiveValue
 		{
 			get => this._raiseActiveCheckBox.Checked;
 			set => this.Quietly(() => this._raiseActiveCheckBox.Checked = value);
 		}
 
-		/// <summary>Whether ck#3 is enabled (a drawn view's typed state).</summary>
+		/// <summary>Whether ck#2 is enabled (a drawn view's typed state).</summary>
 		internal bool RaiseActiveEnabled
 		{
 			get => this._raiseActiveCheckBox.Enabled;
 			set => this._raiseActiveCheckBox.Enabled = value;
 		}
 
-		/// <summary>The value of ck.ind16#1: set without raising RaiseNextChanged (a drawn view's typed state).</summary>
+		/// <summary>The value of ck.ind16#2: set without raising RaiseNextChanged (a drawn view's typed state).</summary>
 		internal bool RaiseNextValue
 		{
 			get => this._raiseNextCheckBox.Checked;
 			set => this.Quietly(() => this._raiseNextCheckBox.Checked = value);
 		}
 
-		/// <summary>Whether ck.ind16#1 is enabled (a drawn view's typed state).</summary>
+		/// <summary>Whether ck.ind16#2 is enabled (a drawn view's typed state).</summary>
 		internal bool RaiseNextEnabled
 		{
 			get => this._raiseNextCheckBox.Enabled;
 			set => this._raiseNextCheckBox.Enabled = value;
 		}
 
-		/// <summary>The value of ck#4: set without raising RaiseEveOChanged (a drawn view's typed state).</summary>
+		/// <summary>The value of ck#3: set without raising RaiseEveOChanged (a drawn view's typed state).</summary>
 		internal bool RaiseEveOValue
 		{
 			get => this._raiseEveOCheckBox.Checked;
 			set => this.Quietly(() => this._raiseEveOCheckBox.Checked = value);
 		}
 
-		/// <summary>Whether ck#4 is enabled (a drawn view's typed state).</summary>
+		/// <summary>Whether ck#3 is enabled (a drawn view's typed state).</summary>
 		internal bool RaiseEveOEnabled
 		{
 			get => this._raiseEveOCheckBox.Enabled;
@@ -350,42 +350,42 @@ namespace EveOPreview.View.Windowless.Pages
 			set => this._toggleHotkeysKeysButton.Enabled = value;
 		}
 
-		/// <summary>The value of ck#5: set without raising ContextualDisableChanged (a drawn view's typed state).</summary>
+		/// <summary>The value of ck#4: set without raising ContextualDisableChanged (a drawn view's typed state).</summary>
 		internal bool ContextualDisableValue
 		{
 			get => this._contextualDisableCheckBox.Checked;
 			set => this.Quietly(() => this._contextualDisableCheckBox.Checked = value);
 		}
 
-		/// <summary>Whether ck#5 is enabled (a drawn view's typed state).</summary>
+		/// <summary>Whether ck#4 is enabled (a drawn view's typed state).</summary>
 		internal bool ContextualDisableEnabled
 		{
 			get => this._contextualDisableCheckBox.Enabled;
 			set => this._contextualDisableCheckBox.Enabled = value;
 		}
 
-		/// <summary>The value of ck#6: set without raising CaretDisableChanged (a drawn view's typed state).</summary>
+		/// <summary>The value of ck#5: set without raising CaretDisableChanged (a drawn view's typed state).</summary>
 		internal bool CaretDisableValue
 		{
 			get => this._caretDisableCheckBox.Checked;
 			set => this.Quietly(() => this._caretDisableCheckBox.Checked = value);
 		}
 
-		/// <summary>Whether ck#6 is enabled (a drawn view's typed state).</summary>
+		/// <summary>Whether ck#5 is enabled (a drawn view's typed state).</summary>
 		internal bool CaretDisableEnabled
 		{
 			get => this._caretDisableCheckBox.Enabled;
 			set => this._caretDisableCheckBox.Enabled = value;
 		}
 
-		/// <summary>The value of ck#7: set without raising SwitchKeysWithHeldModifiersChanged (a drawn view's typed state).</summary>
+		/// <summary>The value of ck#6: set without raising SwitchKeysWithHeldModifiersChanged (a drawn view's typed state).</summary>
 		internal bool SwitchKeysWithHeldModifiersValue
 		{
 			get => this._switchKeysWithHeldModifiersCheckBox.Checked;
 			set => this.Quietly(() => this._switchKeysWithHeldModifiersCheckBox.Checked = value);
 		}
 
-		/// <summary>Whether ck#7 is enabled (a drawn view's typed state).</summary>
+		/// <summary>Whether ck#6 is enabled (a drawn view's typed state).</summary>
 		internal bool SwitchKeysWithHeldModifiersEnabled
 		{
 			get => this._switchKeysWithHeldModifiersCheckBox.Enabled;

@@ -439,7 +439,7 @@ namespace EveOPreview.Configuration.Import
 			return values;
 		}
 
-		// The player's own current app-settings file: "Import automatically" looks in %APPDATA%\EVE-O Preview, where EVE-O keeps it, and
+		// The player's own current app-settings file: "Import automatically" looks in %APPDATA%\EVE-BridgeView, where EVE-O keeps it, and
 		// its answers are the player's, not the imported configuration's. The same full path, compared as Windows compares paths (the
 		// full form, then the case ignored)
 		private static bool IsOwnAppSettingsFile(string path)

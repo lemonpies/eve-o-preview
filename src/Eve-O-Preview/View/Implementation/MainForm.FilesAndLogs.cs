@@ -14,7 +14,7 @@ using EveOPreview.View.Windowless.Pages;
 
 namespace EveOPreview.View
 {
-	// The Setup page's Eve-O-Preview files and logs window (07's 2a, SetupFilesAndLogsWindow) seen from the main window: the storage folders
+	// The Setup page's EVE-BridgeView files and logs window (07's 2a, SetupFilesAndLogsWindow) seen from the main window: the storage folders
 	// and debug mode as the presenter last gave them, kept here for the page's summary and for the window while it is open; the folder buttons,
 	// Delete the logs (asked first, 07's drawn delete question), Write a snapshot and Collect diagnostics (its question with the zip's files,
 	// then Windows' folder picker from the desktop, the zip, Explorer showing it). The window is made when its button is clicked and disposed
@@ -93,7 +93,7 @@ namespace EveOPreview.View
 			return window;
 		}
 
-		// The page's Eve-O-Preview files and logs… button was clicked (or the search chose a setting of the window): the window, modal over
+		// The page's EVE-BridgeView files and logs… button was clicked (or the search chose a setting of the window): the window, modal over
 		// the settings window until it is closed. focusElement: the element to focus, or null
 		internal void ShowFilesAndLogsWindow(string focusElement = null)
 		{

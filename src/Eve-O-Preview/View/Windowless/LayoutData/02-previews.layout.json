@@ -2,7 +2,7 @@
  "format": 1,
  "page": "02-previews",
  "source": "02-previews-redesign.html",
- "sha256": "b0f417a331cf1c028cc191a6bed2c2511e449df84d03efe2f5def611e64604de",
+ "sha256": "d1de9ab27679999715c45092911cc03e52d0e1a3c27083c57ec801a53c88ecc5",
  "edge": "Edge 159.0.0.0",
  "readings": ["D1", "D2", "D3"],
  "views": [
@@ -92,7 +92,7 @@
         "id": "title",
         "kind": "Label",
         "layout": "text",
-        "box": [33, 11.78, 79.11, 13.42],
+        "box": [33, 11.78, 84.5, 13.42],
         "pw": [0, 0.0, 0.0, 0.0],
         "ph": [0, 0.0, 0.0, 0.0],
         "row": ".top .title",
@@ -103,15 +103,15 @@
         },
         "text": {
          "key": null,
-         "src": "EVE-O-Preview",
-         "en": "EVE-O-Preview",
+         "src": "EVE-BridgeView",
+         "en": "EVE-BridgeView",
          "sample": false,
          "role": "BodyBold",
          "lineHeight": 13.42,
          "lines": [
-          [33, 9.78, 112.11, 25.78]
+          [33, 9.78, 117.5, 25.78]
          ],
-         "maxContent": 79.11,
+         "maxContent": 84.5,
          "ellipsis": false,
          "whiteSpace": "normal",
          "align": "start",
@@ -133,7 +133,7 @@
         "id": "sp",
         "kind": "Box",
         "layout": "leaf",
-        "box": [112.11, 18.5, 716.89, 0],
+        "box": [117.5, 18.5, 711.5, 0],
         "pw": [0.0, 0.0, 94.0, 0],
         "ph": [0.0, 0.0, 0.0, 0],
         "row": ".top .sp",
@@ -6838,7 +6838,7 @@
         "id": "title",
         "kind": "Label",
         "layout": "text",
-        "box": [33, 11.78, 79.11, 13.42],
+        "box": [33, 11.78, 84.5, 13.42],
         "pw": [0, 0.0, 0.0, 0.0],
         "ph": [0, 0.0, 0.0, 0.0],
         "row": ".top .title",
@@ -6849,15 +6849,15 @@
         },
         "text": {
          "key": null,
-         "src": "EVE-O-Preview",
-         "en": "EVE-O-Preview",
+         "src": "EVE-BridgeView",
+         "en": "EVE-BridgeView",
          "sample": false,
          "role": "BodyBold",
          "lineHeight": 13.42,
          "lines": [
-          [33, 9.78, 112.11, 25.78]
+          [33, 9.78, 117.5, 25.78]
          ],
-         "maxContent": 79.11,
+         "maxContent": 84.5,
          "ellipsis": false,
          "whiteSpace": "normal",
          "align": "start",
@@ -6879,7 +6879,7 @@
         "id": "sp",
         "kind": "Box",
         "layout": "leaf",
-        "box": [112.11, 18.5, 716.89, 0],
+        "box": [117.5, 18.5, 711.5, 0],
         "pw": [0.0, 0.0, 94.0, 0],
         "ph": [0.0, 0.0, 0.0, 0],
         "row": ".top .sp",
@@ -16626,8 +16626,8 @@
         "growth": "down"
        },
        {
-        "name": "dlg-note:55247350b2",
-        "id": "dlg-note:55247350b2",
+        "name": "dlg-note:1f6003bfa3",
+        "id": "dlg-note:1f6003bfa3",
         "kind": "Label",
         "layout": "text",
         "box": [13, 189.94, 342, 27.72],
@@ -16639,17 +16639,17 @@
          "text": "PreviewsFrowDlgNoteText"
         },
         "text": {
-         "key": "55247350b2",
-         "src": "Restart EVE-O-Preview after changing the refresh period or the Wine compatibility mode.",
-         "en": "Restart EVE-O-Preview after changing the refresh period or the Wine compatibility mode.",
+         "key": "1f6003bfa3",
+         "src": "Restart EVE-BridgeView after changing the refresh period or the Wine compatibility mode.",
+         "en": "Restart EVE-BridgeView after changing the refresh period or the Wine compatibility mode.",
          "sample": false,
          "role": "Small",
          "lineHeight": 13.87,
          "lines": [
-          [13, 188.94, 335.48, 203.94],
+          [13, 188.94, 339.98, 203.94],
           [13, 202.8, 106.63, 217.8]
          ],
-         "maxContent": 419.03,
+         "maxContent": 423.52,
          "ellipsis": false,
          "whiteSpace": "normal",
          "align": "start",
@@ -16661,7 +16661,7 @@
           "weight": 400,
           "family": "Segoe UI"
          },
-         "locale": "Windowless.t.55247350b2",
+         "locale": "Windowless.t.1f6003bfa3",
          "anchor": "left"
         },
         "growth": "down"
@@ -18319,7 +18319,7 @@
         "id": "title",
         "kind": "Label",
         "layout": "text",
-        "box": [33, 11.78, 79.11, 13.42],
+        "box": [33, 11.78, 84.5, 13.42],
         "pw": [0, 0.0, 0.0, 0.0],
         "ph": [0, 0.0, 0.0, 0.0],
         "row": ".top .title",
@@ -18330,15 +18330,15 @@
         },
         "text": {
          "key": null,
-         "src": "EVE-O-Preview",
-         "en": "EVE-O-Preview",
+         "src": "EVE-BridgeView",
+         "en": "EVE-BridgeView",
          "sample": false,
          "role": "BodyBold",
          "lineHeight": 13.42,
          "lines": [
-          [33, 9.78, 112.11, 25.78]
+          [33, 9.78, 117.5, 25.78]
          ],
-         "maxContent": 79.11,
+         "maxContent": 84.5,
          "ellipsis": false,
          "whiteSpace": "normal",
          "align": "start",
@@ -18360,7 +18360,7 @@
         "id": "sp",
         "kind": "Box",
         "layout": "leaf",
-        "box": [112.11, 18.5, 1066.89, 0],
+        "box": [117.5, 18.5, 1061.5, 0],
         "pw": [0.0, 0.0, 94.0, 0],
         "ph": [0.0, 0.0, 0.0, 0],
         "row": ".top .sp",
@@ -28851,7 +28851,7 @@
         "id": "title",
         "kind": "Label",
         "layout": "text",
-        "box": [33, 11.78, 79.11, 13.42],
+        "box": [33, 11.78, 84.5, 13.42],
         "pw": [0, 0.0, 0.0, 0.0],
         "ph": [0, 0.0, 0.0, 0.0],
         "row": ".top .title",
@@ -28862,15 +28862,15 @@
         },
         "text": {
          "key": null,
-         "src": "EVE-O-Preview",
-         "en": "EVE-O-Preview",
+         "src": "EVE-BridgeView",
+         "en": "EVE-BridgeView",
          "sample": false,
          "role": "BodyBold",
          "lineHeight": 13.42,
          "lines": [
-          [33, 9.78, 112.11, 25.78]
+          [33, 9.78, 117.5, 25.78]
          ],
-         "maxContent": 79.11,
+         "maxContent": 84.5,
          "ellipsis": false,
          "whiteSpace": "normal",
          "align": "start",
@@ -28892,7 +28892,7 @@
         "id": "sp",
         "kind": "Box",
         "layout": "leaf",
-        "box": [112.11, 18.5, 1066.89, 0],
+        "box": [117.5, 18.5, 1061.5, 0],
         "pw": [0.0, 0.0, 94.0, 0],
         "ph": [0.0, 0.0, 0.0, 0],
         "row": ".top .sp",
@@ -41839,16 +41839,16 @@
    "locale": "Windowless.t.1c9c5631b7"
   },
   {
-   "key": "568444235c",
-   "locale": "Windowless.t.568444235c"
+   "key": "ea23efcf5d",
+   "locale": "Windowless.t.ea23efcf5d"
   },
   {
    "key": "f66a59e971",
    "locale": "Windowless.t.f66a59e971"
   },
   {
-   "key": "52703cd226",
-   "locale": "Windowless.t.52703cd226"
+   "key": "452e442a52",
+   "locale": "Windowless.t.452e442a52"
   },
   {
    "key": "4135697a4b",
@@ -41859,8 +41859,8 @@
    "locale": "Windowless.t.1b73455e9f"
   },
   {
-   "key": "a672dc0595",
-   "locale": "Windowless.t.a672dc0595"
+   "key": "355a8d3f91",
+   "locale": "Windowless.t.355a8d3f91"
   },
   {
    "key": "251d73fe80",

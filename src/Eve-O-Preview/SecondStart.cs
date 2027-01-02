@@ -12,7 +12,7 @@ namespace EveOPreview
 		// Bring the running copy to the front and end, without a word: what a second start always did (the --show switch, or nobody to ask)
 		ShowQuietly,
 
-		// Say that EVE-O Preview is already running, which version and in which folder, and let the player choose
+		// Say that EVE-BridgeView is already running, which version and in which folder, and let the player choose
 		AskWithVersion,
 
 		// The same for a running copy that did not tell its version (an older one, or one run as administrator)
@@ -49,7 +49,7 @@ namespace EveOPreview
 		public const string ShowSwitch = "--show";
 
 		// The name of the product in a window's title: a name, the same in every language
-		internal const string ProductName = "EVE-O Preview";
+		internal const string ProductName = "EVE-BridgeView";
 
 		internal const string KeyAlreadyRunning = "MainForm.SecondStart.AlreadyRunning";
 		internal const string KeyAnotherCopyRunning = "MainForm.SecondStart.AnotherCopyRunning";
@@ -60,11 +60,11 @@ namespace EveOPreview
 		internal const string KeyCloseButton = "MainForm.DialogCloseButton";
 
 		// The English texts: what shows when the locale file has none
-		internal const string EnglishAlreadyRunning = "EVE-O-Preview is already running";
-		internal const string EnglishAnotherCopyRunning = "Another copy of EVE-O-Preview is already running";
+		internal const string EnglishAlreadyRunning = "EVE-BridgeView is already running";
+		internal const string EnglishAnotherCopyRunning = "Another copy of EVE-BridgeView is already running";
 		internal const string EnglishRunningIn = "{0} in {1}";
 		internal const string EnglishShowButton = "Show it";
-		internal const string EnglishNotShown = "EVE-O-Preview did not come to the front. It may be running as administrator: open it from its icon in the system tray.";
+		internal const string EnglishNotShown = "EVE-BridgeView did not come to the front. It may be running as administrator: open it from its icon in the system tray.";
 		internal const string EnglishCloseButton = "Close";
 
 		// Whether the command line has the --show switch (any case, like --userappdata)

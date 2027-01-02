@@ -30,8 +30,8 @@ namespace EveOPreview.Configuration.Import
 			// A text stands this far in from the edges its place touches unless the player moved it
 			private const int DefaultTextInset = 5;
 
-			private const string GameLogDetail = "game-log features are set up in EVE-O Preview itself";
-			private const string NoEquivalentDetail = "has no equivalent in EVE-O Preview";
+			private const string GameLogDetail = "game-log features are set up in EVE-BridgeView itself";
+			private const string NoEquivalentDetail = "has no equivalent in EVE-BridgeView";
 
 			// What it takes from the chat and game logs, its log folders included: only the section is named, nothing in it is read
 			private static readonly HashSet<string> GameLogPaths = new HashSet<string>(StringComparer.Ordinal)

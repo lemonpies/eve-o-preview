@@ -36,13 +36,13 @@ namespace EveOPreview.View.Windowless.Pages
 			/// <summary>CheckBox in page</summary>
 			internal const string CkInd160 = "ck.ind16#0";
 			/// <summary>CheckBox in page</summary>
-			internal const string Ck2 = "ck#2";
-			/// <summary>CheckBox in page</summary>
-			internal const string Ck3 = "ck#3";
-			/// <summary>CheckBox in page</summary>
 			internal const string CkInd161 = "ck.ind16#1";
 			/// <summary>CheckBox in page</summary>
-			internal const string Ck4 = "ck#4";
+			internal const string Ck2 = "ck#2";
+			/// <summary>CheckBox in page</summary>
+			internal const string CkInd162 = "ck.ind16#2";
+			/// <summary>CheckBox in page</summary>
+			internal const string Ck3 = "ck#3";
 			/// <summary>ListRow in page</summary>
 			internal const string HkRow0 = "hk-row#0";
 			/// <summary>KeyBox in page</summary>
@@ -68,11 +68,11 @@ namespace EveOPreview.View.Windowless.Pages
 			/// <summary>Button in page</summary>
 			internal const string BtnKeys3 = "btn:62281b0f62#3";
 			/// <summary>CheckBox in page</summary>
+			internal const string Ck4 = "ck#4";
+			/// <summary>CheckBox in page</summary>
 			internal const string Ck5 = "ck#5";
 			/// <summary>CheckBox in page</summary>
 			internal const string Ck6 = "ck#6";
-			/// <summary>CheckBox in page</summary>
-			internal const string Ck7 = "ck#7";
 			/// <summary>Button in page</summary>
 			internal const string BtnCharacterSelectionScreen = "btn:210ef1765e";
 			/// <summary>Button in dialog-character-selection-screen</summary>

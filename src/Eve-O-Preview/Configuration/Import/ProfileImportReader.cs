@@ -170,10 +170,10 @@ namespace EveOPreview.Configuration.Import
 			return (config.CycleGroups ?? new List<CycleGroupConfiguration>()).Where(group => group != null).ToList();
 		}
 
-		// An EVE-O Preview configuration, or a folder holding one: EVE-X, EVE MultiPreview, EVE-APM and EVE-O Plus keep no such file
+		// An EVE-BridgeView or EVE-O Preview configuration, or a folder holding one: EVE-X, EVE MultiPreview, EVE-APM and EVE-O Plus keep no such file
 		private static bool IsEveOPreviewImport(ProfileImportReport report)
 		{
-			bool IsEveO(string dialect) => dialect == ProfileImportDialect.EveO || dialect == ProfileImportDialect.OlderEveO;
+			bool IsEveO(string dialect) => dialect == ProfileImportDialect.EveO || dialect == ProfileImportDialect.EveBridgeView || dialect == ProfileImportDialect.OlderEveO;
 			return IsEveO(report.Dialect) || report.AvailableProfiles.Any(p => IsEveO(report.GetReportForProfile(p).Dialect));
 		}
 
@@ -259,6 +259,12 @@ namespace EveOPreview.Configuration.Import
 				return ReadEveMaj(root, sourcePath).WithBrokenSettings(brokenSettings);
 			}
 
+			// The program's own file, by the name it had when it last saved it. Read here: step 1 takes the stamp out
+			if (dialect == ProfileImportDialect.EveO && AppVersionStamp.IsBridgeView(AppVersionStamp.Of(root)))
+			{
+				dialect = ProfileImportDialect.EveBridgeView;
+			}
+
 			List<ProfileImportEntry> kept = new List<ProfileImportEntry>();
 			List<ProfileImportEntry> changed = new List<ProfileImportEntry>();
 			List<ProfileImportEntry> dropped = new List<ProfileImportEntry>();
@@ -339,7 +345,7 @@ namespace EveOPreview.Configuration.Import
 
 				if (ProfileImportSections.IsRetiredKey(prop.Name))
 				{
-					dropped.Add(new ProfileImportEntry(ProfileImportSection.Behaviour, prop.Name, ImportEntryKind.Dropped, prop.Value?.ToString(Formatting.None), null, "retired", "key is retired in EVE-O Preview"));
+					dropped.Add(new ProfileImportEntry(ProfileImportSection.Behaviour, prop.Name, ImportEntryKind.Dropped, prop.Value?.ToString(Formatting.None), null, "retired", "key is retired in EVE-BridgeView"));
 					prop.Remove();
 					continue;
 				}

@@ -148,6 +148,15 @@ namespace EveOPreview.View.Windowless
 		// The button of the press under way: another button pressed or released meanwhile neither replaces it nor ends it, a drag included
 		private MouseButtons _pressedButton;
 
+		/// <summary>The press under way on an element goes on to the one that stands for it now (a table row made again: KeyBoxElement.TakeFocusFrom).</summary>
+		internal void MovePress(Element was, Element now)
+		{
+			if (ReferenceEquals(this._pressed, was))
+			{
+				this._pressed = now;
+			}
+		}
+
 		/// <summary>Shift and Ctrl as they were held at the last press: a click acts by them (a row of a list that lets several be selected).</summary>
 		internal Keys PressModifiers { get; private set; }
 

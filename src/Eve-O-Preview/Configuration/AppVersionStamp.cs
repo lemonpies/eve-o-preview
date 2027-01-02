@@ -25,6 +25,9 @@ namespace EveOPreview.Configuration
 		// The first public release; a config stamped lower than this is never taken over without the user's say
 		public const int FirstPublicMajor = 9;
 
+		// The first release under the name EVE-BridgeView; the program was EVE-O-Preview up to 9.0.0
+		private static readonly Version FirstBridgeView = new Version(9, 0, 1);
+
 		// For tests, which run in an assembly whose version is not EVE-O's: null uses the assembly's own version
 		internal static string CurrentOverride { get; set; }
 
@@ -34,6 +37,12 @@ namespace EveOPreview.Configuration
 		public static bool IsFirstPublicOrNewer(string stamp)
 		{
 			return Version.TryParse(stamp, out Version version) && (version.Major >= AppVersionStamp.FirstPublicMajor);
+		}
+
+		// True for a stamp EVE-BridgeView wrote; false for none, text that is no version, or one of EVE-O-Preview
+		public static bool IsBridgeView(string stamp)
+		{
+			return Version.TryParse(stamp, out Version version) && (version >= AppVersionStamp.FirstBridgeView);
 		}
 
 		// The stamp of a profile file's text: null when it has none, is not JSON, or its top level is not an object
@@ -46,14 +55,20 @@ namespace EveOPreview.Configuration
 
 			try
 			{
-				JToken stamp = (JToken.Parse(json) as JObject)?[KeyName];
-				return (stamp?.Type == JTokenType.String) ? (string)stamp : null;
+				return AppVersionStamp.Of(JToken.Parse(json) as JObject);
 			}
 			// Text that is not JSON (a hand-edited or damaged file) has no stamp: it counts as older than 9
 			catch (Newtonsoft.Json.JsonException)
 			{
 				return null;
 			}
+		}
+
+		// The stamp of a profile file already read: null when it has none, or one that is not text
+		internal static string Of(JObject root)
+		{
+			JToken stamp = root?[KeyName];
+			return (stamp?.Type == JTokenType.String) ? (string)stamp : null;
 		}
 	}
 }

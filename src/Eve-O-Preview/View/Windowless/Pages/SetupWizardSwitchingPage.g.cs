@@ -19,11 +19,11 @@ namespace EveOPreview.View.Windowless.Pages
 
 		private readonly CheckBoxElement _prewarmCheckBox;
 
+		private readonly CheckBoxElement _lazyMinimizeCheckBox;
+
 		private readonly RadioElement _keepOpenRadio;
 
 		private readonly CheckBoxElement _keepStackedCheckBox;
-
-		private readonly CheckBoxElement _lazyMinimizeCheckBox;
 
 		private readonly CheckBoxElement _raiseActiveCheckBox;
 
@@ -63,12 +63,12 @@ namespace EveOPreview.View.Windowless.Pages
 			this.Built = PageFromData.Build(canvas, view, this._texts);
 			this._minimizeRadio = this.Find<RadioElement>("rad");
 			this._prewarmCheckBox = this.Find<CheckBoxElement>("ck.ind16#0");
+			this._lazyMinimizeCheckBox = this.Find<CheckBoxElement>("ck.ind16#1");
 			this._keepOpenRadio = this.Find<RadioElement>("rad@d4dc6b9641");
 			this._keepStackedCheckBox = this.Find<CheckBoxElement>("ck#0");
-			this._lazyMinimizeCheckBox = this.Find<CheckBoxElement>("ck#1");
-			this._raiseActiveCheckBox = this.Find<CheckBoxElement>("ck#2");
-			this._raiseNextCheckBox = this.Find<CheckBoxElement>("ck.ind16#1");
-			this._raiseEveOCheckBox = this.Find<CheckBoxElement>("ck#3");
+			this._raiseActiveCheckBox = this.Find<CheckBoxElement>("ck#1");
+			this._raiseNextCheckBox = this.Find<CheckBoxElement>("ck.ind16#2");
+			this._raiseEveOCheckBox = this.Find<CheckBoxElement>("ck#2");
 			this._minimizeAllHotkeyKeyBox = this.Find<KeyBoxElement>("keybox#0");
 			this._refreshAllHotkeyKeyBox = this.Find<KeyBoxElement>("keybox#1");
 			this._hideAllPreviewsHotkeyKeyBox = this.Find<KeyBoxElement>("keybox#2");
@@ -77,14 +77,14 @@ namespace EveOPreview.View.Windowless.Pages
 			this._refreshAllKeysButton = this.Find<ButtonElement>("btn:62281b0f62#1");
 			this._hideAllPreviewsKeysButton = this.Find<ButtonElement>("btn:62281b0f62#2");
 			this._toggleHotkeysKeysButton = this.Find<ButtonElement>("btn:62281b0f62#3");
-			this._contextualDisableCheckBox = this.Find<CheckBoxElement>("ck#4");
-			this._caretDisableCheckBox = this.Find<CheckBoxElement>("ck#5");
-			this._switchKeysWithHeldModifiersCheckBox = this.Find<CheckBoxElement>("ck#6");
+			this._contextualDisableCheckBox = this.Find<CheckBoxElement>("ck#3");
+			this._caretDisableCheckBox = this.Find<CheckBoxElement>("ck#4");
+			this._switchKeysWithHeldModifiersCheckBox = this.Find<CheckBoxElement>("ck#5");
 			this._minimizeRadio.SelectedChanged += (sender, e) => this.Raise(() => this.MinimizeChosen?.Invoke(this._minimizeRadio.Selected));
 			this._prewarmCheckBox.CheckedChanged += (sender, e) => this.Raise(() => this.PrewarmChanged?.Invoke(this._prewarmCheckBox.Checked));
+			this._lazyMinimizeCheckBox.CheckedChanged += (sender, e) => this.Raise(() => this.LazyMinimizeChanged?.Invoke(this._lazyMinimizeCheckBox.Checked));
 			this._keepOpenRadio.SelectedChanged += (sender, e) => this.Raise(() => this.KeepOpenChosen?.Invoke(this._keepOpenRadio.Selected));
 			this._keepStackedCheckBox.CheckedChanged += (sender, e) => this.Raise(() => this.KeepStackedChanged?.Invoke(this._keepStackedCheckBox.Checked));
-			this._lazyMinimizeCheckBox.CheckedChanged += (sender, e) => this.Raise(() => this.LazyMinimizeChanged?.Invoke(this._lazyMinimizeCheckBox.Checked));
 			this._raiseActiveCheckBox.CheckedChanged += (sender, e) => this.Raise(() => this.RaiseActiveChanged?.Invoke(this._raiseActiveCheckBox.Checked));
 			this._raiseNextCheckBox.CheckedChanged += (sender, e) => this.Raise(() => this.RaiseNextChanged?.Invoke(this._raiseNextCheckBox.Checked));
 			this._raiseEveOCheckBox.CheckedChanged += (sender, e) => this.Raise(() => this.RaiseEveOChanged?.Invoke(this._raiseEveOCheckBox.Checked));
@@ -117,6 +117,9 @@ namespace EveOPreview.View.Windowless.Pages
 		/// <summary>ck.ind16#0 its value changed by the user.</summary>
 		internal Action<bool> PrewarmChanged { get; set; }
 
+		/// <summary>ck.ind16#1 its value changed by the user.</summary>
+		internal Action<bool> LazyMinimizeChanged { get; set; }
+
 		/// <summary>rad@d4dc6b9641 its value changed by the user.</summary>
 		internal Action<bool> KeepOpenChosen { get; set; }
 
@@ -124,15 +127,12 @@ namespace EveOPreview.View.Windowless.Pages
 		internal Action<bool> KeepStackedChanged { get; set; }
 
 		/// <summary>ck#1 its value changed by the user.</summary>
-		internal Action<bool> LazyMinimizeChanged { get; set; }
-
-		/// <summary>ck#2 its value changed by the user.</summary>
 		internal Action<bool> RaiseActiveChanged { get; set; }
 
-		/// <summary>ck.ind16#1 its value changed by the user.</summary>
+		/// <summary>ck.ind16#2 its value changed by the user.</summary>
 		internal Action<bool> RaiseNextChanged { get; set; }
 
-		/// <summary>ck#3 its value changed by the user.</summary>
+		/// <summary>ck#2 its value changed by the user.</summary>
 		internal Action<bool> RaiseEveOChanged { get; set; }
 
 		/// <summary>keybox#0 its value changed by the user.</summary>
@@ -159,13 +159,13 @@ namespace EveOPreview.View.Windowless.Pages
 		/// <summary>btn:62281b0f62#3 clicked.</summary>
 		internal Action ToggleHotkeysKeysClicked { get; set; }
 
-		/// <summary>ck#4 its value changed by the user.</summary>
+		/// <summary>ck#3 its value changed by the user.</summary>
 		internal Action<bool> ContextualDisableChanged { get; set; }
 
-		/// <summary>ck#5 its value changed by the user.</summary>
+		/// <summary>ck#4 its value changed by the user.</summary>
 		internal Action<bool> CaretDisableChanged { get; set; }
 
-		/// <summary>ck#6 its value changed by the user.</summary>
+		/// <summary>ck#5 its value changed by the user.</summary>
 		internal Action<bool> SwitchKeysWithHeldModifiersChanged { get; set; }
 
 		/// <summary>Builds the page view (or another view of the record: a stand-in) on a canvas, in the canvas's language.</summary>

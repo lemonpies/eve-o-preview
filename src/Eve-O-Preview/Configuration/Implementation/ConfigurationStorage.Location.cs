@@ -74,32 +74,37 @@ namespace EveOPreview.Configuration.Implementation
 		///    to it once, without moving or deleting anything in the exe folder.
 		/// 3. Otherwise (a new install): AppData, the default. Nothing is created next to the exe. If the AppData folder
 		///    cannot be written but the exe folder can, the exe folder is used so settings are not lost.
+		/// Before AppData is used, the folder of the name EVE-O had up to 9.0.0 is copied to the new one (BringInLegacyFolder).
 		/// Profiles in both places: next to the exe wins (what an EVE-O without this default did).
 		/// </summary>
 		public static bool DecideUseAppdata(bool userAppdataRequested, string exeDirectory = null, string appDataProfilesDirectory = null)
 		{
-			bool useAppdata = DecideUseAppdataCore(userAppdataRequested, exeDirectory, appDataProfilesDirectory);
+			string appDataProfilesDir = appDataProfilesDirectory ?? Path.Combine(GetAppDataDirectory(), CONFIG_FOLDER_NAME, PROFILES_FOLDER_NAME);
+			bool useAppdata = DecideUseAppdataCore(userAppdataRequested, exeDirectory, appDataProfilesDir);
+			BringInLegacyAppSettings(Path.GetDirectoryName(Path.GetFullPath(appDataProfilesDir)), true);
+
 			// The folders that failed their check, and a copy that stopped, have their own rows above this one
 			LogRow("note", $"storage location: {StorageSource} ({(useAppdata ? "the profiles are in AppData" : "the profiles are in the Profiles folder next to the exe")})");
 			return useAppdata;
 		}
 
-		private static bool DecideUseAppdataCore(bool userAppdataRequested, string exeDirectory, string appDataProfilesDirectory)
+		private static bool DecideUseAppdataCore(bool userAppdataRequested, string exeDirectory, string appDataProfilesDir)
 		{
 			if (userAppdataRequested)
 			{
+				BringInLegacyFolder(appDataProfilesDir);
 				StorageSource = StorageLocationSource.UserAppdata;
 				return true;
 			}
 
 			string baseDir = exeDirectory ?? GetExeDirectory();
 			string exeProfilesDir = Path.Combine(baseDir, PROFILES_FOLDER_NAME);
-			string appDataProfilesDir = appDataProfilesDirectory ?? Path.Combine(GetAppDataDirectory(), CONFIG_FOLDER_NAME, PROFILES_FOLDER_NAME);
 
 			// Nothing is tried or looked for in a package's folder: Windows lets no program write there, so it holds no profiles, and the
 			// wizard's Step 7 shows its portable box greyed as for any other exe folder that can't be written
 			if (IsPackageFolder(baseDir))
 			{
+				BringInLegacyFolder(appDataProfilesDir);
 				StorageSource = StorageLocationSource.AutomaticAppDataFallback;
 				return true;
 			}
@@ -110,6 +115,7 @@ namespace EveOPreview.Configuration.Implementation
 				// EVE-O-Preview.appdata next to the exe opts into AppData profiles instead.
 				if (IsAppDataRequestedOnLinux(baseDir))
 				{
+					BringInLegacyFolder(appDataProfilesDir);
 					if (IsFolderUsable(appDataProfilesDir))
 					{
 						StorageSource = StorageLocationSource.DefaultAppData;
@@ -125,7 +131,7 @@ namespace EveOPreview.Configuration.Implementation
 						return false;
 					}
 
-					CopyExeProfilesToAppData(exeProfilesDir, appDataProfilesDir);
+					FillAppDataFallback(exeProfilesDir, appDataProfilesDir);
 					StorageSource = StorageLocationSource.AutomaticAppDataFallback;
 					return true;
 				}
@@ -134,6 +140,7 @@ namespace EveOPreview.Configuration.Implementation
 			{
 				if (!IsPortable(baseDir))
 				{
+					BringInLegacyFolder(appDataProfilesDir);
 					if (IsFolderUsable(appDataProfilesDir))
 					{
 						StorageSource = StorageLocationSource.DefaultAppData;
@@ -149,7 +156,7 @@ namespace EveOPreview.Configuration.Implementation
 				return false;
 			}
 
-			CopyExeProfilesToAppData(exeProfilesDir, appDataProfilesDir);
+			FillAppDataFallback(exeProfilesDir, appDataProfilesDir);
 			StorageSource = StorageLocationSource.AutomaticAppDataFallback;
 			return true;
 		}
@@ -226,7 +233,7 @@ namespace EveOPreview.Configuration.Implementation
 			bool markerExisted = File.Exists(markerPath);
 			try
 			{
-				File.WriteAllText(markerPath, "EVE-O Preview keeps its profiles in the Profiles folder next to this file.");
+				File.WriteAllText(markerPath, "EVE-BridgeView keeps its profiles in the Profiles folder next to this file.");
 			}
 			// The exe folder refused the marker: the opt-out is not made, and the caller says so
 			catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException || ex is SecurityException)
@@ -479,9 +486,33 @@ namespace EveOPreview.Configuration.Implementation
 			}
 		}
 
-		// Written in the AppData Profiles folder once the fallback copy of the exe's profiles finished. Not a *.json name, so it
+		// Written in the AppData Profiles folder once the fallback copy of the exe's profiles finished, or is not to be made
+		// (FillAppDataFallback). Not a *.json name, so it
 		// never counts as a profile, and CopyProfileFiles never copies it
 		internal const string FALLBACK_COPY_DONE_NAME = "EVE-O-Preview.fallback-copy-done";
+
+		// The exe folder can't be used, so AppData is: first the profiles of the folder's old name, then those next to the exe. Old
+		// profiles that are there and could not be copied (one is locked) are newer than the ones next to the exe, which an EVE-O that
+		// can't write there has not changed since: those are then not copied, at this start or a later one, and the first start offers the old ones
+		private static void FillAppDataFallback(string exeProfilesDir, string appDataProfilesDir)
+		{
+			if (BringInLegacyFolder(appDataProfilesDir))
+			{
+				CopyExeProfilesToAppData(exeProfilesDir, appDataProfilesDir);
+				return;
+			}
+
+			try
+			{
+				Directory.CreateDirectory(appDataProfilesDir);
+				File.WriteAllText(Path.Combine(appDataProfilesDir, FALLBACK_COPY_DONE_NAME), string.Empty);
+			}
+			// AppData can't be written either: there is nothing a later start could copy to
+			catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException || ex is SecurityException)
+			{
+				LogRow("error", $"the AppData profiles folder {appDataProfilesDir} could not be made: {ex.GetType().Name}: {ex.Message}");
+			}
+		}
 
 		// Fallback to AppData: copy the profiles next to the exe until a copy finished. A copy cut short (a file locked by a
 		// scanner) is completed at a later start: CopyProfileFiles never overwrites, so the files already there stay as they are

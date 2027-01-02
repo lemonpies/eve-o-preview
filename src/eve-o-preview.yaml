@@ -1,7 +1,7 @@
 game_slug: eve-online
-slug: eve-o-preview
-name: EVE-O-Preview
-version: 9.0.0
+slug: eve-bridgeview
+name: EVE-BridgeView
+version: 9.0.1
 runner: linux
 script:
   files:
@@ -9,7 +9,7 @@ script:
   # Release-<version>-Linux.zip.
   # It must be the Linux zip: that build is self-contained, so no .NET runtime is installed in the prefix.
   - eveo:
-      url: https://github.com/lemonpies/eve-o-preview/releases/download/v9.0.0/Release-9.0.0-Linux.zip
+      url: https://github.com/lemonpies/eve-bridgeview/releases/download/v9.0.1/Release-9.0.1-Linux.zip
       filename: EVEOPreview-Linux.zip
   # A Wine for a folder that has none of its own, so this script needs no other installer to have run first
   - wine: https://github.com/Kron4ek/Wine-Builds/releases/download/10.0/wine-10.0-staging-amd64.tar.xz
@@ -39,11 +39,11 @@ script:
           WINE="./runner-wine/bin/wine"
           [ -x "$WINE" ] || WINE="./eveo-wine/bin/wine"
 
-          "$WINE" "./EVEOPreview/EVE-O-Preview.exe"
+          "$WINE" "./EVEOPreview/EVE-BridgeView.exe"
     - chmodx: $GAMEDIR/eveolaunch.sh
     - execute:
         disable_runtime: true
-        description: Preparing the Wine prefix and checking the EVE-O Preview install
+        description: Preparing the Wine prefix and checking the EVE-BridgeView install
         command: |
           # $GAMEDIR, not $(pwd): the step must not depend on where Lutris runs it from
           export WINE="$GAMEDIR/runner-wine/bin/wine"
@@ -61,8 +61,8 @@ script:
             exit 1
           fi
 
-          if [ ! -f "$GAMEDIR/EVEOPreview/EVE-O-Preview.exe" ]; then
-            echo "Install failed: EVEOPreview/EVE-O-Preview.exe was not extracted from the zip." >&2
+          if [ ! -f "$GAMEDIR/EVEOPreview/EVE-BridgeView.exe" ]; then
+            echo "Install failed: EVEOPreview/EVE-BridgeView.exe was not extracted from the zip." >&2
             exit 1
           fi
           if [ ! -s "$GAMEDIR/eveolaunch.sh" ]; then

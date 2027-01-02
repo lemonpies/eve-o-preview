@@ -99,7 +99,7 @@ namespace EveOPreview.Configuration.Import
 					foreach (KeyValuePair<string, string> extra in own.Skip(1))
 					{
 						this._dropped.Add(new ProfileImportEntry(section, $"{character.Path}[{extra.Value}]", ImportEntryKind.Dropped, extra.Key, null, "extra key",
-							"extra key dropped: EVE-O supports one hotkey per client"));
+							"extra key dropped: EVE-BridgeView supports one hotkey per client"));
 					}
 				}
 			}

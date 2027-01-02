@@ -25,9 +25,8 @@ namespace EveOPreview.View.Windowless
 		internal bool TestWindowFocused { get; set; }
 
 		/// <summary>
-		/// The capture of the key box that has the focus is over (KeyBoxElement.EndCapture): called after a dialog over the page closed. The
-		/// window gives the focus back to the box's hidden control, which starts a capture nobody asked for, with no time limit, or does so
-		/// yet (HotkeyInputControl.OnGotFocus)
+		/// The capture of the key box that has the focus is over (KeyBoxElement.EndCapture): called after a dialog over the page closed, which
+		/// gives the focus back to the box's hidden control
 		/// </summary>
 		internal void EndKeyCapture()
 		{

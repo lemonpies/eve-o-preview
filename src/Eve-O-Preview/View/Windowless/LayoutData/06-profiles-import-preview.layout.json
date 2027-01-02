@@ -2,7 +2,7 @@
  "format": 1,
  "page": "06-profiles-import-preview",
  "source": "06-profiles-import-preview.html",
- "sha256": "ff2357c2e490c7e8a3507c523fa68e87254f20cc857100ec25d4202746d94d4b",
+ "sha256": "4442748d290f9d698b38d436a2a679a04c9acb94066e10484230c8642875e4b0",
  "edge": "Edge 159.0.0.0",
  "readings": ["D1", "D2", "D3"],
  "views": [
@@ -1980,8 +1980,8 @@
                 "cls": "alt",
                 "children": [
                  {
-                  "name": "td:226710929e",
-                  "id": "td:226710929e",
+                  "name": "td:71d5fc4c17",
+                  "id": "td:71d5fc4c17",
                   "kind": "Label",
                   "layout": "text",
                   "box": [10, 381.5, 274, 26],
@@ -1997,16 +1997,16 @@
                    "text": "Text"
                   },
                   "text": {
-                   "key": "226710929e",
-                   "src": "Use lazy minimize",
-                   "en": "Use lazy minimize",
+                   "key": "71d5fc4c17",
+                   "src": "Minimize after switching to reduce screen flickers",
+                   "en": "Minimize after switching to reduce screen flickers",
                    "sample": false,
                    "role": "Body",
                    "lineHeight": 13.42,
                    "lines": [
-                    [16, 385.78, 107.73, 401.78]
+                    [16, 385.78, 269.09, 401.78]
                    ],
-                   "maxContent": 99.73,
+                   "maxContent": 261.09,
                    "ellipsis": true,
                    "whiteSpace": "nowrap",
                    "align": "start",
@@ -2018,7 +2018,7 @@
                     "weight": 400,
                     "family": "Segoe UI"
                    },
-                   "locale": "Windowless.t.226710929e",
+                   "locale": "Windowless.t.71d5fc4c17",
                    "anchor": "left"
                   },
                   "growth": "D3",
@@ -5202,8 +5202,8 @@
                 "cls": "alt",
                 "children": [
                  {
-                  "name": "td:226710929e",
-                  "id": "td:226710929e",
+                  "name": "td:71d5fc4c17",
+                  "id": "td:71d5fc4c17",
                   "kind": "Label",
                   "layout": "text",
                   "box": [10, 405.36, 274, 26],
@@ -5219,16 +5219,16 @@
                    "text": "Text"
                   },
                   "text": {
-                   "key": "226710929e",
-                   "src": "Use lazy minimize",
-                   "en": "Use lazy minimize",
+                   "key": "71d5fc4c17",
+                   "src": "Minimize after switching to reduce screen flickers",
+                   "en": "Minimize after switching to reduce screen flickers",
                    "sample": false,
                    "role": "Body",
                    "lineHeight": 13.42,
                    "lines": [
-                    [16, 409.64, 107.73, 425.64]
+                    [16, 409.64, 269.09, 425.64]
                    ],
-                   "maxContent": 99.73,
+                   "maxContent": 261.09,
                    "ellipsis": true,
                    "whiteSpace": "nowrap",
                    "align": "start",
@@ -5240,7 +5240,7 @@
                     "weight": 400,
                     "family": "Segoe UI"
                    },
-                   "locale": "Windowless.t.226710929e",
+                   "locale": "Windowless.t.71d5fc4c17",
                    "anchor": "left"
                   },
                   "growth": "D3",
@@ -8425,8 +8425,8 @@
                 "cls": "alt",
                 "children": [
                  {
-                  "name": "td:226710929e",
-                  "id": "td:226710929e",
+                  "name": "td:71d5fc4c17",
+                  "id": "td:71d5fc4c17",
                   "kind": "Label",
                   "layout": "text",
                   "box": [10, 405.36, 274, 26],
@@ -8442,16 +8442,16 @@
                    "text": "Text"
                   },
                   "text": {
-                   "key": "226710929e",
-                   "src": "Use lazy minimize",
-                   "en": "Use lazy minimize",
+                   "key": "71d5fc4c17",
+                   "src": "Minimize after switching to reduce screen flickers",
+                   "en": "Minimize after switching to reduce screen flickers",
                    "sample": false,
                    "role": "Body",
                    "lineHeight": 13.42,
                    "lines": [
-                    [16, 409.64, 107.73, 425.64]
+                    [16, 409.64, 269.09, 425.64]
                    ],
-                   "maxContent": 99.73,
+                   "maxContent": 261.09,
                    "ellipsis": true,
                    "whiteSpace": "nowrap",
                    "align": "start",
@@ -8463,7 +8463,7 @@
                     "weight": 400,
                     "family": "Segoe UI"
                    },
-                   "locale": "Windowless.t.226710929e",
+                   "locale": "Windowless.t.71d5fc4c17",
                    "anchor": "left"
                   },
                   "growth": "D3",
@@ -11628,8 +11628,8 @@
                 "cls": "alt",
                 "children": [
                  {
-                  "name": "td:226710929e",
-                  "id": "td:226710929e",
+                  "name": "td:71d5fc4c17",
+                  "id": "td:71d5fc4c17",
                   "kind": "Label",
                   "layout": "text",
                   "box": [10, 381.5, 274, 26],
@@ -11645,16 +11645,16 @@
                    "text": "Text"
                   },
                   "text": {
-                   "key": "226710929e",
-                   "src": "Use lazy minimize",
-                   "en": "Use lazy minimize",
+                   "key": "71d5fc4c17",
+                   "src": "Minimize after switching to reduce screen flickers",
+                   "en": "Minimize after switching to reduce screen flickers",
                    "sample": false,
                    "role": "Body",
                    "lineHeight": 13.42,
                    "lines": [
-                    [16, 385.78, 107.73, 401.78]
+                    [16, 385.78, 269.09, 401.78]
                    ],
-                   "maxContent": 99.73,
+                   "maxContent": 261.09,
                    "ellipsis": true,
                    "whiteSpace": "nowrap",
                    "align": "start",
@@ -11666,7 +11666,7 @@
                     "weight": 400,
                     "family": "Segoe UI"
                    },
-                   "locale": "Windowless.t.226710929e",
+                   "locale": "Windowless.t.71d5fc4c17",
                    "anchor": "left"
                   },
                   "growth": "D3",
@@ -19526,8 +19526,8 @@
                 "cls": "alt",
                 "children": [
                  {
-                  "name": "td:226710929e",
-                  "id": "td:226710929e",
+                  "name": "td:71d5fc4c17",
+                  "id": "td:71d5fc4c17",
                   "kind": "Label",
                   "layout": "text",
                   "box": [10, 401.5, 274, 26],
@@ -19543,16 +19543,16 @@
                    "text": "Text"
                   },
                   "text": {
-                   "key": "226710929e",
-                   "src": "Use lazy minimize",
-                   "en": "Use lazy minimize",
+                   "key": "71d5fc4c17",
+                   "src": "Minimize after switching to reduce screen flickers",
+                   "en": "Minimize after switching to reduce screen flickers",
                    "sample": false,
                    "role": "Body",
                    "lineHeight": 13.42,
                    "lines": [
-                    [16, 405.78, 107.73, 421.78]
+                    [16, 405.78, 269.09, 421.78]
                    ],
-                   "maxContent": 99.73,
+                   "maxContent": 261.09,
                    "ellipsis": true,
                    "whiteSpace": "nowrap",
                    "align": "start",
@@ -19564,7 +19564,7 @@
                     "weight": 400,
                     "family": "Segoe UI"
                    },
-                   "locale": "Windowless.t.226710929e",
+                   "locale": "Windowless.t.71d5fc4c17",
                    "anchor": "left"
                   },
                   "growth": "D3",
@@ -19697,8 +19697,8 @@
                 "ph": [0, 0.0, 0, 0],
                 "children": [
                  {
-                  "name": "td:1925c039b8",
-                  "id": "td:1925c039b8",
+                  "name": "td:a34a7fc11f",
+                  "id": "td:a34a7fc11f",
                   "kind": "Label",
                   "layout": "text",
                   "box": [10, 449.5, 274, 26],
@@ -19714,16 +19714,16 @@
                    "text": "Text"
                   },
                   "text": {
-                   "key": "1925c039b8",
-                   "src": "Check for updates when I start EVE-O-Preview",
-                   "en": "Check for updates when I start EVE-O-Preview",
+                   "key": "a34a7fc11f",
+                   "src": "Check for updates when I start EVE-BridgeView",
+                   "en": "Check for updates when I start EVE-BridgeView",
                    "sample": false,
                    "role": "Body",
                    "lineHeight": 13.42,
                    "lines": [
-                    [16, 453.78, 252.69, 469.78]
+                    [16, 453.78, 257.59, 469.78]
                    ],
-                   "maxContent": 244.69,
+                   "maxContent": 249.59,
                    "ellipsis": true,
                    "whiteSpace": "nowrap",
                    "align": "start",
@@ -19735,7 +19735,7 @@
                     "weight": 400,
                     "family": "Segoe UI"
                    },
-                   "locale": "Windowless.t.1925c039b8",
+                   "locale": "Windowless.t.a34a7fc11f",
                    "anchor": "left"
                   },
                   "growth": "D3",
@@ -27595,8 +27595,8 @@
                   "group": "grid"
                  },
                  {
-                  "name": "td:20048fddfa#0",
-                  "id": "td:20048fddfa#0",
+                  "name": "td:dbf8301601#0",
+                  "id": "td:dbf8301601#0",
                   "kind": "Label",
                   "layout": "text",
                   "box": [370, 185.5, 268, 26],
@@ -27612,16 +27612,16 @@
                    "text": "Text"
                   },
                   "text": {
-                   "key": "20048fddfa",
-                   "src": "key is retired in EVE-O-Preview",
-                   "en": "key is retired in EVE-O-Preview",
+                   "key": "dbf8301601",
+                   "src": "key is retired in EVE-BridgeView",
+                   "en": "key is retired in EVE-BridgeView",
                    "sample": false,
                    "role": "Body",
                    "lineHeight": 13.42,
                    "lines": [
-                    [374, 189.78, 532.36, 205.78]
+                    [374, 189.78, 537.28, 205.78]
                    ],
-                   "maxContent": 166.36,
+                   "maxContent": 171.28,
                    "ellipsis": true,
                    "whiteSpace": "nowrap",
                    "align": "start",
@@ -27633,7 +27633,7 @@
                     "weight": 400,
                     "family": "Segoe UI"
                    },
-                   "locale": "Windowless.t.20048fddfa",
+                   "locale": "Windowless.t.dbf8301601",
                    "anchor": "left"
                   },
                   "growth": "D3",
@@ -27788,8 +27788,8 @@
                   "group": "grid"
                  },
                  {
-                  "name": "td:20048fddfa#1",
-                  "id": "td:20048fddfa#1",
+                  "name": "td:dbf8301601#1",
+                  "id": "td:dbf8301601#1",
                   "kind": "Label",
                   "layout": "text",
                   "box": [370, 211.5, 268, 26],
@@ -27805,16 +27805,16 @@
                    "text": "Text"
                   },
                   "text": {
-                   "key": "20048fddfa",
-                   "src": "key is retired in EVE-O-Preview",
-                   "en": "key is retired in EVE-O-Preview",
+                   "key": "dbf8301601",
+                   "src": "key is retired in EVE-BridgeView",
+                   "en": "key is retired in EVE-BridgeView",
                    "sample": false,
                    "role": "Body",
                    "lineHeight": 13.42,
                    "lines": [
-                    [374, 215.78, 532.36, 231.78]
+                    [374, 215.78, 537.28, 231.78]
                    ],
-                   "maxContent": 166.36,
+                   "maxContent": 171.28,
                    "ellipsis": true,
                    "whiteSpace": "nowrap",
                    "align": "start",
@@ -27826,7 +27826,7 @@
                     "weight": 400,
                     "family": "Segoe UI"
                    },
-                   "locale": "Windowless.t.20048fddfa",
+                   "locale": "Windowless.t.dbf8301601",
                    "anchor": "left"
                   },
                   "growth": "D3",
@@ -31713,8 +31713,8 @@
                 "cls": "alt",
                 "children": [
                  {
-                  "name": "td:226710929e",
-                  "id": "td:226710929e",
+                  "name": "td:71d5fc4c17",
+                  "id": "td:71d5fc4c17",
                   "kind": "Label",
                   "layout": "text",
                   "box": [10, 405.36, 274, 26],
@@ -31730,16 +31730,16 @@
                    "text": "Text"
                   },
                   "text": {
-                   "key": "226710929e",
-                   "src": "Use lazy minimize",
-                   "en": "Use lazy minimize",
+                   "key": "71d5fc4c17",
+                   "src": "Minimize after switching to reduce screen flickers",
+                   "en": "Minimize after switching to reduce screen flickers",
                    "sample": false,
                    "role": "Body",
                    "lineHeight": 13.42,
                    "lines": [
-                    [16, 409.64, 107.73, 425.64]
+                    [16, 409.64, 269.09, 425.64]
                    ],
-                   "maxContent": 99.73,
+                   "maxContent": 261.09,
                    "ellipsis": true,
                    "whiteSpace": "nowrap",
                    "align": "start",
@@ -31751,7 +31751,7 @@
                     "weight": 400,
                     "family": "Segoe UI"
                    },
-                   "locale": "Windowless.t.226710929e",
+                   "locale": "Windowless.t.71d5fc4c17",
                    "anchor": "left"
                   },
                   "growth": "D3",
@@ -35032,8 +35032,8 @@
                 "cls": "alt",
                 "children": [
                  {
-                  "name": "td:226710929e",
-                  "id": "td:226710929e",
+                  "name": "td:71d5fc4c17",
+                  "id": "td:71d5fc4c17",
                   "kind": "Label",
                   "layout": "text",
                   "box": [10, 405.36, 274, 26],
@@ -35049,16 +35049,16 @@
                    "text": "Text"
                   },
                   "text": {
-                   "key": "226710929e",
-                   "src": "Use lazy minimize",
-                   "en": "Use lazy minimize",
+                   "key": "71d5fc4c17",
+                   "src": "Minimize after switching to reduce screen flickers",
+                   "en": "Minimize after switching to reduce screen flickers",
                    "sample": false,
                    "role": "Body",
                    "lineHeight": 13.42,
                    "lines": [
-                    [16, 409.64, 107.73, 425.64]
+                    [16, 409.64, 269.09, 425.64]
                    ],
-                   "maxContent": 99.73,
+                   "maxContent": 261.09,
                    "ellipsis": true,
                    "whiteSpace": "nowrap",
                    "align": "start",
@@ -35070,7 +35070,7 @@
                     "weight": 400,
                     "family": "Segoe UI"
                    },
-                   "locale": "Windowless.t.226710929e",
+                   "locale": "Windowless.t.71d5fc4c17",
                    "anchor": "left"
                   },
                   "growth": "D3",
@@ -46846,8 +46846,8 @@
                 "cls": "alt",
                 "children": [
                  {
-                  "name": "td:226710929e",
-                  "id": "td:226710929e",
+                  "name": "td:71d5fc4c17",
+                  "id": "td:71d5fc4c17",
                   "kind": "Label",
                   "layout": "text",
                   "box": [10, 385.75, 274, 26],
@@ -46863,16 +46863,16 @@
                    "text": "Text"
                   },
                   "text": {
-                   "key": "226710929e",
-                   "src": "Use lazy minimize",
-                   "en": "Use lazy minimize",
+                   "key": "71d5fc4c17",
+                   "src": "Minimize after switching to reduce screen flickers",
+                   "en": "Minimize after switching to reduce screen flickers",
                    "sample": false,
                    "role": "Body",
                    "lineHeight": 13.42,
                    "lines": [
-                    [16, 390.03, 107.73, 406.03]
+                    [16, 390.03, 269.09, 406.03]
                    ],
-                   "maxContent": 99.73,
+                   "maxContent": 261.09,
                    "ellipsis": true,
                    "whiteSpace": "nowrap",
                    "align": "start",
@@ -46884,7 +46884,7 @@
                     "weight": 400,
                     "family": "Segoe UI"
                    },
-                   "locale": "Windowless.t.226710929e",
+                   "locale": "Windowless.t.71d5fc4c17",
                    "anchor": "left"
                   },
                   "growth": "D3",
@@ -50438,8 +50438,8 @@
                 "cls": "alt",
                 "children": [
                  {
-                  "name": "td:226710929e",
-                  "id": "td:226710929e",
+                  "name": "td:71d5fc4c17",
+                  "id": "td:71d5fc4c17",
                   "kind": "Label",
                   "layout": "text",
                   "box": [10, 385.75, 274, 26],
@@ -50455,16 +50455,16 @@
                    "text": "Text"
                   },
                   "text": {
-                   "key": "226710929e",
-                   "src": "Use lazy minimize",
-                   "en": "Use lazy minimize",
+                   "key": "71d5fc4c17",
+                   "src": "Minimize after switching to reduce screen flickers",
+                   "en": "Minimize after switching to reduce screen flickers",
                    "sample": false,
                    "role": "Body",
                    "lineHeight": 13.42,
                    "lines": [
-                    [16, 390.03, 107.73, 406.03]
+                    [16, 390.03, 269.09, 406.03]
                    ],
-                   "maxContent": 99.73,
+                   "maxContent": 261.09,
                    "ellipsis": true,
                    "whiteSpace": "nowrap",
                    "align": "start",
@@ -50476,7 +50476,7 @@
                     "weight": 400,
                     "family": "Segoe UI"
                    },
-                   "locale": "Windowless.t.226710929e",
+                   "locale": "Windowless.t.71d5fc4c17",
                    "anchor": "left"
                   },
                   "growth": "D3",
@@ -53668,8 +53668,8 @@
                 "cls": "alt",
                 "children": [
                  {
-                  "name": "td:226710929e",
-                  "id": "td:226710929e",
+                  "name": "td:71d5fc4c17",
+                  "id": "td:71d5fc4c17",
                   "kind": "Label",
                   "layout": "text",
                   "box": [10, 381.5, 274, 26],
@@ -53685,16 +53685,16 @@
                    "text": "Text"
                   },
                   "text": {
-                   "key": "226710929e",
-                   "src": "Use lazy minimize",
-                   "en": "Use lazy minimize",
+                   "key": "71d5fc4c17",
+                   "src": "Minimize after switching to reduce screen flickers",
+                   "en": "Minimize after switching to reduce screen flickers",
                    "sample": false,
                    "role": "Body",
                    "lineHeight": 13.42,
                    "lines": [
-                    [16, 385.78, 107.73, 401.78]
+                    [16, 385.78, 269.09, 401.78]
                    ],
-                   "maxContent": 99.73,
+                   "maxContent": 261.09,
                    "ellipsis": true,
                    "whiteSpace": "nowrap",
                    "align": "start",
@@ -53706,7 +53706,7 @@
                     "weight": 400,
                     "family": "Segoe UI"
                    },
-                   "locale": "Windowless.t.226710929e",
+                   "locale": "Windowless.t.71d5fc4c17",
                    "anchor": "left"
                   },
                   "growth": "D3",
@@ -54889,7 +54889,7 @@
     "kind": "Box",
     "layout": "column",
     "box": [0, 0, 368, 135.25],
-    "pw": [0, 0, 94, -15.75],
+    "pw": [0, 0, 94, 0.0],
     "ph": [0, 0, 0, 111.75],
     "row": ".mswin",
     "cls": "mswin",
@@ -55044,7 +55044,7 @@
       "kind": "Box",
       "layout": "column",
       "box": [1, 33, 366, 67.25],
-      "pw": [0, 0, 94, -15.75],
+      "pw": [0, 0, 94, 0.0],
       "ph": [0, 0, 0, 0.0],
       "row": ".ms-body",
       "cls": "ms-body",
@@ -55054,12 +55054,12 @@
       "align": "normal",
       "children": [
        {
-        "name": "dlg-msg:3ecf60ea74",
-        "id": "dlg-msg:3ecf60ea74",
+        "name": "dlg-msg:17acfd429b",
+        "id": "dlg-msg:17acfd429b",
         "kind": "Label",
         "layout": "text",
         "box": [11, 43, 346, 47.25],
-        "pw": [0, 0, 94, -15.75],
+        "pw": [0, 0, 94, 0.0],
         "ph": [0, 0, 0, 0.0],
         "row": ".dlg-msg",
         "cls": "dlg-msg",
@@ -55067,20 +55067,20 @@
          "text": "DialogMessage"
         },
         "text": {
-         "key": "3ecf60ea74",
-         "src": "No EVE-O-Preview configuration was found where EVE-O-Preview keeps its files. Use “Import from config file” to open a file of your choice.",
-         "en": "No EVE-O-Preview configuration was found where EVE-O-Preview keeps its files. Use “Import from config file” to open a file of your choice.",
+         "key": "17acfd429b",
+         "src": "No configuration was found where EVE-BridgeView or EVE-O-Preview keep their files. Use “Import from config file” to open a file of your choice.",
+         "en": "No configuration was found where EVE-BridgeView or EVE-O-Preview keep their files. Use “Import from config file” to open a file of your choice.",
          "sample": false,
          "role": "Body",
          "lineHeight": 15.75,
          "lines": [
-          [11, 42, 349.63, 58],
-          [11, 57.75, 344.11, 73.75],
-          [11, 73.5, 46.69, 89.5]
+          [11, 42, 288.61, 58],
+          [11, 57.75, 333.64, 73.75],
+          [11, 73.5, 144.06, 89.5]
          ],
-         "maxContent": 713.81,
+         "maxContent": 739.67,
          "ellipsis": false,
-         "whiteSpace": "normal",
+         "whiteSpace": "pre-line",
          "align": "start",
          "flex": false,
          "runs": [],
@@ -55090,7 +55090,7 @@
           "weight": 400,
           "family": "Segoe UI"
          },
-         "locale": "Windowless.t.3ecf60ea74",
+         "locale": "Windowless.t.17acfd429b",
          "anchor": "left"
         },
         "growth": "down"
@@ -55103,7 +55103,7 @@
       "kind": "Box",
       "layout": "row",
       "box": [1, 100.25, 366, 34],
-      "pw": [0, -15.75, 94, 0],
+      "pw": [0, 0.0, 94, 0],
       "ph": [0, 0.0, 0, 0],
       "row": ".ms-foot",
       "cls": "ms-foot",
@@ -55124,7 +55124,7 @@
         "kind": "Button",
         "layout": "text",
         "box": [285, 105.75, 74, 24],
-        "pw": [94, -15.75, 0, 0],
+        "pw": [94, 0.0, 0, 0],
         "ph": [0, 0.0, 0, 0],
         "row": ".btn.pri",
         "style": "Primary",

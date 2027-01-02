@@ -10,7 +10,7 @@ namespace EveOPreview.View
 	/// <summary>
 	/// A single-line control that captures a keyboard shortcut (modifier(s) + key), a middle
 	/// or side mouse button (modifier(s) + button) clicked on it, or the wheel turned or tilted
-	/// over it, while focused, instead of letting the user type free text. It exposes the captured
+	/// over it, while it captures, instead of letting the user type free text. It exposes the captured
 	/// combination as a <see cref="Keys"/> value, which round-trips cleanly through
 	/// <c>ThumbnailConfiguration.SetClientHotkey</c> / <c>StringToKey</c> (both go through
 	/// <see cref="HotkeyText"/>: <see cref="KeysConverter"/>'s text for keys and buttons, plus
@@ -20,8 +20,9 @@ namespace EveOPreview.View
 	///
 	/// Drop-in: subclass of TextBox, so no .Designer.cs entry is required — add it in code,
 	/// or promote a TextBox to this type in the designer.
-	/// A capture asked for with a click, Tab or the settings search waits <see cref="CaptureTimeLimitMs"/> for its first key, button or
-	/// wheel, then ends with a message (HotkeyInputControl.TimeLimit.cs).
+	/// The focus alone starts no capture, however it comes (Tab, the settings search, its window): one asked for (a click; Space or Enter on
+	/// the drawn key box) waits <see cref="CaptureTimeLimitMs"/> for its first key, button or wheel, then ends with a message
+	/// (HotkeyInputControl.TimeLimit.cs). The first one taken ends it (HotkeyInputControl.CaptureState.cs).
 	/// </summary>
 	public sealed partial class HotkeyInputControl : TextBox
 	{
@@ -72,8 +73,8 @@ namespace EveOPreview.View
 		}
 
 		// A key, button or wheel with a Win key held is refused: EVE-O can't register Win (HotkeyHandler takes Alt, Control and Shift), and
-		// recording the rest would take the key without Win in every program. The box keeps its key and goes on capturing, as it does for the
-		// right button on a drawn page (KeyBoxElement.PointerDown); no page draws a reason line for it
+		// recording the rest would take the key without Win in every program. The box keeps its key and goes on capturing (the refused right
+		// button ends the capture, HandleMouseButton); no page draws a reason line for it
 		private static bool IsWinHeld()
 		{
 			return (ModifierKeysSource() & Keys.KeyCode) == Keys.LWin;
@@ -122,18 +123,16 @@ namespace EveOPreview.View
 		}
 
 		/// <summary>
-		/// The one place for the rule of the navigation keys (HP-01): a plain Tab or Shift+Tab moves the focus on, a plain Enter goes to
-		/// the dialog's accept button and a plain Escape leaves the box (it takes a pending prefix back, and goes to the dialog's cancel
-		/// button when nothing is pending). None of the three is recorded. With Ctrl or Alt held (Shift for Enter and Escape) they are
-		/// recorded like any other key. Alt+F4 is not recorded either: it closes the window, as everywhere.
+		/// The one place for the rule of the keys a capture doesn't record (HP-01): a plain Enter goes to the dialog's accept button and a
+		/// plain Escape ends the capture (it takes a pending prefix back, and goes to the dialog's cancel button when nothing is pending).
+		/// With Ctrl, Alt or Shift held they are recorded like any other key. Alt+F4 is not recorded either: it closes the window, as
+		/// everywhere. Tab and Shift+Tab are recorded: they move the focus only while the box doesn't capture.
 		/// </summary>
 		internal static bool IsNavigationKey(Keys keyData, Keys heldModifiers)
 		{
 			Keys keyCode = keyData & Keys.KeyCode;
 			switch (keyCode)
 			{
-				case Keys.Tab:
-					return (heldModifiers & (Keys.Control | Keys.Alt)) == Keys.None;
 				case Keys.Enter:
 				case Keys.Escape:
 					return heldModifiers == Keys.None;
@@ -144,12 +143,34 @@ namespace EveOPreview.View
 			}
 		}
 
-		// Capture the keys while focused so that arrows and function keys aren't swallowed by the dialog instead of being recorded as part of
-		// the combo; the navigation keys (IsNavigationKey) are the exception, so the keyboard isn't trapped in the box
+		// The key the last capture took, while it may still be down
+		private Keys _takenKey;
+
+		// The key a capture took repeats its key-down while it is held (bit 30 of lParam: it was down before). The capture is over, so a held
+		// Tab would move the focus on and a held Space start a capture again: the repeats do nothing until the key is let go
+		private bool IsTakenKeyHeld(Message msg, Keys keyData)
+		{
+			if ((msg.LParam.ToInt64() & (1L << 30)) == 0)
+			{
+				this._takenKey = Keys.None;
+				return false;
+			}
+
+			return this._takenKey != Keys.None && (keyData & Keys.KeyCode) == this._takenKey;
+		}
+
+		// Capture the keys here so that Tab, arrows and function keys aren't swallowed by the dialog instead of being recorded as part of
+		// the combo; the navigation keys (IsNavigationKey) are the exception. The keyboard isn't trapped in the box: a capture ends with its
+		// first key, and a box that doesn't capture leaves every key to what it does elsewhere
 		protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
 		{
-			// A box whose capture ended at the time limit records nothing until it is clicked: every key does what it does elsewhere
-			if (this.Focused && !this._endedAtTimeLimit)
+			if (this.IsTakenKeyHeld(msg, keyData))
+			{
+				return true;
+			}
+
+			this.EnterEndedCapture = false;
+			if (this._captureShown)
 			{
 				// Any key the box gets, a navigation key too, is a key detected: the time limit has done its job. A lone modifier isn't:
 				// it may be held for a mouse button that sends nothing yet, so the wait goes on
@@ -160,8 +181,9 @@ namespace EveOPreview.View
 
 				if (IsNavigationKey(keyData, HeldModifiers()))
 				{
-					// Escape, Enter, Tab or Alt+F4: the capture is cancelled or leaves, so the capturing state ends
+					// Escape, Enter or Alt+F4: the capture is cancelled, so the capturing state ends. The same Enter reaches the canvas next
 					this.ShowCaptureState(false);
+					this.EnterEndedCapture = (keyData & Keys.KeyCode) == Keys.Enter;
 					if (((keyData & Keys.KeyCode) == Keys.Escape) && (this.Text != FormatHotkey(this._hotkey)))
 					{
 						// A pending prefix or a refusal on screen: Escape takes it back and stays in the box
@@ -195,9 +217,9 @@ namespace EveOPreview.View
 		// through here, KeyBoxElement.CaptureKey)
 		internal bool TakeKey(Keys keyData)
 		{
-			if (this._endedAtTimeLimit)
+			if (!this._captureShown)
 			{
-				// Not capturing since the time limit: nothing is recorded until the box is clicked again
+				// Not capturing: nothing is recorded until a capture is asked for
 				return false;
 			}
 
@@ -209,7 +231,7 @@ namespace EveOPreview.View
 
 			if (IsNavigationKey(keyData, HeldModifiers()))
 			{
-				// Not recorded; the focus move, accept or cancel was done by ProcessCmdKey
+				// Not recorded; the accept or cancel was done by ProcessCmdKey
 				this.ShowCaptureState(false);
 				return false;
 			}
@@ -218,34 +240,20 @@ namespace EveOPreview.View
 			return true;
 		}
 
-		// While focused the mouse hotkeys let every button through (see MouseHotkeyHook), so a
-		// button that is already bound reaches this control and can be recorded again.
-		// A box whose capture ended at the time limit stays out of capturing when its window gives it the focus back (after the
-		// message, or another program): only a click on it (HandleMouseButton) or the focus coming to it anew (OnEnter) starts one
+		// The focus coming to the box starts no capture, whatever moved it (Tab, the search, its window getting the focus back): Tab would
+		// otherwise be recorded as the key instead of moving on
 		protected override void OnGotFocus(EventArgs e)
 		{
 			base.OnGotFocus(e);
 			this._hasFocus = true;
-			this.SetCapturing(!this._endedAtTimeLimit);
-		}
-
-		// The focus comes to the box from another control (a click, Tab, the search, the Characters grid opening it), which a window
-		// getting the focus back doesn't raise: it captures again, as before the time limit. Whether it waits with the time limit is up to
-		// what moved the focus (HotkeyInputControl.TimeLimit.cs)
-		protected override void OnEnter(EventArgs e)
-		{
-			this._endedAtTimeLimit = false;
-			if (this._hasFocus)
-			{
-				this.SetCapturing(true);
-			}
-
-			base.OnEnter(e);
 		}
 
 		protected override void OnLostFocus(EventArgs e)
 		{
 			this._hasFocus = false;
+			this._takenKey = Keys.None;
+			this._tookKey = false;
+			this.EnterEndedCapture = false;
 			// Leaving the box ends a capture without the message
 			this.StopCaptureTimeLimit();
 			this.SetCapturing(false);
@@ -274,7 +282,9 @@ namespace EveOPreview.View
 			}
 
 			this._capturing = capturing;
-			// EVE-O's own hotkeys, keys and mouse buttons alike, stand aside while the box captures, so a key already bound reaches it
+			// EVE-O's own hotkeys, keys and mouse buttons alike, stand aside while the box captures, so a key already bound reaches it. After a
+			// key was taken (ShowCaptureState alone ended the state) they stand aside until the focus leaves: the key, still held, mustn't
+			// act as the hotkey it has just become
 			if (capturing)
 			{
 				HotkeyCapture.Begin();
@@ -304,14 +314,14 @@ namespace EveOPreview.View
 		{
 			if (pressed == MouseButtons.Left)
 			{
-				// The click that asks for a key, also on a box that has the focus already or whose capture ended at the time limit
+				// The click that asks for a key, also on a box that has the focus already
 				this.StartCaptureTimeLimit();
 				return;
 			}
 
-			if (this._endedAtTimeLimit)
+			if (!this._captureShown)
 			{
-				// Not capturing since the time limit: nothing is recorded until the box is clicked again
+				// Not capturing: nothing is recorded until a capture is asked for
 				return;
 			}
 
@@ -339,11 +349,11 @@ namespace EveOPreview.View
 
 		// With "Scroll inactive windows when hovering over them" off, Windows hands the wheel to the control that has the focus,
 		// wherever the pointer is: it is recorded only while the pointer is over the box, and anywhere else it scrolls as usual (also
-		// while the box isn't capturing since the time limit). With it on (Windows' default) the window under the pointer gets the
+		// while the box isn't capturing). With it on (Windows' default) the window under the pointer gets the
 		// wheel: never this box, whose window region is empty behind a drawn key box, but the canvas (KeyBoxElement.Wheel and Tilt)
 		private bool IsRecordingWheel()
 		{
-			return this.Focused && !this._endedAtTimeLimit && this.ClientRectangle.Contains(this.PointToClient(Control.MousePosition));
+			return this.Focused && this._captureShown && this.ClientRectangle.Contains(this.PointToClient(Control.MousePosition));
 		}
 
 		// Any turn or tilt of the wheel may be a hotkey, with or without modifiers. The box doesn't
@@ -401,6 +411,7 @@ namespace EveOPreview.View
 			// Backspace or Delete clears the binding.
 			if (keyCode == Keys.Back || keyCode == Keys.Delete)
 			{
+				this._takenKey = keyCode;
 				this.Record(Keys.None);
 				return;
 			}
@@ -418,6 +429,7 @@ namespace EveOPreview.View
 				return;
 			}
 
+			this._takenKey = keyCode;
 			this.Record(modifiers | keyCode);
 		}
 
@@ -435,8 +447,9 @@ namespace EveOPreview.View
 		// setter then changes nothing) and a refusal or a pending modifier was on screen
 		private void Record(Keys hotkey)
 		{
-			// A key, button or wheel taken: the capturing state ends at once
+			// A key, button or wheel taken: the capture ends at once
 			this.ShowCaptureState(false);
+			this._tookKey = hotkey != Keys.None;
 			this.Hotkey = hotkey;
 			this.Text = FormatHotkey(this._hotkey);
 		}

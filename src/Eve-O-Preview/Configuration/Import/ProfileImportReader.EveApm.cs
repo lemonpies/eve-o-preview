@@ -388,7 +388,7 @@ namespace EveOPreview.Configuration.Import
 				}
 				else
 				{
-					dropped.Add(new ProfileImportEntry(ProfileImportSection.ColorsAndOverlay, "ui/activeBorderStyle", ImportEntryKind.Dropped, borderStyleStr, null, "no equivalent", "border style has no equivalent in EVE-O Preview"));
+					dropped.Add(new ProfileImportEntry(ProfileImportSection.ColorsAndOverlay, "ui/activeBorderStyle", ImportEntryKind.Dropped, borderStyleStr, null, "no equivalent", "border style has no equivalent in EVE-BridgeView"));
 				}
 			}
 
@@ -682,7 +682,7 @@ namespace EveOPreview.Configuration.Import
 						}
 						else
 						{
-							dropped.Add(new ProfileImportEntry(ProfileImportSection.CycleAndHotkeys, $"characterHotkeys[{client}][{formatted}]", ImportEntryKind.Dropped, hotkeyField, null, "extra key", "extra key dropped: EVE-O supports one hotkey per client"));
+							dropped.Add(new ProfileImportEntry(ProfileImportSection.CycleAndHotkeys, $"characterHotkeys[{client}][{formatted}]", ImportEntryKind.Dropped, hotkeyField, null, "extra key", "extra key dropped: EVE-BridgeView supports one hotkey per client"));
 						}
 					}
 					else

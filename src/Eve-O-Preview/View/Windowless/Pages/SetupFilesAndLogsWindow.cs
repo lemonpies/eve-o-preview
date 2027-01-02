@@ -8,7 +8,7 @@ using EveOPreview.View.Windowless.Layout;
 namespace EveOPreview.View.Windowless.Pages
 {
 	/// <summary>
-	/// The Eve-O-Preview files and logs window (07's dialog 2a, view dialog-eve-o-preview-files-and-logs of 07-setup; S29-S41), drawn on
+	/// The EVE-BridgeView files and logs window (07's dialog 2a, view dialog-eve-bridgeview-files-and-logs of 07-setup; S29-S41), drawn on
 	/// DialogWindow: the storage folders and who chose them, debug mode with its logs' count, size and folder, the folder buttons, Delete the
 	/// logs (usable while a log file is there, debug mode on or off), Write a snapshot, and Collect diagnostics. It keeps no setting: the main
 	/// window shows its values (ShowStorage, ShowDebugMode) and takes its presses (the Actions). A snapshot's or a zip's result takes the place
@@ -19,7 +19,7 @@ namespace EveOPreview.View.Windowless.Pages
 	internal sealed class SetupFilesAndLogsWindow
 	{
 		internal const string DataName = SetupPage.DataName;
-		internal const string ViewName = "dialog-eve-o-preview-files-and-logs";
+		internal const string ViewName = "dialog-eve-bridgeview-files-and-logs";
 		internal const string WindowName = DataName + "/" + ViewName;
 
 		// The window's parts, by the record's ids
@@ -39,7 +39,7 @@ namespace EveOPreview.View.Windowless.Pages
 		internal const string LeaveNamesOutBox = "ck.nw";
 		internal const string ZipLine = "hint:05466caaed";
 		internal const string CloseButton = "btn:bbfa773e5a";
-		internal const string CloseXButton = "ms-x@6ac0bfdca4";
+		internal const string CloseXButton = "ms-x@f80cf1f48b";
 
 		// "Location chosen by: {0}" (S30) and the logs' header and line (S32, S34), each with its one-log twin and its two empty states: off
 		// with no log ("No logs", "No log files in the log folder."), on with none written yet ("No logs yet", "Not made yet: …")
@@ -67,7 +67,7 @@ namespace EveOPreview.View.Windowless.Pages
 		{
 			("-snapshot-written", SnapshotLine, SnapshotWrittenRow, "EVE-O-Preview-snapshot-20261219-120000-000.txt"),
 			("-snapshot-failed", SnapshotLine, SnapshotFailedRow, SampleError),
-			("-zip-made", ZipLine, ZipMadeRow, "EVE-O-Preview-diagnostics-9.0.0.0-2026-12-19.zip"),
+			("-zip-made", ZipLine, ZipMadeRow, "EVE-BridgeView-diagnostics-9.0.1.0-2026-12-19.zip"),
 			("-zip-failed", ZipLine, ZipFailedRow, SampleError),
 		};
 
@@ -140,7 +140,7 @@ namespace EveOPreview.View.Windowless.Pages
 			{
 				dialog.DialogCanvas.Language = language;
 				SetupFilesAndLogsWindow window = new SetupFilesAndLogsWindow(dialog, language);
-				dialog.Text = window.Find<LabelElement>("ms-title:6ac0bfdca4").Text;
+				dialog.Text = window.Find<LabelElement>("ms-title:f80cf1f48b").Text;
 				handedOver = true;
 				return window;
 			}

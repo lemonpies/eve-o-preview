@@ -83,10 +83,11 @@ namespace EveOPreview.View.Windowless.Pages
 			this.ShowStates();
 		}
 
-		// The greyed rules (W20, W21, and 01's G5), and the chosen card in the chosen look
+		// The greyed rules (W20, W21, and 01's G5; Minimize after switching with Prewarm), and the chosen card in the chosen look
 		private void ShowStates()
 		{
 			this._prewarmCheckBox.Enabled = this._minimizeRadio.Selected;
+			this._lazyMinimizeCheckBox.Enabled = this._minimizeRadio.Selected;
 			this._keepStackedCheckBox.Enabled = !this._minimizeRadio.Selected;
 			this._raiseNextCheckBox.Enabled = this._raiseActiveCheckBox.Checked;
 			(this._minimizeCard.Fill, this._minimizeCard.Border) = this._minimizeRadio.Selected ? this._chosenLook : this._otherLook;

@@ -55,23 +55,23 @@ namespace EveOPreview.View.Windowless.Pages
 			internal const string Seg62afd21e88 = "seg@62afd21e88";
 			/// <summary>Button in page</summary>
 			internal const string Btn = "btn";
-			/// <summary>Button in dialog-eve-o-preview-files-and-logs</summary>
-			internal const string MsX6ac0bfdca4 = "ms-x@6ac0bfdca4";
-			/// <summary>CheckBox in dialog-eve-o-preview-files-and-logs</summary>
+			/// <summary>Button in dialog-eve-bridgeview-files-and-logs</summary>
+			internal const string MsXF80cf1f48b = "ms-x@f80cf1f48b";
+			/// <summary>CheckBox in dialog-eve-bridgeview-files-and-logs</summary>
 			internal const string Ck = "ck";
-			/// <summary>Button in dialog-eve-o-preview-files-and-logs</summary>
+			/// <summary>Button in dialog-eve-bridgeview-files-and-logs</summary>
 			internal const string BtnOpenFolder = "btn:f963014162";
-			/// <summary>Button in dialog-eve-o-preview-files-and-logs</summary>
+			/// <summary>Button in dialog-eve-bridgeview-files-and-logs</summary>
 			internal const string BtnOpenLogFolder = "btn:c849de5677";
-			/// <summary>Button in dialog-eve-o-preview-files-and-logs</summary>
+			/// <summary>Button in dialog-eve-bridgeview-files-and-logs</summary>
 			internal const string BtnDangerDeleteTheLogs = "btn.danger:ee43d9c6d0";
-			/// <summary>Button in dialog-eve-o-preview-files-and-logs</summary>
+			/// <summary>Button in dialog-eve-bridgeview-files-and-logs</summary>
 			internal const string BtnWriteASnapshot = "btn:ee5423649d";
-			/// <summary>Button in dialog-eve-o-preview-files-and-logs</summary>
+			/// <summary>Button in dialog-eve-bridgeview-files-and-logs</summary>
 			internal const string BtnPriCollectDiagnostics = "btn.pri:abc58d8205";
-			/// <summary>CheckBox in dialog-eve-o-preview-files-and-logs</summary>
+			/// <summary>CheckBox in dialog-eve-bridgeview-files-and-logs</summary>
 			internal const string CkNw = "ck.nw";
-			/// <summary>Button in dialog-eve-o-preview-files-and-logs</summary>
+			/// <summary>Button in dialog-eve-bridgeview-files-and-logs</summary>
 			internal const string BtnClose = "btn:bbfa773e5a";
 			/// <summary>Button in wizard-1</summary>
 			internal const string MsX = "ms-x";
@@ -299,10 +299,12 @@ namespace EveOPreview.View.Windowless.Pages
 			internal const string Rad = "rad";
 			/// <summary>CheckBox in wizard-4</summary>
 			internal const string CkInd160 = "ck.ind16#0";
+			/// <summary>CheckBox in wizard-4</summary>
+			internal const string CkInd161 = "ck.ind16#1";
 			/// <summary>Radio in wizard-4</summary>
 			internal const string RadD4dc6b9641 = "rad@d4dc6b9641";
 			/// <summary>CheckBox in wizard-4</summary>
-			internal const string CkInd161 = "ck.ind16#1";
+			internal const string CkInd162 = "ck.ind16#2";
 			/// <summary>ListRow in wizard-4</summary>
 			internal const string HkRow0 = "hk-row#0";
 			/// <summary>KeyBox in wizard-4</summary>
@@ -329,8 +331,6 @@ namespace EveOPreview.View.Windowless.Pages
 			internal const string BtnKeys3 = "btn:62281b0f62#3";
 			/// <summary>CheckBox in wizard-4</summary>
 			internal const string Ck5 = "ck#5";
-			/// <summary>CheckBox in wizard-4</summary>
-			internal const string Ck6 = "ck#6";
 			/// <summary>TabStrip in wizard-5</summary>
 			internal const string Tabstrip = "tabstrip";
 			/// <summary>Button in wizard-5</summary>
@@ -544,7 +544,7 @@ namespace EveOPreview.View.Windowless.Pages
 			/// <summary>CheckBox in wizard-7</summary>
 			internal const string CkD2ed652578 = "ck@d2ed652578";
 			/// <summary>Button in wizard-7</summary>
-			internal const string Btn73a7966223 = "btn@73a7966223";
+			internal const string Btn3d2fba5d07 = "btn@3d2fba5d07";
 			/// <summary>Button in wizard-8</summary>
 			internal const string BtnPriFinish = "btn.pri:b74bdee9c3";
 			/// <summary>Button in specimen</summary>
@@ -635,7 +635,7 @@ namespace EveOPreview.View.Windowless.Pages
 		internal static class Views
 		{
 			/// <summary>a dialog view</summary>
-			internal const string DialogEveOPreviewFilesAndLogs = "dialog-eve-o-preview-files-and-logs";
+			internal const string DialogEveBridgeviewFilesAndLogs = "dialog-eve-bridgeview-files-and-logs";
 			/// <summary>a wizard view</summary>
 			internal const string Wizard1 = "wizard-1";
 			/// <summary>a wizard view</summary>
@@ -660,7 +660,7 @@ namespace EveOPreview.View.Windowless.Pages
 		internal static class Windows
 		{
 			/// <summary>a window</summary>
-			internal const string DialogEveOPreviewFilesAndLogs = "dialog-eve-o-preview-files-and-logs";
+			internal const string DialogEveBridgeviewFilesAndLogs = "dialog-eve-bridgeview-files-and-logs";
 			/// <summary>a window</summary>
 			internal const string Page = "page";
 			/// <summary>a window</summary>

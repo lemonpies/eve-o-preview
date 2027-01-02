@@ -4,7 +4,7 @@ using System.Collections.Generic;
 namespace EveOPreview.View
 {
 	// Debug mode's card and its reminder, as the presenter sees them; wired on its own (MainFormPresenter.WireDebugMode), so IMainFormView keeps
-	// its members. The card is in the Setup page's Eve-O-Preview files and logs window, its summary on the page (MainForm.FilesAndLogs.cs)
+	// its members. The card is in the Setup page's EVE-BridgeView files and logs window, its summary on the page (MainForm.FilesAndLogs.cs)
 	public interface IDebugModeView
 	{
 		Action<bool> DebugModeChanged { get; set; }

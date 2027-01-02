@@ -1,6 +1,6 @@
-# Eve-O-Preview
+# EVE-BridgeView
 
-Eve-O-Preview shows a live preview of every running EVE Online client and allows you to switch between them with a click or a hotkey.
+EVE-BridgeView shows a live preview of every running EVE Online client and allows you to switch between them with a click or a hotkey.
 Other features provide log based intel on previews, identify clients while on character selection aka login screen and route/paste clipboard intel to intel service providers.
 
 
@@ -23,8 +23,8 @@ Other features provide log based intel on previews, identify clients while on ch
 - Any number of named cycle groups; one can be the **priority group**, which resumes where you left off.
 - Mouse buttons and the mouse wheel work as keys too.
 - **Keep the clients stacked in cycle order**: the next client in the cycle sits right behind the one in front, so a click right after the cycle key lands on it. Windows only, and only for clients that are not minimized.
-- **Minimize inactive EVE clients**, with **Prewarm the next client in cycle** (restores the next client behind the active one ahead of time) and **Use lazy minimize** (waits until the new client is in front before minimizing the one you left, avoiding desktop flashes).
-- **Raise CPU priority of active client**, **Raise CPU priority for Eve-O-Preview**, and per-character **CPU Affinity**.
+- **Minimize inactive EVE clients**, with **Prewarm the next client in cycle** (restores the next client behind the active one ahead of time) and **Minimize after switching to reduce screen flickers** (waits until the new client is in front before minimizing the one you left, avoiding desktop flashes).
+- **Raise CPU priority of active client**, **Raise CPU priority for EVE-BridgeView**, and per-character **CPU Affinity**.
 - **Caption bar style** and **Animation style** for EVE client windows.
 - Global hotkeys: **Minimize all clients**, **Refresh all previews**, **Turns all previews on/off**, **Turns all hotkeys on/off**.
 
@@ -48,10 +48,10 @@ Other features provide log based intel on previews, identify clients while on ch
 **Profiles and setup**
 - **Profiles** for separate setups, each with its own icon and a **Profile hotkey** to switch at any time.
 - **Setup wizard** in 7 steps: Welcome, Characters, Cycle groups, Switching, Previews, Login & Intel, Done.
-- **Import configuration…** from any preview manager: Eve-O-Preview, EVE-O Plus, EVE-X-Preview, EVE MultiPreview, EVE-APM Preview and EVE-Maj Preview files, with a report of what was imported as-is, converted and not imported.
+- **Import configuration…** from any preview manager: EVE-O-Preview, EVE-O Plus, EVE-X-Preview, EVE MultiPreview, EVE-APM Preview and EVE-Maj Preview files, with a report of what was imported as-is, converted and not imported.
 - **Search settings…** in the top bar, a **Dark**, **Light** or **OS default** theme, and 12 languages.
-- **Check for updates when I start Eve-O-Preview** (on by default): you'll receive a notification when a new version is available. Turn it off in the wizard or on the **Setup** page.
-- No telemetry and no logins: Eve-O-Preview never gathers your data.
+- **Check for updates when I start EVE-BridgeView** (on by default): you'll receive a notification when a new version is available. Turn it off in the wizard or on the **Setup** page.
+- No telemetry and no logins: EVE-BridgeView never gathers your data.
 
 ## Quick start & requirements
 
@@ -61,10 +61,10 @@ Other features provide log based intel on previews, identify clients while on ch
 | Linux | Wine / Lutris. The Linux build is self-contained (no .NET install) and needs `wmctrl` on the host. |
 | EVE | Start your EVE clients in window mode (**Fixed Window** or **Window Mode**), not fullscreen. |
 
-1. Download the latest `.zip` for your system from the [Releases page](https://github.com/lemonpies/eve-o-preview/releases) and extract it anywhere.
-2. Start `EVE-O-Preview.exe` and your EVE clients, in any order.
+1. Download the latest `.zip` for your system from the [Releases page](https://github.com/lemonpies/eve-bridgeview/releases) and extract it anywhere.
+2. Start `EVE-BridgeView.exe` and your EVE clients, in any order.
 3. Follow the **Setup wizard**, which opens on the first start; run it again any time from the **Setup** page.
-4. Keep Eve-O-Preview running while you play. Closing the settings window ends it, unless **Minimize to system tray** is enabled.
+4. Keep EVE-BridgeView running while you play. Closing the settings window ends it, unless **Minimize to system tray** is enabled.
 
 ## Usage & configuration
 
@@ -80,10 +80,10 @@ Other features provide log based intel on previews, identify clients while on ch
 | **Cycle groups** | Groups, their members in cycle order and their hotkeys; import from a config file or the EVE Launcher |
 | **Intel** | **Intel Action** and **Dotlan Actions** |
 | **Profiles** | Activate, rename, duplicate, delete, import, export and reset profiles |
-| **Setup** | Setup wizard, imports, **Preferences and appearance**, **Eve-O-Preview files and logs** |
+| **Setup** | Setup wizard, imports, **Preferences and appearance**, **EVE-BridgeView files and logs** |
 | **About** | EULA & client interaction, version info, support |
 
-The tray icon's menu has **Profiles**, **Hide all previews**, **Hotkeys on**, **Open settings window** and **Close Eve-O-Preview**.
+The tray icon's menu has **Profiles**, **Hide all previews**, **Hotkeys on**, **Open settings window** and **Close EVE-BridgeView**.
 
 ### Mouse on previews
 
@@ -113,17 +113,18 @@ The tray icon's menu has **Profiles**, **Hide all previews**, **Hotkeys on**, **
 
 - Click a key box and press the keys, a mouse button or turn the wheel. The left and right mouse buttons can't be hotkeys.
 - **Keys…** gives a global hotkey or a cycle group key more than one key.
-- A hotkey is taken by Eve-O-Preview and is not passed on to EVE, so use keys EVE and your typing don't need (F13 to F24 work well).
+- A hotkey is taken by EVE-BridgeView and is not passed on to EVE, so use keys EVE and your typing don't need (F13 to F24 work well).
 - **Disable hotkeys when other applications have focus** and **Disable hotkeys when typing in supported editors** keep hotkeys out of the way.
 
 <details>
 <summary>Where settings are stored</summary>
 
-- Default: `%APPDATA%\EVE-O Preview`, with one `.json` file per profile in its `Profiles` folder.
-- Portable: tick **Keep my settings in the same folder as Eve-O-Preview.exe** on the wizard's last step, or create an empty file `EVE-O-Preview.portable` next to the exe before the first start.
+- Default: `%APPDATA%\EVE-BridgeView`, with one `.json` file per profile in its `Profiles` folder.
+- Up to version 9.0.0 the program was named EVE-O-Preview and the folder `%APPDATA%\EVE-O Preview`. The first start of EVE-BridgeView copies your profiles and settings from it and leaves the old folder as it was.
+- Portable: tick **Keep my settings in the same folder as EVE-BridgeView.exe** on the wizard's last step, or create an empty file `EVE-O-Preview.portable` next to the exe before the first start.
 - The Linux build is portable by default; an empty file `EVE-O-Preview.appdata` next to the exe switches it to AppData.
-- `--userappdata` always uses AppData; `--show` brings an already running Eve-O-Preview to the front.
-- Profiles can be edited in a text editor while Eve-O-Preview runs. Back the file up first.
+- `--userappdata` always uses AppData; `--show` brings an already running EVE-BridgeView to the front.
+- Profiles can be edited in a text editor while EVE-BridgeView runs. Back the file up first.
 
 </details>
 
@@ -131,7 +132,7 @@ The tray icon's menu has **Profiles**, **Hide all previews**, **Hotkeys on**, **
 <summary>Linux (Wine / Lutris)</summary>
 
 - The Lutris install script is `src/eve-o-preview.yaml`.
-- Clients are brought to the front with `wmctrl`. If it is not on the usual paths, set `EVEO_WMCTRL` to its path and restart Eve-O-Preview.
+- Clients are brought to the front with `wmctrl`. If it is not on the usual paths, set `EVEO_WMCTRL` to its path and restart EVE-BridgeView.
 - By default previews are drawn in **Wine compatibility mode**, from copies of the client's picture instead of live thumbnails.
 
 </details>
@@ -139,9 +140,9 @@ The tray icon's menu has **Profiles**, **Hide all previews**, **Hotkeys on**, **
 <details>
 <summary>Troubleshooting and reporting a problem</summary>
 
-1. On **Setup**, open **Eve-O-Preview files and logs…** and tick **Debug mode: write diagnostic logs**.
+1. On **Setup**, open **EVE-BridgeView files and logs…** and tick **Debug mode: write diagnostic logs**.
 2. Make the problem happen again and press **Write a snapshot** while it is on screen.
-3. Press **Collect diagnostics** and attach the zip and the snapshot to an [issue on GitHub](https://github.com/lemonpies/eve-o-preview/issues). Nothing is sent by itself.
+3. Press **Collect diagnostics** and attach the zip and the snapshot to an [issue on GitHub](https://github.com/lemonpies/eve-bridgeview/issues). Nothing is sent by itself.
 
 - **Leave character names and window titles out** is on by default when collecting a diagnostics zip (scrubbing both the profile and debug logs inside the zip). Standalone logs and snapshots still hold character names, window titles and labels — look at them before you send them.
 - A crash writes `EVE-O-Preview.log`, with debug mode on or off.
@@ -149,7 +150,7 @@ The tray icon's menu has **Profiles**, **Hide all previews**, **Hotkeys on**, **
 
 </details>
 
-## What Eve-O-Preview does NOT do
+## What EVE-BridgeView does NOT do
 
 **This program does NOT:**
 
@@ -164,7 +165,7 @@ The tray icon's menu has **Profiles**, **Hide all previews**, **Hotkeys on**, **
 * setting its CPU priority and core affinity, if configured by the user
 * looking up character names at CCP's ESI, unless disabled by the user (it sends character ids)
 
-**Under any conditions you should NOT use Eve-O-Preview for any actions that break EULA or ToS of EVE Online.** If a feature or a combination of features could be used that way, treat it as a bug and open an issue on this repository.
+**Under any conditions you should NOT use EVE-BridgeView for any actions that break EULA or ToS of EVE Online.** If a feature or a combination of features could be used that way, treat it as a bug and open an issue on this repository.
 
 ## EVE Online EULA/ToS
 
@@ -197,16 +198,21 @@ The Linux build is a self-contained Windows executable for Wine. Changes by vers
 
 Released under the [MIT License](LICENSE), except the EVE Online materials named in the notice below.
 
+EVE-BridgeView is an independent fork of [Proopai's EVE-O-Preview](https://github.com/Proopai/eve-o-preview) (`v8.0.2.36`). It is developed and maintained completely separately from EVE-O-Preview, which continues to be actively maintained at https://github.com/Proopai/eve-o-preview. This project was previously published under the EVE-O-Preview name through version 9.0.0 before being renamed to EVE-BridgeView in 9.0.1.
+
+Original EVE-O-Preview credits:
 - **Created by:** StinkRay
-- **Previous maintainers:** Aura Asuna, Phrynohyas Tig-Rah, Makari Aeron, StinkRay, Devilen, Dal Shooth, Izakbar
+- **Active EVE-O-Preview maintainers (Proopai/eve-o-preview):** Devilen, Dal Shooth, Izakbar
+- **Past EVE-O-Preview maintainers:** Aura Asuna (now maintaining EVE-O Plus), Phrynohyas Tig-Rah, Makari Aeron, StinkRay
 - **With contributions from:** CCP FoxFour
-- **Translations:** HuntingFighter Oramara (German), Ahikl (Chinese, plus some of the language code and ideas), Atris Chastot (Polish) and AI (Claude) for the other languages and newer features. Better texts are welcome.
 - **Original repositories:** https://bitbucket.org/ulph/eve-o-preview-git and https://github.com/Proopai/eve-o-preview
+
+- **Translations:** HuntingFighter Oramara (German), Ahikl (Chinese, plus some of the language code and ideas), Atris Chastot (Polish) and AI (Claude) for the other languages and newer features. Better texts are welcome.
 
 ## EVE Online copyright and trademark notice
 
 © 2014 CCP hf. All rights reserved. "EVE", "EVE Online", "CCP", and all related logos and images are trademarks or registered trademarks of CCP hf. CCP hf. now operates as Fenris Creations hf. All other trademarks are the property of their respective owners.
 
-Five of the status markers (warp scramble, warp disruption, neutralizer, nosferatu and ECM jam) show icons of EVE Online items, and the solar system and wormhole class tables are made from EVE Online's static data. EVE-O-Preview is a free, non-commercial application that uses these materials under the [EVE Online Developer License Agreement](https://developers.eveonline.com/license-agreement). They are not covered by the MIT License; [THIRD-PARTY-NOTICES.txt](src/Eve-O-Preview/THIRD-PARTY-NOTICES.txt) lists each one and its source.
+Five of the status markers (warp scramble, warp disruption, neutralizer, nosferatu and ECM jam) show icons of EVE Online items, and the solar system and wormhole class tables are made from EVE Online's static data. EVE-BridgeView is a free, non-commercial application that uses these materials under the [EVE Online Developer License Agreement](https://developers.eveonline.com/license-agreement). They are not covered by the MIT License; [THIRD-PARTY-NOTICES.txt](src/Eve-O-Preview/THIRD-PARTY-NOTICES.txt) lists each one and its source.
 
-Fenris Creations hf. does not endorse, and is not in any way affiliated with, EVE-O-Preview. Fenris Creations hf. is in no way responsible for the content on or functioning of this program, nor can it be liable for any damage arising from the use of this program.
+Fenris Creations hf. does not endorse, and is not in any way affiliated with, EVE-BridgeView. Fenris Creations hf. is in no way responsible for the content on or functioning of this program, nor can it be liable for any damage arising from the use of this program.

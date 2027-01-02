@@ -11,7 +11,7 @@ using System.Threading.Tasks;
 namespace EveOPreview.Services.Implementation
 {
 	// The real request to CCP's public ESI (POST /latest/universe/names/?datasource=tranquility): a JSON array of character ids,
-	// Content-Type application/json, a User-Agent that names EVE-O Preview and its version, a 10 s timeout. It sends
+	// Content-Type application/json, a User-Agent that names EVE-BridgeView and its version, a 10 s timeout. It sends
 	// nothing else: no account id, no token, no name, no log text, no cookie. Async on the thread pool (HttpClient), the answer
 	// handed to the caller's callback; every failure ends in a result with Status 0 and the kind of exception, never the text.
 	// Linked into LauncherIdentity.Tests for handler and buffer cap verification (tests never use the network).
@@ -36,11 +36,11 @@ namespace EveOPreview.Services.Implementation
 			return client;
 		}
 
-		// "EVE-O-Preview/8.0.2.70 (+https://github.com/lemonpies/eve-o-preview)"
+		// "EVE-BridgeView/9.0.1 (+https://github.com/lemonpies/eve-bridgeview)"
 		public static string UserAgent()
 		{
 			Version version = Assembly.GetExecutingAssembly().GetName().Version ?? new Version(0, 0);
-			return "EVE-O-Preview/" + version + " (+https://github.com/lemonpies/eve-o-preview)";
+			return "EVE-BridgeView/" + version + " (+https://github.com/lemonpies/eve-bridgeview)";
 		}
 
 		public void Request(IReadOnlyList<long> ids, Action<CharacterNameLookupResult> done)

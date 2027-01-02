@@ -7,7 +7,7 @@
 	  <PublishSingleFile>true</PublishSingleFile>
 	  <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
 	  <RootNamespace>EveOPreview</RootNamespace>
-    <AssemblyName>EVE-O-Preview</AssemblyName>
+    <AssemblyName>EVE-BridgeView</AssemblyName>
     <GenerateAssemblyInfo>true</GenerateAssemblyInfo>
     <UseWindowsForms>true</UseWindowsForms>
     <!-- EVE-O's own texts are in the locale file: no WinForms satellite assemblies (the self-contained Linux build) -->
@@ -40,9 +40,9 @@
   <PropertyGroup>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <!-- The product version the exe's properties show (with the commit after "+", which the test suite reads); -p:Version wins -->
-    <Version>9.0.0</Version>
-    <AssemblyVersion>9.0.0</AssemblyVersion>
-    <FileVersion>9.0.0</FileVersion>
+    <Version>9.0.1</Version>
+    <AssemblyVersion>9.0.1</AssemblyVersion>
+    <FileVersion>9.0.1</FileVersion>
   </PropertyGroup>
   <ItemGroup>
     <Compile Update="View\Implementation\StaticThumbnailImage.cs">

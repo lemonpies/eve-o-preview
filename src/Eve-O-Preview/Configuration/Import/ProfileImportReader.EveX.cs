@@ -31,20 +31,20 @@ namespace EveOPreview.Configuration.Import
 			// The preview size limits are fixed in EVE-O (ThumbnailLimits): EVE-X's minimum size is not taken, so it locks no size
 			if (globalSettings["ThumbnailMinimumSize"] != null && globalSettings["ThumbnailMinimumSize"].Type != JTokenType.Null)
 			{
-				globalDropped.Add(new ProfileImportEntry(ProfileImportSection.Previews, "ThumbnailMinimumSize", ImportEntryKind.Dropped, globalSettings["ThumbnailMinimumSize"].ToString(Newtonsoft.Json.Formatting.None), null, "no equivalent", "the preview size limits are fixed in EVE-O"));
+				globalDropped.Add(new ProfileImportEntry(ProfileImportSection.Previews, "ThumbnailMinimumSize", ImportEntryKind.Dropped, globalSettings["ThumbnailMinimumSize"].ToString(Newtonsoft.Json.Formatting.None), null, "no equivalent", "the preview size limits are fixed in EVE-BridgeView"));
 			}
 			if (globalSettings["Minimize_Delay"] != null)
 			{
-				globalDropped.Add(new ProfileImportEntry(ProfileImportSection.Behaviour, "Minimize_Delay", ImportEntryKind.Dropped, globalSettings["Minimize_Delay"]?.ToString(), null, "no equivalent", "minimize delay setting has no equivalent in EVE-O"));
+				globalDropped.Add(new ProfileImportEntry(ProfileImportSection.Behaviour, "Minimize_Delay", ImportEntryKind.Dropped, globalSettings["Minimize_Delay"]?.ToString(), null, "no equivalent", "minimize delay setting has no equivalent in EVE-BridgeView"));
 			}
 			// Its width and height are the size of new previews (TakeEveXPreviewSize)
 			if (globalSettings["ThumbnailStartLocation"] is JObject startLocation && (startLocation["x"] != null || startLocation["y"] != null))
 			{
-				globalDropped.Add(new ProfileImportEntry(ProfileImportSection.Previews, "ThumbnailStartLocation.x/y", ImportEntryKind.Dropped, $"{startLocation["x"]}, {startLocation["y"]}", null, "no equivalent", "the start position of new previews has no equivalent in EVE-O"));
+				globalDropped.Add(new ProfileImportEntry(ProfileImportSection.Previews, "ThumbnailStartLocation.x/y", ImportEntryKind.Dropped, $"{startLocation["x"]}, {startLocation["y"]}", null, "no equivalent", "the start position of new previews has no equivalent in EVE-BridgeView"));
 			}
 			if (globalSettings["ThumbnailSnap_Distance"] != null)
 			{
-				globalDropped.Add(new ProfileImportEntry(ProfileImportSection.Previews, "ThumbnailSnap_Distance", ImportEntryKind.Dropped, globalSettings["ThumbnailSnap_Distance"]?.ToString(), null, "no equivalent", "thumbnail snap distance has no equivalent in EVE-O"));
+				globalDropped.Add(new ProfileImportEntry(ProfileImportSection.Previews, "ThumbnailSnap_Distance", ImportEntryKind.Dropped, globalSettings["ThumbnailSnap_Distance"]?.ToString(), null, "no equivalent", "thumbnail snap distance has no equivalent in EVE-BridgeView"));
 			}
 
 			DropUnreadEveXKeys(globalSettings, EveXReadGlobalKeys, globalDropped);
@@ -141,7 +141,7 @@ namespace EveOPreview.Configuration.Import
 
 			if (clientSettings["AlwaysMaximize"] != null)
 			{
-				dropped.Add(new ProfileImportEntry(ProfileImportSection.Behaviour, "AlwaysMaximize", ImportEntryKind.Dropped, clientSettings["AlwaysMaximize"]?.ToString(), null, "no equivalent", "AlwaysMaximize has no equivalent in EVE-O"));
+				dropped.Add(new ProfileImportEntry(ProfileImportSection.Behaviour, "AlwaysMaximize", ImportEntryKind.Dropped, clientSettings["AlwaysMaximize"]?.ToString(), null, "no equivalent", "AlwaysMaximize has no equivalent in EVE-BridgeView"));
 			}
 
 			// 2. Thumbnail Settings

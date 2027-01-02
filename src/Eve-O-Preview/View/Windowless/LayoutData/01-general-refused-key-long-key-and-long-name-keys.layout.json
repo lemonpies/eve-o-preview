@@ -2,7 +2,7 @@
  "format": 1,
  "page": "01-general-refused-key-long-key-and-long-name-keys",
  "source": "01-general-refused-key-long-key-and-long-name.html",
- "sha256": "cd5fafdcac5854272e77f1fa4785bd7150f75046b5cd53c50ad2ba069a21461a",
+ "sha256": "78e03e5f102a7346e25639e490a4565d8455e69aeaea62d1bd33d0330163416f",
  "edge": "Edge 159.0.0.0",
  "readings": ["D1", "D2", "D3"],
  "views": [
@@ -13,7 +13,7 @@
    "probe": [94, 112],
    "caption": "Dark (416 × 284 px)",
    "from": "01-general-refused-key-long-key-and-long-name.html .mswin#0",
-   "fromSha256": "cd5fafdcac5854272e77f1fa4785bd7150f75046b5cd53c50ad2ba069a21461a",
+   "fromSha256": "78e03e5f102a7346e25639e490a4565d8455e69aeaea62d1bd33d0330163416f",
    "root": {
     "name": "mswin",
     "id": "mswin",
@@ -901,7 +901,7 @@
    "probe": [94, 112],
    "caption": "Dark (416 × 284 px)",
    "from": "01-general-refused-key-long-key-and-long-name.html .mswin#2",
-   "fromSha256": "cd5fafdcac5854272e77f1fa4785bd7150f75046b5cd53c50ad2ba069a21461a",
+   "fromSha256": "78e03e5f102a7346e25639e490a4565d8455e69aeaea62d1bd33d0330163416f",
    "root": {
     "name": "mswin",
     "id": "mswin",

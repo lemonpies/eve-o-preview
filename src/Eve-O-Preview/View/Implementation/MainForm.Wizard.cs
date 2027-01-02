@@ -22,7 +22,7 @@ namespace EveOPreview.View
 		private WizardState _wizardState;
 		// True while Step 6's login box is shown as the settings are: the tick it is given writes nothing
 		private bool _showingWizardLogin;
-		// Step 7's "keep my settings in the same folder as Eve-O-Preview.exe", kept while the wizard is open
+		// Step 7's "keep my settings in the same folder as EVE-BridgeView.exe", kept while the wizard is open
 		private bool _wizardPortable;
 
 		// The step shown, by its page (null: another step shows)

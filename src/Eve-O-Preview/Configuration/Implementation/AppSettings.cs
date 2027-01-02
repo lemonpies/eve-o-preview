@@ -17,7 +17,7 @@ namespace EveOPreview.Configuration
 	// (Theme, SettingsWindowAlwaysOnTop, SetupWizardShown, ImportedCharacters; LastPage is a legacy key, read so old files
 	// load, never written), whether to tell login screens
 	// apart by the EVE launcher's log, and what that route learned (LauncherIdentityStore: which character ids are which names,
-	// which characters belong to which account). One small JSON file in %APPDATA%\EVE-O Preview, with a name that doesn't end in .json
+	// which characters belong to which account). One small JSON file in %APPDATA%\EVE-BridgeView, with a name that doesn't end in .json
 	// (so it isn't listed as a profile; see ConfigurationStorage). It is not part of a profile because these settings don't change
 	// with the profile and a profile is exported and handed around. It stays on the PC.
 	//
@@ -365,6 +365,15 @@ namespace EveOPreview.Configuration
 		// The path to the settings file on disk
 		public string Path { get; set; }
 
+		// Set while the player's file still lies in an old place, which a lock kept it from leaving (ConfigurationStorage): brings it to
+		// Path, and false says it is still not there. Until it is, nothing is written at Path and its absence is no answer
+		internal Func<bool> BringIn { get; set; }
+
+		private bool TryBringIn()
+		{
+			return (this.BringIn == null) || this.BringIn();
+		}
+
 		// What the route learned. Never null
 		public LauncherIdentityStore LauncherIdentity { get; private set; }
 
@@ -640,6 +649,11 @@ namespace EveOPreview.Configuration
 		// can't be opened still
 		private bool TakeInTheFile(string path)
 		{
+			if (!this.TryBringIn())
+			{
+				return false;
+			}
+
 			string text;
 			try
 			{
@@ -785,7 +799,7 @@ namespace EveOPreview.Configuration
 					return this.SaveAction(path, synchronous);
 				}
 
-				if (this._lockedAtLoad && !this.TakeInTheFile(path))
+				if (!this.TryBringIn() || (this._lockedAtLoad && !this.TakeInTheFile(path)))
 				{
 					// Still locked: nothing is written over what the file holds; tried again later
 					this.TellFailure($"settings file {System.IO.Path.GetFileName(path)} is still locked: nothing is written over it, and the save is tried again later");

@@ -19,10 +19,10 @@ namespace EveOPreview.Configuration
 			RegisterGeneral("CycleKeepStackOrder", "ck#0", defaults.CycleKeepStackOrder, c => c.CycleKeepStackOrder, (c, v) => c.CycleKeepStackOrder = (bool)v, "4815816cd1", searchWords: "ProfileGeneralTabPage.CycleKeepStackOrderCheckBox");
 			RegisterGeneral("MinimizeInactiveClients", "ck#1", defaults.MinimizeInactiveClients, c => c.MinimizeInactiveClients, (c, v) => c.MinimizeInactiveClients = (bool)v, "2c56064b4b", searchWords: "ProfileGeneralTabPage.MinimizeInactiveClientsCheckBox");
 			RegisterGeneral("UnminimizeNextInCycle", "ck.ind16#0", defaults.UnminimizeNextInCycle, c => c.UnminimizeNextInCycle, (c, v) => c.UnminimizeNextInCycle = (bool)v, "57f76fa6ec", searchWords: "ProfileGeneralTabPage.UnminimizeNextInCycleCheckBox");
-			RegisterGeneral("UseLazyMinimize", "ck#2", defaults.UseLazyMinimize, c => c.UseLazyMinimize, (c, v) => c.UseLazyMinimize = (bool)v, "226710929e", searchWords: "ProfileGeneralTabPage.UseLazyMinimizeCheckBox");
-			RegisterGeneral("PriorityBoostEnabled", "ck#3", defaults.PriorityBoostEnabled, c => c.PriorityBoostEnabled, (c, v) => c.PriorityBoostEnabled = (bool)v, "0a6ea99ef9", searchWords: "ProfileGeneralTabPage.PriorityBoostEnabledCheckBox");
-			RegisterGeneral("PriorityBoostNextInCycle", "ck.ind16#1", defaults.PriorityBoostNextInCycle, c => c.PriorityBoostNextInCycle, (c, v) => c.PriorityBoostNextInCycle = (bool)v, "0c357ce2a9", searchWords: "ProfileGeneralTabPage.PriorityBoostNextInCycleCheckBox");
-			RegisterGeneral("EveOPriorityHigh", "ck#4", defaults.EveOPriorityHigh, c => c.EveOPriorityHigh, (c, v) => c.EveOPriorityHigh = (bool)v, "0240dac6fa", searchWords: "ProfileGeneralTabPage.EveOPriorityHighCheckBox");
+			RegisterGeneral("UseLazyMinimize", "ck.ind16#1", defaults.UseLazyMinimize, c => c.UseLazyMinimize, (c, v) => c.UseLazyMinimize = (bool)v, "71d5fc4c17", searchWords: "ProfileGeneralTabPage.UseLazyMinimizeCheckBox");
+			RegisterGeneral("PriorityBoostEnabled", "ck#2", defaults.PriorityBoostEnabled, c => c.PriorityBoostEnabled, (c, v) => c.PriorityBoostEnabled = (bool)v, "0a6ea99ef9", searchWords: "ProfileGeneralTabPage.PriorityBoostEnabledCheckBox");
+			RegisterGeneral("PriorityBoostNextInCycle", "ck.ind16#2", defaults.PriorityBoostNextInCycle, c => c.PriorityBoostNextInCycle, (c, v) => c.PriorityBoostNextInCycle = (bool)v, "0c357ce2a9", searchWords: "ProfileGeneralTabPage.PriorityBoostNextInCycleCheckBox");
+			RegisterGeneral("EveOPriorityHigh", "ck#3", defaults.EveOPriorityHigh, c => c.EveOPriorityHigh, (c, v) => c.EveOPriorityHigh = (bool)v, "907f01c3a7", searchWords: "ProfileGeneralTabPage.EveOPriorityHighCheckBox");
 
 			// The Global hotkeys card: the four lists' first-key boxes, the two switches that hold the hotkeys back, and the cycle group keys'
 			// held modifiers
@@ -30,9 +30,9 @@ namespace EveOPreview.Configuration
 			RegisterGeneral("RefreshMinimizedClientsHotkeys", "keybox#1", defaults.RefreshMinimizedClientsHotkeys, c => c.RefreshMinimizedClientsHotkeys, (c, v) => c.RefreshMinimizedClientsHotkeys = (List<string>)v, "7cde0bb601");
 			RegisterGeneral("ToggleHideAllPreviewsHotkeys", "keybox#2", defaults.ToggleHideAllPreviewsHotkeys, c => c.ToggleHideAllPreviewsHotkeys, (c, v) => c.ToggleHideAllPreviewsHotkeys = (List<string>)v, "9015c67f4b");
 			RegisterGeneral("ToggleHotkeysHotkeys", "keybox#3", defaults.ToggleHotkeysHotkeys, c => c.ToggleHotkeysHotkeys, (c, v) => c.ToggleHotkeysHotkeys = (List<string>)v, "938a77d74b");
-			RegisterGeneral("ContextualDisable", "ck#5", defaults.ContextualDisable, c => c.ContextualDisable, (c, v) => c.ContextualDisable = (bool)v, "f18b08687b");
-			RegisterGeneral("CaretDisable", "ck#6", defaults.CaretDisable, c => c.CaretDisable, (c, v) => c.CaretDisable = (bool)v, "5ef9c9798e");
-			RegisterGeneral("SwitchKeysWithHeldModifiers", "ck#7", defaults.SwitchKeysWithHeldModifiers, c => c.SwitchKeysWithHeldModifiers, (c, v) => c.SwitchKeysWithHeldModifiers = (bool)v, "2ef48f9aef", searchWords: "ProfileGeneralTabPage.SwitchKeysWithHeldModifiersCheckBox");
+			RegisterGeneral("ContextualDisable", "ck#4", defaults.ContextualDisable, c => c.ContextualDisable, (c, v) => c.ContextualDisable = (bool)v, "f18b08687b");
+			RegisterGeneral("CaretDisable", "ck#5", defaults.CaretDisable, c => c.CaretDisable, (c, v) => c.CaretDisable = (bool)v, "5ef9c9798e");
+			RegisterGeneral("SwitchKeysWithHeldModifiers", "ck#6", defaults.SwitchKeysWithHeldModifiers, c => c.SwitchKeysWithHeldModifiers, (c, v) => c.SwitchKeysWithHeldModifiers = (bool)v, "2ef48f9aef", searchWords: "ProfileGeneralTabPage.SwitchKeysWithHeldModifiersCheckBox");
 
 			// The Character Selection Screen window
 			RegisterLoginWindow("ExcludeLoginScreensTogether", "ck@4d44eaf6ba", defaults.ExcludeLoginScreensTogether, c => c.ExcludeLoginScreensTogether, (c, v) => c.ExcludeLoginScreensTogether = (bool)v, "39fa96fd2c", searchWords: "CharactersTabPage.ExcludeLoginScreensTogetherCheckBox");

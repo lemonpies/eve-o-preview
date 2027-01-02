@@ -4,6 +4,7 @@ using System.IO;
 using System.Linq;
 using System.Text.RegularExpressions;
 using System.Windows.Forms;
+using EveOPreview.Configuration;
 using EveOPreview.Configuration.Implementation;
 using EveOPreview.View.Windowless;
 using EveOPreview.View.Windowless.Layout;
@@ -143,17 +144,28 @@ namespace EveOPreview.View
 		}
 
 		// The page name the Profiles card's two settings are registered on (SettingControls.RegisterProfilesSearchControls)
-		private const string ProfilesSearchPageName = "ProfilesTabPage";
+		private const string ProfilesSearchPageName = SettingControls.ProfilesPageName;
 
-		// A settings-search hit on the card's icon or hotkey (06 B46): the Profiles item comes to the front with the active profile selected
-		// (the page opens with none, B2, and the card's boxes are off then), and the hit's box takes the keyboard focus
+		// A settings-search hit on the card's icon or hotkey (06 B46), or on one of the page's buttons (SettingControls.Actions.cs): the
+		// Profiles item comes to the front with the active profile selected (the page opens with none, B2, and the card's boxes are off then),
+		// and the hit takes the keyboard focus. A button acts on the selected profile, so one selected on the page in front stays
 		private void ShowProfilesSearchHit(string controlName)
 		{
+			bool hotkey = string.Equals(controlName, "ProfileHotkeyInputControl", StringComparison.Ordinal);
+			bool setting = hotkey || string.Equals(controlName, "IconCombo", StringComparison.Ordinal);
+			string selected = (!setting && this._shownMenuItem == SettingsShell.ProfilesItem) ? this._profilesView?.Selected?.Name : null;
 			this.ShowMenuItem(SettingsShell.ProfilesItem);
-			this.SelectProfileInList(this._activeProfileName);
+			this.SelectProfileInList(selected ?? this._activeProfileName);
 			// the hit's mark shows, as a focus the keyboard moved
 			this._profilesCanvas.KeyboardUsed();
-			this._profilesView?.FocusSearchHit(string.Equals(controlName, "ProfileHotkeyInputControl", StringComparison.Ordinal));
+			if (setting)
+			{
+				this._profilesView?.FocusSearchHit(hotkey);
+			}
+			else
+			{
+				this._profilesView?.FocusSearchHit(controlName);
+			}
 		}
 
 		public void SelectProfileInList(string name)
@@ -233,7 +245,7 @@ namespace EveOPreview.View
 		{
 			using (SaveFileDialog dialog = new SaveFileDialog())
 			{
-				dialog.Filter = ProfilesPage.Row("b9bc99567b", LocalizationExtensions.CurrentLanguage);
+				dialog.Filter = ProfilesPage.Row("a8e70038a5", LocalizationExtensions.CurrentLanguage);
 				return (this.ShowCommonDialog(dialog) == DialogResult.OK) ? dialog.FileName : null;
 			}
 		}
@@ -243,7 +255,7 @@ namespace EveOPreview.View
 		{
 			using (OpenFileDialog dialog = new OpenFileDialog())
 			{
-				dialog.Filter = ProfilesPage.Row("cd54dc1125", LocalizationExtensions.CurrentLanguage);
+				dialog.Filter = ProfilesPage.Row("01f40fdb81", LocalizationExtensions.CurrentLanguage);
 				dialog.CheckFileExists = true;
 				return (this.ShowCommonDialog(dialog) == DialogResult.OK) ? dialog.FileName : null;
 			}

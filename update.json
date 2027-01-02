@@ -1,6 +1,7 @@
 {
   "product": "lemonpies/eve-o-preview",
-  "version": "9.0.0",
-  "name": "9.0.0",
-  "url": "https://github.com/lemonpies/eve-o-preview/releases/tag/v9.0.0"
+  "version": "9.0.1",
+  "name": "9.0.1",
+  "url": "https://github.com/lemonpies/eve-o-preview/releases/tag/v9.0.1",
+  "why": "EVE-O-Preview is now EVE-BridgeView, with settings search improvements, minimize sub-option, and Tab hotkeys."
 }

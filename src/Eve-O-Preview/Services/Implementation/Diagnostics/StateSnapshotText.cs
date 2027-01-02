@@ -14,13 +14,13 @@ namespace EveOPreview.Services.Diagnostics
 		public static string Format(StateSnapshot snapshot)
 		{
 			var text = new StringBuilder();
-			text.AppendLine("EVE-O Preview state snapshot: what EVE-O believes at this moment");
+			text.AppendLine("EVE-BridgeView state snapshot: what EVE-BridgeView believes at this moment");
 			text.AppendLine("Taken: " + snapshot.TakenAt.ToString("yyyy-MM-dd HH:mm:ss.fff", CultureInfo.InvariantCulture));
 			text.AppendLine("Profile: " + snapshot.Profile);
 			text.AppendLine("Debug mode: " + StateSnapshotText.OnOff(snapshot.DebugMode));
 			if (!snapshot.ManagerRunning)
 			{
-				text.AppendLine("EVE-O is not looking for clients yet: nothing more is known.");
+				text.AppendLine("EVE-BridgeView is not looking for clients yet: nothing more is known.");
 			}
 
 			StateSnapshotText.AppendClients(text, snapshot);
@@ -49,7 +49,7 @@ namespace EveOPreview.Services.Diagnostics
 		{
 			text.AppendLine();
 			text.AppendLine($"[Clients] {snapshot.Clients.Count}");
-			text.AppendLine("In front (as EVE-O believes): " + StateSnapshotText.ClientName(snapshot.InFront,
+			text.AppendLine("In front (as EVE-BridgeView believes): " + StateSnapshotText.ClientName(snapshot.InFront,
 				StateSnapshotText.HeldName(snapshot.Clients.Any(c => c.Handle == snapshot.InFront), snapshot.InFrontTitle)));
 			text.AppendLine("Last cycle key went to: "
 				+ StateSnapshotText.OrNone(StateSnapshotText.HeldName(snapshot.Clients.Any(c => c.Title == snapshot.LastCycleTarget), snapshot.LastCycleTarget)));
@@ -148,7 +148,7 @@ namespace EveOPreview.Services.Diagnostics
 		// program's window under its own title, which can name a folder or a user, and nothing here tells it from a closed EVE client
 		private static string HeldName(bool held, string name)
 		{
-			return held || string.IsNullOrEmpty(name) ? name : "a window EVE-O no longer holds";
+			return held || string.IsNullOrEmpty(name) ? name : "a window EVE-BridgeView no longer holds";
 		}
 
 		private static string ClientName(IntPtr handle, string title)

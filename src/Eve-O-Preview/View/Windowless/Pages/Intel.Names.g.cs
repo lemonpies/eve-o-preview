@@ -48,7 +48,7 @@ namespace EveOPreview.View.Windowless.Pages
 			/// <summary>CheckBox in page</summary>
 			internal const string CkD2ed652578 = "ck@d2ed652578";
 			/// <summary>Button in page</summary>
-			internal const string Btn73a7966223 = "btn@73a7966223";
+			internal const string Btn3d2fba5d07 = "btn@3d2fba5d07";
 			/// <summary>Segmented in excerpt-1</summary>
 			internal const string Seg = "seg";
 			/// <summary>KeyBox in excerpt-1</summary>

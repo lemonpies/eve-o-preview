@@ -48,7 +48,7 @@ namespace EveOPreview.Configuration
 
 		public const string LoginScreensWindow = "LoginScreens";
 
-		// The Eve-O-Preview files and logs window of the Setup page (SetupFilesAndLogsWindow); its entry, debug mode, is on the Setup page
+		// The EVE-BridgeView files and logs window of the Setup page (SetupFilesAndLogsWindow); its entry, debug mode, is on the Setup page
 		public const string FilesAndLogsWindow = "FilesAndLogs";
 
 		// A drawn page's label and context (05 D48): whole locale keys of the record's texts (Windowless.t.<key>), which name the setting in
@@ -191,7 +191,8 @@ namespace EveOPreview.Configuration
 		// Controls the settings search finds that are no setting: they explain something, so they have no key, default or setter (null
 		// PropertyName), and the search shows their page and focuses them as it does a setting's control. Kept out of Entries, which the
 		// completeness, key order and reset read as the settings. the Previews page's "Mouse actions on previews…" button, which its
-		// .Search words make found by Shift, click, exclude, minimize, move, resize and the like
+		// .Search words make found by Shift, click, exclude, minimize, move, resize and the like, the Add character dialog's tabs, and the
+		// pages' action buttons (SettingControls.Actions.cs)
 		public static IReadOnlyList<SettingControlEntry> HelpEntries
 		{
 			get
@@ -255,6 +256,7 @@ namespace EveOPreview.Configuration
 				_helpEntries.Add(new SettingControlEntry(null, "btn.sm:d20dd6b6da", SettingControls.PreviewsPageName, SettingLevel.Normal, null, c => null, labelLocaleKey: "Windowless.t.d20dd6b6da",
 					searchWordsKey: "ThumbnailTabPage.MouseActionsButton"));
 				RegisterCharactersHelpEntries();
+				RegisterActionHelpEntries();
 			}
 		}
 

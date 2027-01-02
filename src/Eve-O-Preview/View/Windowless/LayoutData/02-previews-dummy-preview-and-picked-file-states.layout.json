@@ -2,7 +2,7 @@
  "format": 1,
  "page": "02-previews-dummy-preview-and-picked-file-states",
  "source": "02-previews-dummy-preview-and-picked-file-states.html",
- "sha256": "3e008676034aaae0cf8950501646d745b557d1b019cd713fc3b3153c9f29562a",
+ "sha256": "7fa9c5c26b2660a5ccdf5c6a760a260433a0f9a04419d1af1fdebbc508c349a1",
  "edge": "Edge 159.0.0.0",
  "readings": ["D1", "D2", "D3"],
  "views": [

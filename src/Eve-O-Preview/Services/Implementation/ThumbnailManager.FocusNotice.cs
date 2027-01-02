@@ -4,7 +4,7 @@ using System;
 
 namespace EveOPreview.Services
 {
-	// Whether an EVE client or EVE-O has the focus (1263e: the Intel page's "Only show buttons while an EVE client or Eve-O-Preview has
+	// Whether an EVE client or EVE-O has the focus (1263e: the Intel page's "Only show buttons while an EVE client or EVE-BridgeView has
 	// focus"), from the window the thumbnail refresh already looks at each round (RefreshThumbnails): no call of its own to Windows and none
 	// to a client. Told to the presenter only when it changes (EveOrOwnFocusChanged), the first look included
 	sealed partial class ThumbnailManager
