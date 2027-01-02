@@ -8,6 +8,8 @@ namespace EveOPreview.Configuration.Import
 	public static class ProfileImportDialect
 	{
 		public const string EveO = "EVE-O";
+		// A file of EveO's shape that EVE-BridgeView wrote: Detect gives EveO for both, and the reader tells them apart by the version stamp
+		public const string EveBridgeView = "EVE-BridgeView";
 		public const string OlderEveO = "Older EVE-O";
 		public const string EveOPlus = "EveOPlus";
 		public const string EveX = "EVE-X / MultiPreview";

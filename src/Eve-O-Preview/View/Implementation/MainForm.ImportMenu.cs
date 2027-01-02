@@ -36,7 +36,7 @@ namespace EveOPreview.View
 			using (OpenFileDialog dialog = new OpenFileDialog())
 			{
 				dialog.Title = this.TabText("ProfilesTabPage", "ImportTitle", "Import Configuration");
-				dialog.Filter = ProfilesPage.Row("cd54dc1125", LocalizationExtensions.CurrentLanguage);
+				dialog.Filter = ProfilesPage.Row("01f40fdb81", LocalizationExtensions.CurrentLanguage);
 				dialog.CheckFileExists = true;
 				return (this.ShowCommonDialog(dialog, owner) == DialogResult.OK) ? dialog.FileName : null;
 			}

@@ -255,7 +255,7 @@ namespace EveOPreview.View
 		{
 			using (OpenFileDialog dialog = new OpenFileDialog())
 			{
-				dialog.Filter = ProfilesPage.Row("cd54dc1125", LocalizationExtensions.CurrentLanguage);
+				dialog.Filter = ProfilesPage.Row("01f40fdb81", LocalizationExtensions.CurrentLanguage);
 				dialog.CheckFileExists = true;
 				return (this.ShowCommonDialog(dialog) == DialogResult.OK) ? dialog.FileName : null;
 			}

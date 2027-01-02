@@ -2,7 +2,7 @@
  "format": 1,
  "page": "06-profiles-import-preview",
  "source": "06-profiles-import-preview.html",
- "sha256": "6f9a680e7eadc92722430be63894442ba2b82d932356c47073bef65ac11909a6",
+ "sha256": "4442748d290f9d698b38d436a2a679a04c9acb94066e10484230c8642875e4b0",
  "edge": "Edge 159.0.0.0",
  "readings": ["D1", "D2", "D3"],
  "views": [
@@ -54889,7 +54889,7 @@
     "kind": "Box",
     "layout": "column",
     "box": [0, 0, 368, 135.25],
-    "pw": [0, 0, 94, -15.75],
+    "pw": [0, 0, 94, 0.0],
     "ph": [0, 0, 0, 111.75],
     "row": ".mswin",
     "cls": "mswin",
@@ -55044,7 +55044,7 @@
       "kind": "Box",
       "layout": "column",
       "box": [1, 33, 366, 67.25],
-      "pw": [0, 0, 94, -15.75],
+      "pw": [0, 0, 94, 0.0],
       "ph": [0, 0, 0, 0.0],
       "row": ".ms-body",
       "cls": "ms-body",
@@ -55054,12 +55054,12 @@
       "align": "normal",
       "children": [
        {
-        "name": "dlg-msg:3ecf60ea74",
-        "id": "dlg-msg:3ecf60ea74",
+        "name": "dlg-msg:17acfd429b",
+        "id": "dlg-msg:17acfd429b",
         "kind": "Label",
         "layout": "text",
         "box": [11, 43, 346, 47.25],
-        "pw": [0, 0, 94, -15.75],
+        "pw": [0, 0, 94, 0.0],
         "ph": [0, 0, 0, 0.0],
         "row": ".dlg-msg",
         "cls": "dlg-msg",
@@ -55067,20 +55067,20 @@
          "text": "DialogMessage"
         },
         "text": {
-         "key": "3ecf60ea74",
-         "src": "No EVE-O-Preview configuration was found where EVE-O-Preview keeps its files. Use “Import from config file” to open a file of your choice.",
-         "en": "No EVE-O-Preview configuration was found where EVE-O-Preview keeps its files. Use “Import from config file” to open a file of your choice.",
+         "key": "17acfd429b",
+         "src": "No configuration was found where EVE-BridgeView or EVE-O-Preview keep their files. Use “Import from config file” to open a file of your choice.",
+         "en": "No configuration was found where EVE-BridgeView or EVE-O-Preview keep their files. Use “Import from config file” to open a file of your choice.",
          "sample": false,
          "role": "Body",
          "lineHeight": 15.75,
          "lines": [
-          [11, 42, 349.63, 58],
-          [11, 57.75, 344.11, 73.75],
-          [11, 73.5, 46.69, 89.5]
+          [11, 42, 288.61, 58],
+          [11, 57.75, 333.64, 73.75],
+          [11, 73.5, 144.06, 89.5]
          ],
-         "maxContent": 713.81,
+         "maxContent": 739.67,
          "ellipsis": false,
-         "whiteSpace": "normal",
+         "whiteSpace": "pre-line",
          "align": "start",
          "flex": false,
          "runs": [],
@@ -55090,7 +55090,7 @@
           "weight": 400,
           "family": "Segoe UI"
          },
-         "locale": "Windowless.t.3ecf60ea74",
+         "locale": "Windowless.t.17acfd429b",
          "anchor": "left"
         },
         "growth": "down"
@@ -55103,7 +55103,7 @@
       "kind": "Box",
       "layout": "row",
       "box": [1, 100.25, 366, 34],
-      "pw": [0, -15.75, 94, 0],
+      "pw": [0, 0.0, 94, 0],
       "ph": [0, 0.0, 0, 0],
       "row": ".ms-foot",
       "cls": "ms-foot",
@@ -55124,7 +55124,7 @@
         "kind": "Button",
         "layout": "text",
         "box": [285, 105.75, 74, 24],
-        "pw": [94, -15.75, 0, 0],
+        "pw": [94, 0.0, 0, 0],
         "ph": [0, 0.0, 0, 0],
         "row": ".btn.pri",
         "style": "Primary",
