@@ -631,9 +631,9 @@ namespace EveOPreview.View.Windowless
 				return;
 			}
 
-			// The laid-out unset words of an unset specimen; a set specimen with no key draws the keycap and its unset words (finding 1: it drew
-			// its sample key in grey)
-			if (this._box.Hotkey == Keys.None && this.LayoutLines != null && this.UnsetFromLayout)
+			// The laid-out unset words of an unset specimen where the layout puts them, but where that is the middle, PaintWords places them, as in
+			// a box drawn from a set specimen: the two are a hundredth of a px apart, a whole px once rounded
+			if (this._box.Hotkey == Keys.None && this.LayoutLines != null && this.UnsetFromLayout && !this.LaidInTheMiddle(context))
 			{
 				if (this.TryPlace("svg", out RectangleF placedKeycap))
 				{
@@ -660,18 +660,14 @@ namespace EveOPreview.View.Windowless
 		}
 
 		// The keycap and words as one group in the middle, 5 px apart; with a key set the group ends before the "×". A group wider than the room
-		// starts at the inset and its words are cut. Words that fit stand where the layout puts an unset specimen's (LayoutText.Draw), not on the
-		// next whole px, so boxes under each other match whichever specimen they were drawn from
+		// starts at the inset and its words are cut. Words that fit stand at their fraction of a px, as the layout's texts do (LayoutText.Draw),
+		// not on the next whole px
 		private void PaintWords(PaintContext context, string shown, Ink ink)
 		{
 			RectangleF b = this.Bounds;
-			float right = this._box.Hotkey == Keys.None ? b.Right - Inset : this.ClearLine.Left - KeyTextGap;
-			float words = string.IsNullOrEmpty(shown) ? 0f : KeycapGap + (MockupText.Width(shown, context.Font(FontRole.Body)) / context.Scale);
-			float left = Math.Max(b.Left + Inset, b.Left + ((b.Width - KeycapSize - words) / 2f));
-			RectangleF keycap = new RectangleF(left, b.Top + ((b.Height - KeycapSize) / 2f), KeycapSize, KeycapSize);
+			(RectangleF keycap, float textLeft, float right, bool fits) = this.PlaceWords(context, shown);
 			context.Icon(IconName.Keycap, keycap, ink);
-			float textLeft = keycap.Right + KeycapGap;
-			if (textLeft + words - KeycapGap <= right)
+			if (fits)
 			{
 				float line = context.LineBox(FontRole.Body, 1.15f);
 				MockupText.DrawLine(context.Graphics, shown, context.Font(FontRole.Body), context.Palette[ink], textLeft * context.Scale, (b.Top * context.Scale) + (((b.Height * context.Scale) - line) / 2f), line);
@@ -680,6 +676,34 @@ namespace EveOPreview.View.Windowless
 
 			context.Text(shown, FontRole.Body, ink, new RectangleF(textLeft, b.Top, Math.Max(0f, right - textLeft), b.Height), true);
 		}
+
+		// Where the group stands: the keycap, the words' left, the right edge of their room, and whether they fit in it on one line
+		private (RectangleF Keycap, float TextLeft, float Right, bool Fits) PlaceWords(PaintContext context, string shown)
+		{
+			RectangleF b = this.Bounds;
+			float right = this._box.Hotkey == Keys.None ? b.Right - Inset : this.ClearLine.Left - KeyTextGap;
+			float words = string.IsNullOrEmpty(shown) ? 0f : KeycapGap + (MockupText.Width(shown, context.Font(FontRole.Body)) / context.Scale);
+			float left = Math.Max(b.Left + Inset, b.Left + ((b.Width - KeycapSize - words) / 2f));
+			RectangleF keycap = new RectangleF(left, b.Top + ((b.Height - KeycapSize) / 2f), KeycapSize, KeycapSize);
+			float textLeft = keycap.Right + KeycapGap;
+			return (keycap, textLeft, right, textLeft + words - KeycapGap <= right);
+		}
+
+		// Whether the layout stands the unset words where PaintWords does, but for the rounding of its records. Elsewhere it doesn't: words
+		// shorter than the English ones keep the English room (04's New cycle group in Chinese, 2.4 px left of the middle)
+		private bool LaidInTheMiddle(PaintContext context)
+		{
+			if (this.LayoutLines.Count != 1 || this.LayoutLines[0].Runs.Count != 1)
+			{
+				return false;
+			}
+
+			(_, float textLeft, _, bool fits) = this.PlaceWords(context, this.ShownUnsetText);
+			return fits && Math.Abs(this.LayoutLines[0].Runs[0].TextLeft - textLeft) < LaidRounding;
+		}
+
+		// How far the rounded records put a laid-out place off the computed one, in logical px at most
+		private const float LaidRounding = 0.05f;
 
 		// A key cell (.hk-cell, GridCell): the key at its left in the small font, the "×" (KeyClearElement) at its right; unset, its words centred;
 		// capturing, a 2 px border in the accent (00:1458-1472, light 1770-1774)

@@ -47,12 +47,13 @@ namespace EveOPreview.View.Windowless.Pages
 
 		/// <summary>
 		/// The greyed rules (the old page's, kept: G5, G7, G10): Keep the clients stacked is greyed while Minimize inactive clients is on, Prewarm
-		/// while it is off, Also raise for next in cycle while Raise CPU priority of active client is off
+		/// and Minimize after switching while it is off, Also raise for next in cycle while Raise CPU priority of active client is off
 		/// </summary>
 		internal void ShowStates()
 		{
 			this.KeepStackedEnabled = !this.MinimizeInactiveValue;
 			this.PrewarmEnabled = this.MinimizeInactiveValue;
+			this.LazyMinimizeEnabled = this.MinimizeInactiveValue;
 			this.RaiseNextEnabled = this.RaiseActiveValue;
 		}
 

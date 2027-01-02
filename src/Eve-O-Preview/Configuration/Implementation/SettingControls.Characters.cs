@@ -9,6 +9,7 @@ namespace EveOPreview.Configuration
 	//   more:<s>[:<id>]   the selected row's More settings window, section s open, the element id focused (else the section)
 	//   add:<t>           the Add character dialog on tab t
 	//   app               the Add application button's menu, which opens the dialog
+	//   anything else     the page's own element of that key, focused
 	public static partial class SettingControls
 	{
 		// The page name the drawn Characters page's settings are registered on
@@ -51,7 +52,7 @@ namespace EveOPreview.Configuration
 				"CharactersTabPage.CharacterHighlightColorCheckBox");
 			RegisterCharacters("PerClientCoreAffinity", MoreSettingsHit + "2", "47bfa5db6f", null, c => c.PerClientCoreAffinity, "CharactersTabPage.CharacterCoreMaskCheckBox");
 			// no profile key of its own: the positions are part of the layouts, which the file keeps outside the pages' keys
-			RegisterCharacters("SavedPreviewPositions", MoreSettingsHit + "3", "f2d420ca02", null, c => null, null);
+			RegisterCharacters("SavedPreviewPositions", MoreSettingsHit + "3", "f2d420ca02", null, c => null, "CharactersTabPage.SavedPreviewPositions");
 			RegisterCharacters("PerClientHideName", MoreSettingsHit + "4:cb.sm#0", "c0a090d1b6", MarkersTitle, c => c.PerClientHideName, "CharactersTabPage.ShowNameCheckBox");
 			RegisterCharacters("PerClientHideSystemName", MoreSettingsHit + "4:cb.sm#1", "cc5da38f01", MarkersTitle, c => c.PerClientHideSystemName, null);
 			RegisterCharacters("PerClientHideWormholeClass", MoreSettingsHit + "4:cb.sm#2", "f076710cda", MarkersTitle, c => c.PerClientHideWormholeClass, null);

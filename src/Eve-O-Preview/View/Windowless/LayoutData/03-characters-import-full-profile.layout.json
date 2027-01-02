@@ -2,7 +2,7 @@
  "format": 1,
  "page": "03-characters-import-full-profile",
  "source": "03-characters-import-full-profile.html",
- "sha256": "9db1ea7db1cc24ce3f9478885407d01a68fe7c76a707ba3ea1668ba729d49eae",
+ "sha256": "5fc10c8e208d4fa867a4f3e1f63c2e4800690bfc3b7aad1019cc938489f1c1a5",
  "edge": "Edge 159.0.0.0",
  "readings": ["D1", "D2", "D3"],
  "views": [
@@ -1656,8 +1656,8 @@
                 "cls": "alt",
                 "children": [
                  {
-                  "name": "td:226710929e",
-                  "id": "td:226710929e",
+                  "name": "td:71d5fc4c17",
+                  "id": "td:71d5fc4c17",
                   "kind": "Label",
                   "layout": "text",
                   "box": [10, 373.33, 274, 26],
@@ -1673,16 +1673,16 @@
                    "text": "InputText"
                   },
                   "text": {
-                   "key": "226710929e",
-                   "src": "Use lazy minimize",
-                   "en": "Use lazy minimize",
+                   "key": "71d5fc4c17",
+                   "src": "Minimize after switching to reduce screen flickers",
+                   "en": "Minimize after switching to reduce screen flickers",
                    "sample": false,
                    "role": "Body",
                    "lineHeight": 13.42,
                    "lines": [
-                    [16, 377.61, 107.73, 393.61]
+                    [16, 377.61, 269.09, 393.61]
                    ],
-                   "maxContent": 99.73,
+                   "maxContent": 261.09,
                    "ellipsis": true,
                    "whiteSpace": "nowrap",
                    "align": "start",
@@ -1694,7 +1694,7 @@
                     "weight": 400,
                     "family": "Segoe UI"
                    },
-                   "locale": "Windowless.t.226710929e",
+                   "locale": "Windowless.t.71d5fc4c17",
                    "anchor": "left"
                   },
                   "growth": "D3",
@@ -12351,8 +12351,8 @@
                 "cls": "alt",
                 "children": [
                  {
-                  "name": "td:226710929e",
-                  "id": "td:226710929e",
+                  "name": "td:71d5fc4c17",
+                  "id": "td:71d5fc4c17",
                   "kind": "Label",
                   "layout": "text",
                   "box": [10, 373.33, 274, 26],
@@ -12368,16 +12368,16 @@
                    "text": "InputText"
                   },
                   "text": {
-                   "key": "226710929e",
-                   "src": "Use lazy minimize",
-                   "en": "Use lazy minimize",
+                   "key": "71d5fc4c17",
+                   "src": "Minimize after switching to reduce screen flickers",
+                   "en": "Minimize after switching to reduce screen flickers",
                    "sample": false,
                    "role": "Body",
                    "lineHeight": 13.42,
                    "lines": [
-                    [16, 377.61, 107.73, 393.61]
+                    [16, 377.61, 269.09, 393.61]
                    ],
-                   "maxContent": 99.73,
+                   "maxContent": 261.09,
                    "ellipsis": true,
                    "whiteSpace": "nowrap",
                    "align": "start",
@@ -12389,7 +12389,7 @@
                     "weight": 400,
                     "family": "Segoe UI"
                    },
-                   "locale": "Windowless.t.226710929e",
+                   "locale": "Windowless.t.71d5fc4c17",
                    "anchor": "left"
                   },
                   "growth": "D3",
@@ -15270,8 +15270,8 @@
                 "cls": "alt",
                 "children": [
                  {
-                  "name": "td:226710929e",
-                  "id": "td:226710929e",
+                  "name": "td:71d5fc4c17",
+                  "id": "td:71d5fc4c17",
                   "kind": "Label",
                   "layout": "text",
                   "box": [10, 397.19, 274, 26],
@@ -15287,16 +15287,16 @@
                    "text": "InputText"
                   },
                   "text": {
-                   "key": "226710929e",
-                   "src": "Use lazy minimize",
-                   "en": "Use lazy minimize",
+                   "key": "71d5fc4c17",
+                   "src": "Minimize after switching to reduce screen flickers",
+                   "en": "Minimize after switching to reduce screen flickers",
                    "sample": false,
                    "role": "Body",
                    "lineHeight": 13.42,
                    "lines": [
-                    [16, 401.47, 107.73, 417.47]
+                    [16, 401.47, 269.09, 417.47]
                    ],
-                   "maxContent": 99.73,
+                   "maxContent": 261.09,
                    "ellipsis": true,
                    "whiteSpace": "nowrap",
                    "align": "start",
@@ -15308,7 +15308,7 @@
                     "weight": 400,
                     "family": "Segoe UI"
                    },
-                   "locale": "Windowless.t.226710929e",
+                   "locale": "Windowless.t.71d5fc4c17",
                    "anchor": "left"
                   },
                   "growth": "D3",
@@ -18296,8 +18296,8 @@
                 "cls": "alt",
                 "children": [
                  {
-                  "name": "td:226710929e",
-                  "id": "td:226710929e",
+                  "name": "td:71d5fc4c17",
+                  "id": "td:71d5fc4c17",
                   "kind": "Label",
                   "layout": "text",
                   "box": [10, 397.19, 274, 26],
@@ -18313,16 +18313,16 @@
                    "text": "InputText"
                   },
                   "text": {
-                   "key": "226710929e",
-                   "src": "Use lazy minimize",
-                   "en": "Use lazy minimize",
+                   "key": "71d5fc4c17",
+                   "src": "Minimize after switching to reduce screen flickers",
+                   "en": "Minimize after switching to reduce screen flickers",
                    "sample": false,
                    "role": "Body",
                    "lineHeight": 13.42,
                    "lines": [
-                    [16, 401.47, 107.73, 417.47]
+                    [16, 401.47, 269.09, 417.47]
                    ],
-                   "maxContent": 99.73,
+                   "maxContent": 261.09,
                    "ellipsis": true,
                    "whiteSpace": "nowrap",
                    "align": "start",
@@ -18334,7 +18334,7 @@
                     "weight": 400,
                     "family": "Segoe UI"
                    },
-                   "locale": "Windowless.t.226710929e",
+                   "locale": "Windowless.t.71d5fc4c17",
                    "anchor": "left"
                   },
                   "growth": "D3",

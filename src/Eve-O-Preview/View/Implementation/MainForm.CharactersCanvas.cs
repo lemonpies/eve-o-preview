@@ -143,7 +143,8 @@ namespace EveOPreview.View
 		}
 
 		// A search hit on the page (SettingControls.Characters.cs names the places): a column focuses the selected row's cell; a setting of the
-		// More settings window opens the selected row's window with its section open; Add character opens its dialog, Add application its button's menu
+		// More settings window opens the selected row's window with its section open; Add character's tabs open its dialog, Add application its button's
+		// menu; the Add character button itself is focused
 		private void ShowCharactersSearchHit(string control)
 		{
 			this.ShowMenuItem(SettingsShell.CharactersItem);
@@ -181,6 +182,11 @@ namespace EveOPreview.View
 			else if (control == SettingControls.AddApplicationHit)
 			{
 				this.RunAfterClick(page.OpenAddApplicationMenu);
+			}
+			else if (page.Built.Elements.TryGetValue(control, out Element hit))
+			{
+				this._charactersCanvas.KeyboardUsed();
+				this._charactersCanvas.FocusElement(hit);
 			}
 		}
 
