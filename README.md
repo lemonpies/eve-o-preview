@@ -23,7 +23,7 @@ Other features provide log based intel on previews, identify clients while on ch
 - Any number of named cycle groups; one can be the **priority group**, which resumes where you left off.
 - Mouse buttons and the mouse wheel work as keys too.
 - **Keep the clients stacked in cycle order**: the next client in the cycle sits right behind the one in front, so a click right after the cycle key lands on it. Windows only, and only for clients that are not minimized.
-- **Minimize inactive EVE clients**, with **Prewarm the next client in cycle** (restores the next client behind the active one ahead of time) and **Use lazy minimize** (waits until the new client is in front before minimizing the one you left, avoiding desktop flashes).
+- **Minimize inactive EVE clients**, with **Prewarm the next client in cycle** (restores the next client behind the active one ahead of time) and **Minimize after switching to reduce screen flickers** (waits until the new client is in front before minimizing the one you left, avoiding desktop flashes).
 - **Raise CPU priority of active client**, **Raise CPU priority for EVE-BridgeView**, and per-character **CPU Affinity**.
 - **Caption bar style** and **Animation style** for EVE client windows.
 - Global hotkeys: **Minimize all clients**, **Refresh all previews**, **Turns all previews on/off**, **Turns all hotkeys on/off**.
