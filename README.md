@@ -198,13 +198,15 @@ The Linux build is a self-contained Windows executable for Wine. Changes by vers
 
 Released under the [MIT License](LICENSE), except the EVE Online materials named in the notice below.
 
-EVE-BridgeView is built on [Proopai's EVE-O-Preview](https://github.com/Proopai/eve-o-preview) (`v8.0.2.36`), and was itself named EVE-O-Preview up to version 9.0.0. Everyone who made EVE-O-Preview is credited here.
+EVE-BridgeView is an independent fork of [Proopai's EVE-O-Preview](https://github.com/Proopai/eve-o-preview) (`v8.0.2.36`). It is developed and maintained completely separately from EVE-O-Preview, which continues to be actively maintained at https://github.com/Proopai/eve-o-preview. This project was previously published under the EVE-O-Preview name through version 9.0.0 before being renamed to EVE-BridgeView in 9.0.1.
 
+Original EVE-O-Preview credits:
 - **Created by:** StinkRay
-- **Previous maintainers:** Aura Asuna, Phrynohyas Tig-Rah, Makari Aeron, StinkRay, Devilen, Dal Shooth, Izakbar
+- **EVE-O-Preview maintainers:** Aura Asuna, Phrynohyas Tig-Rah, Makari Aeron, StinkRay, Devilen, Dal Shooth, Izakbar
 - **With contributions from:** CCP FoxFour
-- **Translations:** HuntingFighter Oramara (German), Ahikl (Chinese, plus some of the language code and ideas), Atris Chastot (Polish) and AI (Claude) for the other languages and newer features. Better texts are welcome.
 - **Original repositories:** https://bitbucket.org/ulph/eve-o-preview-git and https://github.com/Proopai/eve-o-preview
+
+- **Translations:** HuntingFighter Oramara (German), Ahikl (Chinese, plus some of the language code and ideas), Atris Chastot (Polish) and AI (Claude) for the other languages and newer features. Better texts are welcome.
 
 ## EVE Online copyright and trademark notice
 
