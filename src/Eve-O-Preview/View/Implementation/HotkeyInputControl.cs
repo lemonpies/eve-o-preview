@@ -73,8 +73,8 @@ namespace EveOPreview.View
 		}
 
 		// A key, button or wheel with a Win key held is refused: EVE-O can't register Win (HotkeyHandler takes Alt, Control and Shift), and
-		// recording the rest would take the key without Win in every program. The box keeps its key and goes on capturing, as it does for the
-		// right button on a drawn page (KeyBoxElement.PointerDown); no page draws a reason line for it
+		// recording the rest would take the key without Win in every program. The box keeps its key and goes on capturing (the refused right
+		// button ends the capture, HandleMouseButton); no page draws a reason line for it
 		private static bool IsWinHeld()
 		{
 			return (ModifierKeysSource() & Keys.KeyCode) == Keys.LWin;
@@ -169,6 +169,7 @@ namespace EveOPreview.View
 				return true;
 			}
 
+			this.EnterEndedCapture = false;
 			if (this._captureShown)
 			{
 				// Any key the box gets, a navigation key too, is a key detected: the time limit has done its job. A lone modifier isn't:
@@ -180,8 +181,9 @@ namespace EveOPreview.View
 
 				if (IsNavigationKey(keyData, HeldModifiers()))
 				{
-					// Escape, Enter or Alt+F4: the capture is cancelled, so the capturing state ends
+					// Escape, Enter or Alt+F4: the capture is cancelled, so the capturing state ends. The same Enter reaches the canvas next
 					this.ShowCaptureState(false);
+					this.EnterEndedCapture = (keyData & Keys.KeyCode) == Keys.Enter;
 					if (((keyData & Keys.KeyCode) == Keys.Escape) && (this.Text != FormatHotkey(this._hotkey)))
 					{
 						// A pending prefix or a refusal on screen: Escape takes it back and stays in the box
@@ -250,6 +252,8 @@ namespace EveOPreview.View
 		{
 			this._hasFocus = false;
 			this._takenKey = Keys.None;
+			this._tookKey = false;
+			this.EnterEndedCapture = false;
 			// Leaving the box ends a capture without the message
 			this.StopCaptureTimeLimit();
 			this.SetCapturing(false);
@@ -445,6 +449,7 @@ namespace EveOPreview.View
 		{
 			// A key, button or wheel taken: the capture ends at once
 			this.ShowCaptureState(false);
+			this._tookKey = hotkey != Keys.None;
 			this.Hotkey = hotkey;
 			this.Text = FormatHotkey(this._hotkey);
 		}

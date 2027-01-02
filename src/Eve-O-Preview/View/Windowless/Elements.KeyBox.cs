@@ -221,7 +221,7 @@ namespace EveOPreview.View.Windowless
 		}
 
 		/// <summary>
-		/// Space or Enter on the focused box while it doesn't capture (Tab brought the focus, or its last capture is over) starts a capture,
+		/// Space or Enter (but for the Enter that EnterKey leaves to the window) on the focused box while it doesn't capture starts a capture,
 		/// as a click on it does, at the key's release; the key that started it is not recorded (coordinator, 2026-12-08, decision (a); README
 		/// section 6 "Space and Enter act"). Until that release the key's repeats do nothing: a held Space isn't recorded as the key, a held
 		/// Enter doesn't reach the window's accept (the coordinator's F3, 2026-12-08). True when the key was taken; while the box captures,
@@ -298,8 +298,25 @@ namespace EveOPreview.View.Windowless
 		/// </summary>
 		internal bool TakeTab(Keys keyData) => this.Capturing && this._box.TakeKey(keyData);
 
+		/// <summary>
+		/// Enter on the focused box. The Enter that ended the capture (at the hidden box, before it came here) goes on to the window's accept;
+		/// a page has none, and there it does nothing more. Right after a capture took a key, Enter is the window's accept too, so the Keys…
+		/// window adds the key that waits (D14). Otherwise (the focus came by Tab or the search, the key was cleared, the time limit ended the
+		/// capture, or there is nothing to accept) it starts a capture (StartCaptureByKey)
+		/// </summary>
 		internal override bool EnterKey()
 		{
+			bool accepts = this.Canvas?.AcceptAction != null;
+			if (this._box.EnterEndedCapture)
+			{
+				return !accepts;
+			}
+
+			if (accepts && this._heldKey == Keys.None && this._box.HoldsTakenKey)
+			{
+				return false;
+			}
+
 			return this.StartCaptureByKey(Keys.Enter);
 		}
 
