@@ -631,9 +631,9 @@ namespace EveOPreview.View.Windowless
 				return;
 			}
 
-			// The laid-out unset words of an unset specimen only where they don't fit on one line: where they do, PaintWords places them, as in a
-			// box drawn from a set specimen. The layout's place is a hundredth of a px off it, a whole px once rounded
-			if (this._box.Hotkey == Keys.None && this.LayoutLines != null && this.UnsetFromLayout && !this.PlaceWords(context, this.ShownUnsetText).Fits)
+			// The laid-out unset words of an unset specimen where the layout puts them, but where that is the middle, PaintWords places them, as in
+			// a box drawn from a set specimen: the two are a hundredth of a px apart, a whole px once rounded
+			if (this._box.Hotkey == Keys.None && this.LayoutLines != null && this.UnsetFromLayout && !this.LaidInTheMiddle(context))
 			{
 				if (this.TryPlace("svg", out RectangleF placedKeycap))
 				{
@@ -688,6 +688,22 @@ namespace EveOPreview.View.Windowless
 			float textLeft = keycap.Right + KeycapGap;
 			return (keycap, textLeft, right, textLeft + words - KeycapGap <= right);
 		}
+
+		// Whether the layout stands the unset words where PaintWords does, but for the rounding of its records. Elsewhere it doesn't: words
+		// shorter than the English ones keep the English room (04's New cycle group in Chinese, 2.4 px left of the middle)
+		private bool LaidInTheMiddle(PaintContext context)
+		{
+			if (this.LayoutLines.Count != 1 || this.LayoutLines[0].Runs.Count != 1)
+			{
+				return false;
+			}
+
+			(_, float textLeft, _, bool fits) = this.PlaceWords(context, this.ShownUnsetText);
+			return fits && Math.Abs(this.LayoutLines[0].Runs[0].TextLeft - textLeft) < LaidRounding;
+		}
+
+		// How far the rounded records put a laid-out place off the computed one, in logical px at most
+		private const float LaidRounding = 0.05f;
 
 		// A key cell (.hk-cell, GridCell): the key at its left in the small font, the "×" (KeyClearElement) at its right; unset, its words centred;
 		// capturing, a 2 px border in the accent (00:1458-1472, light 1770-1774)
