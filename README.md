@@ -202,7 +202,8 @@ EVE-BridgeView is an independent fork of [Proopai's EVE-O-Preview](https://githu
 
 Original EVE-O-Preview credits:
 - **Created by:** StinkRay
-- **EVE-O-Preview maintainers:** Aura Asuna, Phrynohyas Tig-Rah, Makari Aeron, StinkRay, Devilen, Dal Shooth, Izakbar
+- **Active EVE-O-Preview maintainers (Proopai/eve-o-preview):** Devilen, Dal Shooth, Izakbar
+- **Past EVE-O-Preview maintainers:** Aura Asuna (now maintaining EVE-O Plus), Phrynohyas Tig-Rah, Makari Aeron, StinkRay
 - **With contributions from:** CCP FoxFour
 - **Original repositories:** https://bitbucket.org/ulph/eve-o-preview-git and https://github.com/Proopai/eve-o-preview
 
